@@ -1,3 +1,4 @@
+
 /**
  * @file File upload to various servers command handler
  * @module plugins/tools/upload
@@ -5,149 +6,82 @@
  * @author Naruya Izumi
  */
 
-import {
-    uploader1,
-    uploader2,
-    uploader3,
-    uploader4,
-    uploader5,
-    uploader6,
-    uploader7,
-    uploader,
-} from "#lib/uploader.js";
+import { providers, uploader } from "#lib/uploader.js";
 
-const servers = {
-    1: { name: "Catbox.moe", fn: uploader1 },
-    2: { name: "Uguu.se", fn: uploader2 },
-    3: { name: "Qu.ax", fn: uploader3 },
-    4: { name: "Put.icu", fn: uploader4 },
-    5: { name: "Tmpfiles.org", fn: uploader5 },
-    6: { name: "Videy", fn: uploader6 },
-    7: { name: "GoFile", fn: uploader7 },
-};
+const formatSize = (bytes) =>
+    bytes > 1024 * 1024
+        ? `${(bytes / 1024 / 1024).toFixed(2)} MB`
+        : `${(bytes / 1024).toFixed(2)} KB`;
+
+const sendUrl = (sock, m, text, url) =>
+    sock.sendMessage(
+        m.chat,
+        {
+            interactive: {
+                body: text,
+                nativeFlow: {
+                    buttons: [
+                        { type: "cta_copy", text: "Copy URL", code: url },
+                        { type: "cta_url", text: "Open URL", url },
+                    ],
+                },
+            },
+        },
+        { quoted: m }
+    );
+
+const failures = (attempts) =>
+    attempts
+        .filter((a) => a.status === "error")
+        .map((a) => `• ${a.provider}: ${a.error}`)
+        .join("\n");
 
 let handler = async (m, { sock, args, usedPrefix, command }) => {
     const q = m.quoted?.mimetype ? m.quoted : m;
     const mime = (q.msg || q).mimetype || q.mediaType || "";
-    
-    if (!args[0]) {
-        if (!mime) {
-            const list = `*Upload Server*
 
-1. Catbox.moe
-2. Uguu.se
-3. Qu.ax
-4. Put.icu
-5. Tmpfiles.org
-6. Videy (Video only)
-7. GoFile (Image only)
+    const pick = args[0]?.toString().match(/\d+/)?.[0];
+    const provider = pick ? providers.find((p) => String(p.id) === pick) : null;
 
-Ex: ${usedPrefix + command} 1`;
-            return m.reply(list);
-        }
-        
-        await global.loading(m, sock);
-        
-        let buffer;
-        try {
-            buffer = await q.download?.();
-            if (!buffer) throw new Error("Failed to download media");
-        } catch {
-            return m.reply("Failed to download media");
-        }
-        
-        const sizeKB = (buffer.length / 1024).toFixed(2);
-        const sizeMB = (buffer.length / 1024 / 1024).toFixed(2);
-        const size = buffer.length > 1024 * 1024 ? `${sizeMB} MB` :
-            `${sizeKB} KB`;
-        
-        try {
-            const res = await uploader(buffer);
-            if (res?.success) {
-                return sock.client(
-                    m.chat,
-                    {
-                        text: `Uploaded\nServer: ${res.provider}\nSize: ${size}`,
-                        interactiveButtons: [
-                        {
-                            name: "cta_copy",
-                            buttonParamsJson: JSON
-                                .stringify({
-                                    display_text: "Copy URL",
-                                    copy_code: res.url,
-                                }),
-                        }, ],
-                    }, { quoted: m }
-                );
-            }
-            return m.reply(`Upload failed.\nSize: ${size}`);
-        } catch {
-            return m.reply(`Upload error.\nSize: ${size}`);
-        }
-    }
-    
-    const num = args[0].toString().trim().match(/\d+/)?.[0];
-    if (!num || !servers[num]) return m.reply("Invalid server (1-7)");
-    
+    if (pick && !provider) return m.reply(`Invalid server (1-${providers.length})`);
+
     if (!mime) {
-        return m.reply("Reply to media");
+        if (pick) return m.reply("Reply to media");
+
+        const list = providers
+            .map((p) => `${p.id}. ${p.label}${p.note ? ` (${p.note})` : ""}`)
+            .join("\n");
+        return m.reply(`*Upload Server*\n\n${list}\n\nEx: ${usedPrefix + command} 1`);
     }
-    
-    let buffer;
-    try {
-        buffer = await q.download?.();
-        if (!buffer) throw new Error("Failed to download media");
-    } catch {
-        return m.reply("Failed to download media");
+
+    if (provider?.accepts && !mime.startsWith(provider.accepts)) {
+        return m.reply(`${provider.label}: ${provider.note}`);
     }
-    
-    const sizeKB = (buffer.length / 1024).toFixed(2);
-    const sizeMB = (buffer.length / 1024 / 1024).toFixed(2);
-    const size = buffer.length > 1024 * 1024 ? `${sizeMB} MB` :
-        `${sizeKB} KB`;
-    
-    const srv = servers[num];
-    
+
     try {
-        let result = await srv.fn(buffer);
-        let caption = "";
-        let url = "";
-        
-        if (!result) {
-            await m.reply(`${srv.name} failed. Trying fallback...`);
-            result = await uploader(buffer);
-            if (result?.success) {
-                caption =
-                    `Uploaded\nPrimary: ${srv.name} (failed)\nFallback: ${result.provider}\nSize: ${size}`;
-                url = result.url;
-            }
-        } else if (result.success) {
-            caption =
-                `Uploaded\nServer: ${result.provider}\nSize: ${size}`;
-            url = result.url;
-        } else if (typeof result === "string") {
-            caption = `Uploaded\nServer: ${srv.name}\nSize: ${size}`;
-            url = result;
-        } else {
-            return m.reply(`Upload failed.\nSize: ${size}`);
+        await global.loading(m, sock);
+
+        const buffer = await q.download?.();
+        if (!buffer?.length) return await m.reply("Failed to download media");
+
+        const size = formatSize(buffer.length);
+        const res = await uploader(buffer, provider?.id);
+
+        if (!res.success) {
+            global.logger.warn({ attempts: res.attempts }, "Upload failed on all servers");
+            return await m.reply(`Upload failed.\nSize: ${size}\n\n${failures(res.attempts)}`);
         }
-        
-        return sock.client(
-            m.chat,
-            {
-                text: caption,
-                interactiveButtons: [
-                {
-                    name: "cta_copy",
-                    buttonParamsJson: JSON.stringify({
-                        display_text: "Copy URL",
-                        copy_code: url,
-                    }),
-                }, ],
-            }, { quoted: m }
-        );
-    } catch {
-        return m.reply(`Upload failed.\nSize: ${size}`);
+
+        const [primary] = res.attempts;
+        const caption =
+            provider && primary.provider !== res.provider
+                ? `Uploaded\nPrimary: ${primary.provider} (failed: ${primary.error})\nFallback: ${res.provider}\nSize: ${size}`
+                : `Uploaded\nServer: ${res.provider}\nSize: ${size}`;
+
+        return await sendUrl(sock, m, caption, res.url);
+    } catch (e) {
+        global.logger.error({ error: e?.message, stack: e?.stack }, "Upload error");
+        return m.reply(`Upload error: ${e.message}`);
     } finally {
         await global.loading(m, sock, true);
     }

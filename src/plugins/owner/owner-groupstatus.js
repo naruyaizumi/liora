@@ -66,14 +66,6 @@ let handler = async (m, { sock, usedPrefix, command, text }) => {
     }
 };
 
-/**
- * Command metadata for help system
- * @property {Array<string>} help - Help text
- * @property {Array<string>} tags - Command categories
- * @property {RegExp} command - Command pattern matching
- * @property {boolean} owner - Owner-only command flag
- * @property {boolean} group - Group-only command flag
- */
 handler.help = ["groupstatus"];
 handler.tags = ["owner"];
 handler.command = /^(statusgc|swgc)$/i;

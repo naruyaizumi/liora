@@ -78,14 +78,16 @@ export const ext = (txt) => {
  * Download TikTok
  */
 export const tt = async (url) => {
-    const res = await fetch(`https://tikwm.com/api/?url=${encodeURIComponent(url)}`);
+    const res = await fetch(`https://api-faa.my.id/faa/tiktok?url=${encodeURIComponent(url)}`);
     const d = await res.json();
 
-    if (d.code !== 0 || !d.data) throw new Error(d.msg || 'TikTok API error');
+    if (!d.status || !d.result) throw new Error(d.message || 'TikTok API error');
 
-    const r = d.data.images?.length
-        ? { type: "image", data: d.data.images }
-        : { type: "video", data: d.data.play };
+    const r = url.includes('/music/') ?
+        { type: "audio", data: d.result.music_info.url } :
+        d.result.type === "image" ?
+            { type: "image", data: d.result.data } :
+            { type: "video", data: d.result.alternatives.hd };
 
     return { type: r.type, data: r.data };
 };

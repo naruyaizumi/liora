@@ -1,95 +1,65 @@
 /**
+ * @experimental
+ * @status UNRESOLVED
+ *
+ * This feature is still under experimentation.
+ * The View Once media retrieval mechanism has not been fully figured out,
+ * and no reliable solution has been found yet.
+ *
+ * Currently unavailable for use until further investigation
+ * and a working solution is implemented.
+ */
+
+/**
  * @file Read view-once media command handler
  * @module plugins/tools/readviewonce
  * @license Apache-2.0
  * @author Naruya Izumi
  */
 
-/**
- * Extracts and displays view-once (disappearing) media
- * @async
- * @function handler
- * @param {Object} m - Message object
- * @param {Object} sock - Connection object
- * @returns {Promise<void>}
- *
- * @description
- * Command to extract and display view-once (disappearing) media from WhatsApp messages.
- * Supports images, videos, and audio sent with view-once feature enabled.
- *
- * @features
- * - Extracts view-once images, videos, and audio
- * - Preserves media captions and mentions
- * - Handles various media types and mimetypes
- * - Provides error handling for unsupported media
- */
+/*
+const UNAVAILABLE =
+    "WhatsApp no longer includes the media when a view-once message is replied to (empty media key), so it cannot be recovered this way.";
 
-let handler = async (m, { sock }) => {
-    const q = m.quoted;
+const KINDS = { imageMessage: "image", videoMessage: "video", audioMessage: "audio" };
+
+let handler = async (m, { sock, usedPrefix, command }) => {
     try {
-        const mq = q?.mediaMessage;
+        const q = m.quoted;
+        if (!q) throw new Error(`Reply to a view-once message with ${usedPrefix}${command}`);
 
-        if (!mq) {
-            throw new Error("No media");
-        }
+        const env = q.mediaMessage;
+        const key = Object.keys(KINDS).find((k) => env?.[k]);
+        const node = key && env[key];
 
-        const v = mq.videoMessage || mq.imageMessage || mq.audioMessage;
+        const viewOnce = !!node?.viewOnce || /^viewOnce/.test(q.mtype || "");
+        if (!node && !viewOnce) throw new Error("No media in the replied message");
+        if (!viewOnce) throw new Error("Not view-once");
+        if (!node?.mediaKey?.length) throw new Error(UNAVAILABLE);
 
-        if (!v) {
-            throw new Error("Unsupported type");
-        }
+        const buf = await q.download();
+        if (!buf?.length) throw new Error("Download failed");
 
-        if (!v.viewOnce) {
-            throw new Error("Not view-once");
-        }
-
-        const buf = await q.download?.();
-        if (!buf) {
-            throw new Error("Download failed");
-        }
-
-        const mime = v.mimetype || "";
-        let t;
-        if (mime.startsWith("image/") || mq.imageMessage) {
-            t = "image";
-        } else if (mime.startsWith("video/") || mq.videoMessage) {
-            t = "video";
-        } else if (mime.startsWith("audio/") || mq.audioMessage) {
-            t = "audio";
-        } else {
-            throw new Error("Unsupported type");
-        }
-
-        const cap = v.caption || q.text || "";
-        const ctx = {};
-
-        if (v.contextInfo?.mentionedJid?.length > 0) {
-            ctx.mentionedJid = v.contextInfo.mentionedJid;
-        }
+        const mentions = node.contextInfo?.mentionedJid;
 
         await sock.sendMessage(
             m.chat,
             {
-                [t]: buf,
-                mimetype: mime,
-                caption: cap,
-                contextInfo: ctx,
+                [KINDS[key]]: buf,
+                mimetype: node.mimetype,
+                caption: node.caption || q.text || "",
+                ...(mentions?.length && { mentions }),
             },
             { quoted: m }
         );
     } catch (e) {
-        m.reply(`Error: ${e.message}`);
+        await m.reply(`Error: ${e.message}`);
     }
 };
 
-/**
- * Command metadata for help system
- * @property {Array<string>} help - Help text
- * @property {Array<string>} tags - Command categories
- * @property {RegExp} command - Command pattern matching
- */
 handler.help = ["readviewonce"];
 handler.tags = ["tools"];
 handler.command = /^(read(view(once)?)?|rvo)$/i;
 
 export default handler;
+*/

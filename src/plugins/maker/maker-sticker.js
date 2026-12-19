@@ -5,87 +5,133 @@
  * @author Naruya Izumi
  */
 
-import { sticker } from "#lib/sticker.js";
+import { sticker, toOpus } from "#lib/sticker.js";
+import { safeFetch } from "#lib/fetch.js";
+import { fileTypeFromBuffer } from "file-type";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
-let handler = async (m, { sock, args, usedPrefix, command }) => {
+const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024;
+const VIDEO_SOUND_SECONDS = 10;
+const URL_SOUND_SECONDS = 30;
+
+const isHttp = (text) => /^https?:\/\/\S+$/i.test(text);
+
+const kindOf = (q) => {
+    const mime = (q?.msg || q)?.mimetype || "";
+    if (mime) return mime.split("/")[0];
+    return (q?.mediaType || "").replace(/Message$/, "").replace("sticker", "image");
+};
+
+const fetchMedia = async (url) => {
+    const { buffer } = await safeFetch(url, { maxBytes: MAX_DOWNLOAD_BYTES });
+    const mime = (await fileTypeFromBuffer(buffer))?.mime || "";
+    const kind = ["image", "video", "audio"].find((k) => mime.startsWith(`${k}/`));
+
+    if (!kind) throw new Error("URL must point directly to an image, video or audio file");
+
+    return { buffer, kind };
+};
+
+const downloadMedia = async (target) => {
+    const media = await target.download?.();
+    if (!media?.length) throw new Error("Download failed");
+    return media;
+};
+
+const usage = (p) => `*Sticker Maker*
+
+*Sticker:*
+• ${p}s (reply or caption an image, GIF or video)
+• ${p}s pack|author
+• ${p}s <image or video url>
+
+*Sound:*
+• A video keeps its own sound automatically
+• ${p}s <audio url> (reply or caption an image or video)
+• ${p}s <image url> <audio url>
+
+*Note:* Sticker up to 10s, sound up to 30s`;
+
+const audioOnly = (p) => `*Audio needs an image or video*
+
+• Reply or caption an image or video with:
+  ${p}s https://example.com/sound.mp3
+• Or send both links:
+  ${p}s https://example.com/pic.jpg https://example.com/sound.mp3`;
+
+let handler = async (m, { sock, args, usedPrefix }) => {
+    const urls = args.filter(isHttp).slice(0, 2);
+    const rest = args.filter((arg) => !isHttp(arg)).join(" ");
+
+    const q = [m.quoted, m].find((x) => x && kindOf(x)) ?? m;
+    const kind = kindOf(q);
+
+    if (!kind && !urls.length) return m.reply(usage(usedPrefix));
+
     try {
-        const q = m.quoted ?? m;
-        const mime = (q.msg || q).mimetype || q.mediaType || "";
-
-        if (!mime && !args[0]) {
-            return m.reply(`*Sticker Maker*
-
-*Usage:*
-• ${usedPrefix + command}
-• ${usedPrefix + command} pack|author
-• ${usedPrefix + command} <url>
-
-*Note:* Reply media or provide URL`);
-        }
-
         await global.loading(m, sock);
 
         let packName = global.config.stickpack;
         let authorName = global.config.stickauth;
 
-        const allArgs = args.join(" ");
-
-        if (allArgs.includes("|")) {
-            const i = allArgs.indexOf("|");
-            packName = allArgs.slice(0, i).trim();
-            authorName = allArgs.slice(i + 1).trim();
+        if (rest.includes("|")) {
+            const i = rest.indexOf("|");
+            packName = rest.slice(0, i).trim();
+            authorName = rest.slice(i + 1).trim();
         }
 
-        let buf;
-        if (allArgs && !allArgs.includes("|") && isUrl(allArgs)) {
-            const res = await fetch(allArgs);
-            if (!res.ok) throw new Error("Fetch failed");
-            buf = Buffer.from(await res.arrayBuffer());
-        } else {
-            const media = await q.download?.();
-            if (!media) return m.reply("Download failed");
-            buf = Buffer.isBuffer(media)
-                ? media
-                : media.data
-                ? Buffer.from(media.data)
-                : null;
+        const fetched = await Promise.all(urls.map(fetchMedia));
+        const pick = (...kinds) => fetched.find((f) => kinds.includes(f.kind));
+
+        let visual = pick("image", "video");
+        if (!visual && (kind === "image" || kind === "video")) {
+            visual = { buffer: await downloadMedia(q), kind };
         }
 
-        if (!buf) throw new Error("Empty buffer");
+        let audio = pick("audio")?.buffer;
+        if (!audio && kind === "audio") audio = await downloadMedia(q);
 
-        const opt = {
-            quality: 90,
-            fps: 30,
-            maxDuration: 10,
-            packName,
-            authorName,
-            emojis: [],
-        };
+        if (!visual) return await m.reply(audio ? audioOnly(usedPrefix) : usage(usedPrefix));
 
-        let stc = await sticker(buf, opt);
-        let step = 0;
+        const stc = await sticker(visual.buffer, { packName, authorName, emojis: [] });
 
-        while (stc.length > 1024 * 1024 && step < 4) {
-            step++;
-            opt.quality = Math.max(50, opt.quality - 10);
-            if (step >= 2) opt.fps = Math.max(8, opt.fps - 2);
-            stc = await sticker(buf, opt);
+        let sound = null;
+
+        if (!m.isChannel) {
+            if (audio) {
+                sound = await toOpus(audio, { maxSeconds: URL_SOUND_SECONDS });
+            } else if (visual.kind === "video") {
+                sound = await toOpus(visual.buffer, {
+                    maxSeconds: VIDEO_SOUND_SECONDS,
+                    optional: true,
+                });
+            }
         }
 
-        await sock.sendMessage(m.chat, { sticker: stc }, { quoted: m });
+        if (!sound) return await sock.sendMessage(m.chat, { sticker: stc }, { quoted: m });
+
+        const dir = await mkdtemp(join(tmpdir(), "liora-sound-"));
+
+        try {
+            const file = join(dir, "sound.ogg");
+            await writeFile(file, sound);
+            await sock.sendMessage(
+                m.chat,
+                { sticker: stc, sound: { url: file } },
+                { quoted: m }
+            );
+        } finally {
+            await rm(dir, { recursive: true, force: true });
+        }
     } catch (e) {
-        sock.logger.error(e);
-        m.reply(`Error: ${e.message}`);
+        global.logger.error({ error: e?.message, stack: e?.stack }, "Sticker failed");
+        await m.reply(`Error: ${e.message}`);
     } finally {
         await global.loading(m, sock, true);
     }
 };
-
-/**
- * URL checker
- */
-const isUrl = (txt) =>
-    /^https?:\/\/.+\.(jpe?g|png|gif|mp4|webm|mkv|mov)$/i.test(txt);
 
 handler.help = ["sticker"];
 handler.tags = ["maker"];

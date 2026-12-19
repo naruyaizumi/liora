@@ -8,7 +8,7 @@
 
 import { readdir, stat } from "node:fs/promises";
 import { join, relative, normalize } from "node:path";
-import { naruyaizumi } from "./socket.js";
+import { pathToFileURL } from "node:url";
 import { DisconnectReason } from "baileys";
 
 export async function getAllPlugins(dir) {
@@ -41,7 +41,8 @@ export async function getAllPlugins(dir) {
 }
 
 export async function loadPlugins(pluginFolder) {
-    let success = 0, failed = 0;
+    let success = 0,
+        failed = 0;
 
     const oldPlugins = global.plugins || {};
     for (const plugin of Object.values(oldPlugins)) {
@@ -62,7 +63,7 @@ export async function loadPlugins(pluginFolder) {
         const filename = normalize(relative(pluginFolder, filepath)).replace(/\\/g, "/");
 
         try {
-            const module = await import(`${filepath}?init=${Date.now()}`);
+            const module = await import(`${pathToFileURL(filepath).href}?init=${Date.now()}`);
 
             if (typeof module.default?.init === "function") {
                 await module.default.init();
@@ -100,8 +101,16 @@ export class EventManager {
     }
 
     registerHandlers(sock, handler, saveCreds) {
-        const messageHandler = handler?.handler?.bind(sock) || (() => {});
-        const connectionHandler = handleDisconnect.bind(sock);
+        const safe = (fn, label) => async (...args) => {
+            try {
+                await fn(...args);
+            } catch (e) {
+                global.logger?.error({ error: e?.message, stack: e?.stack }, `${label} error`);
+            }
+        };
+
+        const messageHandler = safe(handler?.handler?.bind(sock) || (() => {}), "Message handler");
+        const connectionHandler = safe(handleDisconnect.bind(sock), "Connection handler");
         const credsHandler = saveCreds?.bind(sock) || (() => {});
 
         sock.handler = messageHandler;
@@ -137,15 +146,15 @@ export class EventManager {
         }
     }
 
-    async createReloadHandler(connectionOptions, saveCreds) {
+    async createReloadHandler(saveCreds) {
         const eventManager = this;
         const handlerPath = join(process.cwd(), "src", "handler.js");
 
-        return async function (restartsock = false) {
+        return async function(restartsock = false) {
             let handler = eventManager.currentHandler;
 
             try {
-                const HandlerModule = await import(`${handlerPath}?update=${Date.now()}`);
+                const HandlerModule = await import(`${pathToFileURL(handlerPath).href}?update=${Date.now()}`);
                 if (HandlerModule && typeof HandlerModule.handler === "function") {
                     handler = HandlerModule;
                     eventManager.setHandler(handler);
@@ -156,63 +165,23 @@ export class EventManager {
 
             if (!handler) return false;
 
-            if (restartsock) {
-                try {
-                    if (global.sock?.ev) {
-                        for (const [eventName, handler] of eventManager.eventHandlers) {
-                            try {
-                                global.sock.ev.off(eventName, handler);
-                            } catch {
-                                // Silent fail
-                            }
-                        }
-                        global.sock.ev.removeAllListeners();
-                    }
-
-                    if (global.sock?.ws) {
-                        global.sock.ws.close();
-                    }
-
-                    global.sock = null;
-
-                    await new Promise((resolve) => setTimeout(resolve, 100));
-
-                    if (typeof Bun !== "undefined" && typeof Bun.gc === "function") {
-                        Bun.gc(false);
-                    }
-                } catch {
-                    // Silent fail
-                }
-
-                global.sock = naruyaizumi(connectionOptions);
-                eventManager.isInit = true;
-            }
-
             eventManager.unregisterHandlers(global.sock);
             eventManager.registerHandlers(global.sock, handler, saveCreds);
 
             eventManager.isInit = false;
+
+            if (restartsock) {
+                await global.sock.disconnect();
+                await global.sock.connect();
+            }
+
             return true;
         };
     }
 }
 
 export async function handleDisconnect({ lastDisconnect, isNewLogin, connection }) {
-    global.__reconnect ??= {
-        attempts: 0,
-        lastAt: 0,
-        cooldownUntil: 0,
-        inflight: false,
-        timer: null,
-        keepAliveTimer: null,
-    };
-
-    const backoff = (baseMs, factor = 1.8, maxMs = 60_000) => {
-        const n = Math.max(0, global.__reconnect.attempts - 1);
-        const raw = Math.min(maxMs, Math.round(baseMs * Math.pow(factor, n)));
-        const jitter = raw * (0.2 + Math.random() * 0.3);
-        return Math.max(500, raw + Math.round((Math.random() < 0.5 ? -1 : 1) * jitter));
-    };
+    global.__reconnect ??= { keepAliveTimer: null };
 
     const statusCode = lastDisconnect?.error?.output?.statusCode;
     const reason = statusCode || 0;
@@ -235,82 +204,6 @@ export async function handleDisconnect({ lastDisconnect, isNewLogin, connection 
         }
     };
 
-    const tryRecover = () => {
-        if (global.__reconnect.inflight) return;
-
-        const now = Date.now();
-
-        if (now < global.__reconnect.cooldownUntil) {
-            const wait = global.__reconnect.cooldownUntil - now;
-            if (!global.__reconnect.timer) {
-                global.__reconnect.timer = setTimeout(() => {
-                    global.__reconnect.timer = null;
-                    tryRecover();
-                }, wait);
-            }
-            return;
-        }
-
-        let baseDelay = 1_000;
-        let hardStop = false;
-
-        switch (reason) {
-            case DisconnectReason.loggedOut:
-            case DisconnectReason.badSession:
-                hardStop = true;
-                break;
-
-            case DisconnectReason.restartRequired:
-            case DisconnectReason.connectionReplaced:
-                baseDelay = 2_000;
-                break;
-
-            case DisconnectReason.timedOut:
-            case DisconnectReason.connectionLost:
-                baseDelay = 5_000;
-                break;
-
-            case DisconnectReason.multideviceMismatch:
-                baseDelay = 3_000;
-                break;
-
-            default:
-                baseDelay = 2_000;
-        }
-
-        if (hardStop) {
-            global.__reconnect.attempts = 0;
-            global.__reconnect.cooldownUntil = 0;
-            stopKeepAlive();
-            global.logger?.error("Connection terminated - manual intervention required");
-            return;
-        }
-
-        const delay = backoff(baseDelay);
-
-        if (global.__reconnect.attempts >= 6) {
-            global.__reconnect.cooldownUntil = Date.now() + 5 * 60_000;
-            global.__reconnect.attempts = 0;
-            global.logger?.warn("Max reconnect attempts reached - cooling down for 5 minutes");
-            return;
-        }
-
-        global.__reconnect.inflight = true;
-        global.__reconnect.timer = setTimeout(async () => {
-            global.__reconnect.timer = null;
-            try {
-                await new Promise((r) => setTimeout(r, 200));
-                await global.reloadHandler(true);
-                global.__reconnect.attempts += 1;
-                global.__reconnect.lastAt = Date.now();
-            } catch {
-                global.__reconnect.attempts += 1;
-            } finally {
-                global.__reconnect.inflight = false;
-            }
-        }, delay);
-    };
-
     if (isNewLogin) global.sock.isInit = true;
 
     switch (connection) {
@@ -319,56 +212,36 @@ export async function handleDisconnect({ lastDisconnect, isNewLogin, connection 
             break;
 
         case "open":
-            global.__reconnect.attempts = 0;
-            global.__reconnect.cooldownUntil = 0;
             startKeepAlive();
+            global.timestamp.connect = new Date();
             global.logger?.info("Connected successfully!");
             break;
 
         case "close":
             stopKeepAlive();
-            global.logger?.warn("Connection closed");
+            global.logger?.warn(
+                { reason, by: lastDisconnect?.initiatedBy },
+                "Connection closed"
+            );
+            if (reason === DisconnectReason.loggedOut) {
+                global.logger?.error("Session invalid - please re-authenticate");
+            } else if (reason === DisconnectReason.connectionReplaced) {
+                global.logger?.error("Session opened on another client - not reconnecting");
+            } else if (
+                reason === DisconnectReason.forbidden ||
+                reason === DisconnectReason.multideviceMismatch
+            ) {
+                global.logger?.error({ reason }, "Connection refused - not reconnecting");
+            }
             break;
     }
-
-    if (lastDisconnect?.error) {
-        if (reason === DisconnectReason.loggedOut || reason === DisconnectReason.badSession) {
-            global.logger?.error("Session invalid - please re-authenticate");
-        } else {
-            tryRecover();
-        }
-    }
-
-    global.timestamp.connect = new Date();
 }
 
 export function cleanupReconnect() {
-    if (!global.__reconnect) {
-        global.__reconnect = {
-            attempts: 0,
-            lastAt: 0,
-            cooldownUntil: 0,
-            inflight: false,
-            timer: null,
-            keepAliveTimer: null,
-        };
-        return;
-    }
-
-    if (global.__reconnect.timer) {
-        clearTimeout(global.__reconnect.timer);
-        global.__reconnect.timer = null;
-    }
-
-    if (global.__reconnect.keepAliveTimer) {
+    if (global.__reconnect?.keepAliveTimer) {
         clearInterval(global.__reconnect.keepAliveTimer);
         global.__reconnect.keepAliveTimer = null;
     }
-
-    global.__reconnect.attempts = 0;
-    global.__reconnect.cooldownUntil = 0;
-    global.__reconnect.inflight = false;
-    global.__reconnect.lastAt = 0;
 }
 
 export async function reloadSinglePlugin(filepath, pluginFolder) {
@@ -384,7 +257,7 @@ export async function reloadSinglePlugin(filepath, pluginFolder) {
             }
         }
 
-        const module = await import(`${filepath}?reload=${Date.now()}`);
+        const module = await import(`${pathToFileURL(filepath).href}?reload=${Date.now()}`);
 
         if (typeof module.default?.init === "function") {
             await module.default.init();

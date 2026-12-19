@@ -1,3 +1,4 @@
+
 /**
  * @file Terminal command handler
  * @module plugins/owner/terminal
@@ -5,31 +6,10 @@
  * @author Naruya Izumi
  */
 
-/**
- * Executes shell commands with owner-only access and safety restrictions
- * @async
- * @function handler
- * @param {Object} m - Message object
- * @param {Object} param1 - Destructured parameters
- * @param {Object} param1.sock - Connection object
- * @param {boolean} param1.isOwner - Whether user is bot owner
- * @returns {Promise<void>}
- *
- * @description
- * Command to execute shell commands in the bot's environment with safety features.
- * Includes command blocking for dangerous operations and flexible flag options.
- *
- * @features
- * - Executes shell commands via bash
- * - Blocks dangerous commands (rm, mkfs, etc.)
- * - Supports command flags (--cwd, --env, --timeout, --verbose)
- * - Shows command output and exit codes
- * - Handles errors gracefully
- * - Only accessible by bot owner
- * - Custom prefix pattern for terminal commands
- */
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 
-import { $ } from "bun";
+const execFileAsync = promisify(execFile);
 
 const blocked = [
     "rm -rf /",
@@ -51,6 +31,7 @@ const blocked = [
 
 const handler = async (m, { sock, isOwner }) => {
     if (!isOwner) return;
+
     const txt = m.text || "";
     if (!txt.startsWith("$ ")) return;
 
@@ -65,17 +46,23 @@ const handler = async (m, { sock, isOwner }) => {
     };
 
     const re = /^--(\w+)(?:=(.+?))?(?:\s+|$)/;
+
     while (re.test(cmd)) {
-        const m = cmd.match(re);
-        const [all, f, v] = m;
+        const match = cmd.match(re);
+        const [all, f, v] = match;
 
         if (f === "cwd") {
             flags.cwd = v;
         } else if (f === "env") {
-            const [k, val] = v.split("=");
-            flags.env[k] = val;
+            const i = v.indexOf("=");
+
+            if (i !== -1) {
+                const k = v.slice(0, i);
+                const val = v.slice(i + 1);
+                flags.env[k] = val;
+            }
         } else if (f === "timeout") {
-            flags.timeout = parseInt(v);
+            flags.timeout = parseInt(v, 10);
         } else if (f === "verbose") {
             flags.quiet = false;
         }
@@ -90,37 +77,41 @@ const handler = async (m, { sock, isOwner }) => {
     }
 
     let out;
+
     try {
-        let c = $`bash -c ${cmd}`;
-        if (flags.cwd) {
-            c = c.cwd(flags.cwd);
-        }
-        if (Object.keys(flags.env).length > 0) {
-            c = c.env({ ...process.env, ...flags.env });
-        }
-        if (flags.quiet) {
-            c = c.quiet();
-        }
-        if (flags.timeout) {
-            c = c.timeout(flags.timeout);
+        const result = await execFileAsync(
+            "bash",
+            ["-lc", cmd],
+            {
+                cwd: flags.cwd || undefined,
+                env: {
+                    ...process.env,
+                    ...flags.env,
+                },
+                timeout: flags.timeout || 0,
+                encoding: "buffer",
+                maxBuffer: 50 * 1024 * 1024,
+            }
+        );
+
+        const stdout = result.stdout?.toString() || "";
+        const stderr = result.stderr?.toString() || "";
+
+        if (!flags.quiet) {
+            if (stdout) process.stdout.write(stdout);
+            if (stderr) process.stderr.write(stderr);
         }
 
-        const r = await c.nothrow();
-        const stdout = r.stdout?.toString() || "";
-        const stderr = r.stderr?.toString() || "";
-        const exit = r.exitCode;
-        const output = stdout || stderr || "(no output)";
+        const output = [stdout, stderr]
+            .filter(Boolean)
+            .join("\n");
 
-        const parts = [`${cmd}`, "─".repeat(30)];
+        const parts = [cmd, "─".repeat(30)];
 
-        if (output.trim()) {
-            parts.push(output.trim());
-        }
+        parts.push(output.trim() || "(no output)");
 
         const foot = [];
-        if (exit !== 0) {
-            foot.push(`Exit: ${exit}`);
-        }
+
         if (flags.cwd) {
             foot.push(`📁 ${flags.cwd}`);
         }
@@ -131,7 +122,51 @@ const handler = async (m, { sock, isOwner }) => {
 
         out = parts.join("\n");
     } catch (e) {
-        out = [`${cmd}`, "─".repeat(30), `Error: ${e.message || String(e)}`, ""].join("\n");
+        const stdout = e.stdout?.toString() || "";
+        const stderr = e.stderr?.toString() || "";
+
+        if (e.stdout !== undefined || e.stderr !== undefined) {
+            if (!flags.quiet) {
+                if (stdout) process.stdout.write(stdout);
+                if (stderr) process.stderr.write(stderr);
+            }
+
+            const exit = typeof e.code === "number"
+                ? e.code
+                : e.killed ? 124 : 1;
+
+            const output = [stdout, stderr]
+                .filter(Boolean)
+                .join("\n");
+
+            const parts = [
+                cmd,
+                "─".repeat(30),
+                output.trim() || "(no output)",
+            ];
+
+            const foot = [];
+
+            if (exit !== 0) {
+                foot.push(`Exit: ${exit}`);
+            }
+
+            if (flags.cwd) {
+                foot.push(`📁 ${flags.cwd}`);
+            }
+
+            if (foot.length > 0) {
+                parts.push("", foot.join(" • "));
+            }
+
+            out = parts.join("\n");
+        } else {
+            out = [
+                cmd,
+                "─".repeat(30),
+                `Error: ${e.message || String(e)}`,
+            ].join("\n");
+        }
     }
 
     await sock.sendMessage(m.chat, { text: out });
@@ -139,13 +174,11 @@ const handler = async (m, { sock, isOwner }) => {
 
 /**
  * Custom prefix pattern for terminal commands
- * @property {RegExp} customPrefix - Pattern matching terminal commands
  */
 handler.customPrefix = /^\$ /;
 
 /**
- * Command metadata for help system
- * @property {RegExp} command - Command pattern matching
+ * Command metadata
  */
 handler.command = /(?:)/i;
 

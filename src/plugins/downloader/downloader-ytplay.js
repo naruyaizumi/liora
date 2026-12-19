@@ -1,3 +1,4 @@
+
 /**
  * @file YouTube downloader and search
  * @module plugins/downloader/play
@@ -15,11 +16,11 @@ const extractUrl = (text) => {
 
 let handler = async (m, { sock, args, usedPrefix, command }) => {
     let raw = args.join(" ").trim();
-
+    
     if (!raw && m.quoted?.text) {
         raw = m.quoted.text.trim();
     }
-
+    
     if (!raw) {
         return m.reply(
             `*YouTube Downloader*\n\n` +
@@ -31,7 +32,7 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
             `*Note:* Supports reply to YouTube link`
         );
     }
-
+    
     if (m.quoted?.text) {
         const qUrl = extractUrl(m.quoted.text);
         if (qUrl && !extractUrl(raw)) {
@@ -42,9 +43,9 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
             }
         }
     }
-
+    
     await global.loading(m, sock);
-
+    
     try {
         // .play v <url> → download MP4 (pake API ytmp4)
         if (/^v\s+/i.test(raw)) {
@@ -86,20 +87,22 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
                 id: `.play ${v.link}`,
             }));
             
-            await sock.client(m.chat, {
-                image: { url: vids[0]?.imageUrl },
-                caption: `*YouTube Search Results*\n\n*Select a video below*\n\n*Query:* ${query}\n*Found:* ${vids.length} results`,
-                footer: `Search results for "${query}"`,
-                interactiveButtons: [{
-                    name: "single_select",
-                    buttonParamsJson: JSON.stringify({
-                        title: "Select Video",
-                        sections: [{
-                            title: `Results (${vids.length})`,
-                            rows,
+            await sock.sendMessage(m.chat, {
+                interactive: {
+                    ...(vids[0]?.imageUrl && { header: { image: { url: vids[0].imageUrl } } }),
+                    body: `*YouTube Search Results*\n\n*Select a video below*\n\n*Query:* ${query}\n*Found:* ${vids.length} results`,
+                    footer: `Search results for "${query}"`,
+                    nativeFlow: {
+                        buttons: [{
+                            type: "single_select",
+                            title: "Select Video",
+                            sections: [{
+                                title: `Results (${vids.length})`,
+                                rows,
+                            }],
                         }],
-                    }),
-                }],
+                    },
+                },
             }, { quoted: m });
         }
         // .play <url> → MP3
@@ -119,16 +122,6 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
             await sock.sendMessage(m.chat, {
                 audio: { url: mp3 },
                 mimetype: "audio/mpeg",
-                contextInfo: {
-                    externalAdReply: {
-                        title: title || 'YouTube Audio',
-                        body: 'Downloaded via API',
-                        thumbnailUrl: thumbnail,
-                        mediaUrl: ytUrl,
-                        mediaType: 2,
-                        renderLargerThumbnail: true,
-                    },
-                },
             }, { quoted: m });
         }
         // .play <query> → search & play audio
@@ -148,20 +141,10 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
             await sock.sendMessage(m.chat, {
                 audio: { url: mp3 },
                 mimetype: "audio/mpeg",
-                contextInfo: {
-                    externalAdReply: {
-                        title: title || 'YouTube Audio',
-                        body: author || 'Unknown',
-                        thumbnailUrl: thumbnail,
-                        mediaUrl: url,
-                        mediaType: 2,
-                        renderLargerThumbnail: true,
-                    },
-                },
             }, { quoted: m });
         }
     } catch (e) {
-        global.logger.error(e);
+        global.logger.error({ error: e?.message, stack: e?.stack }, "play failed");
         m.reply(`Error: ${e.message}`);
     } finally {
         await global.loading(m, sock, true);

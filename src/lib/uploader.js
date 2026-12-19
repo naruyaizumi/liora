@@ -1,269 +1,322 @@
 /**
  * @file Multi-provider file uploader module
  * @module lib/uploader
+ * @description Table-driven uploader with automatic fallback. Providers that failed
+ * recently are tried last, and every failure keeps a readable reason.
  * @license Apache-2.0
  * @author Naruya Izumi
  */
 
 import { fileTypeFromBuffer } from "file-type";
+import { createHash, randomBytes } from "node:crypto";
 
-const HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
-    Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
-    "Accept-Encoding": "gzip, deflate, br",
-    "Cache-Control": "no-cache",
-    Pragma: "no-cache",
-    "Sec-Ch-Ua": '"Not_A Brand";v="8", "Chromium";v="120"',
-    "Sec-Ch-Ua-Mobile": "?0",
-    "Sec-Ch-Ua-Platform": '"macOS"',
-    "Sec-Fetch-Dest": "document",
-    "Sec-Fetch-Mode": "navigate",
-    "Sec-Fetch-Site": "none",
-    "Sec-Fetch-User": "?1",
-    "Upgrade-Insecure-Requests": "1",
+const USER_AGENT = "Liora/11 (+https://github.com/naruyaizumi/liora)";
+const TIMEOUT_MS = 45_000;
+const COOLDOWN_MS = 5 * 60_000;
+
+const textUrl = (raw) => raw;
+
+const jsonUrl =
+    (...path) =>
+    (raw) => {
+        try {
+            return path.reduce((node, key) => node?.[key], JSON.parse(raw));
+        } catch {
+            return null;
+        }
+    };
+
+const anabot = (key) => (raw) => {
+    try {
+        const json = JSON.parse(raw);
+        return json?.success ? json.data?.result?.[key] : null;
+    } catch {
+        return null;
+    }
 };
 
-async function uploader1(buf) {
-    if (!buf || buf.length === 0) throw new Error("Empty buffer");
+const tempfileOnline = (raw) => {
+    try {
+        const json = JSON.parse(raw);
+        const id = json?.ok ? json.file?.id : null;
+        return id ? `https://api.tempfile.online/api/files/${id}/dl` : null;
+    } catch {
+        return null;
+    }
+};
 
-    const type = await fileTypeFromBuffer(buf);
-    if (!type) throw new Error("Unknown file type");
+const filebinUrl = (raw) => {
+    try {
+        const json = JSON.parse(raw);
+        const bin = json?.bin?.id;
+        const name = json?.file?.filename;
+        return bin && name ? `https://filebin.net/${bin}/${encodeURIComponent(name)}` : null;
+    } catch {
+        return null;
+    }
+};
 
-    const form = new FormData();
-    form.append("reqtype", "fileupload");
-    const blob = new Blob([buf], { type: type.mime });
-    form.append("fileToUpload", blob, `file.${type.ext}`);
+const tmpfilesDirect = (raw) => {
+    const url = jsonUrl("data", "url")(raw)?.replace(/^http:/, "https:");
+    if (!url) return null;
+    if (url.includes("/dl/")) return url;
+    if (url.includes("/file/")) return url.replace("/file/", "/dl/");
+    return url.replace("tmpfiles.org/", "tmpfiles.org/dl/");
+};
 
-    const res = await fetch("https://catbox.moe/user/api.php", {
-        method: "POST",
-        headers: HEADERS,
-        body: form,
-        signal: AbortSignal.timeout(60000),
-    });
-
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-    const txt = await res.text();
-    if (!txt.startsWith("http")) throw new Error("Invalid response");
-
-    return txt.trim();
-}
-
-async function uploader2(buf) {
-    if (!buf || buf.length === 0) throw new Error("Empty buffer");
-
-    const type = await fileTypeFromBuffer(buf);
-    if (!type) throw new Error("Unknown file type");
-
-    const form = new FormData();
-    const blob = new Blob([buf], { type: type.mime });
-    form.append("files[]", blob, `file.${type.ext}`);
-
-    const res = await fetch("https://uguu.se/upload.php", {
-        method: "POST",
-        headers: HEADERS,
-        body: form,
-        signal: AbortSignal.timeout(60000),
-    });
-
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-    const json = await res.json();
-    if (!json?.files?.[0]?.url) throw new Error("Invalid response");
-
-    return json.files[0].url.trim();
-}
-
-async function uploader3(buf) {
-    if (!buf || buf.length === 0) throw new Error("Empty buffer");
-
-    const type = await fileTypeFromBuffer(buf);
-    if (!type) throw new Error("Unknown file type");
-
-    const form = new FormData();
-    const blob = new Blob([buf], { type: type.mime });
-    form.append("files[]", blob, `file.${type.ext}`);
-
-    const res = await fetch("https://qu.ax/upload.php", {
-        method: "POST",
-        headers: HEADERS,
-        body: form,
-        signal: AbortSignal.timeout(60000),
-    });
-
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-    const json = await res.json();
-    if (!json?.files?.[0]?.url) throw new Error("Invalid response");
-
-    return json.files[0].url.trim();
-}
-
-async function uploader4(buf) {
-    if (!buf || buf.length === 0) throw new Error("Empty buffer");
-
-    const type = await fileTypeFromBuffer(buf);
-    if (!type) throw new Error("Unknown file type");
-
-    const res = await fetch("https://put.icu/upload/", {
-        method: "PUT",
-        headers: {
-            ...HEADERS,
-            "Content-Type": type.mime,
-            Accept: "application/json",
+export const providers = [
+    {
+        id: 1,
+        name: "Catbox",
+        label: "Catbox.moe",
+        url: "https://catbox.moe/user/api.php",
+        field: "fileToUpload",
+        fields: () => ({
+            reqtype: "fileupload",
+            ...(process.env.CATBOX_USERHASH && { userhash: process.env.CATBOX_USERHASH }),
+        }),
+        parse: textUrl,
+        hints: {
+            412: "anonymous uploads are refused from this network, set CATBOX_USERHASH from a free catbox.moe account",
         },
-        body: buf,
-        signal: AbortSignal.timeout(60000),
-    });
+    },
+    {
+        id: 2,
+        name: "Uguu",
+        label: "Uguu.me (3h)",
+        url: "https://uguu.me/upload",
+        field: "files[]",
+        parse: jsonUrl("files", 0, "url"),
+    },
+    {
+        id: 3,
+        name: "Qu.ax",
+        label: "Qu.ax (30d)",
+        url: "https://qu.ax/upload.php",
+        field: "files[]",
+        parse: jsonUrl("files", 0, "url"),
+    },
+    {
+        id: 4,
+        name: "Put.icu",
+        label: "Put.icu (24h)",
+        raw: (buf, type) => ({
+            url: "https://put.icu/upload/",
+            method: "PUT",
+            headers: { "Content-Type": type.mime, Accept: "application/json" },
+        }),
+        parse: jsonUrl("direct_url"),
+    },
+    {
+        id: 5,
+        name: "Tmpfiles",
+        label: "Tmpfiles.org (24h)",
+        url: "https://tmpfiles.org/api/v1/upload",
+        field: "file",
+        parse: tmpfilesDirect,
+    },
+    {
+        id: 6,
+        name: "Videy",
+        label: "Videy",
+        note: "Video only",
+        accepts: "video/",
+        url: "https://anabot.my.id/api/tools/videy",
+        field: "file",
+        fields: { apikey: "freeApikey" },
+        parse: anabot("link"),
+        fallback: false,
+    },
+    {
+        id: 7,
+        name: "GoFile",
+        label: "GoFile",
+        note: "Image only",
+        accepts: "image/",
+        url: "https://anabot.my.id/api/tools/goFile",
+        field: "file",
+        fields: { apikey: "freeApikey" },
+        parse: anabot("imageUrl"),
+        fallback: false,
+    },
+    {
+        id: 8,
+        name: "tfLink",
+        label: "tfLink (7d)",
+        url: "https://tmpfile.link/api/upload",
+        field: "file",
+        parse: jsonUrl("downloadLinkEncoded"),
+    },
+    {
+        id: 9,
+        name: "Tempfile.online",
+        label: "Tempfile.online (24h)",
+        url: "https://api.tempfile.online/api/upload?expiry=1440",
+        field: "file",
+        parse: tempfileOnline,
+    },
+    {
+        id: 10,
+        name: "Filebin",
+        label: "Filebin (7d)",
+        raw: (buf, type) => ({
+            url: `https://filebin.net/${randomBytes(8).toString("hex")}/file.${type.ext}`,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/octet-stream",
+                "Content-SHA256": createHash("sha256").update(buf).digest("hex"),
+            },
+        }),
+        parse: filebinUrl,
+        fallback: false,
+    },
+    {
+        id: 11,
+        name: "Tempfile.org",
+        label: "Tempfile.org (48h)",
+        url: "https://tempfile.org/api/upload/local",
+        field: "files",
+        fields: { expiryHours: "48" },
+        parse: jsonUrl("files", 0, "url"),
+        fallback: false,
+    },
+    {
+        id: 12,
+        name: "Biohost",
+        label: "Biohost (5d)",
+        url: "https://biohost.app/api/v1/upload",
+        field: "file",
+        fields: { expire: "5" },
+        parse: jsonUrl("data", "url"),
+        fallback: false,
+    },
+    {
+        id: 13,
+        name: "Temp.sh",
+        label: "Temp.sh (3d)",
+        url: "https://temp.sh/upload",
+        field: "file",
+        parse: textUrl,
+        fallback: false,
+    },
+];
 
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+const failedAt = new Map();
 
-    const json = await res.json();
-    if (!json?.direct_url) throw new Error("Invalid response");
+const healthy = (provider) => Date.now() - (failedAt.get(provider.id) ?? 0) > COOLDOWN_MS;
 
-    return json.direct_url.trim();
-}
+const hint = (raw) => {
+    if (!raw) return "";
+    if (/cloudflare|cf-ray|just a moment|attention required/i.test(raw)) {
+        return " (blocked by Cloudflare)";
+    }
+    if (/^\s*</.test(raw)) return " (HTML error page)";
+    return ` (${raw.slice(0, 80).replace(/\s+/g, " ")})`;
+};
 
-async function uploader5(buf) {
-    if (!buf || buf.length === 0) throw new Error("Empty buffer");
+const describe = (e) => {
+    if (e?.name === "TimeoutError") return `timed out after ${TIMEOUT_MS / 1000}s`;
+    if (e?.message === "fetch failed") return `network error (${e.cause?.code || "unknown"})`;
+    return e?.message || String(e);
+};
 
-    const type = await fileTypeFromBuffer(buf);
-    if (!type) throw new Error("Unknown file type");
+function buildRequest(provider, buf, type) {
+    const headers = { "User-Agent": USER_AGENT };
 
-    const form = new FormData();
-    const blob = new Blob([buf], { type: type.mime });
-    form.append("file", blob, `file.${type.ext}`);
-
-    const res = await fetch("https://tmpfiles.org/api/v1/upload", {
-        method: "POST",
-        headers: HEADERS,
-        body: form,
-        signal: AbortSignal.timeout(60000),
-    });
-
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-    const json = await res.json();
-    if (!json?.data?.url) throw new Error("Invalid response");
-
-    return json.data.url.replace("/file/", "/dl/").trim();
-}
-
-async function uploader6(buf) {
-    if (!buf || buf.length === 0) throw new Error("Empty buffer");
-
-    const type = await fileTypeFromBuffer(buf);
-    if (!type) throw new Error("Unknown file type");
-
-    if (!type.mime.startsWith("video/")) {
-        throw new Error("Need video");
+    if (provider.raw) {
+        const { url, method, headers: extra } = provider.raw(buf, type);
+        return { url, method, headers: { ...headers, ...extra }, body: buf };
     }
 
-    const form = new FormData();
-    const blob = new Blob([buf], { type: type.mime });
-    form.append("file", blob, `file.${type.ext}`);
-    form.append("apikey", "freeApikey");
+    const body = new FormData();
+    const fields =
+        typeof provider.fields === "function" ? provider.fields() : (provider.fields ?? {});
+    for (const [key, value] of Object.entries(fields)) body.append(key, value);
+    body.append(provider.field, new Blob([buf], { type: type.mime }), `file.${type.ext}`);
 
-    const res = await fetch("https://anabot.my.id/api/tools/videy", {
-        method: "POST",
-        headers: { Accept: "*/*" },
-        body: form,
-        signal: AbortSignal.timeout(60000),
-    });
-
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-    const json = await res.json();
-    if (!json?.success || !json?.data?.result?.link) {
-        throw new Error("Invalid response");
-    }
-
-    return json.data.result.link.trim();
+    return { url: provider.url, method: "POST", headers, body };
 }
 
-async function uploader7(buf) {
-    if (!buf || buf.length === 0) throw new Error("Empty buffer");
+async function send(provider, buf, type) {
+    const { url: endpoint, method, headers, body } = buildRequest(provider, buf, type);
 
-    const type = await fileTypeFromBuffer(buf);
-    if (!type) throw new Error("Unknown file type");
-
-    if (!type.mime.startsWith("image/")) {
-        throw new Error("Need image");
-    }
-
-    const form = new FormData();
-    const blob = new Blob([buf], { type: type.mime });
-    form.append("file", blob, `file.${type.ext}`);
-    form.append("apikey", "freeApikey");
-
-    const res = await fetch("https://anabot.my.id/api/tools/goFile", {
-        method: "POST",
-        headers: { Accept: "*/*" },
-        body: form,
-        signal: AbortSignal.timeout(60000),
+    const res = await fetch(endpoint, {
+        method,
+        headers,
+        body,
+        signal: AbortSignal.timeout(TIMEOUT_MS),
     });
 
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const raw = (await res.text()).trim();
 
-    const json = await res.json();
-    if (!json?.success || !json?.data?.result?.imageUrl) {
-        throw new Error("Invalid response");
+    if (!res.ok) {
+        const extra = provider.hints?.[res.status];
+        throw new Error(`HTTP ${res.status}${hint(raw)}${extra ? `: ${extra}` : ""}`);
     }
 
-    return json.data.result.imageUrl.trim();
+    const url = provider.parse(raw)?.toString().trim();
+    if (!url || !/^https?:\/\//i.test(url)) throw new Error(`Invalid response${hint(raw)}`);
+
+    return url;
 }
 
-async function uploader(buf) {
-    const providers = [
-        { name: "Catbox", fn: uploader1 },
-        { name: "Uguu", fn: uploader2 },
-        { name: "Qu.ax", fn: uploader3 },
-        { name: "Put.icu", fn: uploader4 },
-        { name: "Tmpfiles", fn: uploader5 },
-    ];
+export async function upload(buf, id) {
+    if (!buf?.length) throw new Error("Empty buffer");
 
+    const type = (await fileTypeFromBuffer(buf)) ?? { mime: "application/octet-stream", ext: "bin" };
+    const provider = providers.find((p) => p.id === id);
+    if (!provider) throw new Error("Unknown provider");
+
+    if (provider.accepts && !type.mime.startsWith(provider.accepts)) {
+        throw new Error(`Need ${provider.note?.replace(" only", "").toLowerCase()}`);
+    }
+
+    return send(provider, buf, type);
+}
+
+export async function uploader(buf, preferred) {
     const attempts = [];
 
-    for (const prov of providers) {
+    if (!buf?.length) return { success: false, url: null, provider: null, attempts };
+
+    const type = (await fileTypeFromBuffer(buf)) ?? { mime: "application/octet-stream", ext: "bin" };
+
+    const eligible = (p) => !p.accepts || type.mime.startsWith(p.accepts);
+    const first = providers.find((p) => p.id === preferred && eligible(p));
+    const chain = providers.filter((p) => p.fallback !== false && p !== first && eligible(p));
+    const queue = [
+        ...(first ? [first] : []),
+        ...chain.filter(healthy),
+        ...chain.filter((p) => !healthy(p)),
+    ];
+
+    for (const provider of queue) {
         try {
-            const url = await prov.fn(buf);
-
-            if (url && typeof url === "string" && url.startsWith("http")) {
-                attempts.push({
-                    provider: prov.name,
-                    status: "success",
-                    url,
-                });
-
-                return {
-                    success: true,
-                    url,
-                    provider: prov.name,
-                    attempts,
-                };
-            }
-
-            attempts.push({
-                provider: prov.name,
-                status: "invalid",
-            });
+            const url = await send(provider, buf, type);
+            failedAt.delete(provider.id);
+            attempts.push({ provider: provider.name, status: "success", url });
+            return { success: true, url, provider: provider.name, attempts };
         } catch (e) {
-            attempts.push({
-                provider: prov.name,
-                status: "error",
-                error: e.message,
-            });
-            continue;
+            failedAt.set(provider.id, Date.now());
+            attempts.push({ provider: provider.name, status: "error", error: describe(e) });
         }
     }
 
-    return {
-        success: false,
-        url: null,
-        provider: null,
-        attempts,
-    };
+    return { success: false, url: null, provider: null, attempts };
 }
 
-export { uploader1, uploader2, uploader3, uploader4, uploader5, uploader6, uploader7, uploader };
+const single = (id) => (buf) => upload(buf, id);
+
+export const uploader1 = single(1);
+export const uploader2 = single(2);
+export const uploader3 = single(3);
+export const uploader4 = single(4);
+export const uploader5 = single(5);
+export const uploader6 = single(6);
+export const uploader7 = single(7);
+export const uploader8 = single(8);
+export const uploader9 = single(9);
+export const uploader10 = single(10);
+export const uploader11 = single(11);
+export const uploader12 = single(12);
+export const uploader13 = single(13);

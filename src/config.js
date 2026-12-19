@@ -1,3 +1,4 @@
+
 /**
  * @file Configuration and initialization module
  * @module config
@@ -6,6 +7,8 @@
  * @license Apache-2.0
  * @author Naruya Izumi
  */
+
+import { inspect } from "node:util";
 
 /**
  * Validates and sanitizes URLs for security
@@ -40,9 +43,11 @@ const sanitizeUrl = (url, fallback) => {
 const generatePairingCode = () => {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     let code = "";
+
     for (let i = 0; i < 8; i++) {
         code += chars.charAt(Math.floor(Math.random() * chars.length));
     }
+
     return code;
 };
 
@@ -57,11 +62,13 @@ const generatePairingCode = () => {
 const parseBoolean = (value, defaultValue) => {
     if (value === undefined || value === null) return defaultValue;
     if (typeof value === "boolean") return value;
+
     if (typeof value === "string") {
         const lower = value.toLowerCase();
         if (lower === "true") return true;
         if (lower === "false") return false;
     }
+
     return defaultValue;
 };
 
@@ -81,8 +88,8 @@ const parseBoolean = (value, defaultValue) => {
 const initializeLogger = () => {
     if (globalThis.logger) return globalThis.logger;
 
-    const logLevel = (Bun.env.LOG_LEVEL || "info").toLowerCase();
-    const usePretty = parseBoolean(Bun.env.LOG_PRETTY, true);
+    const logLevel = (process.env.LOG_LEVEL || "info").toLowerCase();
+    const usePretty = parseBoolean(process.env.LOG_PRETTY, true);
 
     /**
      * Log level numeric values (Syslog compatible)
@@ -118,7 +125,7 @@ const initializeLogger = () => {
     /**
      * Color mapping for log levels
      * @private
-     * @constant {Object}
+     * @constant
      */
     const LEVEL_COLORS = {
         fatal: `${COLORS.bright}${COLORS.red}`,
@@ -132,7 +139,7 @@ const initializeLogger = () => {
     /**
      * Display names for log levels
      * @private
-     * @constant {Object}
+     * @constant
      */
     const LEVEL_NAMES = {
         fatal: "FATAL",
@@ -168,21 +175,28 @@ const initializeLogger = () => {
      */
     const formatObject = (obj, indent = "    ") => {
         const lines = [];
+
         for (const [key, value] of Object.entries(obj)) {
             let formattedValue = value;
 
             if (value === null) formattedValue = "null";
             else if (value === undefined) formattedValue = "undefined";
             else if (typeof value === "object") {
-                formattedValue = Bun.inspect(value, { colors: false, depth: 1 });
+                formattedValue = inspect(value, {
+                    colors: false,
+                    depth: 1,
+                });
             } else if (typeof value === "boolean") {
                 formattedValue = value ? "true" : "false";
             } else if (typeof value === "number") {
                 formattedValue = value.toString();
             }
 
-            lines.push(`${indent}${COLORS.magenta}${key}${COLORS.reset} : ${formattedValue}`);
+            lines.push(
+                `${indent}${COLORS.magenta}${key}${COLORS.reset} : ${formattedValue}`
+            );
         }
+
         return lines.join("\n");
     };
 
@@ -269,10 +283,14 @@ const initializeLogger = () => {
      */
     const log = (level, ...args) => {
         const levelNumber = LEVEL_NUMBERS[level];
+
         if (levelNumber === undefined || levelNumber < currentLevelNumber) return;
         if (logLevel === "silent") return;
 
-        const logMessage = usePretty ? formatPretty(level, args) : formatJson(level, args);
+        const logMessage = usePretty
+            ? formatPretty(level, args)
+            : formatJson(level, args);
+
         console.log(logMessage);
     };
 
@@ -302,11 +320,13 @@ const initializeLogger = () => {
                 info: (...args) => log("info", bindings, ...args),
                 debug: (...args) => log("debug", bindings, ...args),
                 trace: (...args) => log("trace", bindings, ...args),
-                child: (additionalBindings) => logger.child({ ...bindings, ...additionalBindings }),
+                child: (additionalBindings) =>
+                    logger.child({ ...bindings, ...additionalBindings }),
                 level: logLevel,
                 isLevelEnabled: (level) => {
                     const levelKey = level.toLowerCase();
                     const levelNum = LEVEL_NUMBERS[levelKey];
+
                     return levelNum !== undefined && levelNum >= currentLevelNumber;
                 },
             };
@@ -323,6 +343,7 @@ const initializeLogger = () => {
         isLevelEnabled: (level) => {
             const levelKey = level.toLowerCase();
             const levelNum = LEVEL_NUMBERS[levelKey];
+
             return levelNum !== undefined && levelNum >= currentLevelNumber;
         },
 
@@ -348,31 +369,32 @@ const logger = initializeLogger();
  * 3. Auto-generation (pairing codes)
  */
 const initializeConfig = () => {
-    const ownersEnv = (Bun.env.OWNERS || "").trim();
+    const ownersEnv = (process.env.OWNERS || "").trim();
     let owners = [];
 
     // Parse owners from environment
-    if (ownersEnv) {
-        if (ownersEnv.includes(",")) {
-            // Comma-separated format
-            owners = ownersEnv
-                .split(",")
-                .map((o) => o.trim())
-                .filter(Boolean);
-        } else if (ownersEnv.startsWith("[")) {
-            // JSON array format
-            try {
-                const parsed = JSON.parse(ownersEnv);
-                if (Array.isArray(parsed)) {
-                    owners = parsed.filter((o) => typeof o === "string" && o.trim());
-                }
-            } catch {
-                logger.warn("Invalid OWNERS format, use comma-separated values");
+    if (ownersEnv.startsWith("[")) {
+        // JSON array format
+        try {
+            const parsed = JSON.parse(ownersEnv);
+
+            if (Array.isArray(parsed)) {
+                owners = parsed
+                    .filter((o) => typeof o === "string" && o.trim())
+                    .map((o) => o.trim());
             }
-        } else {
-            // Single owner format
-            owners = [ownersEnv];
+        } catch {
+            logger.warn("Invalid OWNERS format, use comma-separated values");
         }
+    } else if (ownersEnv.includes(",")) {
+        // Comma-separated format
+        owners = ownersEnv
+            .split(",")
+            .map((o) => o.trim())
+            .filter(Boolean);
+    } else {
+        // Single owner format
+        owners = [ownersEnv];
     }
 
     /**
@@ -381,14 +403,15 @@ const initializeConfig = () => {
      */
     const config = {
         owner: owners,
-        pairingNumber: (Bun.env.PAIRING_NUMBER || "").trim(),
-        pairingCode: (Bun.env.PAIRING_CODE || "").trim().toUpperCase() || generatePairingCode(),
-        watermark: Bun.env.WATERMARK || "Liora",
-        author: Bun.env.AUTHOR || "Naruya Izumi",
-        stickpack: Bun.env.STICKPACK || "Liora",
-        stickauth: Bun.env.STICKAUTH || "© Naruya Izumi",
-        thumbnailUrl: sanitizeUrl(Bun.env.THUMBNAIL_URL),
-        self: parseBoolean(Bun.env.SELF, false),
+        pairingNumber: (process.env.PAIRING_NUMBER || "").trim(),
+        pairingCode:
+            (process.env.PAIRING_CODE || "").trim().toUpperCase() || generatePairingCode(),
+        watermark: process.env.WATERMARK || "Liora",
+        author: process.env.AUTHOR || "Naruya Izumi",
+        stickpack: process.env.STICKPACK || "Liora",
+        stickauth: process.env.STICKAUTH || "© Naruya Izumi",
+        thumbnailUrl: sanitizeUrl(process.env.THUMBNAIL_URL),
+        self: parseBoolean(process.env.SELF, false),
     };
 
     // Validate pairing code format
@@ -428,17 +451,17 @@ global.loading = async (m, sock, back = false) => {
             // Remove reaction (processing finished)
             await sock.sendMessage(m.chat, {
                 react: {
-                    text: '',
-                    key: m.key
-                }
+                    text: "",
+                    key: m.key,
+                },
             });
         } else {
             // Add loading reaction (processing started)
             await sock.sendMessage(m.chat, {
                 react: {
-                    text: '🍥',
-                    key: m.key
-                }
+                    text: "🍥",
+                    key: m.key,
+                },
             });
         }
     } catch (e) {

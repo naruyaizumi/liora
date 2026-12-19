@@ -8,7 +8,15 @@
  */
 
 import { smsg } from "./smsg.js";
-import { proto, areJidsSameUser, extractMessageContent } from "baileys";
+import {
+    proto,
+    areJidsSameUser,
+    extractMessageContent,
+    getContentType,
+    getInteractiveResponse,
+    isJidGroup,
+    isJidNewsletter,
+} from "baileys";
 
 const MEDIA_TYPES = new Set([
     "imageMessage",
@@ -20,23 +28,33 @@ const MEDIA_TYPES = new Set([
 
 const fastKeys = (o) => (o && typeof o === "object" ? Object.keys(o) : []);
 
-const safeGet = (o, k) => (o && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
-
-const firstMeaningfulType = (msg) => {
-    const keys = fastKeys(msg);
-    if (!keys.length) return "";
-    const skipTypes = new Set(["senderKeyDistributionMessage", "messageContextInfo"]);
-    for (const key of keys) {
-        if (!skipTypes.has(key)) return key;
-    }
-    return keys[keys.length - 1];
-};
+const mediaKeyOf = (env) => fastKeys(env).find((k) => MEDIA_TYPES.has(k)) || null;
 
 const getMediaEnvelope = (root, node) => {
     if (!node) return null;
-    if (node?.url || node?.directPath) return root;
-    const extracted = extractMessageContent(root);
-    return extracted || null;
+    const env = node?.url || node?.directPath ? root : extractMessageContent(root);
+    return env && mediaKeyOf(env) ? env : null;
+};
+
+const isBaileysId = (id) =>
+    !!(id && (id.length === 16 || (id.startsWith?.("3EB0") && id.length === 12)));
+
+const isSelf = (sock, jid) => {
+    const user = sock?.user;
+    if (!jid || !user) return false;
+    return [user.id, user.lid].some((id) => id && areJidsSameUser(jid, id));
+};
+
+const decode = (sock, raw) => {
+    if (sock?.decodeJid) return sock.decodeJid(raw);
+    if (typeof raw?.decodeJid === "function") return raw.decodeJid();
+    return raw;
+};
+
+const download = async (sock, msg) => {
+    if (!msg || !sock?.downloadMedia) return Buffer.alloc(0);
+    const data = await sock.downloadMedia(msg);
+    return Buffer.isBuffer(data) ? data : Buffer.alloc(0);
 };
 
 const createQuotedMessage = (self, ctx, quoted, rawNode, type) => {
@@ -51,17 +69,14 @@ const createQuotedMessage = (self, ctx, quoted, rawNode, type) => {
         },
         mediaMessage: {
             get() {
-                const env = getMediaEnvelope(quoted, rawNode);
-                if (!env) return null;
-                const t = fastKeys(env)[0];
-                return MEDIA_TYPES.has(t) ? env : null;
+                return getMediaEnvelope(quoted, rawNode);
             },
             enumerable: true,
         },
         mediaType: {
             get() {
-                const m = this.mediaMessage;
-                return m ? fastKeys(m)[0] : null;
+                const env = this.mediaMessage;
+                return env ? mediaKeyOf(env) : null;
             },
             enumerable: true,
         },
@@ -75,28 +90,19 @@ const createQuotedMessage = (self, ctx, quoted, rawNode, type) => {
         },
         isBaileys: {
             get() {
-                const id = this.id;
-                return !!(
-                    id &&
-                    (id.length === 16 || (id.startsWith?.("3EB0") && id.length === 12))
-                );
+                return isBaileysId(this.id);
             },
             enumerable: true,
         },
         sender: {
             get() {
-                const raw = ctx.participant || this.chat || "";
-                const sock = self.sock;
-                if (sock?.decodeJid) return sock.decodeJid(raw);
-                if (typeof raw.decodeJid === "function") return raw.decodeJid();
-                return raw;
+                return decode(self.sock, ctx.participant || this.chat || "");
             },
             enumerable: true,
         },
         fromMe: {
             get() {
-                const connId = self.sock?.user?.id;
-                return connId ? areJidsSameUser?.(this.sender, connId) || false : false;
+                return isSelf(self.sock, this.sender);
             },
             enumerable: true,
         },
@@ -138,18 +144,8 @@ const createQuotedMessage = (self, ctx, quoted, rawNode, type) => {
         },
         download: {
             async value() {
-                const t = this.mediaType;
-                if (!t || !self.sock?.downloadM) return Buffer.alloc(0);
-
-                try {
-                    const data = await self.sock.downloadM(
-                        this.mediaMessage[t],
-                        t.replace(/message/i, "")
-                    );
-                    return Buffer.isBuffer(data) ? data : Buffer.alloc(0);
-                } catch {
-                    return Buffer.alloc(0);
-                }
+                if (!this.mediaType) return Buffer.alloc(0);
+                return download(self.sock, this.vM);
             },
             enumerable: true,
             configurable: true,
@@ -209,11 +205,7 @@ export function serialize() {
 
         isBaileys: {
             get() {
-                const id = this.id;
-                return !!(
-                    id &&
-                    (id.length === 16 || (id.startsWith?.("3EB0") && id.length === 12))
-                );
+                return isBaileysId(this.id);
             },
             enumerable: true,
         },
@@ -223,61 +215,49 @@ export function serialize() {
                 const skdm = this.message?.senderKeyDistributionMessage?.groupId;
                 const raw =
                     this.key?.remoteJid || (skdm && skdm !== "status@broadcast" ? skdm : "") || "";
-
-                const sock = this.sock;
-                if (sock?.decodeJid) return sock.decodeJid(raw);
-                if (typeof raw.decodeJid === "function") return raw.decodeJid();
-                return raw;
+                return decode(this.sock, raw);
             },
             enumerable: true,
         },
 
         isChannel: {
             get() {
-                const chat = this.chat;
-                return typeof chat === "string" && chat.endsWith("@newsletter");
+                return !!isJidNewsletter(this.chat);
             },
             enumerable: true,
         },
 
         isGroup: {
             get() {
-                const chat = this.chat;
-                return typeof chat === "string" && chat.endsWith("@g.us");
+                return !!isJidGroup(this.chat);
             },
             enumerable: true,
         },
 
         sender: {
             get() {
-                const sock = this.sock;
-                const myId = sock?.user?.id;
+                const myId = this.sock?.user?.id;
                 const cand =
                     (this.key?.fromMe && myId) ||
                     this.participant ||
                     this.key?.participant ||
                     this.chat ||
                     "";
-
-                if (sock?.decodeJid) return sock.decodeJid(cand);
-                if (typeof cand.decodeJid === "function") return cand.decodeJid();
-                return cand;
+                return decode(this.sock, cand);
             },
             enumerable: true,
         },
 
         fromMe: {
             get() {
-                const me = this.sock?.user?.id;
-                if (!me) return !!this.key?.fromMe;
-                return !!(this.key?.fromMe || areJidsSameUser?.(me, this.sender));
+                return !!(this.key?.fromMe || isSelf(this.sock, this.sender));
             },
             enumerable: true,
         },
 
         mtype: {
             get() {
-                return this.message ? firstMeaningfulType(this.message) : "";
+                return getContentType(this.message) || "";
             },
             enumerable: true,
         },
@@ -294,18 +274,15 @@ export function serialize() {
         mediaMessage: {
             get() {
                 if (!this.message) return null;
-                const env = getMediaEnvelope(this.message, this.msg);
-                if (!env) return null;
-                const t = fastKeys(env)[0];
-                return MEDIA_TYPES.has(t) ? env : null;
+                return getMediaEnvelope(this.message, this.msg);
             },
             enumerable: true,
         },
 
         mediaType: {
             get() {
-                const m = this.mediaMessage;
-                return m ? fastKeys(m)[0] : null;
+                const env = this.mediaMessage;
+                return env ? mediaKeyOf(env) : null;
             },
             enumerable: true,
         },
@@ -321,8 +298,7 @@ export function serialize() {
                 const type = fastKeys(quoted)[0];
                 if (!type) return null;
 
-                const rawNode = quoted[type];
-                return createQuotedMessage(this, ctx, quoted, rawNode, type);
+                return createQuotedMessage(this, ctx, quoted, quoted[type], type);
             },
             enumerable: true,
         },
@@ -332,31 +308,20 @@ export function serialize() {
                 const msg = this.msg;
                 if (!msg) return "";
                 if (typeof msg === "string") return msg;
-                const primary =
-                    msg.text ||
-                    msg.caption ||
-                    msg.contentText ||
-                    msg.selectedId ||
-                    msg.selectedDisplayText ||
-                    "";
+                const primary = msg.text || msg.caption || msg.contentText;
                 if (primary) return primary;
-                if (msg.nativeFlowResponseMessage?.paramsJson) {
-                    try {
-                        const parsed = JSON.parse(msg.nativeFlowResponseMessage.paramsJson);
-                        if (parsed?.id) return String(parsed.id);
-                    } catch {
-                        // Silent fail
-                    }
-                }
 
-                return msg.hydratedTemplate?.hydratedContentText || "";
+                const reply = getInteractiveResponse(this);
+                if (reply?.id) return String(reply.id);
+
+                return msg.selectedDisplayText || msg.hydratedTemplate?.hydratedContentText || "";
             },
             enumerable: true,
         },
 
         mentionedJid: {
             get() {
-                const arr = safeGet(this.msg?.contextInfo || {}, "mentionedJid");
+                const arr = this.msg?.contextInfo?.mentionedJid;
                 return Array.isArray(arr) && arr.length ? arr : [];
             },
             enumerable: true,
@@ -375,18 +340,8 @@ export function serialize() {
 
         download: {
             async value() {
-                const t = this.mediaType;
-                if (!t || !this.sock?.downloadM) return Buffer.alloc(0);
-
-                try {
-                    const data = await this.sock.downloadM(
-                        this.mediaMessage[t],
-                        t.replace(/message/i, "")
-                    );
-                    return Buffer.isBuffer(data) ? data : Buffer.alloc(0);
-                } catch {
-                    return Buffer.alloc(0);
-                }
+                if (!this.mediaType) return Buffer.alloc(0);
+                return download(this.sock, this);
             },
             enumerable: true,
             configurable: true,
@@ -427,10 +382,7 @@ export function serialize() {
                 if (!q?.id || !this.sock) return null;
 
                 try {
-                    const M = this.sock.loadMessage?.(q.id) || q.vM;
-                    if (!M) return null;
-
-                    return smsg(this.sock, proto.WebMessageInfo.fromObject(M));
+                    return smsg(this.sock, proto.WebMessageInfo.fromObject(q.vM));
                 } catch {
                     return null;
                 }

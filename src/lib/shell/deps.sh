@@ -1,111 +1,145 @@
+
 #!/bin/bash
-# Dependencies Management
+# System Dependencies Management
 
 detect_distro() {
-    [ ! -f /etc/os-release ] && { error "Cannot detect operating system"; exit 1; }
-    
+    if [[ ! -f /etc/os-release ]]; then
+        error "Cannot detect operating system."
+        exit 1
+    fi
+
     . /etc/os-release
-    export OS_ID="$ID"
+
+    export OS_ID="${ID:-unknown}"
     export OS_VERSION="${VERSION_ID:-unknown}"
-    
+
     case "$OS_ID" in
         ubuntu|debian)
-            export PKG_UPDATE="apt-get update -qq"
-            export PKG_INSTALL="apt-get install -y -qq"
-            export DEPS="git curl wget ca-certificates unzip ffmpeg"
+            PKG_MANAGER="apt-get"
+            PKG_UPDATE=(apt-get update -qq)
+            PKG_INSTALL=(apt-get install -y -qq)
+            DEPS=(git curl wget ca-certificates unzip ffmpeg)
             ;;
-        centos|rhel|rocky|alma)
-            export PKG_UPDATE="yum check-update || true"
-            export PKG_INSTALL="yum install -y -q"
-            export DEPS="git curl wget ca-certificates unzip ffmpeg"
+
+        centos|rhel|rocky|almalinux|alma)
+            if command -v dnf &>/dev/null; then
+                PKG_MANAGER="dnf"
+                PKG_UPDATE=(dnf makecache -q)
+                PKG_INSTALL=(dnf install -y -q)
+            else
+                PKG_MANAGER="yum"
+                PKG_UPDATE=(yum makecache -q)
+                PKG_INSTALL=(yum install -y -q)
+            fi
+
+            DEPS=(git curl wget ca-certificates unzip ffmpeg)
             ;;
+
         fedora)
-            export PKG_UPDATE="dnf check-update || true"
-            export PKG_INSTALL="dnf install -y -q"
-            export DEPS="git curl wget ca-certificates unzip ffmpeg"
+            PKG_MANAGER="dnf"
+            PKG_UPDATE=(dnf makecache -q)
+            PKG_INSTALL=(dnf install -y -q)
+            DEPS=(git curl wget ca-certificates unzip ffmpeg)
             ;;
+
         *)
             warn "Unsupported distribution: ${YELLOW}${OS_ID}${RESET}"
+
             echo -e "${GRAY}────────────────────────────────────────────────────────────────────────────${RESET}"
-            echo -e "${WHITE}Only Ubuntu, Debian, CentOS, RHEL, Rocky, AlmaLinux, and Fedora are${RESET}"
-            echo -e "${WHITE}officially supported. Installation may not work correctly.${RESET}"
+            echo -e "${WHITE}Officially supported distributions:${RESET}"
+            echo -e "${WHITE}Ubuntu, Debian, CentOS, RHEL, Rocky Linux, AlmaLinux, Fedora${RESET}"
+            echo -e "${WHITE}Installation may not work correctly on this distribution.${RESET}"
             echo -e "${GRAY}────────────────────────────────────────────────────────────────────────────${RESET}"
             echo ""
-            echo -n "Continue anyway? [y/N]: "
-            read -r reply < /dev/tty
-            [[ ! $reply =~ ^[Yy]$ ]] && exit 1
-            export PKG_UPDATE="true"
-            export PKG_INSTALL="echo"
-            export DEPS=""
+
+            if [[ ! -t 0 || ! -e /dev/tty ]]; then
+                error "Cannot request confirmation in a non-interactive session."
+                exit 1
+            fi
+
+            read -r -p "Continue anyway? [y/N]: " reply </dev/tty
+
+            if [[ ! "$reply" =~ ^[Yy]$ ]]; then
+                exit 1
+            fi
+
+            PKG_MANAGER="none"
+            PKG_UPDATE=(true)
+            PKG_INSTALL=()
+            DEPS=()
             ;;
     esac
-    
+
     log "Detected: ${CYAN}${OS_ID}${RESET} ${DIM}${OS_VERSION}${RESET}"
 }
 
 install_packages() {
     info "Installing system packages..."
+
     echo -e "${GRAY}────────────────────────────────────────────────────────────────────────────${RESET}"
-    
-    $PKG_UPDATE || {
-        error "Failed to update package lists"
-        exit 1
-    }
-    
-    if [ -n "$DEPS" ]; then
-        $PKG_INSTALL $DEPS || {
-            error "Failed to install dependencies"
-            exit 1
-        }
+
+    if [[ "$PKG_MANAGER" == "none" ]]; then
+        warn "Skipping automatic package installation."
+        return 0
     fi
-    
-    log "System packages installed: ${DIM}git, curl, wget, ffmpeg${RESET}"
+
+    if ! "${PKG_UPDATE[@]}"; then
+        error "Failed to update package metadata."
+        exit 1
+    fi
+
+    if (( ${#DEPS[@]} > 0 )); then
+        if ! "${PKG_INSTALL[@]}" "${DEPS[@]}"; then
+            error "Failed to install system dependencies."
+            exit 1
+        fi
+    fi
+
+    log "System packages installed successfully."
+    log "Package manager: ${CYAN}${PKG_MANAGER}${RESET}"
 }
 
-install_bun() {
-    info "Checking Bun runtime..."
-    echo -e "${GRAY}────────────────────────────────────────────────────────────────────────────${RESET}"
-    
-    if [ -d "$HOME/.bun" ]; then
-        info "Bun already installed, upgrading to latest version..."
-        export BUN_INSTALL="$HOME/.bun"
-        export PATH="$BUN_INSTALL/bin:$PATH"
-        "$BUN_PATH" upgrade 2>/dev/null || true
-    else
-        info "Installing Bun runtime..."
-        curl -fsSL https://bun.sh/install | bash || {
-            error "Failed to install Bun"
-            exit 1
-        }
-        export BUN_INSTALL="$HOME/.bun"
-        export PATH="$BUN_INSTALL/bin:$PATH"
-    fi
-    
-    if [ ! -f "$BUN_PATH" ]; then
-        error "Bun binary not found at ${YELLOW}${BUN_PATH}${RESET}"
+verify_runtime() {
+    info "Verifying application runtime..."
+
+    if ! command -v node &>/dev/null; then
+        error "Node.js is not installed or not available in PATH."
         exit 1
     fi
-    
-    if ! "$BUN_PATH" --version &>/dev/null; then
-        error "Bun installation verification failed"
+
+    if ! command -v yarn &>/dev/null; then
+        error "Yarn is not installed or not available in PATH."
         exit 1
     fi
-    
-    export BUN_VERSION=$("$BUN_PATH" --version)
-    log "Bun runtime ready: ${CYAN}v${BUN_VERSION}${RESET}"
+
+    local node_version yarn_version
+
+    node_version="$(node --version)"
+    yarn_version="$(yarn --version)"
+
+    if [[ ! "$yarn_version" =~ ^1\. ]]; then
+        error "Yarn Classic 1.x is required. Found: ${yarn_version}"
+        exit 1
+    fi
+
+    log "Node.js: ${CYAN}${node_version}${RESET}"
+    log "Yarn: ${CYAN}v${yarn_version}${RESET}"
 }
 
 install_dependencies() {
     echo ""
     echo -e "${BOLD}${CYAN} ✦ System Dependencies ✦ ${RESET}"
     echo -e "${GRAY}────────────────────────────────────────────────────────────${RESET}"
-    echo -e "${DIM}Install required packages and runtime.${RESET}"
+    echo -e "${DIM}Install system packages and verify application runtime.${RESET}"
     echo ""
 
     detect_distro
+
     echo ""
     install_packages
+
     echo ""
-    install_bun
+    verify_runtime
+
     echo ""
 }

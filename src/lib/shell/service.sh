@@ -1,4 +1,6 @@
+
 #!/bin/bash
+# Systemd Service Management
 
 create_service() {
     echo ""
@@ -7,30 +9,61 @@ create_service() {
     echo -e "${DIM}Create and configure systemd service for Liora.${RESET}"
     echo ""
 
+    info "Detecting Node.js executable..."
+
+    local NODE_BIN
+    NODE_BIN="$(command -v node 2>/dev/null || true)"
+
+    if [[ -z "$NODE_BIN" || ! -x "$NODE_BIN" ]]; then
+        error "Node.js executable not found."
+        exit 1
+    fi
+
+    if [[ "$NODE_BIN" != /* ]]; then
+        error "Node.js executable must resolve to an absolute path: ${NODE_BIN}"
+        exit 1
+    fi
+
+    local NODE_BIN_DIR
+    NODE_BIN_DIR="${NODE_BIN%/*}"
+
+    local NODE_VERSION
+    NODE_VERSION="$("$NODE_BIN" --version)" || {
+        error "Failed to execute Node.js."
+        exit 1
+    }
+
+    log "Node.js: ${CYAN}${NODE_VERSION}${RESET}"
+    log "Executable: ${DIM}${NODE_BIN}${RESET}"
+
+    mkdir -p "$WORK_DIR/logs"
+
     info "Creating systemd service..."
     echo -e "${GRAY}────────────────────────────────────────────────────────────${RESET}"
-    
-    cat > "$SYSTEMD_SERVICE" <<'EOF'
+
+    cat > "$SYSTEMD_SERVICE" <<EOF
 [Unit]
 Description=Liora WhatsApp Bot
 Documentation=https://github.com/naruyaizumi/liora
 Wants=network-online.target
 After=network-online.target
-AssertPathExists=/root/liora
-AssertPathExists=/root/.bun/bin/bun
-AssertFileNotEmpty=/root/liora/.env
+AssertPathExists=${WORK_DIR}
+AssertPathExists=${NODE_BIN}
+AssertFileNotEmpty=${WORK_DIR}/.env
 StartLimitIntervalSec=60
 StartLimitBurst=5
 
 [Service]
-Type=simple
+Type=exec
 User=root
 Group=root
-WorkingDirectory=/root/liora
-ExecStart=/root/.bun/bin/bun run --smol src/main.js
-ExecReload=/bin/kill -HUP $MAINPID
+WorkingDirectory=${WORK_DIR}
+ExecStart=${NODE_BIN} --expose-gc --heapsnapshot-signal=SIGUSR2 --enable-source-maps src/main.js
+ExecReload=/bin/kill -HUP \$MAINPID
 Restart=always
 RestartSec=5
+RestartSteps=4
+RestartMaxDelaySec=60
 KillMode=mixed
 KillSignal=SIGINT
 TimeoutStopSec=60
@@ -57,16 +90,14 @@ RestrictSUIDSGID=no
 RestrictRealtime=no
 SystemCallFilter=
 SystemCallArchitectures=native
-ReadWritePaths=/root/liora
+ReadWritePaths=${WORK_DIR}
 ReadOnlyPaths=
 
-EnvironmentFile=/root/liora/.env
+EnvironmentFile=${WORK_DIR}/.env
 Environment=NODE_ENV=production
 Environment=TZ=Asia/Jakarta
-Environment=PATH=/root/.bun/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin
-Environment=BUN_GARBAGE_COLLECTOR_LEVEL=2
-Environment=BUN_JSC_useConcurrentJIT=yes
-Environment=NODE_OPTIONS=--max-old-space-size=256
+Environment=PATH=${NODE_BIN_DIR}:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=NODE_OPTIONS=--max-old-space-size=192
 Environment=UV_THREADPOOL_SIZE=8
 Environment=MALLOC_ARENA_MAX=2
 
@@ -78,61 +109,66 @@ SyslogIdentifier=liora-bot
 WantedBy=multi-user.target
 EOF
 
-    [ ! -f "$SYSTEMD_SERVICE" ] && {
-        error "Failed to create service file"
+    if [[ ! -s "$SYSTEMD_SERVICE" ]]; then
+        error "Failed to create systemd service file."
         exit 1
-    }
-    
+    fi
+
     systemctl daemon-reload || {
-        error "Failed to reload systemd"
+        error "Failed to reload systemd."
         exit 1
     }
-    
+
     systemctl enable "$SERVICE_NAME" || {
-        error "Failed to enable service"
+        error "Failed to enable service."
         exit 1
     }
-    
-    log "Systemd service created and enabled"
+
+    log "Systemd service created and enabled."
     echo ""
-    
+
     info "Creating health monitor script..."
     echo -e "${GRAY}────────────────────────────────────────────────────────────${RESET}"
-    
-    cat > "$WORK_DIR/monitor.sh" <<'EOF'
+
+    cat > "$WORK_DIR/monitor.sh" <<EOF
 #!/bin/bash
 
-LOG_FILE="/root/liora/logs/monitor.log"
+LOG_FILE="${WORK_DIR}/logs/monitor.log"
+SERVICE_NAME="${SERVICE_NAME}"
 
 log_msg() {
-    echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" >> "$LOG_FILE"
+    echo "[\$(date '+%Y-%m-%d %H:%M:%S')] \$1" >> "\$LOG_FILE"
 }
 
 check_service() {
-    systemctl is-active --quiet liora 2>/dev/null
+    systemctl is-active --quiet "\$SERVICE_NAME" 2>/dev/null
 }
 
 if ! check_service; then
     log_msg "Service down, attempting restart..."
-    systemctl restart liora >> "$LOG_FILE" 2>&1
+    systemctl restart "\$SERVICE_NAME" >> "\$LOG_FILE" 2>&1
 fi
 
 if command -v free &>/dev/null; then
-    MEM=$(free -m | awk 'NR==2{printf "%.0f", $3*100/$2}')
-    if [ "${MEM%.*}" -gt 85 ]; then
-        log_msg "High memory usage: ${MEM}%"
+    MEM=\$(free -m | awk 'NR==2 {printf "%.0f", \$3*100/\$2}')
+
+    if [[ -n "\$MEM" && "\$MEM" -gt 85 ]]; then
+        log_msg "High memory usage: \${MEM}%"
     fi
 fi
 
-if [ -d "/root/liora" ]; then
-    DISK=$(df -h /root/liora 2>/dev/null | awk 'NR==2{print $5}' | tr -d '%')
-    if [ -n "$DISK" ] && [ "$DISK" -gt 90 ]; then
-        log_msg "High disk usage: ${DISK}%"
+if [[ -d "${WORK_DIR}" ]]; then
+    DISK=\$(df -h "${WORK_DIR}" 2>/dev/null | awk 'NR==2 {print \$5}' | tr -d '%')
+
+    if [[ -n "\$DISK" && "\$DISK" -gt 90 ]]; then
+        log_msg "High disk usage: \${DISK}%"
     fi
 fi
 EOF
 
     chmod +x "$WORK_DIR/monitor.sh"
+
     log "Health monitor created: ${DIM}${WORK_DIR}/monitor.sh${RESET}"
+
     echo ""
 }

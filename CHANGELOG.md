@@ -1,0 +1,115 @@
+# Changelog
+
+All notable changes to Liora are documented in this file.
+
+## [12.0.0] - 2026-12-18
+
+Liora is back in active maintenance after about nine months. This is a **major release with breaking changes**: the runtime moves from Bun to Node.js, and a large part of the custom code was replaced by what Baileys 7.2.x now provides natively. Commands and the user-facing look stay the same as Liora 11.
+
+### Highlights
+
+- Runs on **Node.js 26 (LTS)** instead of Bun.
+- Built on **Baileys 7.2.x** (7.2.2 or newer, 7.2.4 recommended): native connection lifecycle and reconnect, official SQLite auth state, native interactive messages.
+- More than 1,900 lines of custom code removed (custom auth, `mod.js`, message queue and chat store), and the group cache is now bounded.
+- Stickers: video up to 30 seconds, stickers with sound, and 13 upload servers with automatic fallback.
+- No visible UI change: command names and replies are unchanged.
+
+### Breaking changes
+
+1. **Node.js 26 or newer is required.** Bun is no longer supported. `bun run --smol` is gone, and `.env` is no longer loaded automatically: start with `node --env-file=.env src/main.js`. Remove `trustedDependencies` from `package.json`.
+2. **You must pair again.** The custom SQLite auth (`src/lib/core/auth/`, the `#auth` import) is replaced by Baileys' `useSqliteAuthState`. The new database is `src/database/session.db`; the old `auth.db` is not read.
+3. **`sock.client` and `mod.js` are removed.** Plugins must call `sock.sendMessage` with native `interactive` content (see the migration table below).
+4. **Removed socket helpers:** `sock.getChat`, `sock.setChat`, `sock.loadMessage`, `sock.pushMessage`, `sock.processMessageStubType` and `sock.downloadM`. New helpers: `sock.getGroup`, `sock.peekGroup`, `sock.getName` and `sock.downloadMedia`.
+5. **`createReloadHandler(saveCreds)`** no longer takes connection options, and `reloadHandler(true)` no longer recreates the socket: it calls `disconnect()` then `connect()` on the same socket.
+6. **`m.text` for button and list replies now returns the button id**, via `getInteractiveResponse`. Before, some replies returned the display text.
+7. **`lib/uploader.js`** is table-driven. `uploader(buffer, preferredId)` returns `{ success, url, provider, attempts }`; `uploader1`..`uploader13` return the URL or throw.
+8. **Baileys 7.2.4 rejects `buttonsMessage`.** Content with `buttons`, `buttonId`, `buttonText`, `headerType` or `templateButtons` fails with a 400. Use `interactive` or `replyButtons`.
+
+### Added
+
+- **Pairing code** is requested from the `qr` event, so it no longer depends on a fixed 3 second wait, and the `PAIRING_CODE` value is passed through.
+- **Native reconnect:** `autoConnect: false` with `sock.connect()` after handlers are attached, and Baileys' own reconnect policy.
+- **Group cache** (`store.js`): lazy, bounded (100 groups, 1 hour), with in-flight request merging and event-driven refresh. It also backs Baileys' `cachedGroupMetadata`.
+- **Handler:** every message in a `messages.upsert` batch is processed; `append` messages are handled only when younger than 120 seconds.
+- **Stickers** (`lib/sticker.js`, `maker-sticker`):
+  - local FFmpeg only, 512 px output, adaptive size and quality;
+  - video and GIF up to 30 seconds;
+  - `.s` on a video keeps its audio as sticker sound;
+  - send audio first, then an image or video with caption `.s` while replying to the audio;
+  - `.s <audio url>` on an image or video, or `.s <image url> <audio url>`;
+  - `.s` on a sticker with sound keeps the sound;
+  - file type detected with `file-type`.
+- **`lib/safe-fetch.js`:** SSRF-safe downloads for user-supplied URLs.
+- **Upload servers** (`lib/uploader.js`): Catbox, Uguu.me, Qu.ax, Put.icu, Tmpfiles, Videy, GoFile, tfLink, Tempfile.online, Filebin, Tempfile.org, Biohost and Temp.sh. Servers that failed recently are tried last, and every failure reason is shown to the user.
+- Optional `CATBOX_USERHASH` for networks where Catbox refuses anonymous uploads.
+- Disconnect logs now include the reason code and who closed the connection (`local`, `server` or `transport`).
+
+### Changed
+
+- **`socket.js`** shrinks from 341 to 60 lines: JID decoding uses `jidNormalizedUser`, media download uses `downloadMediaMessage` with `reuploadRequest`, and the disappearing-message timer is read from the replied message.
+- **`message.js` and `smsg.js`** use Baileys helpers (`getContentType`, `isJidGroup`, `isJidNewsletter`, `getInteractiveResponse`), and the custom `messages.delete` emit was dropped.
+- **Five plugins** moved from `sock.client` to native Baileys messages: `tool-tourl`, `group-settings`, `tool-stalk`, `downloader-ytplay` and `downloader-download`.
+- **Albums** are sent with the official `generateWAMessageFromContent`, `generateWAMessage` and `relayMessage` functions, because the native `album` option did not group photos reliably in private chats.
+- **Handler errors** are caught and logged with the plugin name instead of stopping the process.
+- `syncFullHistory` is now `false`.
+- Dynamic imports use `pathToFileURL`, and the plugin directory is resolved with `import.meta.dirname`.
+- The Tmpfiles link is always a direct `/dl/` link, and the upload server list is generated from the provider table.
+
+### Removed
+
+- Custom auth state: `auth.js`, `core.js` and the auth `config.js`, about 850 lines.
+- `mod.js` (767 lines), the custom reconnect machinery in `connection.js`, and the message queue and chat store in `socket.js` and `store.js`.
+- `async-mutex` and `p-queue`, when nothing else imports them.
+- The third-party sticker conversion API for video. Conversion is now fully local.
+- Upload servers 0x0.st (uploads disabled by the operator) and Litterbox (consistently failing).
+- The view-once reader (`tool-readviewonce`) is disabled. WhatsApp no longer includes the media key when a view-once message is replied to.
+
+### Fixed
+
+- Media in group messages was not detected when a sender key distribution message came first, so downloads failed.
+- `quoted.fromMe` was false for the bot's own messages in LID groups.
+- Only the last message of a `messages.upsert` batch was processed, so messages were lost after reconnects.
+- Group admin checks missed members listed by `lid` or `phoneNumber`.
+- `getName` returned the group JID instead of the subject, because `setChat` never existed.
+- Plugin errors were silent. They are now logged.
+- `tool-tourl` left the loading indicator on, and `downloader-ytplay` logged errors in a format the logger ignored.
+- `group-settings` could not target members by number (an unawaited LID lookup).
+- `timestamp.connect` was overwritten on every connection update.
+- `badSession` (500) was reported as "Session invalid"; only 401 is now, and 440, 403 and 411 get their own messages.
+- Re-creating a sticker from a sticker with sound dropped the sound.
+
+### Security
+
+- User-supplied URLs are checked before download: private, loopback, link-local and metadata addresses are refused (re-checked on redirects and at connect time), credentials in URLs are refused, and size and time are capped.
+- The old auth store's 7-day cleanup could delete unused pre-keys and identity keys. The official store has no such rule.
+- Uploads use an honest `User-Agent` instead of browser-impersonating headers.
+
+### Known limitations
+
+- Reading view-once media is not possible at the moment.
+- Stickers longer than 10 seconds are outside WhatsApp's documented sticker-pack limits. Test them on your clients.
+- Filebin, Tempfile.org, Biohost and Temp.sh links are not confirmed direct links, so they are only used when selected manually.
+- Some hosts block datacenter IPs; the error shown to the user names the server and the reason.
+- `sharp` is no longer installed by Baileys. Install it for image thumbnails and sticker pack previews.
+- FFmpeg must be installed on the host.
+
+### Sources
+
+Baileys documentation and release notes:
+
+- [Migration to 7.1.0: Baileys is back](https://baileys.wiki/migration/v7-1-0) (`autoConnect`, `connect`, `disconnect`, SQLite auth state)
+- [Release 7.1.1](https://baileys.wiki/release-notes/v7-1-1) (albums, lighter install, `sharp` no longer bundled)
+- [Release 7.2.0](https://baileys.wiki/release-notes/v7-2-0) and [migration](https://baileys.wiki/migration/v7-2-0) (interactive messages, message secrets, `downloadMediaMessage` reupload)
+- [Release 7.2.1](https://baileys.wiki/release-notes/v7-2-1), [7.2.2](https://baileys.wiki/release-notes/v7-2-2) (stickers with sound, album fix), [7.2.3](https://baileys.wiki/release-notes/v7-2-3) and [7.2.4](https://baileys.wiki/release-notes/v7-2-4) (`buttonsMessage` retired, `node:sqlite`)
+- [Connection lifecycle](https://baileys.wiki/concepts/connection)
+- [Pairing code](https://baileys.wiki/authentication/pairing-code) and [session management](https://baileys.wiki/authentication/session-management)
+- [Events](https://baileys.wiki/concepts/events) (iterate over every message in `messages.upsert`)
+- [Socket config](https://baileys.wiki/concepts/socket-config) and [data store](https://baileys.wiki/concepts/data-store)
+- [Buttons and interactive messages](https://baileys.wiki/messaging/interactive-messages) and [media messages](https://baileys.wiki/messaging/media-messages)
+
+Related issues and references:
+
+- [Baileys #2930: view-once media no longer delivered to linked devices](https://github.com/WhiskeySockets/Baileys/issues/2930)
+- [Baileys #2932: sound stickers arrive without their audio field](https://github.com/WhiskeySockets/Baileys/issues/2932)
+- [Node.js release schedule](https://nodejs.org/en/about/previous-releases)
+- Upload server documentation: [Uguu.me](https://uguu.me/api.html), [tfLink](https://tmpfile.link/), [Tempfile.online](https://tempfile.online/api/), [Filebin](https://filebin.net/api), [Tempfile.org](https://tempfile.org/api), [Biohost](https://biohost.app/api-docs), [Temp.sh](https://temp.sh/)

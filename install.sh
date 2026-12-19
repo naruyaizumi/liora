@@ -1,7 +1,8 @@
+
 #!/bin/bash
 # Liora Bot Installer - Production Ready
 
-set -euo pipefail
+set -Eeuo pipefail
 
 GITHUB_RAW="https://raw.githubusercontent.com/naruyaizumi/liora/main/src/lib/shell"
 
@@ -9,7 +10,6 @@ export SERVICE_NAME="liora"
 export SYSTEMD_SERVICE="/etc/systemd/system/liora.service"
 export HELPER_FILE="/usr/local/bin/bot"
 export WORK_DIR="/root/liora"
-export BUN_PATH="/root/.bun/bin/bun"
 export REPO_URL="https://github.com/naruyaizumi/liora.git"
 export BACKUP_DIR="/root/liora_backups"
 
@@ -43,59 +43,100 @@ warn() {
 
 export -f log error info warn
 
+on_error() {
+    local exit_code=$?
+    error "Installation failed at line ${BASH_LINENO[0]:-unknown} (exit code: ${exit_code})."
+    exit "$exit_code"
+}
+
+trap on_error ERR
+
+check_root() {
+    if [ "${EUID}" -ne 0 ]; then
+        error "Please run this installer as root."
+        exit 1
+    fi
+}
+
 check_curl() {
-    if ! command -v curl &> /dev/null; then
+    if ! command -v curl &>/dev/null; then
         info "Installing curl..."
-        if command -v apt-get &> /dev/null; then
-            apt-get update -qq && apt-get install -y curl
-        elif command -v yum &> /dev/null; then
-            yum install -y curl
-        elif command -v dnf &> /dev/null; then
+
+        if command -v apt-get &>/dev/null; then
+            apt-get update -qq
+            apt-get install -y curl
+        elif command -v dnf &>/dev/null; then
             dnf install -y curl
+        elif command -v yum &>/dev/null; then
+            yum install -y curl
         else
-            error "Cannot install curl. Please install manually."
+            error "Cannot install curl. Please install it manually."
             exit 1
         fi
     fi
 }
 
+check_runtime() {
+    info "Checking runtime environment..."
+
+    if ! command -v node &>/dev/null; then
+        error "Node.js is not installed or not available in PATH."
+        exit 1
+    fi
+
+    if ! command -v yarn &>/dev/null; then
+        error "Yarn Classic is not installed or not available in PATH."
+        exit 1
+    fi
+
+    export NODE_PATH="$(command -v node)"
+    export YARN_PATH="$(command -v yarn)"
+
+    export NODE_VERSION="$(node --version)"
+    export YARN_VERSION="$(yarn --version)"
+
+    if [[ "$YARN_VERSION" != 1.* ]]; then
+        error "Yarn Classic 1.x is required. Found: ${YARN_VERSION}"
+        exit 1
+    fi
+
+    log "Node.js runtime: ${CYAN}${NODE_VERSION}${RESET}"
+    log "Yarn runtime: ${CYAN}v${YARN_VERSION}${RESET}"
+    log "Node.js path: ${DIM}${NODE_PATH}${RESET}"
+    log "Yarn path: ${DIM}${YARN_PATH}${RESET}"
+}
+
 load_script() {
     local script="$1"
     local url="${GITHUB_RAW}/${script}"
-    local temp="/tmp/liora_${script}"
-    
+    local temp
+
+    temp="$(mktemp "/tmp/liora_${script}.XXXXXX")"
+
     info "Loading ${CYAN}${script}${RESET}..."
-    curl -sSf "$url" -o "$temp" || {
+
+    if ! curl -fsSL "$url" -o "$temp"; then
+        rm -f "$temp"
         error "Failed to download ${script}"
         exit 1
-    }
-    
-    source "$temp" || {
-        error "Failed to source ${script}"
+    fi
+
+    if ! source "$temp"; then
         rm -f "$temp"
+        error "Failed to source ${script}"
         exit 1
-    }
+    fi
+
     rm -f "$temp"
 }
 
-cleanup() {
-    error "Installation failed. Cleaning up..."
-    systemctl stop "$SERVICE_NAME" 2>/dev/null || true
-    systemctl disable "$SERVICE_NAME" 2>/dev/null || true
-    rm -f "$SYSTEMD_SERVICE"
-    systemctl daemon-reload 2>/dev/null || true
-    rm -f "$HELPER_FILE"
-    exit 1
-}
-
-trap cleanup ERR INT TERM
-
 show_completion() {
-    local current=$(cat "$WORK_DIR/.current_version" 2>/dev/null || echo "unknown")
-    local bun_ver=$("$BUN_PATH" --version 2>/dev/null || echo "unknown")
+    local current
+    current="$(cat "$WORK_DIR/.current_version" 2>/dev/null || echo "unknown")"
 
     clear
-    cat << EOF
+
+    cat <<EOF
 
 ${BOLD}${GREEN} ✦ Installation Complete ✦ ${RESET}
 ${GRAY}────────────────────────────────────────────────────────────${RESET}
@@ -104,14 +145,15 @@ ${BOLD}${CYAN}System Information${RESET}
 ${GRAY}────────────────────────────────────────────────────────────${RESET}
   ${WHITE}Operating System${RESET} : ${YELLOW}${OS_ID:-unknown}${RESET} ${DIM}${OS_VERSION:-}${RESET}
   ${WHITE}Liora Version${RESET}    : ${MAGENTA}${current}${RESET}
-  ${WHITE}Bun Runtime${RESET}      : ${CYAN}v${bun_ver}${RESET}
+  ${WHITE}Node.js Runtime${RESET}  : ${CYAN}${NODE_VERSION}${RESET}
+  ${WHITE}Yarn Runtime${RESET}     : ${CYAN}v${YARN_VERSION}${RESET}
 
 ${BOLD}${CYAN}Installation Paths${RESET}
 ${GRAY}────────────────────────────────────────────────────────────${RESET}
   ${WHITE}Bot Directory${RESET} : ${DIM}${WORK_DIR}${RESET}
   ${WHITE}Configuration${RESET} : ${DIM}${WORK_DIR}/.env${RESET}
   ${WHITE}Log Directory${RESET} : ${DIM}${WORK_DIR}/logs/${RESET}
-  ${WHITE}CLI Command${RESET}   : ${DIM}/usr/local/bin/bot${RESET}
+  ${WHITE}CLI Command${RESET}   : ${DIM}${HELPER_FILE}${RESET}
 
 ${BOLD}${CYAN}Quick Start${RESET}
 ${GRAY}────────────────────────────────────────────────────────────${RESET}
@@ -138,7 +180,8 @@ EOF
 
 print_banner() {
     clear
-    cat << EOF
+
+    cat <<EOF
 ${BOLD}${MAGENTA}
  ✦ LIORA BOT INSTALLER ✦
 ${RESET}
@@ -151,21 +194,24 @@ EOF
 }
 
 main() {
+    check_root
     print_banner
     check_curl
-    
+    check_runtime
+
     load_script "deps.sh"
     load_script "version.sh"
     load_script "config.sh"
     load_script "service.sh"
     load_script "cli.sh"
-    
+
     install_dependencies
     select_version
     clone_and_install
     configure_bot
     create_service
     create_cli
+
     show_completion
 }
 

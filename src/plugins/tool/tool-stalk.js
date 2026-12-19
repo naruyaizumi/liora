@@ -5,16 +5,27 @@
  * @author Naruya Izumi
  */
 
+const sendInfo = (sock, m, { image, text, title, footer, buttons, mentions }) =>
+    sock.sendMessage(m.chat, {
+        interactive: {
+            header: image ? { image: { url: image } } : { title },
+            body: image ? `*${title}*\n\n${text}` : text,
+            footer,
+            nativeFlow: { buttons },
+        },
+        ...(mentions?.length && { mentions }),
+    });
+
 let handler = async (m, { sock, text, args, usedPrefix, command }) => {
     try {
         const f = args[0]?.toLowerCase();
-        
+
         const inp =
             m.mentionedJid?.[0] ||
             m.quoted?.sender ||
             (text && /^\d+$/.test(text) ? text + "@s.whatsapp.net" :
                 null);
-        
+
         if (f !== "-g" && f !== "-c" && f !== "-tt" && !inp) {
             return m.reply(
                 `*Universal Stalker*\n\n` +
@@ -29,17 +40,17 @@ let handler = async (m, { sock, text, args, usedPrefix, command }) => {
                 `│ • ${usedPrefix + command} -tt <username>`
             );
         }
-        
+
         await global.loading(m, sock);
-        
+
         if (f === "-g") {
             return await grpinfo(m, sock, args.slice(1).join(" "));
         }
-        
+
         if (f === "-c") {
             return await chinfo(m, sock, args.slice(1).join(" "));
         }
-        
+
         if (f === "-tt") {
             const username = args.slice(1).join(" ").trim();
             if (!username) {
@@ -49,57 +60,57 @@ let handler = async (m, { sock, text, args, usedPrefix, command }) => {
             }
             return await tiktokStalk(m, sock, username);
         }
-        
+
         await usrinfo(m, sock, inp);
-        
+
         async function usrinfo(m, sock, inp) {
             const lid = inp.endsWith("@lid") ?
                 inp :
                 await sock.signalRepository.lidMapping.getLIDForPN(
                     inp);
-            
+
             if (!lid) return m.reply(
                 "Cannot resolve LID for this user.");
-            
+
             const jid = await sock.signalRepository.lidMapping
                 .getPNForLID(lid);
             if (!jid) return m.reply(
                 "Cannot resolve JID for this user.");
-            
+
             const [ex] = await sock.onWhatsApp(jid);
             if (!ex?.exists) {
                 return m.reply(
                     "This number is not registered on WhatsApp."
                     );
             }
-            
+
             const pp =
                 (await sock.profilePictureUrl(jid, "image").catch(
                 () => null)) ||
                 "https://qu.ax/jVZhH.jpg";
-            
+
             const stsRes = await sock.fetchStatus(jid).catch(() =>
                 null);
             const sts = stsRes?.[0]?.status;
             const bio = sts?.status?.trim() || null;
             const setAt = sts?.setAt ? new Date(sts.setAt) : null;
-            
+
             const bis = await sock.getBusinessProfile(jid).catch(
             () => null);
             const isBiz = bis && (bis.description || bis.category);
-            
+
             const decodedJid = sock.decodeJid?.(jid) || jid.replace(
                 /:0$/, "");
-            
+
             let cap = isBiz ?
                 "*WhatsApp Business Profile*\n\n" :
                 "*WhatsApp User Profile*\n\n";
-            
+
             cap += `┌─ 「 *USER INFO* 」\n`;
             cap += `│ ◈ *User:* @${lid.split("@")[0]}\n`;
             cap += `│ ◈ *LID:* \`${lid}\`\n`;
             cap += `│ ◈ *JID:* \`${decodedJid}\`\n`;
-            
+
             if (bio) {
                 cap += `│ ◈ *Status:* ${bio}\n`;
                 if (setAt) cap +=
@@ -108,39 +119,39 @@ let handler = async (m, { sock, text, args, usedPrefix, command }) => {
                 cap += `│ ◈ *Status:* _Not set_\n`;
             }
             cap += `└────────────\n`;
-            
+
             if (isBiz) {
                 cap += `\n┌─ 「 *BUSINESS INFO* 」\n`;
-                
+
                 if (bis.description) {
                     cap +=
                     `│ ◈ *Description:* ${bis.description}\n`;
                 }
-                
+
                 if (bis.category) {
                     const cat = Array.isArray(bis.category) ?
                         bis.category.join(", ") :
                         bis.category;
                     cap += `│ ◈ *Category:* ${cat}\n`;
                 }
-                
+
                 if (bis.email) {
                     cap += `│ ◈ *Email:* ${bis.email}\n`;
                 }
-                
+
                 if (bis.website?.length) {
                     cap += `│ ◈ *Website:*\n`;
                     bis.website.forEach((url) => {
                         cap += `│   • ${url}\n`;
                     });
                 }
-                
+
                 if (bis.address) {
                     cap += `│ ◈ *Address:* ${bis.address}\n`;
                 }
-                
+
                 cap += `└────────────\n`;
-                
+
                 if (bis.business_hours?.business_config?.length) {
                     cap += `\n┌─ 「 *BUSINESS HOURS* 」\n`;
                     cap +=
@@ -151,56 +162,30 @@ let handler = async (m, { sock, text, args, usedPrefix, command }) => {
                     cap += `└────────────\n`;
                 }
             }
-            
+
             // Buttons for user stalk
             const btns = [
-            {
-                name: "cta_copy",
-                buttonParamsJson: JSON.stringify({
-                    display_text: "Copy LID",
-                    copy_code: lid,
-                }),
-            },
-            {
-                name: "cta_copy",
-                buttonParamsJson: JSON.stringify({
-                    display_text: "Copy JID",
-                    copy_code: decodedJid,
-                }),
-            }, ];
-            
-            await sock.client(
-                m.chat,
-                pp ?
-                {
-                    image: { url: pp },
-                    caption: cap.trim(),
-                    title: isBiz ? "Business Profile" :
-                        "User Profile",
-                    footer: "WhatsApp Profile Info",
-                    interactiveButtons: btns,
-                    hasMediaAttachment: true,
-                    mentions: [lid],
-                } :
-                {
-                    text: cap.trim(),
-                    title: isBiz ? "Business Profile" :
-                        "User Profile",
-                    footer: "WhatsApp Profile Info",
-                    interactiveButtons: btns,
-                    mentions: [lid],
-                }
-            );
+            { type: "cta_copy", text: "Copy LID", code: lid },
+            { type: "cta_copy", text: "Copy JID", code: decodedJid }, ];
+
+            await sendInfo(sock, m, {
+                image: pp,
+                text: cap.trim(),
+                title: isBiz ? "Business Profile" : "User Profile",
+                footer: "WhatsApp Profile Info",
+                buttons: btns,
+                mentions: [lid],
+            });
         }
-        
+
         async function grpinfo(m, sock, arg) {
             let meta;
             let gid;
             let invLink = null;
-            
+
             if (arg) {
                 let invCode = null;
-                
+
                 // Try to parse as a full URL first
                 try {
                     const url = new URL(arg);
@@ -214,12 +199,12 @@ let handler = async (m, { sock, text, args, usedPrefix, command }) => {
                 } catch {
                     // Not a valid URL; fall through and treat arg as a possible raw invite code
                 }
-                
+
                 // If not a valid URL-based invite, check if arg itself is a plausible invite code
                 if (!invCode && /^[A-Za-z0-9]+$/.test(arg)) {
                     invCode = arg;
                 }
-                
+
                 if (invCode) {
                     invLink = `https://chat.whatsapp.com/${invCode}`;
                     try {
@@ -243,16 +228,16 @@ let handler = async (m, { sock, text, args, usedPrefix, command }) => {
                     }
                 }
             }
-            
+
             if (!meta) {
                 if (!m.isGroup) {
                     return m.reply(
                         "This command must be used in a group or with an invite link."
                     );
                 }
-                
+
                 gid = m.chat;
-                
+
                 try {
                     const chatData = await sock.getChat(gid);
                     if (chatData?.metadata?.participants?.length) {
@@ -261,11 +246,11 @@ let handler = async (m, { sock, text, args, usedPrefix, command }) => {
                 } catch {
                     // Silent fail
                 }
-                
+
                 if (!meta) {
                     try {
                         meta = await sock.groupMetadata(gid);
-                        
+
                         try {
                             const chatData = (await sock.getChat(
                                 gid)) || { id: gid };
@@ -284,14 +269,14 @@ let handler = async (m, { sock, text, args, usedPrefix, command }) => {
                     }
                 }
             }
-            
+
             const mem = meta.participants || [];
             const adm = mem.filter((p) => p.admin);
             const own =
                 meta.subjectOwner ||
                 adm.find((p) => p.admin === "superadmin")?.id ||
                 gid.split("-")[0] + "@s.whatsapp.net";
-            
+
             const admList =
                 adm.length > 0 ?
                 adm
@@ -301,26 +286,26 @@ let handler = async (m, { sock, text, args, usedPrefix, command }) => {
                 )
                 .join("\n") :
                 "│ _No administrators_";
-            
+
             const ephTime = {
                 86400: "24 hours",
                 604800: "7 days",
                 2592000: "30 days",
                 7776000: "90 days",
             } [meta.ephemeralDuration] || "Disabled";
-            
+
             const desc = meta.desc || "_No description_";
-            
+
             let pp = null;
             try {
                 pp = await sock.profilePictureUrl(gid, "image");
             } catch {
                 // Silent fail
             }
-            
+
             const men = [...new Set([...adm.map((v) => v.id || v
                 .phoneNumber), own])];
-            
+
             const fmtval = (val) => {
                 if (
                     !val ||
@@ -334,7 +319,7 @@ let handler = async (m, { sock, text, args, usedPrefix, command }) => {
                 }
                 return val;
             };
-            
+
             const cap = `
 *Group Information*
 
@@ -367,64 +352,40 @@ ${admList}
 │ ◈ *Ephemeral:* ${ephTime}
 └────────────
 `.trim();
-            
+
             // Buttons for group stalk
             const btns = [
-            {
-                name: "cta_copy",
-                buttonParamsJson: JSON.stringify({
-                    display_text: "Copy Group ID",
-                    copy_code: gid,
-                }),
-            }, ];
-            
+            { type: "cta_copy", text: "Copy Group ID", code: gid }, ];
+
             if (invLink) {
-                btns.push({
-                    name: "cta_url",
-                    buttonParamsJson: JSON.stringify({
-                        display_text: "Open Invite Link",
-                        url: invLink,
-                    }),
-                });
+                btns.push({ type: "cta_url", text: "Open Invite Link", url: invLink });
             }
-            
-            await sock.client(
-                m.chat,
-                pp ?
-                {
-                    image: { url: pp },
-                    caption: cap,
-                    title: "Group Information",
-                    footer: "WhatsApp Group Info",
-                    interactiveButtons: btns,
-                    hasMediaAttachment: true,
-                    mentions: men,
-                } :
-                {
-                    text: cap,
-                    title: "Group Information",
-                    footer: "WhatsApp Group Info",
-                    interactiveButtons: btns,
-                    mentions: men,
-                }
-            );
+
+            await sendInfo(sock, m, {
+                image: pp,
+                text: cap,
+                title: "Group Information",
+                footer: "WhatsApp Group Info",
+                buttons: btns,
+                mentions: men,
+            });
         }
-        
+
         async function chinfo(m, sock, arg) {
             if (!arg || !arg.includes("whatsapp.com/channel/")) {
                 return m.reply(
                     "Please provide a valid WhatsApp channel invite link."
                     );
             }
-            
+
             const match = arg.match(/channel\/([A-Za-z0-9]+)/);
             if (!match) return m.reply(
                 "Invalid channel invite link.");
-            
+
             const invCode = match[1];
             const invLink =
                 `https://whatsapp.com/channel/${invCode}`;
-            
+
             let meta;
             try {
                 meta = await sock.newsletterMetadata("invite",
@@ -434,7 +395,7 @@ ${admList}
                     `Failed to fetch channel info: ${e.message}`
                     );
             }
-            
+
             const cid = meta.id;
             const stt = meta.state?.type || "UNKNOWN";
             const trd = meta.thread_metadata || {};
@@ -447,7 +408,7 @@ ${admList}
             const rct = trd.settings?.reaction_codes?.value ||
                 "UNKNOWN";
             const inv = trd.invite || invCode;
-            
+
             const fmtval = (val) => {
                 if (
                     !val ||
@@ -461,7 +422,7 @@ ${admList}
                 }
                 return val;
             };
-            
+
             const fmtsub = (count) => {
                 const num = parseInt(count) || 0;
                 if (num >= 1000000) {
@@ -471,20 +432,20 @@ ${admList}
                 }
                 return num.toString();
             };
-            
+
             let pp = null;
             if (trd.preview?.direct_path) {
                 pp =
                 `https://mmg.whatsapp.net${trd.preview.direct_path}`;
             }
-            
+
             const crDate =
                 trd.creation_time && !isNaN(parseInt(trd
                     .creation_time)) ?
                 fmttime(new Date(parseInt(trd.creation_time) *
                     1000)) :
                 "_Not available_";
-            
+
             const cap = `
 *Channel Information*
 
@@ -514,72 +475,49 @@ ${admList}
 │ ◈ *Reactions:* ${fmtval(rct)}
 └────────────
 `.trim();
-            
+
             // Buttons for channel stalk
             const btns = [
-            {
-                name: "cta_copy",
-                buttonParamsJson: JSON.stringify({
-                    display_text: "Copy Channel ID",
-                    copy_code: cid,
-                }),
-            },
-            {
-                name: "cta_url",
-                buttonParamsJson: JSON.stringify({
-                    display_text: "Open Channel Link",
-                    url: invLink,
-                }),
-            }, ];
-            
-            await sock.client(
-                m.chat,
-                pp ?
-                {
-                    image: { url: pp },
-                    caption: cap,
-                    title: "Channel Information",
-                    footer: "WhatsApp Channel Info",
-                    interactiveButtons: btns,
-                    hasMediaAttachment: true,
-                } :
-                {
-                    text: cap,
-                    title: "Channel Information",
-                    footer: "WhatsApp Channel Info",
-                    interactiveButtons: btns,
-                }
-            );
+            { type: "cta_copy", text: "Copy Channel ID", code: cid },
+            { type: "cta_url", text: "Open Channel Link", url: invLink }, ];
+
+            await sendInfo(sock, m, {
+                image: pp,
+                text: cap,
+                title: "Channel Information",
+                footer: "WhatsApp Channel Info",
+                buttons: btns,
+            });
         }
-        
+
         async function tiktokStalk(m, sock, username) {
             const cleanUsername = username.replace(/^@/, "");
-            
+
             let data;
             try {
                 const res = await fetch(
                     `https://api-faa.my.id/faa/tiktokstalk?username=${encodeURIComponent(cleanUsername)}`
                 );
-                
+
                 if (!res.ok) {
                     throw new Error(
                         `API returned ${res.status}: ${res.statusText}`
                         );
                 }
-                
+
                 const json = await res.json();
-                
+
                 if (!json.status || !json.result) {
                     throw new Error("Invalid API response");
                 }
-                
+
                 data = json.result;
             } catch (e) {
                 return m.reply(
                     `Failed to fetch TikTok profile: ${e.message}`
                     );
             }
-            
+
             const fmtNum = (num) => {
                 const n = parseInt(num) || 0;
                 if (n >= 1000000000) return (n / 1000000000)
@@ -590,14 +528,14 @@ ${admList}
                     "K";
                 return n.toString();
             };
-            
+
             const fmtDate = (timestamp) => {
                 if (!timestamp) return "_Not available_";
                 const date = new Date(parseInt(timestamp) *
                     1000);
                 if (isNaN(date.getTime()))
                 return "_Invalid date_";
-                
+
                 return new Intl.DateTimeFormat("en-US", {
                     year: "numeric",
                     month: "long",
@@ -605,7 +543,7 @@ ${admList}
                     timeZone: "UTC",
                 }).format(date);
             };
-            
+
             const cap = `
 *TikTok Profile Information*
 
@@ -639,45 +577,28 @@ ${admList}
 │ ◈ *Story:* ${data.story ? "Available" : "None"}
 └────────────
 `.trim();
-            
+
             const profLink = data.link ||
                 `https://www.tiktok.com/@${cleanUsername}`;
-            
+
             // Buttons for TikTok stalk
             const btns = [
-            {
-                name: "cta_url",
-                buttonParamsJson: JSON.stringify({
-                    display_text: "Open Profile",
-                    url: profLink,
-                }),
-            }, ];
-            
-            await sock.client(
-                m.chat,
-                data.avatar ?
-                {
-                    image: { url: data.avatar },
-                    caption: cap,
-                    title: "TikTok Profile",
-                    footer: "TikTok Profile Info",
-                    interactiveButtons: btns,
-                    hasMediaAttachment: true,
-                } :
-                {
-                    text: cap,
-                    title: "TikTok Profile",
-                    footer: "TikTok Profile Info",
-                    interactiveButtons: btns,
-                }
-            );
+            { type: "cta_url", text: "Open Profile", url: profLink }, ];
+
+            await sendInfo(sock, m, {
+                image: data.avatar,
+                text: cap,
+                title: "TikTok Profile",
+                footer: "TikTok Profile Info",
+                buttons: btns,
+            });
         }
-        
+
         function fmttime(d) {
             if (!(d instanceof Date) || isNaN(d.getTime())) {
                 return "_Invalid date_";
             }
-            
+
             return (
                 new Intl.DateTimeFormat("en-US", {
                     weekday: "long",
@@ -691,12 +612,12 @@ ${admList}
                 }).format(d) + " WIB"
             );
         }
-        
+
         function fmtbizhours(cfg) {
             if (!Array.isArray(cfg) || cfg.length === 0) {
                 return "│ ◈ _No business hours configured_\n";
             }
-            
+
             const dayOrd = ["sun", "mon", "tue", "wed", "thu", "fri",
                 "sat"
             ];
@@ -709,17 +630,17 @@ ${admList}
                 fri: "Friday",
                 sat: "Saturday",
             };
-            
+
             const cfgMap = {};
             cfg.forEach((c) => {
                 cfgMap[c.day_of_week] = c;
             });
-            
+
             let res = "";
             dayOrd.forEach((day) => {
                 const dayNam = dayMap[day];
                 const c = cfgMap[day];
-                
+
                 if (c) {
                     if (c.mode === "open_24h") {
                         res +=
@@ -736,17 +657,17 @@ ${admList}
                     res += `│ ◈ *${dayNam}:* _Closed_\n`;
                 }
             });
-            
+
             return res;
         }
-        
+
         function mintotime(min) {
             const m = typeof min === "string" ? parseInt(min, 10) : min;
-            
+
             if (isNaN(m) || m < 0) {
                 return "00:00";
             }
-            
+
             const h = Math.floor(m / 60);
             const n = m % 60;
             return `${String(h).padStart(2, "0")}:${String(n).padStart(2, "0")}`;

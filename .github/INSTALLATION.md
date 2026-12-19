@@ -1,6 +1,6 @@
 # 📦 Liora Installation Guide
 
-Complete installation guide for setting up Liora WhatsApp bot on various platforms.
+Installation guide for setting up and running Liora WhatsApp Bot.
 
 ---
 
@@ -17,137 +17,45 @@ Complete installation guide for setting up Liora WhatsApp bot on various platfor
 
 ## 💻 System Requirements
 
-### Minimum Requirements
+### Requirements
 
-```
-OS       : Linux (Ubuntu 20.04+, Debian 11+) / macOS / Windows (WSL2)
-RAM      : 512 MB
-Storage  : 1 GB free space
-Runtime  : Bun >= 1.3.0
-```
+- **OS:** Linux, macOS, or Windows through WSL2.
+- **Runtime:** Node.js version satisfying the `engines.node` requirement in `package.json`.
+- **Storage:** Free space for source code, dependencies, and database files.
+- **Network:** Internet access for dependency installation and WhatsApp connectivity.
 
-### Recommended Requirements
+Actual RAM and storage requirements depend on usage and the deployment environment. Make sure native build tools are available if any dependency requires them.
 
-```
-OS       : Ubuntu 22.04 LTS / Debian 12
-RAM      : 1 GB+
-Storage  : 2 GB+ free space
-Runtime  : Latest Bun version
-Network  : Stable internet connection
-```
+### Supported Deployment Environments
 
-### Supported Platforms
+Liora can run in environments that provide a compatible Node.js runtime and support the project's dependencies, including:
 
-✅ **Linux** (Ubuntu, Debian, Fedora, Arch)  
-✅ **macOS** (Intel & Apple Silicon)  
-✅ **Windows** (via WSL2)  
-✅ **VPS/Cloud** (DigitalOcean, AWS, Azure, etc.)  
-✅ **Pterodactyl Panel**  
-✅ **Docker/Podman**
+- Linux VPS or server.
+- macOS.
+- Windows through WSL2.
+- Pterodactyl Panel with a compatible Node.js egg or image.
+
+The Docker configuration below is an example and may need adjustment for the selected image and package manager.
 
 ---
 
 ## 🚀 Automated Installation
 
-### For Linux (Ubuntu/Debian)
+### Linux
 
-The automated installer handles everything for you:
+Run the installer:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/naruyaizumi/liora/main/install.sh | bash
 ```
 
-**What it does:**
+The installer performs the steps implemented in the repository script, which may include environment checks, retrieving the source code, installing dependencies, configuring the application, and creating a service or CLI where supported.
 
-```mermaid
-graph TD
-    A[Start Installation<br/><sub>Initial Setup</sub>]
-
-    A --> B[System Check<br/><sub>OS & Requirements</sub>]
-    B --> C{System Supported?<br/><sub>OS Validation</sub>}
-
-    C -->|Yes ✓| D[Install Bun Runtime<br/><sub>JavaScript Runtime</sub>]
-    C -->|No ✗| E[Error: Unsupported OS<br/><sub>Terminate Process</sub>]
-
-    D --> F[Clone Repository<br/><sub>Git Clone</sub>]
-    F --> G[Install Dependencies<br/><sub>Package Installation</sub>]
-    G --> H[Configure Environment<br/><sub>Environment Variables</sub>]
-
-    H --> I{Configuration Valid?<br/><sub>Validation Check</sub>}
-    I -->|Yes ✓| J[Setup System Service<br/><sub>Service Creation</sub>]
-    I -->|No ✗| K[Fix Configuration<br/><sub>Manual Correction</sub>]
-
-    J --> L[Verify Installation<br/><sub>Health Check</sub>]
-    L --> M{Dependencies OK?<br/><sub>Integrity Check</sub>}
-
-    M -->|Yes ✓| N[Start Application<br/><sub>Launch Service</sub>]
-    M -->|No ✗| O[Reinstall Dependencies<br/><sub>Clean Install</sub>]
-
-    N --> P[Health Check<br/><sub>Service Monitoring</sub>]
-    P --> Q{Service Running?<br/><sub>Status Verification</sub>}
-
-    Q -->|Yes ✓| R[Installation Complete ✓<br/><sub>Success State</sub>]
-    Q -->|No ✗| S[Troubleshoot Service<br/><sub>Debug Process</sub>]
-
-    O --> G
-    K --> H
-    S --> J
-    E --> R
-
-    style A fill:#e3f2fd,stroke:#2196f3,stroke-width:3px,color:#0d47a1
-    style B fill:#f5f5f5,stroke:#616161,stroke-width:2px,color:#424242
-    style D fill:#fff3e0,stroke:#ff9800,stroke-width:3px,color:#e65100
-    style F fill:#e8f5e9,stroke:#4caf50,stroke-width:3px,color:#1b5e20
-    style G fill:#e8eaf6,stroke:#3f51b5,stroke-width:3px,color:#1a237e
-    style H fill:#f3e5f5,stroke:#9c27b0,stroke-width:3px,color:#4a148c
-    style J fill:#e0f2f1,stroke:#00695c,stroke-width:3px,color:#004d40
-    style L fill:#fff8e1,stroke:#ff8f00,stroke-width:3px,color:#ff6f00
-    style N fill:#e8f5e9,stroke:#2e7d32,stroke-width:3px,color:#1b5e20
-    style R fill:#c8e6c9,stroke:#2e7d32,stroke-width:3px,color:#1b5e20
-
-    style E fill:#ffcdd2,stroke:#d32f2f,stroke-width:3px,color:#b71c1c
-    style O fill:#ffecb3,stroke:#ffa000,stroke-width:3px,color:#ff6f00
-    style S fill:#ffecb3,stroke:#ffa000,stroke-width:3px,color:#ff6f00
-
-    style C fill:#f5f5f5,stroke:#616161,stroke-width:2px,color:#424242
-    style I fill:#f5f5f5,stroke:#616161,stroke-width:2px,color:#424242
-    style M fill:#f5f5f5,stroke:#616161,stroke-width:2px,color:#424242
-    style Q fill:#f5f5f5,stroke:#616161,stroke-width:2px,color:#424242
-
-    linkStyle 0 stroke:#2196f3,stroke-width:2px
-    linkStyle 1 stroke:#616161,stroke-width:2px
-    linkStyle 2 stroke:#ff9800,stroke-width:2px
-    linkStyle 3 stroke:#ff9800,stroke-width:2px
-    linkStyle 4 stroke:#4caf50,stroke-width:2px
-    linkStyle 5 stroke:#4caf50,stroke-width:2px
-    linkStyle 6 stroke:#3f51b5,stroke-width:2px
-    linkStyle 7 stroke:#3f51b5,stroke-width:2px
-    linkStyle 8 stroke:#9c27b0,stroke-width:2px
-    linkStyle 9 stroke:#9c27b0,stroke-width:2px
-    linkStyle 10 stroke:#00695c,stroke-width:2px
-    linkStyle 11 stroke:#00695c,stroke-width:2px
-    linkStyle 12 stroke:#ff8f00,stroke-width:2px
-    linkStyle 13 stroke:#ff8f00,stroke-width:2px
-    linkStyle 14 stroke:#2e7d32,stroke-width:2px
-    linkStyle 15 stroke:#2e7d32,stroke-width:2px
-    linkStyle 16 stroke:#ffa000,stroke-width:2px
-    linkStyle 17 stroke:#ffa000,stroke-width:2px
-    linkStyle 18 stroke:#d32f2f,stroke-width:2px
-```
-
-**Installation steps:**
-
-1. ✅ System compatibility check
-2. 📥 Bun runtime installation
-3. 📦 Repository cloning
-4. 🔧 Dependency installation
-5. ⚙️ Environment configuration
-6. 🔐 Service setup
-7. 📝 CLI tool installation
+> **Note:** Make sure Node.js and the package manager required by the installer version are available before running it. Check `install.sh` in the repository for the current prerequisites and installer behavior.
 
 ### Post-Installation Commands
 
-After automated installation:
+If the installation provides the `bot` CLI, use these commands:
 
 ```bash
 # Configure bot settings
@@ -173,34 +81,20 @@ bot restart
 
 ## 🛠️ Manual Installation
 
-### Step 1: Install Bun Runtime
+### Step 1: Install Node.js
 
-#### Linux & macOS
+Install Node.js from the official source or through a version manager of your choice.
+
+Make sure the installed version satisfies the `engines.node` value in `package.json`.
+
+Verify the installation:
 
 ```bash
-# Install Bun
-curl -fsSL https://bun.sh/install | bash
-
-# Add to PATH (add to ~/.bashrc or ~/.zshrc for persistence)
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
-
-# Verify installation
-bun --version
+node --version
+npm --version
 ```
 
-#### Windows (WSL2)
-
-```powershell
-# First, install WSL2
-wsl --install
-
-# Then inside WSL2 terminal:
-curl -fsSL https://bun.sh/install | bash
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
-bun --version
-```
+You can use npm, Yarn, or pnpm.
 
 ### Step 2: Clone Repository
 
@@ -211,49 +105,60 @@ git clone https://github.com/naruyaizumi/liora.git
 # Or using SSH
 git clone git@github.com:naruyaizumi/liora.git
 
-# Navigate to directory
+# Navigate to the project directory
 cd liora
 ```
 
 ### Step 3: Install Dependencies
 
-```bash
-# Install all required packages
-bun install
+Choose a package manager:
 
-# Verify installation
-ls node_modules
+```bash
+# npm
+npm install
+
+# Yarn
+yarn install
+
+# pnpm
+pnpm install
 ```
 
-**Dependencies installed:**
+If the repository includes a lockfile, use the corresponding command to keep dependency resolution consistent:
 
-- `baileys` - WhatsApp Web API
-- `async-mutex` - Async synchronization
-- `eventemitter3` - Event handling
-- `file-type` - File type detection
-- `node-webpmux` - WebP image processing
-- `p-queue` - Promise queue management
+```bash
+# npm
+npm ci
+
+# Yarn
+yarn install --frozen-lockfile
+
+# pnpm
+pnpm install --frozen-lockfile
+```
+
+Use one package manager consistently for an installation. Do not mix lockfiles from different package managers.
 
 ### Step 4: Environment Configuration
 
 ```bash
-# Copy example environment file
+# Copy the example environment file
 cp .env.example .env
 
-# Edit configuration
+# Edit the configuration
 nano .env
 ```
 
-**Required Environment Variables:**
+Configure the values as needed:
 
-```bash
-# CRITICAL: Owner Configuration
+```dotenv
+# Owner Configuration
 OWNERS=["YOUR_WHATSAPP_LID"]
 
 # Bot Phone Number (without + or spaces)
 PAIRING_NUMBER=628123456789
 
-# Pairing Code (8 characters, auto-generated if empty)
+# Pairing Code (leave empty if generated automatically)
 PAIRING_CODE=
 
 # Bot Metadata
@@ -267,32 +172,31 @@ LOG_PRETTY=true
 BAILEYS_LOG_LEVEL=silent
 ```
 
-**How to get your WhatsApp LID:**
-
-1. Start the bot once: `bun start`
-2. Send any message to the bot
-3. Check logs for your LID
-4. Add LID to OWNERS in `.env`
-5. Restart the bot
+Use values in the format expected by the application. Do not share your `.env` file because it may contain private configuration or authentication-related information.
 
 ### Step 5: Run the Bot
 
-```bash
-# Production mode
-bun start
+Run the `start` script defined in `package.json`:
 
-# Development mode (with auto-reload)
-bun --watch src/main.js
+```bash
+# npm
+npm start
+
+# Yarn
+yarn start
+
+# pnpm
+pnpm start
 ```
 
-**First Run Checklist:**
+### First Run Checklist
 
-- [ ] Environment file configured
-- [ ] Phone number in international format
-- [ ] Bot started successfully
-- [ ] Pairing code displayed
-- [ ] WhatsApp linked via pairing code
-- [ ] Bot responding to commands
+- [ ] The `.env` file is configured.
+- [ ] The WhatsApp phone number uses international format.
+- [ ] The bot starts successfully.
+- [ ] A QR code or pairing code is displayed if the device has not been linked.
+- [ ] The device is linked through WhatsApp.
+- [ ] The bot can receive messages.
 
 ---
 
@@ -300,65 +204,70 @@ bun --watch src/main.js
 
 ### VPS/Cloud Deployment
 
-#### Using PM2 (Recommended)
+#### Using PM2
+
+Install PM2:
 
 ```bash
-# Install PM2 globally
 npm install -g pm2
+```
 
-# Create ecosystem file
-cat > ecosystem.config.js << 'EOF'
+Create an `ecosystem.config.cjs` file in the project directory:
+
+```javascript
 module.exports = {
   apps: [{
-    name: 'liora',
-    script: 'bun',
-    args: 'run --smol src/main.js',
-    cwd: '/path/to/liora',
+    name: "liora",
+    script: "npm",
+    args: "start",
+    cwd: "/path/to/liora",
     instances: 1,
     autorestart: true,
     watch: false,
-    max_memory_restart: '1G',
     env: {
-      NODE_ENV: 'production'
+      NODE_ENV: "production"
     }
   }]
-}
-EOF
+};
+```
 
-# Start with PM2
-pm2 start ecosystem.config.js
+If you use Yarn or pnpm, adjust `script` and `args` to match your package manager. Alternatively, run the Node.js executable directly with the arguments defined by the `start` script in `package.json`.
 
-# Save PM2 process list
+Start and manage the process:
+
+```bash
+pm2 start ecosystem.config.cjs
 pm2 save
-
-# Setup auto-start on boot
 pm2 startup
 
-# Monitor logs
+# View logs and status
 pm2 logs liora
-
-# Check status
 pm2 status
 ```
 
 #### Using Systemd
 
+Create a service file:
+
 ```bash
-# Create service file
 sudo nano /etc/systemd/system/liora.service
 ```
+
+The following example runs Node.js directly. Adjust `User`, `WorkingDirectory`, and the Node.js executable path for your server:
 
 ```ini
 [Unit]
 Description=Liora WhatsApp Bot
-After=network.target
+Wants=network-online.target
+After=network-online.target
 
 [Service]
 Type=simple
 User=youruser
 WorkingDirectory=/path/to/liora
-ExecStart=/home/youruser/.bun/bin/bun run --smol src/main.js
-Restart=always
+EnvironmentFile=/path/to/liora/.env
+ExecStart=/usr/bin/node --expose-gc --heapsnapshot-signal=SIGUSR2 --enable-source-maps src/main.js
+Restart=on-failure
 RestartSec=10
 StandardOutput=journal
 StandardError=journal
@@ -367,14 +276,13 @@ StandardError=journal
 WantedBy=multi-user.target
 ```
 
+If Node.js is installed through a version manager, use the correct absolute path to the Node.js executable. `/usr/bin/node` above is only an example.
+
+Reload systemd and start the service:
+
 ```bash
-# Reload systemd
 sudo systemctl daemon-reload
-
-# Enable service
 sudo systemctl enable liora
-
-# Start service
 sudo systemctl start liora
 
 # Check status
@@ -386,79 +294,75 @@ sudo journalctl -u liora -f
 
 ### Docker Deployment
 
+Example Dockerfile using Node.js and npm:
+
 ```dockerfile
-# Dockerfile
-FROM oven/bun:1-alpine
+FROM node:slim
 
 WORKDIR /app
 
-COPY package.json bun.lock ./
-RUN bun install --production
+COPY package*.json ./
+RUN npm install --omit=dev
 
 COPY . .
 
-CMD ["bun", "run", "--smol", "src/main.js"]
+CMD ["npm", "start"]
 ```
+
+If you use npm with `package-lock.json`, you can use `npm ci --omit=dev` instead of `npm install --omit=dev`. For Yarn or pnpm, adjust the copied lockfile and dependency installation steps accordingly.
+
+Example `compose.yaml`:
 
 ```yaml
-# docker-compose.yml
-version: "3.8"
-
 services:
-    liora:
-        build: .
-        container_name: liora-bot
-        restart: unless-stopped
-        volumes:
-            - ./src/database:/app/src/database
-            - ./.env:/app/.env
-        environment:
-            - LOG_LEVEL=info
+  liora:
+    build: .
+    container_name: liora
+    restart: unless-stopped
+    volumes:
+      - ./src/database:/app/src/database
+      - ./.env:/app/.env
 ```
 
+Make sure the database directory and `.env` file exist on the host before starting the container.
+
 ```bash
-# Build and run
-docker-compose up -d
+# Build and start
+docker compose up -d --build
 
 # View logs
-docker-compose logs -f liora
+docker compose logs -f liora
 
 # Stop
-docker-compose down
+docker compose down
 ```
 
 ### Pterodactyl Panel
 
-**Egg Configuration:**
+Use a Node.js egg or Docker image with a version that satisfies `engines.node` in `package.json`.
 
-```json
-{
-    "startup": "bun run --smol src/main.js",
-    "docker_image": "ghcr.io/parkervcp/yolks:bun_1",
-    "config": {
-        "files": {
-            ".env": {
-                "parser": "properties",
-                "find": {
-                    "PAIRING_NUMBER": "{{server.build.env.PAIRING_NUMBER}}",
-                    "OWNERS": "{{server.build.env.OWNERS}}"
-                }
-            }
-        },
-        "startup": {
-            "done": "Liora ready"
-        }
-    }
-}
+Example startup command:
+
+```bash
+npm start
+```
+
+You can use another package manager:
+
+```bash
+yarn start
+# or
+pnpm start
 ```
 
 **Installation Steps:**
 
-1. Create new server with Bun egg
-2. Upload Liora files via SFTP
-3. Configure environment variables in panel
-4. Start server
-5. Check console for pairing code
+1. Create a server with a compatible Node.js egg or image.
+2. Upload the Liora source files through SFTP or your preferred deployment method.
+3. Make sure the selected package manager and its lockfile are available.
+4. Install dependencies.
+5. Configure environment variables in the panel or `.env` file.
+6. Start the server and check the console for a QR code or pairing code if required.
 
 ---
 
@@ -466,199 +370,152 @@ docker-compose down
 
 ### Pairing Your Device
 
-```mermaid
-sequenceDiagram
-    participant U as User
-    participant C as Console
-    participant B as Bot
-    participant WA as WhatsApp
+When Liora starts without an existing session, it will request device linking through the available pairing method.
 
-    U->>C: Start bot
-    C->>B: Initialize
+1. Start Liora using your selected package manager:
 
-    alt Session Exists
-        B->>WA: Restore connection
-        WA-->>B: Connected
-        B-->>C: Ready
-    else New Session
-        B-->>C: Show QR/Code
-        C-->>U: Pairing needed
+   ```bash
+   npm start
+   # or: yarn start
+   # or: pnpm start
+   ```
 
-        U->>WA: Open WhatsApp
-        U->>WA: Link device
-        U->>WA: Scan/Enter code
+2. Check the console for a QR code or pairing code.
+3. Open WhatsApp on your phone.
+4. Go to **Settings** > **Linked Devices**.
+5. Select **Link a Device** and follow the pairing method shown.
+6. Wait for the connection to be established.
 
-        WA->>B: Authenticate
-        WA-->>B: Session created
-        B-->>C: Connected
-    end
-
-    C-->>U: Bot online
-
-    U->>WA: Send message
-    WA->>B: Receive
-    B->>WA: Respond
-    WA->>U: Deliver
-```
-
-**Steps:**
-
-1. **Start the bot:**
-
-    ```bash
-    bun start
-    ```
-
-2. **Get pairing code from console:**
-
-    ```
-    [10:30] INFO: Pair code: XXXX-XXXX
-    ```
-
-3. **On your phone:**
-    - Open WhatsApp
-    - Go to **Settings** > **Linked Devices**
-    - Tap **Link a Device**
-    - Enter the pairing code
-
-4. **Wait for confirmation:**
-    ```
-    [10:31] INFO: Connection successful
-    ```
+If a session already exists, the application can reuse it on startup. Liora continues to store authentication data in SQLite through the mechanism provided by Baileys.
 
 ### Initial Configuration
 
-```bash
-# Test the bot
-# Send message to bot: .ping
+Send these messages to the bot to check its response and view the available commands:
 
-# Expected response:
-# 🏓 Pong! XX ms
-
-# View all commands
-# Send: .menu
+```text
+.ping
+.menu
 ```
+
+Available commands depend on the plugins and configuration enabled in the Liora version you are running.
 
 ### Verify Installation
 
+Check the project and database directories:
+
 ```bash
-# Check files
-tree -L 2 src/
-
-# Expected structure:
-# src/
-# ├── config.js
-# ├── database/
-# ├── handler.js
-# ├── lib/
-# ├── main.js
-# └── plugins/
-
-# Check database
+ls
 ls -lh src/database/
-# Should show auth.db and database.db
 ```
+
+Database filenames and contents may vary between versions. Do not remove the authentication database if you want to keep the stored WhatsApp session.
 
 ---
 
 ## 🔍 Troubleshooting
 
-### Common Issues
+### Issue: `node: command not found`
 
-#### Issue: "Bun command not found"
+Make sure Node.js is installed and its executable is available in `PATH`:
 
 ```bash
-# Solution: Add Bun to PATH
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
-
-# Make permanent by adding to ~/.bashrc or ~/.zshrc
-echo 'export BUN_INSTALL="$HOME/.bun"' >> ~/.bashrc
-echo 'export PATH="$BUN_INSTALL/bin:$PATH"' >> ~/.bashrc
-source ~/.bashrc
+node --version
+command -v node
 ```
 
-#### Issue: "Permission denied"
+If you use a version manager, activate the required Node.js version in the shell or environment where Liora runs.
+
+### Issue: `npm`, `yarn`, or `pnpm: command not found`
+
+Make sure your chosen package manager is installed and available in `PATH`:
 
 ```bash
-# Solution: Fix permissions
+command -v npm
+command -v yarn
+command -v pnpm
+```
+
+Use the package manager that matches the project's lockfile.
+
+### Issue: `Permission denied`
+
+Check file permissions and project directory ownership:
+
+```bash
 chmod +x install.sh
-chmod -R 755 src/
-
-# If using systemd
-sudo chown -R $USER:$USER /path/to/liora
+sudo chown -R "$USER":"$USER" /path/to/liora
 ```
 
-#### Issue: "Port already in use"
+Run commands with appropriate permissions. JavaScript source files do not need to be marked as executable.
+
+### Issue: `Module not found`
+
+Make sure dependencies are installed from the project directory:
 
 ```bash
-# Solution: Find and kill process
-lsof -i :3000  # Replace 3000 with your port
-kill -9 <PID>
+# npm
+npm install
+
+# Yarn
+yarn install
+
+# pnpm
+pnpm install
 ```
 
-#### Issue: "Module not found"
+For a clean dependency installation, remove `node_modules` and reinstall using the selected package manager's lockfile:
 
 ```bash
-# Solution: Reinstall dependencies
-rm -rf node_modules bun.lock
-bun install
+rm -rf node_modules
 ```
 
-#### Issue: "Authentication failed"
+Do not remove the lockfile unless you intend to resolve dependencies again.
+
+### Issue: Authentication failed
+
+Check that the pairing process was completed correctly and review the application logs.
+
+Deleting the authentication database removes the stored device session and requires pairing again. Do not delete the database unless you intend to reset the session.
+
+### Issue: Database locked
+
+Make sure only one Liora instance is using the same authentication database.
 
 ```bash
-# Solution: Reset authentication
-rm -rf src/database/auth.db*
-bun start
-# New pairing code will be generated
+# Check the service
+systemctl status liora
+
+# Stop the service before starting Liora manually
+sudo systemctl stop liora
 ```
 
-#### Issue: "Database locked"
-
-```bash
-# Solution: Stop all instances
-pkill -f "bun.*main.js"
-pm2 delete all  # If using PM2
-
-# Delete WAL files
-rm -f src/database/*.db-wal src/database/*.db-shm
-
-# Restart
-bun start
-```
+If you use PM2, check for duplicate Liora processes and stop them through PM2. Do not remove SQLite WAL/SHM files while the application is running.
 
 ### Logs & Debugging
 
-```bash
-# Enable debug logging
-# Edit .env:
+Change the log levels in `.env` if you need more information:
+
+```dotenv
 LOG_LEVEL=debug
 BAILEYS_LOG_LEVEL=debug
-
-# View real-time logs
-tail -f logs/liora.log  # If using file logging
-
-# PM2 logs
-pm2 logs liora --lines 100
-
-# Systemd logs
-sudo journalctl -u liora -f --since "10 minutes ago"
 ```
 
-### Performance Optimization
+View logs based on your deployment method:
 
 ```bash
-# Reduce memory usage
-bun run --smol src/main.js
+# PM2
+pm2 logs liora --lines 100
 
-# Monitor resources
-htop  # or top
+# Systemd
+sudo journalctl -u liora -f --since "10 minutes ago"
+
+# Docker
+docker compose logs -f liora
 ```
 
 ---
 
 ## 📞 Need Help?
 
-- **WhatsApp Group**: [Join Community](https://chat.whatsapp.com/FtMSX1EsGHTJeynu8QmjpG)
-- **GitHub Issues**: [Report Bug](https://github.com/naruyaizumi/liora/issues)
+- **WhatsApp Group:** [Join Community](https://chat.whatsapp.com/FtMSX1EsGHTJeynu8QmjpG)
+- **GitHub Issues:** [Report Bug](https://github.com/naruyaizumi/liora/issues)

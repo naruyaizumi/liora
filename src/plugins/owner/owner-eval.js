@@ -1,9 +1,12 @@
+
 /**
  * @file Eval (evaluation) command handler
  * @module plugins/owner/eval
  * @license Apache-2.0
  * @author Naruya Izumi
  */
+
+import { inspect } from "node:util";
 
 /**
  * Evaluates JavaScript code with owner-only access
@@ -15,23 +18,11 @@
  * @param {string} param1.noPrefix - Message text without prefix
  * @param {boolean} param1.isOwner - Whether user is bot owner
  * @returns {Promise<void>}
- *
- * @description
- * Command to evaluate JavaScript code in the bot's runtime environment.
- * Supports both expression evaluation (=>) and statement execution.
- *
- * @features
- * - Evaluates JavaScript code in bot context
- * - Supports expression evaluation with "=>" prefix
- * - Handles both statements and expressions
- * - Uses Bun.inspect for object visualization
- * - Only accessible by bot owner
- * - Custom prefix pattern for evaluation
  */
-
 let handler = async (m, { sock, noPrefix, isOwner }) => {
     if (!isOwner) return;
-    let t = noPrefix;
+
+    const t = noPrefix;
     let r;
 
     try {
@@ -45,27 +36,28 @@ let handler = async (m, { sock, noPrefix, isOwner }) => {
     }
 
     let out;
-    if (Array.isArray(r) && r.every((i) => i && typeof i === "object" && !Array.isArray(i))) {
-        out = Bun.inspect(r, { depth: null, maxArrayLength: null });
+
+    if (
+        Array.isArray(r) &&
+        r.every((i) => i && typeof i === "object" && !Array.isArray(i))
+    ) {
+        out = inspect(r, {
+            depth: null,
+            maxArrayLength: null,
+        });
     } else if (typeof r === "string") {
         out = r;
     } else {
-        out = Bun.inspect(r, { depth: null, maxArrayLength: null });
+        out = inspect(r, {
+            depth: null,
+            maxArrayLength: null,
+        });
     }
 
     await sock.sendMessage(m.chat, { text: out });
 };
 
-/**
- * Custom prefix pattern for evaluation commands
- * @property {RegExp} customPrefix - Pattern matching evaluation commands
- */
 handler.customPrefix = /^=?> /;
-
-/**
- * Command metadata for help system
- * @property {RegExp} command - Command pattern matching
- */
 handler.command = /(?:)/i;
 
 export default handler;

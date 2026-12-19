@@ -1,3 +1,4 @@
+
 /**
  * @file Liora bot core entry point and lifecycle manager
  * @module main
@@ -9,9 +10,16 @@
 
 import "./config.js";
 import { serialize } from "#core/message.js";
-import { useSQLiteAuthState } from "#auth";
-import { Browsers, fetchLatestBaileysVersion } from "baileys";
+import {
+    Browsers,
+    fetchLatestBaileysVersion,
+    makeCacheableSignalKeyStore,
+    useSqliteAuthState,
+} from "baileys";
+import { mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { inspect } from "node:util";
 import {
     loadPlugins,
     EventManager,
@@ -23,6 +31,11 @@ import { naruyaizumi } from "#core/socket.js";
 
 const pairNum = global.config.pairingNumber;
 const pairCode = global.config.pairingCode;
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+const AUTH_DB = join(__dirname, "database", "session.db");
 
 let auth = null;
 let isDown = false;
@@ -37,16 +50,21 @@ const logger = () => {
         trace: 10,
     };
 
-    const curLvl = LVL[Bun.env.BAILEYS_LOG_LEVEL?.toLowerCase() || "silent"];
+    const curLvl = LVL[process.env.BAILEYS_LOG_LEVEL?.toLowerCase() || "silent"];
     const should = (lvl) => LVL[lvl] >= curLvl;
 
     const fmt = (val) => {
         if (val === null) return "null";
         if (val === undefined) return "undefined";
         if (val instanceof Error) return val.message || val.toString();
+
         if (typeof val === "object") {
-            return Bun.inspect(val, { colors: false, depth: 2 });
+            return inspect(val, {
+                colors: false,
+                depth: 2,
+            });
         }
+
         return String(val);
     };
 
@@ -69,60 +87,73 @@ const logger = () => {
             const lines = Object.entries(obj)
                 .map(([k, v]) => `    ${k}: ${fmt(v)}`)
                 .join("\n");
+
             return `[${time}] ${lvlName}: ${msg}\n${lines}`;
         }
+
         return `[${time}] ${lvlName}: ${msg}`;
     };
 
     return {
         level: "silent",
+
         fatal: (...args) => {
             if (should("fatal")) console.error(fmtLog("fatal", ...args));
         },
+
         error: (...args) => {
             if (should("error")) console.error(fmtLog("error", ...args));
         },
+
         warn: (...args) => {
             if (should("warn")) console.warn(fmtLog("warn", ...args));
         },
+
         info: (...args) => {
             if (should("info")) console.log(fmtLog("info", ...args));
         },
+
         debug: (...args) => {
             if (should("debug")) console.debug(fmtLog("debug", ...args));
         },
+
         trace: (...args) => {
             if (should("trace")) console.trace(fmtLog("trace", ...args));
         },
+
         child: () => logger(),
     };
 };
 
-async function pair(sock) {
-    return new Promise((res) => {
-        const t = setTimeout(res, 3000);
+function pair(sock) {
+    let asked = false;
 
-        const chk = setInterval(() => {
-            if (sock.user || sock.ws?.readyState === 1) {
-                clearInterval(chk);
-                clearTimeout(t);
-                res();
-            }
-        }, 100);
-    }).then(async () => {
+    const onUpdate = async ({ qr, connection }) => {
+        if (connection === "close") asked = false;
+        if (!qr || asked || sock.authState.creds.registered) return;
+
+        asked = true;
+
         try {
             let code = await sock.requestPairingCode(pairNum, pairCode);
             code = code?.match(/.{1,4}/g)?.join("-") || code;
+
             global.logger.info(`Pair code: ${code}`);
         } catch (e) {
             global.logger.error({ error: e.message }, "Pair error");
         }
-    });
+    };
+
+    sock.ev.on("connection.update", onUpdate);
 }
 
 async function LIORA() {
-    auth = useSQLiteAuthState();
+    await mkdir(dirname(AUTH_DB), { recursive: true });
+
+    auth = await useSqliteAuthState({ dbPath: AUTH_DB });
+
     const { state, saveCreds } = auth;
+    const baileysLogger = logger();
 
     const { version: v } = await fetchLatestBaileysVersion();
 
@@ -130,16 +161,21 @@ async function LIORA() {
 
     const opt = {
         version: v,
-        logger: logger(),
+        logger: baileysLogger,
         browser: Browsers.macOS("Safari"),
-        auth: state,
+        auth: {
+            creds: state.creds,
+            keys: makeCacheableSignalKeyStore(state.keys, baileysLogger),
+        },
+        autoConnect: false,
+        syncFullHistory: false,
     };
 
     global.sock = naruyaizumi(opt);
     global.sock.isInit = false;
 
     if (!state.creds.registered && pairNum) {
-        await pair(global.sock);
+        pair(global.sock);
     }
 
     const evt = new EventManager();
@@ -147,11 +183,9 @@ async function LIORA() {
     const hdl = await import("./handler.js");
     evt.setHandler(hdl);
 
-    global.reloadHandler = await evt.createReloadHandler(opt, saveCreds);
+    global.reloadHandler = await evt.createReloadHandler(saveCreds);
 
-    const file = Bun.fileURLToPath(import.meta.url);
-    const src = dirname(file);
-    const plugDir = join(src, "./plugins");
+    const plugDir = join(__dirname, "plugins");
 
     await loadPlugins(plugDir);
 
@@ -167,6 +201,8 @@ async function LIORA() {
 
     await global.reloadHandler();
     serialize();
+
+    await global.sock.connect();
 }
 
 async function shutdown(sig) {
@@ -176,37 +212,40 @@ async function shutdown(sig) {
     global.logger.info(`Shutdown (${sig})...`);
 
     try {
-        if (!global.__reconnect) {
-            global.__reconnect = {
-                attempts: 0,
-                lastAt: 0,
-                cooldownUntil: 0,
-                inflight: false,
-                timer: null,
-                keepAliveTimer: null,
-            };
-        }
-
         cleanupReconnect();
 
-        if (auth && typeof auth._dispose === "function") {
+        if (global.sock && typeof global.sock.disconnect === "function") {
             try {
                 await Promise.race([
-                    auth._dispose(),
+                    global.sock.disconnect(),
                     new Promise((_, rej) =>
-                        setTimeout(() => rej(new Error("Dispose timeout")), 5000)
+                        setTimeout(() => rej(new Error("Disconnect timeout")), 5000)
                     ),
                 ]);
-                auth = null;
-                global.logger.debug("Auth disposed");
+
+                global.logger.debug("Socket disconnected");
             } catch (e) {
-                global.logger.error({ error: e.message }, "Auth dispose error");
+                global.logger.error({ error: e.message }, "Socket disconnect error");
+            }
+        }
+
+        if (auth && typeof auth.close === "function") {
+            try {
+                auth.close();
+                auth = null;
+
+                global.logger.debug("Auth closed");
+            } catch (e) {
+                global.logger.error({ error: e.message }, "Auth close error");
             }
         }
 
         global.logger.info("Shutdown ok");
     } catch (e) {
-        global.logger.error({ error: e.message, stack: e.stack }, "Shutdown error");
+        global.logger.error(
+            { error: e.message, stack: e.stack },
+            "Shutdown error"
+        );
     }
 }
 
@@ -221,19 +260,31 @@ process.on("SIGINT", async () => {
 });
 
 process.on("uncaughtException", async (e) => {
-    global.logger.error({ error: e.message, stack: e.stack }, "Uncaught");
+    global.logger.error(
+        { error: e.message, stack: e.stack },
+        "Uncaught"
+    );
+
     await shutdown("uncaughtException");
     process.exit(1);
 });
 
 process.on("unhandledRejection", async (e) => {
-    global.logger.error({ error: e?.message, stack: e?.stack }, "Unhandled");
+    global.logger.error(
+        { error: e?.message, stack: e?.stack },
+        "Unhandled"
+    );
+
     await shutdown("unhandledRejection");
     process.exit(1);
 });
 
 LIORA().catch(async (e) => {
-    global.logger.fatal({ error: e.message, stack: e.stack }, "Fatal");
+    global.logger.fatal(
+        { error: e.message, stack: e.stack },
+        "Fatal"
+    );
+
     await shutdown("fatal");
     process.exit(1);
 });

@@ -1,3 +1,4 @@
+
 /**
  * @file File manager command handler
  * @module plugins/owner/file
@@ -5,8 +6,22 @@
  * @author Naruya Izumi
  */
 
-import { readdir, mkdir } from "node:fs/promises";
-import { join, resolve, extname, basename, dirname, relative } from "node:path";
+import {
+    readdir,
+    mkdir,
+    writeFile,
+    unlink,
+    readFile,
+} from "node:fs/promises";
+
+import {
+    join,
+    resolve,
+    extname,
+    basename,
+    dirname,
+    relative,
+} from "node:path";
 
 let handler = async (m, { sock, args, usedPrefix, command }) => {
     if (!args.length) return m.reply(`*File Manager*
@@ -28,24 +43,35 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
         switch (mode) {
             case "s": {
                 const pth = args.slice(1);
-                let t = pth.length ? join(process.cwd(), ...pth) : process.cwd();
+
+                let t = pth.length
+                    ? join(process.cwd(), ...pth)
+                    : process.cwd();
+
                 t = resolve(t);
 
                 if (!m.quoted) {
-                    const items = await readdir(t, { withFileTypes: true }).catch(() => null);
-                    if (!items) return m.reply(`Folder not found: ${t}`);
+                    const items = await readdir(t, {
+                        withFileTypes: true,
+                    }).catch(() => null);
 
-                    const list =
-                        items
-                            .sort((a, b) =>
-                                a.isDirectory() === b.isDirectory()
-                                    ? a.name.localeCompare(b.name)
-                                    : a.isDirectory()
-                                      ? -1
-                                      : 1
-                            )
-                            .map(i => `${i.isDirectory() ? "📁" : "📄"} ${i.name}${i.isDirectory() ? "/" : ""}`)
-                            .join("\n") || "(empty)";
+                    if (!items) {
+                        return m.reply(`Folder not found: ${t}`);
+                    }
+
+                    const list = items
+                        .sort((a, b) =>
+                            a.isDirectory() === b.isDirectory()
+                                ? a.name.localeCompare(b.name)
+                                : a.isDirectory()
+                                    ? -1
+                                    : 1
+                        )
+                        .map(
+                            (i) =>
+                                `${i.isDirectory() ? "📁" : "📄"} ${i.name}${i.isDirectory() ? "/" : ""}`
+                        )
+                        .join("\n") || "(empty)";
 
                     return m.reply(`Path: ${t}
 
@@ -54,21 +80,37 @@ ${list}`);
 
                 const q = m.quoted;
                 const mime = q.mimetype || q.mediaType || "";
-                if (!q?.download || !/^(image|video|audio|application)/.test(mime)) {
+
+                if (
+                    !q?.download ||
+                    !/^(image|video|audio|application)/.test(mime)
+                ) {
                     return m.reply("Need media or document");
                 }
 
                 const buf = await q.download().catch(() => null);
-                if (!buf?.length) return m.reply("Download failed");
 
-                const ext = mime.split("/")[1] || extname(q.fileName || "").slice(1) || "bin";
-                const name = q.fileName ? basename(q.fileName) : `file-${Date.now()}.${ext}`;
+                if (!buf?.length) {
+                    return m.reply("Download failed");
+                }
+
+                const ext =
+                    mime.split("/")[1] ||
+                    extname(q.fileName || "").slice(1) ||
+                    "bin";
+
+                const name = q.fileName
+                    ? basename(q.fileName)
+                    : `file-${Date.now()}.${ext}`;
+
                 const fp = resolve(t, name);
 
                 await mkdir(dirname(fp), { recursive: true });
-                await Bun.write(fp, buf);
+                await writeFile(fp, buf);
 
-                return m.reply(`Saved: ${relative(process.cwd(), fp)}`);
+                return m.reply(
+                    `Saved: ${relative(process.cwd(), fp)}`
+                );
             }
 
             case "d": {
@@ -78,16 +120,13 @@ Ex: ${usedPrefix + command} d plugins owner file`);
                 }
 
                 let t = join(...args.slice(1));
+
                 if (!extname(t)) t += ".js";
 
                 const fp = resolve(process.cwd(), t);
-                const f = Bun.file(fp);
 
-                if (!(await f.exists())) {
-                    return m.reply(`File not found: ${fp}`);
-                }
+                await unlink(fp);
 
-                await f.delete();
                 return m.reply("File deleted");
             }
 
@@ -98,10 +137,11 @@ Ex: ${usedPrefix + command} g plugins owner file`);
                 }
 
                 let t = join(...args.slice(1));
+
                 if (!extname(t)) t += ".js";
 
-                const fp = join(process.cwd(), t);
-                const buf = Buffer.from(await Bun.file(fp).arrayBuffer());
+                const fp = resolve(process.cwd(), t);
+                const buf = await readFile(fp);
                 const name = basename(t);
 
                 await sock.sendMessage(
@@ -109,16 +149,18 @@ Ex: ${usedPrefix + command} g plugins owner file`);
                     {
                         document: buf,
                         fileName: name,
-                        mimetype: "application/javascript"
+                        mimetype: "application/javascript",
                     },
                     { quoted: m }
                 );
+
                 break;
             }
 
             case "r": {
                 await global.reloadAllPlugins();
                 await global.reloadHandler();
+
                 return m.reply("Reloaded");
             }
 
