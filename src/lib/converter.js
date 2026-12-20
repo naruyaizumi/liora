@@ -1,8 +1,8 @@
 /**
- * @file WebP sticker conversion utility
- * @module lib/sticker
- * @description Converts images, GIFs and videos to WhatsApp sticker format (WebP) with
- * EXIF metadata, and extracts Opus audio for stickers with sound. Uses local FFmpeg only.
+ * @file Media conversion utility
+ * @module lib/converter
+ * @description FFmpeg based converters: images, GIFs and videos to WebP stickers (with EXIF
+ * metadata), and audio extraction from audio or video to Opus (OGG) or MP3. Uses local FFmpeg only.
  * @license Apache-2.0
  * @author Naruya Izumi
  */
@@ -27,6 +27,11 @@ const ANIMATED_STEPS = [
     { quality: 35, fps: 10, size: 320 },
     { quality: 25, fps: 8, size: 256 },
 ];
+
+const AUDIO_FORMATS = {
+    opus: { file: "output.ogg", codec: "libopus", bitrate: "48k", channels: 1, rate: 48000 },
+    mp3: { file: "output.mp3", codec: "libmp3lame", bitrate: "128k", channels: 2, rate: 44100 },
+};
 
 const isWebp = (buf) =>
     buf.length > 12 &&
@@ -60,7 +65,13 @@ async function ffmpeg(buffer, outName, args, timeoutMs = FFMPEG_TIMEOUT_MS) {
 
             proc.on("error", (error) => {
                 clearTimeout(timer);
-                reject(new Error(`Failed to start FFmpeg: ${error.message}`));
+                reject(
+                    new Error(
+                        error.code === "ENOENT"
+                            ? "FFmpeg is not installed"
+                            : `Failed to start FFmpeg: ${error.message}`
+                    )
+                );
             });
 
             proc.on("close", (code, signal) => {
@@ -90,6 +101,44 @@ async function ffmpeg(buffer, outName, args, timeoutMs = FFMPEG_TIMEOUT_MS) {
     }
 }
 
+async function extractAudio(buffer, format, options = {}) {
+    const { maxSeconds = 0, optional = false, bitrate, timeoutMs } = options;
+    const spec = AUDIO_FORMATS[format];
+
+    try {
+        return await ffmpeg(
+            buffer,
+            spec.file,
+            [
+                "-vn",
+                "-map",
+                "0:a:0",
+                ...(maxSeconds > 0 ? ["-t", String(maxSeconds)] : []),
+                "-c:a",
+                spec.codec,
+                "-b:a",
+                bitrate || spec.bitrate,
+                "-ac",
+                String(spec.channels),
+                "-ar",
+                String(spec.rate),
+            ],
+            timeoutMs
+        );
+    } catch (e) {
+        if (/matches no streams/i.test(e.stderr || e.message)) {
+            if (optional) return null;
+            throw new Error("No audio track found");
+        }
+        throw e;
+    }
+}
+
+export const toOpus = (buffer, options = {}) =>
+    extractAudio(buffer, "opus", { maxSeconds: 0, ...options });
+
+export const toMp3 = (buffer, options = {}) => extractAudio(buffer, "mp3", options);
+
 export async function toWebp(buffer, options = {}) {
     const {
         animated = false,
@@ -107,55 +156,32 @@ export async function toWebp(buffer, options = {}) {
         `pad=${size}:${size}:(ow-iw)/2:(oh-ih)/2:color=0x00000000`,
     ].join(",");
 
-    return ffmpeg(buffer, "output.webp", [
-        ...(animated ? ["-t", String(maxDuration)] : ["-frames:v", "1"]),
-        "-vf",
-        filters,
-        "-c:v",
-        animated ? "libwebp_anim" : "libwebp",
-        "-lossless",
-        "0",
-        "-compression_level",
-        "4",
-        "-q:v",
-        String(quality),
-        ...(animated ? ["-loop", "0"] : []),
-        "-an",
-    ], timeoutMs);
+    return ffmpeg(
+        buffer,
+        "output.webp",
+        [
+            ...(animated ? ["-t", String(maxDuration)] : ["-frames:v", "1"]),
+            "-vf",
+            filters,
+            "-c:v",
+            animated ? "libwebp_anim" : "libwebp",
+            "-lossless",
+            "0",
+            "-compression_level",
+            "4",
+            "-q:v",
+            String(quality),
+            ...(animated ? ["-loop", "0"] : []),
+            "-an",
+        ],
+        timeoutMs
+    );
 }
 
 export const imageToWebp = (buffer, options = {}) => toWebp(buffer, { quality: options.quality });
 
 export const videoToWebp = (buffer, options = {}) =>
     toWebp(buffer, { animated: true, fps: options.fps, maxDuration: options.maxDuration });
-
-export async function toOpus(buffer, options = {}) {
-    const { maxSeconds = 30, optional = false } = options;
-
-    try {
-        return await ffmpeg(buffer, "output.ogg", [
-            "-t",
-            String(maxSeconds),
-            "-vn",
-            "-map",
-            "0:a:0",
-            "-c:a",
-            "libopus",
-            "-b:a",
-            "48k",
-            "-ac",
-            "1",
-            "-ar",
-            "48000",
-        ]);
-    } catch (e) {
-        if (/matches no streams/i.test(e.stderr || e.message)) {
-            if (optional) return null;
-            throw new Error("No audio track found");
-        }
-        throw e;
-    }
-}
 
 export async function addExif(webpBuffer, metadata = {}) {
     if (!Buffer.isBuffer(webpBuffer)) {

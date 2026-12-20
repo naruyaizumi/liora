@@ -2,7 +2,53 @@
 
 All notable changes to Liora are documented in this file.
 
-## [12.0.0] - 2026-12-18
+## [12.0.0-rc.2] - 2026-12-21
+
+### Added
+
+- **Media tools plugin** (`plugins/tools/to`, command `.to` / `.tool`)
+  - `ptt`: audio or video to voice note (Opus/OGG)
+  - `mp3`: audio or video to MP3
+  - `ptv`: video to video note (center-cropped square, up to 60 s)
+  - `gif`: video or GIF to silent looping MP4 sent with `gifPlayback` (up to 10 s)
+  - `viewonce`: resend an image, video or audio as view once
+  - `media`: resend a file as regular media instead of a document; the real type is detected with `file-type`, WebP becomes a sticker, GIF becomes a gif video, non-MP4 video is converted to MP4, anything else stays a document with its original file name
+  - `get`: download and resend any media, from a replied message (group stories included) or from a link, CDN URLs included
+- **Channel target for the story plugin** (`.st` / `.story` / `.sw`): the target is picked from a channel link (`whatsapp.com/channel/...` or `channel_status/...`), a `@newsletter` JID, or the channel the command is used in. Requires `sock.newsletterSendStatus` (see Known limitations).
+- `lib/converter.js`: new `toMp3`, `toMp4`, `toGif` and `toPtv`; `toOpus` now accepts audio or video input.
+- `lib/fetch.js` (`safeFetch`): result now also carries `fileName` (from `Content-Disposition` or the final URL path), `url` (after redirects) and `headers`; new optional `deadlineMs` for a total download time limit.
+
+### Changed
+
+- `lib/sticker.js` merged into `lib/converter.js`. All FFmpeg-based conversion (stickers, Opus, MP3, MP4, GIF, video note) now shares one runner with temp-file handling, timeout, and a clear `FFmpeg is not installed` error.
+- Story plugin (`plugins/owner/story`): accepted content is limited to image, video, voice note and text. Text uses a black background. Audio is converted to Opus (voice note) when it is not already Opus/OGG.
+- Story plugin: the viewer list for personal status is built from known contacts plus the participants of every group the bot is in (phone-number JIDs only, cached for 10 minutes) and sent with `broadcast: true`.
+- `.play`: audio is now sent as a voice note (Opus, `ptt`) instead of an MP3 file, with no duration cap and a 90 s download timeout.
+
+### Fixed
+
+- Personal story was accepted by WhatsApp but never reached anyone because `statusJidList` was empty or held LID JIDs.
+- Replying to a group story with a media command failed with "Reply to a media message": the media is wrapped inside the status message and is now found at any nesting depth and downloaded through Baileys.
+- Sound stickers keep their sound when the pack name or author is changed.
+- Removed unused variables in `.play`.
+
+### Security
+
+- `.to get` downloads through `safeFetch`: private, loopback and link-local addresses are refused (checked on every redirect and again at connect time), URLs with credentials and non-HTTP(S) schemes are refused, downloads are capped at 100 MB and 3 redirects, with a 30 s idle timeout and a 180 s total deadline.
+
+### Migration
+
+- Replace every `#lib/sticker.js` import with `#lib/converter.js`. Existing exports (`sticker`, `toWebp`, `imageToWebp`, `videoToWebp`, `addExif`, `toOpus`) keep the same names and behavior; `toOpus` still defaults to 30 s, pass `maxSeconds: 0` for no limit.
+- FFmpeg must be installed with `libopus`, `libmp3lame`, `libx264` and `libwebp`.
+- Install `audio-decode` if voice notes should show a waveform. Baileys only generates it when that package is present, otherwise the bubble shows a flat line.
+
+### Known limitations
+
+- Channel status is not part of official Baileys 7.2.4. The story plugin calls `sock.newsletterSendStatus(jid, content, opts)` and refuses to run when that function is missing, so nothing is posted to the channel feed by mistake. Posting also requires the account to be an admin of a channel that has channel status enabled, and only text, image and video are supported. If WhatsApp does not answer within 20 s the command stops with an error.
+- View once supports image, video and audio only; WhatsApp has no view-once text.
+- Voice note stories are limited to 30 s.
+
+## [12.0.0-rc.1] - 2026-12-19
 
 Liora is back in active maintenance after about nine months. This is a **major release with breaking changes**: the runtime moves from Bun to Node.js, and a large part of the custom code was replaced by what Baileys 7.2.x now provides natively. Commands and the user-facing look stay the same as Liora 11.
 

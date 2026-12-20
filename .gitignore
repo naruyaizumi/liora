@@ -99,10 +99,3 @@ test-results/
 docker-compose.override.yml
 .vagrant/
 *.box
-
-# ============================================
-# PACKAGE MANAGER LOCKFILES
-# ============================================
-package-lock.json
-yarn.lock
-pnpm-lock.yaml

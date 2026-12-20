@@ -12,6 +12,7 @@ import { lookup as dnsLookup } from "node:dns";
 import http from "node:http";
 import https from "node:https";
 import { BlockList, isIP } from "node:net";
+import { posix } from "node:path";
 
 const MAX_REDIRECTS = 3;
 
@@ -61,9 +62,35 @@ const safeLookup = (hostname, options, callback) => {
     });
 };
 
-const get = (url, { maxBytes, timeoutMs, allowPrivate }) =>
+const fileNameFrom = (headers, url) => {
+    const disposition = headers["content-disposition"] || "";
+    const raw =
+        disposition.match(/filename\*\s*=\s*(?:[\w-]+'[^']*')?"?([^";]+)/i)?.[1] ??
+        disposition.match(/filename\s*=\s*"?([^";]+)"?/i)?.[1] ??
+        posix.basename(url.pathname);
+
+    if (!raw) return null;
+
+    try {
+        return decodeURIComponent(raw).replace(/[\\/:*?"<>|]/g, "_");
+    } catch {
+        return raw.replace(/[\\/:*?"<>|]/g, "_");
+    }
+};
+
+const get = (url, { maxBytes, timeoutMs, deadlineMs, allowPrivate }) =>
     new Promise((resolve, reject) => {
         const client = url.protocol === "https:" ? https : http;
+        let deadline;
+
+        const ok = (value) => {
+            clearTimeout(deadline);
+            resolve(value);
+        };
+        const fail = (error) => {
+            clearTimeout(deadline);
+            reject(error);
+        };
 
         const req = client.request(
             url,
@@ -81,18 +108,18 @@ const get = (url, { maxBytes, timeoutMs, allowPrivate }) =>
 
                 if (status >= 300 && status < 400 && res.headers.location) {
                     res.resume();
-                    return resolve({ redirect: res.headers.location });
+                    return ok({ redirect: res.headers.location });
                 }
 
                 if (status !== 200) {
                     res.resume();
-                    return reject(new Error(`HTTP ${status}`));
+                    return fail(new Error(`HTTP ${status}`));
                 }
 
                 const declared = Number(res.headers["content-length"] || 0);
                 if (declared > maxBytes) {
                     req.destroy();
-                    return reject(new Error("File too large"));
+                    return fail(new Error("File too large"));
                 }
 
                 const chunks = [];
@@ -102,29 +129,39 @@ const get = (url, { maxBytes, timeoutMs, allowPrivate }) =>
                     size += chunk.length;
                     if (size > maxBytes) {
                         req.destroy();
-                        return reject(new Error("File too large"));
+                        return fail(new Error("File too large"));
                     }
                     chunks.push(chunk);
                 });
 
                 res.on("end", () =>
-                    resolve({
+                    ok({
                         buffer: Buffer.concat(chunks),
                         contentType: res.headers["content-type"] || "",
+                        headers: res.headers,
                     })
                 );
 
-                res.on("error", reject);
+                res.on("error", fail);
             }
         );
 
+        if (deadlineMs) {
+            deadline = setTimeout(() => req.destroy(new Error("Download timed out")), deadlineMs);
+        }
+
         req.setTimeout(timeoutMs, () => req.destroy(new Error("Request timed out")));
-        req.on("error", reject);
+        req.on("error", fail);
         req.end();
     });
 
 export async function safeFetch(rawUrl, options = {}) {
-    const { maxBytes = 25 * 1024 * 1024, timeoutMs = 20_000, allowPrivate = false } = options;
+    const {
+        maxBytes = 25 * 1024 * 1024,
+        timeoutMs = 20_000,
+        deadlineMs = 0,
+        allowPrivate = false,
+    } = options;
 
     let url;
     try {
@@ -147,14 +184,14 @@ export async function safeFetch(rawUrl, options = {}) {
             throw new Error("URL points to a private address");
         }
 
-        const res = await get(url, { maxBytes, timeoutMs, allowPrivate });
+        const res = await get(url, { maxBytes, timeoutMs, deadlineMs, allowPrivate });
 
         if (res.redirect) {
             url = new URL(res.redirect, url);
             continue;
         }
 
-        return res;
+        return { ...res, url: url.href, fileName: fileNameFrom(res.headers, url) };
     }
 
     throw new Error("Too many redirects");
