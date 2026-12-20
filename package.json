@@ -1,7 +1,7 @@
 
 {
     "name": "liora",
-    "version": "12.0.0-rc.1",
+    "version": "12.0.0-rc.2",
     "description": "Liora - WhatsApp Bot",
     "type": "module",
     "license": "Apache-2.0",
@@ -16,6 +16,7 @@
         "start": "node --expose-gc --heapsnapshot-signal=SIGUSR2 --enable-source-maps src/main.js"
     },
     "dependencies": {
+        "audio-decode": "^3.12.0",
         "baileys": "^7.2.4",
         "file-type": "^22.3.0",
         "node-webpmux": "^3.2.1"
