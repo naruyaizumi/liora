@@ -2,6 +2,93 @@
 
 All notable changes to Liora are documented in this file.
 
+# Shell Installer Changelog
+
+**Date:** 2026-12-21  
+**Bot Version:** Unchanged  
+**Scope:** Changes are limited to scripts in `src/lib/shell/`. No bot application code was modified.
+
+## Summary
+
+The installer and `bot` CLI have been rewritten to support a much wider range of environments. Users are no longer restricted to Yarn, Node.js installations managed by nvm, or root access. Existing installation commands remain fully supported.
+
+## User-Facing Changes
+
+### Package Manager Flexibility
+
+- Supports npm, Yarn (Classic and Berry), pnpm, and Bun.
+- Automatically selects a package manager based on the `packageManager` field in `package.json`, followed by lockfile detection and available installations. Can be explicitly overridden using `--pm` or `LIORA_PM`.
+- If the required package manager is unavailable, the installer attempts to enable it through Corepack or install it globally using `npm -g`. Falls back to npm if both methods fail.
+- Repositories without a compatible lockfile now generate a warning instead of terminating the installation.
+
+### Flexible Node.js Versions and Installation Sources
+
+- Accepts any Node.js version. Requirements specified in `engines` are treated as warnings rather than installation blockers.
+- Detects Node.js installations from PATH, nvm, fnm, Volta, asdf, mise, n, nodenv, Homebrew, and Termux.
+- If Node.js is not installed, the installer offers to install it through the system package manager.
+- Node.js flags are individually validated before use, preventing older versions from crashing due to unsupported flags.
+
+### Cross-Platform Support
+
+- Supported system package managers: apt, dnf, yum, apk, pacman, zypper, xbps, brew, and pkg (Termux and FreeBSD).
+- Root access is no longer required. Regular users receive a user-level installation under `~/liora`.
+- Automatically selects the appropriate service backend:
+  - systemd (system-level or user-level services)
+  - launchd (macOS)
+  - Built-in supervisor for Termux, WSL, Git Bash, containers, and iSH.
+- Timezone and memory limits are detected from the host system instead of being hardcoded to `Asia/Jakarta` and `192M`.
+
+### New Features
+
+- **Non-interactive installation:** All prompts can be configured through environment variables. Example: `LIORA_PAIRING_NUMBER=628xxx bash install.sh --yes --pm pnpm`. See `bash install.sh --help` for available options.
+- **New CLI commands:**
+  - `bot doctor`: Displays detected environment information and performs health checks.
+  - `bot repair`: Re-detects Node.js and regenerates the service configuration. Useful after switching Node.js versions.
+  - `bot run`: Runs Liora in the foreground for pairing and debugging.
+  - `bot deps`: Reinstalls Node.js dependencies.
+  - `bot update latest|main|<version>|<sha>`: Updates Liora without an interactive menu.
+  - `bot uninstall`: Removes the service and the `bot` command.
+- Existing `.env` configuration can be reused during reinstallation.
+- Service configurations are automatically regenerated after updates if the entry file or Node.js executable path changes.
+- **Termux integration:** Supports `termux-wake-lock` and Termux:Boot scripts (requires the Termux:Boot application).
+
+## Bug Fixes
+
+- Fixed raw ANSI escape sequences being displayed in the "Installation Complete" screen instead of colored output.
+- Empty `PAIRING_NUMBER` values are now correctly rejected during configuration validation.
+- `bot update` no longer incorrectly treats untracked files as local modifications.
+- Existing installations are automatically restored if cloning fails during reinstallation.
+- Missing `ffmpeg` packages in certain distribution repositories (such as RHEL) no longer cause the entire installation to fail.
+- Pairing codes are now validated to ensure they contain exactly eight alphanumeric characters.
+- `.env` values are safely quoted, preventing characters such as `'`, `$`, and `"` from corrupting configuration files.
+- Backup files are now created with `600` permissions to protect their contents, including `.env` credentials.
+
+## Compatibility Notes
+
+- All existing commands remain available: `bot start`, `stop`, `restart`, `status`, `log`, `tail`, `config`, `update`, `version`, `backup`, `restore`, `clean`, `stats`, `health`, and `monitor`.
+- Default paths for root installations remain unchanged: `/root/liora`, `/root/liora_backups`, and `/usr/local/bin/bot`.
+- Newly generated `.env` files no longer contain comments or blank lines.
+- A new `core.sh` module has been introduced. Ensure all seven shell script files are committed to the repository.
+- Existing installations continue using their previously installed module copies until `install.sh` is executed again.
+
+## Testing Status
+
+- Tested on Linux (Ubuntu 24.04), covering installation, startup, automatic restart after crashes, shutdown, updates, rollback, backups, non-root installation, and Node.js installations outside PATH.
+- systemd service rendering (versions 219, 245, and 255, including user-level mode) and launchd plist generation have been verified, but not executed on their respective native platforms.
+- Termux, macOS, Windows (Git Bash/WSL), and iSH have not yet been tested on actual devices. Community testing and feedback are welcome. Please open an issue and include the output of `bot doctor`.
+
+## Applying This Update
+
+**Fresh installation:**
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/naruyaizumi/liora/main/src/lib/shell/install.sh)
+```
+
+**Existing installations:**
+
+Run the installer again. It will offer to reuse the existing `.env` configuration and move the previous installation into a backup directory.
+
 ## [12.0.0-rc.2] - 2026-12-21
 
 ### Added

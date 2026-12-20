@@ -1,302 +1,166 @@
+#!/usr/bin/env bash
 
-#!/bin/bash
-# Version Management
-
-get_versions() {
-    git ls-remote --tags --refs "$REPO_URL" 2>/dev/null |
-        awk -F/ '
-            {
-                tag = $NF
-                if (tag ~ /^v?[0-9]+\.[0-9]+\.[0-9]+$/) {
-                    print tag
-                }
-            }
-        ' |
-        sort -Vr
-}
-
-get_latest() {
-    get_versions | head -n 1
-}
-
-validate_sha() {
-    [[ "$1" =~ ^[a-fA-F0-9]{7,40}$ ]]
-}
+SELECTED_VERSION=""
+PREV_BACKUP=""
 
 prompt_commit_sha() {
     echo ""
-    echo -e "${BOLD}${WHITE}Commit SHA Input${RESET}"
-    echo -e "${GRAY}────────────────────────────────────────────────────────────────────────────${RESET}"
-    echo -e "${DIM}Enter a commit SHA (7-40 hexadecimal characters).${RESET}"
-    echo -e "${DIM}Example: 3ccfb25 or 3ccfb2516895da454790fa6384bfa7d1989d04f3${RESET}"
-    echo -e "${GRAY}────────────────────────────────────────────────────────────────────────────${RESET}"
+    say "${BOLD}${WHITE}Commit SHA Input${RESET}"
+    rule
+    say "${DIM}Enter a commit SHA (7-40 hexadecimal characters).${RESET}"
+    say "${DIM}Example: 3ccfb25 or 3ccfb2516895da454790fa6384bfa7d1989d04f3${RESET}"
+    rule
     echo ""
 
-    while true; do
-        read -r -p "Commit SHA: " sha </dev/tty
-
+    local sha=""
+    while :; do
+        tty_read sha "Commit SHA: "
         if validate_sha "$sha"; then
-            export SELECTED_VERSION="$sha"
+            SELECTED_VERSION="$sha"
             log "Selected: ${MAGENTA}${sha}${RESET}"
-            break
+            return 0
         fi
-
         error "Invalid SHA format. Use 7-40 hexadecimal characters."
     done
 }
 
 select_version() {
-    echo ""
-    echo -e "${BOLD}${CYAN} ✦ Version Selection ✦ ${RESET}"
-    echo -e "${GRAY}────────────────────────────────────────────────────────────${RESET}"
-    echo -e "${DIM}Choose which version of Liora Bot you want to install.${RESET}"
-    echo -e "${DIM}Stable releases are recommended for production use.${RESET}"
-    echo ""
+    header "Version Selection" "Choose which version of Liora Bot you want to install."
 
-    local versions=()
-    mapfile -t versions < <(get_versions)
-
-    local latest="${versions[0]:-}"
-
-    if (( ${#versions[@]} == 0 )); then
-        warn "No stable releases found."
-
-        echo ""
-        echo -e "  ${GREEN}1${RESET}) ${WHITE}Development Branch${RESET} ${GRAY}(main)${RESET}"
-        echo -e "     ${DIM}Latest features, may be unstable.${RESET}"
-        echo ""
-        echo -e "  ${GREEN}2${RESET}) ${WHITE}Specific Commit${RESET}"
-        echo -e "     ${DIM}Enter a specific commit SHA.${RESET}"
-        echo ""
-    else
-        echo -e "  ${GREEN}1${RESET}) ${WHITE}Latest Stable${RESET} ${YELLOW}(${latest})${RESET} ${MAGENTA}★ Recommended${RESET}"
-        echo -e "     ${DIM}Latest available stable release.${RESET}"
-        echo ""
-        echo -e "  ${GREEN}2${RESET}) ${WHITE}Development Branch${RESET} ${GRAY}(main)${RESET}"
-        echo -e "     ${DIM}Latest features, may be unstable.${RESET}"
-        echo ""
-        echo -e "  ${GREEN}3${RESET}) ${WHITE}Specific Version${RESET}"
-        echo -e "     ${DIM}Choose from available releases.${RESET}"
-        echo ""
-        echo -e "  ${GREEN}4${RESET}) ${WHITE}Specific Commit${RESET}"
-        echo -e "     ${DIM}Enter a specific commit SHA.${RESET}"
-        echo ""
+    if [ -n "${LIORA_VERSION:-}" ]; then
+        SELECTED_VERSION="$LIORA_VERSION"
+        log "Selected: ${MAGENTA}${SELECTED_VERSION}${RESET}"
+        return 0
     fi
 
-    echo -e "${GRAY}────────────────────────────────────────────────────────────${RESET}"
+    local -a versions=()
+    local line latest="" choice ver_choice i
+    while IFS= read -r line; do
+        if [ -n "$line" ]; then versions+=("$line"); fi
+    done < <(get_versions)
+    if [ "${#versions[@]}" -gt 0 ]; then latest="${versions[0]}"; fi
 
-    while true; do
-        read -r -p "Select option: " choice </dev/tty
+    if ! can_prompt; then
+        SELECTED_VERSION="${latest:-main}"
+        log "Selected: ${MAGENTA}${SELECTED_VERSION}${RESET}"
+        return 0
+    fi
 
+    say "${DIM}Stable releases are recommended for production use.${RESET}"
+    echo ""
+    if [ "${#versions[@]}" -eq 0 ]; then
+        warn "No stable releases found."
+        say "  ${GREEN}1${RESET}) ${WHITE}Development Branch${RESET} ${GRAY}(main)${RESET}"
+        say "  ${GREEN}2${RESET}) ${WHITE}Specific Commit${RESET}"
+    else
+        say "  ${GREEN}1${RESET}) ${WHITE}Latest Stable${RESET} ${YELLOW}(${latest})${RESET} ${MAGENTA}${STAR} Recommended${RESET}"
+        say "  ${GREEN}2${RESET}) ${WHITE}Development Branch${RESET} ${GRAY}(main)${RESET}"
+        say "  ${GREEN}3${RESET}) ${WHITE}Specific Version${RESET}"
+        say "  ${GREEN}4${RESET}) ${WHITE}Specific Commit${RESET}"
+    fi
+    echo ""
+    rule
+
+    while :; do
+        tty_read choice "Select option [1]: "
+        choice="${choice:-1}"
         case "$choice" in
             1)
-                if (( ${#versions[@]} == 0 )); then
-                    SELECTED_VERSION="main"
-                else
-                    SELECTED_VERSION="$latest"
-                fi
-
-                export SELECTED_VERSION
-                log "Selected: ${MAGENTA}${SELECTED_VERSION}${RESET}"
+                SELECTED_VERSION="${latest:-main}"
                 break
                 ;;
-
             2)
-                if (( ${#versions[@]} == 0 )); then
+                if [ "${#versions[@]}" -eq 0 ]; then
                     prompt_commit_sha
                 else
                     SELECTED_VERSION="main"
-                    export SELECTED_VERSION
-                    log "Selected: ${MAGENTA}main${RESET} ${DIM}(development)${RESET}"
                 fi
                 break
                 ;;
-
-            3)
-                if (( ${#versions[@]} == 0 )); then
+            3 | 4)
+                if [ "${#versions[@]}" -eq 0 ]; then
                     error "Invalid option."
                     continue
                 fi
-
+                if [ "$choice" = 4 ]; then
+                    prompt_commit_sha
+                    break
+                fi
                 echo ""
-                echo -e "${BOLD}${WHITE}Available Versions${RESET}"
-                echo -e "${GRAY}────────────────────────────────────────────────────────────${RESET}"
-
                 for i in "${!versions[@]}"; do
-                    echo -e "  ${GREEN}$((i + 1))${RESET}) ${CYAN}${versions[$i]}${RESET}"
+                    say "  ${GREEN}$((i + 1))${RESET}) ${CYAN}${versions[$i]}${RESET}"
                 done
-
-                echo -e "${GRAY}────────────────────────────────────────────────────────────${RESET}"
                 echo ""
-
-                while true; do
-                    read -r -p "Select version [1-${#versions[@]}]: " ver_choice </dev/tty
-
-                    if [[ "$ver_choice" =~ ^[0-9]+$ ]] &&
-                        (( ver_choice >= 1 && ver_choice <= ${#versions[@]} )); then
-
+                while :; do
+                    tty_read ver_choice "Select version [1-${#versions[@]}]: "
+                    if [[ "$ver_choice" =~ ^[0-9]+$ ]] && ((ver_choice >= 1 && ver_choice <= ${#versions[@]})); then
                         SELECTED_VERSION="${versions[$((ver_choice - 1))]}"
-                        export SELECTED_VERSION
-
-                        log "Selected: ${MAGENTA}${SELECTED_VERSION}${RESET}"
                         break 2
                     fi
-
                     error "Invalid selection."
                 done
                 ;;
-
-            4)
-                if (( ${#versions[@]} == 0 )); then
-                    error "Invalid option."
-                    continue
-                fi
-
-                prompt_commit_sha
-                break
-                ;;
-
-            *)
-                error "Invalid option. Please choose a valid option."
-                ;;
+            *) error "Invalid option." ;;
         esac
     done
 
+    log "Selected: ${MAGENTA}${SELECTED_VERSION}${RESET}"
     echo ""
 }
 
-check_install_runtime() {
-    info "Checking installation runtime..."
-
-    local NODE_BIN
-    local YARN_BIN
-    local NODE_VERSION
-    local YARN_VERSION
-
-    NODE_BIN="$(command -v node 2>/dev/null || true)"
-    YARN_BIN="$(command -v yarn 2>/dev/null || true)"
-
-    if [[ -z "$NODE_BIN" || ! -x "$NODE_BIN" ]]; then
-        error "Node.js is not installed or not available in PATH."
-        exit 1
+stop_previous_service() {
+    if [ -f "$STATE_FILE" ]; then
+        ( load_state && svc_stop ) >/dev/null 2>&1 || true
     fi
-
-    if [[ -z "$YARN_BIN" || ! -x "$YARN_BIN" ]]; then
-        error "Yarn is not installed or not available in PATH."
-        exit 1
-    fi
-
-    NODE_VERSION="$("$NODE_BIN" --version)" || {
-        error "Unable to execute Node.js."
-        exit 1
-    }
-
-    YARN_VERSION="$("$YARN_BIN" --version)" || {
-        error "Unable to execute Yarn."
-        exit 1
-    }
-
-    if [[ ! "$YARN_VERSION" =~ ^1\. ]]; then
-        error "Yarn Classic 1.x is required. Found: ${YARN_VERSION}"
-        exit 1
-    fi
-
-    export NODE_BIN
-    export YARN_BIN
-
-    log "Node.js: ${CYAN}${NODE_VERSION}${RESET}"
-    log "Yarn: ${CYAN}v${YARN_VERSION}${RESET}"
 }
 
 clone_and_install() {
-    echo ""
-    echo -e "${BOLD}${CYAN} ✦ Repository Installation ✦ ${RESET}"
-    echo -e "${GRAY}────────────────────────────────────────────────────────────${RESET}"
-    echo -e "${DIM}Clone repository and install required packages.${RESET}"
-    echo ""
+    header "Repository Installation" "Clone the repository and install required packages."
 
-    check_install_runtime
+    PREV_BACKUP=""
+    mkdir -p "$(dirname "$WORK_DIR")"
 
-    info "Cloning Liora Bot repository..."
-    echo -e "${GRAY}────────────────────────────────────────────────────────────${RESET}"
-
-    if [[ -d "$WORK_DIR" ]]; then
+    if [ -d "$WORK_DIR" ]; then
         warn "Installation directory already exists."
-
-        systemctl stop "$SERVICE_NAME" 2>/dev/null || true
-
+        stop_previous_service
         local backup_path="${WORK_DIR}.backup.$(date +%Y%m%d_%H%M%S)"
-
-        mv "$WORK_DIR" "$backup_path" || {
-            error "Failed to back up previous installation."
-            exit 1
-        }
-
-        log "Previous installation backed up to: ${DIM}${backup_path}${RESET}"
+        mv "$WORK_DIR" "$backup_path" || die "Failed to back up previous installation."
+        PREV_BACKUP="$backup_path"
+        log "Previous installation moved to: ${DIM}${backup_path}${RESET}"
     fi
 
-    git clone "$REPO_URL" "$WORK_DIR" || {
-        error "Failed to clone repository."
-        exit 1
-    }
+    info "Cloning repository..."
+    rule
+    if ! git clone "$REPO_URL" "$WORK_DIR"; then
+        if [ -n "$PREV_BACKUP" ]; then
+            rm -rf "$WORK_DIR"
+            mv "$PREV_BACKUP" "$WORK_DIR" && warn "Previous installation restored."
+        fi
+        die "Failed to clone repository."
+    fi
 
-    cd "$WORK_DIR" || {
-        error "Failed to enter working directory."
-        exit 1
-    }
+    cd "$WORK_DIR" || die "Failed to enter working directory."
 
-    case "$SELECTED_VERSION" in
-        main)
-            info "Checking out main branch..."
+    if [ "$SELECTED_VERSION" = main ]; then
+        info "Checking out main branch..."
+        git checkout main || die "Failed to checkout main branch."
+    elif validate_sha "$SELECTED_VERSION"; then
+        info "Checking out commit: ${YELLOW}${SELECTED_VERSION}${RESET}"
+        git checkout --detach "$SELECTED_VERSION" || die "Failed to checkout commit."
+    else
+        info "Checking out version: ${YELLOW}${SELECTED_VERSION}${RESET}"
+        git checkout --detach "$SELECTED_VERSION" || die "Failed to checkout version."
+    fi
 
-            git checkout main || {
-                error "Failed to checkout main branch."
-                exit 1
-            }
-            ;;
-
-        *)
-            if validate_sha "$SELECTED_VERSION"; then
-                info "Checking out commit: ${YELLOW}${SELECTED_VERSION}${RESET}"
-
-                git checkout --detach "$SELECTED_VERSION" || {
-                    error "Failed to checkout commit."
-                    exit 1
-                }
-            else
-                info "Checking out version: ${YELLOW}${SELECTED_VERSION}${RESET}"
-
-                git checkout --detach "$SELECTED_VERSION" || {
-                    error "Failed to checkout version."
-                    exit 1
-                }
-            fi
-            ;;
-    esac
-
-    echo "$SELECTED_VERSION" > "$WORK_DIR/.current_version"
-
-    log "Repository cloned successfully."
+    echo "$SELECTED_VERSION" >"$WORK_DIR/.current_version"
+    log "Repository ready."
     echo ""
 
-    if [[ ! -f "$WORK_DIR/package.json" ]]; then
-        error "package.json not found."
-        exit 1
-    fi
-
-    if [[ ! -f "$WORK_DIR/yarn.lock" ]]; then
-        error "yarn.lock not found. Cannot perform a frozen installation."
-        exit 1
-    fi
+    check_engines "$WORK_DIR" || die "Node.js version requirement not met."
 
     info "Installing Node.js packages..."
-    echo -e "${GRAY}────────────────────────────────────────────────────────────${RESET}"
-
-    if ! "$YARN_BIN" install --frozen-lockfile --non-interactive; then
-        error "Failed to install Node.js packages."
-        exit 1
-    fi
-
+    rule
+    pm_install_deps "$WORK_DIR" || die "Failed to install Node.js packages."
     log "Node.js packages installed successfully."
     echo ""
 }

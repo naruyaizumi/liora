@@ -1,145 +1,104 @@
+#!/usr/bin/env bash
 
-#!/bin/bash
-# System Dependencies Management
-
-detect_distro() {
-    if [[ ! -f /etc/os-release ]]; then
-        error "Cannot detect operating system."
-        exit 1
+show_platform() {
+    log "Platform: ${CYAN}$(platform_label)${RESET}"
+    if [ "$PKG_MANAGER" = none ]; then
+        warn "No supported system package manager detected."
+    else
+        log "Package manager: ${CYAN}${PKG_MANAGER}${RESET}"
     fi
-
-    . /etc/os-release
-
-    export OS_ID="${ID:-unknown}"
-    export OS_VERSION="${VERSION_ID:-unknown}"
-
-    case "$OS_ID" in
-        ubuntu|debian)
-            PKG_MANAGER="apt-get"
-            PKG_UPDATE=(apt-get update -qq)
-            PKG_INSTALL=(apt-get install -y -qq)
-            DEPS=(git curl wget ca-certificates unzip ffmpeg)
-            ;;
-
-        centos|rhel|rocky|almalinux|alma)
-            if command -v dnf &>/dev/null; then
-                PKG_MANAGER="dnf"
-                PKG_UPDATE=(dnf makecache -q)
-                PKG_INSTALL=(dnf install -y -q)
-            else
-                PKG_MANAGER="yum"
-                PKG_UPDATE=(yum makecache -q)
-                PKG_INSTALL=(yum install -y -q)
-            fi
-
-            DEPS=(git curl wget ca-certificates unzip ffmpeg)
-            ;;
-
-        fedora)
-            PKG_MANAGER="dnf"
-            PKG_UPDATE=(dnf makecache -q)
-            PKG_INSTALL=(dnf install -y -q)
-            DEPS=(git curl wget ca-certificates unzip ffmpeg)
-            ;;
-
-        *)
-            warn "Unsupported distribution: ${YELLOW}${OS_ID}${RESET}"
-
-            echo -e "${GRAY}────────────────────────────────────────────────────────────────────────────${RESET}"
-            echo -e "${WHITE}Officially supported distributions:${RESET}"
-            echo -e "${WHITE}Ubuntu, Debian, CentOS, RHEL, Rocky Linux, AlmaLinux, Fedora${RESET}"
-            echo -e "${WHITE}Installation may not work correctly on this distribution.${RESET}"
-            echo -e "${GRAY}────────────────────────────────────────────────────────────────────────────${RESET}"
-            echo ""
-
-            if [[ ! -t 0 || ! -e /dev/tty ]]; then
-                error "Cannot request confirmation in a non-interactive session."
-                exit 1
-            fi
-
-            read -r -p "Continue anyway? [y/N]: " reply </dev/tty
-
-            if [[ ! "$reply" =~ ^[Yy]$ ]]; then
-                exit 1
-            fi
-
-            PKG_MANAGER="none"
-            PKG_UPDATE=(true)
-            PKG_INSTALL=()
-            DEPS=()
-            ;;
-    esac
-
-    log "Detected: ${CYAN}${OS_ID}${RESET} ${DIM}${OS_VERSION}${RESET}"
+    if [ "$IS_ROOT" = 1 ]; then
+        log "Privileges: ${CYAN}root${RESET}"
+    elif [ -n "$SUDO_CMD" ]; then
+        log "Privileges: ${CYAN}user (${SUDO_CMD} available)${RESET}"
+    else
+        log "Privileges: ${CYAN}user${RESET} ${DIM}(no root; user-level install)${RESET}"
+    fi
 }
 
-install_packages() {
-    info "Installing system packages..."
+install_system_packages() {
+    local -a missing_req=() missing_opt=()
+    local t
 
-    echo -e "${GRAY}────────────────────────────────────────────────────────────────────────────${RESET}"
+    if ! has_cmd git; then missing_req+=(git); fi
+    for t in curl wget unzip ffmpeg; do
+        if ! has_cmd "$t"; then missing_opt+=("$t"); fi
+    done
 
-    if [[ "$PKG_MANAGER" == "none" ]]; then
-        warn "Skipping automatic package installation."
+    if [ "${#missing_req[@]}" -eq 0 ] && [ "${#missing_opt[@]}" -eq 0 ]; then
+        log "System tools already present."
         return 0
     fi
 
-    if ! "${PKG_UPDATE[@]}"; then
-        error "Failed to update package metadata."
-        exit 1
+    local list="${missing_req[*]:-} ${missing_opt[*]:-}"
+    info "Missing tools:${YELLOW}${list}${RESET}"
+
+    local can_install=1
+    if [ "${LIORA_SKIP_DEPS:-0}" = 1 ] || [ "$PKG_MANAGER" = none ]; then can_install=0; fi
+    if [ "$IS_ROOT" != 1 ] && [ -z "$SUDO_CMD" ] && [ "$IS_TERMUX" != 1 ] && [ "$OS_KIND" != windows ] && [ "$PKG_MANAGER" != brew ]; then can_install=0; fi
+
+    if [ "$can_install" = 0 ]; then
+        if [ "${#missing_req[@]}" -gt 0 ]; then die "Required tool(s) missing:${missing_req[*]}. Install them manually and run the installer again."; fi
+        warn "Skipping optional tools. Some bot features may be unavailable."
+        return 0
     fi
 
-    if (( ${#DEPS[@]} > 0 )); then
-        if ! "${PKG_INSTALL[@]}" "${DEPS[@]}"; then
-            error "Failed to install system dependencies."
-            exit 1
+    pkg_refresh || warn "Package metadata refresh failed; continuing."
+
+    if [ "${#missing_req[@]}" -gt 0 ]; then
+        pkg_install "${missing_req[@]}" || die "Failed to install:${missing_req[*]}"
+        log "Installed: ${missing_req[*]}"
+    fi
+    if [ "${#missing_opt[@]}" -gt 0 ]; then
+        for t in "${missing_opt[@]}"; do
+            if pkg_install "$t" >/dev/null 2>&1; then
+                log "Installed: ${t}"
+            else
+                warn "Could not install ${t} (optional)."
+            fi
+        done
+    fi
+    hash -r
+}
+
+ensure_node() {
+    info "Looking for Node.js..."
+    if select_node; then
+        log "Node.js: ${CYAN}${NODE_VERSION}${RESET} ${DIM}${NODE_BIN}${RESET}"
+        return 0
+    fi
+
+    warn "Node.js was not found (PATH, nvm, fnm, volta, asdf, mise, n, Homebrew, Termux)."
+
+    if [ "$PKG_MANAGER" != none ] && { [ "$IS_ROOT" = 1 ] || [ -n "$SUDO_CMD" ] || [ "$IS_TERMUX" = 1 ] || [ "$PKG_MANAGER" = brew ]; }; then
+        if confirm "Install Node.js with ${PKG_MANAGER}?" Y LIORA_INSTALL_NODE; then
+            pkg_refresh || true
+            if pkg_install node; then
+                hash -r
+                if select_node; then
+                    log "Node.js: ${CYAN}${NODE_VERSION}${RESET} ${DIM}${NODE_BIN}${RESET}"
+                    return 0
+                fi
+            fi
+            error "Node.js installation failed."
         fi
     fi
 
-    log "System packages installed successfully."
-    log "Package manager: ${CYAN}${PKG_MANAGER}${RESET}"
-}
-
-verify_runtime() {
-    info "Verifying application runtime..."
-
-    if ! command -v node &>/dev/null; then
-        error "Node.js is not installed or not available in PATH."
-        exit 1
-    fi
-
-    if ! command -v yarn &>/dev/null; then
-        error "Yarn is not installed or not available in PATH."
-        exit 1
-    fi
-
-    local node_version yarn_version
-
-    node_version="$(node --version)"
-    yarn_version="$(yarn --version)"
-
-    if [[ ! "$yarn_version" =~ ^1\. ]]; then
-        error "Yarn Classic 1.x is required. Found: ${yarn_version}"
-        exit 1
-    fi
-
-    log "Node.js: ${CYAN}${node_version}${RESET}"
-    log "Yarn: ${CYAN}v${yarn_version}${RESET}"
+    error "Node.js is required. Install any version, then run the installer again:"
+    say "  ${DIM}Termux${RESET}   pkg install nodejs"
+    say "  ${DIM}Debian${RESET}   apt install nodejs npm   ${DIM}or nvm / fnm / volta${RESET}"
+    say "  ${DIM}macOS${RESET}    brew install node"
+    say "  ${DIM}Windows${RESET}  winget install OpenJS.NodeJS   ${DIM}(then use Git Bash or WSL)${RESET}"
+    say "  ${DIM}Custom${RESET}   LIORA_NODE=/path/to/node bash install.sh"
+    exit 1
 }
 
 install_dependencies() {
+    header "System Dependencies" "Detect the platform, install missing tools and locate Node.js."
+    show_platform
     echo ""
-    echo -e "${BOLD}${CYAN} ✦ System Dependencies ✦ ${RESET}"
-    echo -e "${GRAY}────────────────────────────────────────────────────────────${RESET}"
-    echo -e "${DIM}Install system packages and verify application runtime.${RESET}"
+    install_system_packages
     echo ""
-
-    detect_distro
-
-    echo ""
-    install_packages
-
-    echo ""
-    verify_runtime
-
+    ensure_node
     echo ""
 }
