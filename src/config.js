@@ -9,6 +9,7 @@
  */
 
 import { inspect } from "node:util";
+import { randomInt } from "node:crypto";
 
 /**
  * Validates and sanitizes URLs for security
@@ -45,7 +46,7 @@ const generatePairingCode = () => {
     let code = "";
 
     for (let i = 0; i < 8; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));
+        code += chars.charAt(randomInt(chars.length));
     }
 
     return code;
@@ -248,30 +249,26 @@ const initializeLogger = () => {
      */
     const formatJson = (level, args) => {
         let message = "";
-        const extraFields = [];
+        const extraFields = {};
 
         // Process arguments
         for (const arg of args) {
             if (typeof arg === "object" && arg !== null && !(arg instanceof Error)) {
                 for (const [key, value] of Object.entries(arg)) {
-                    extraFields.push(
-                        `"${key}":${typeof value === "string" ? `"${value}"` : value}`
-                    );
+                    extraFields[key] = value;
                 }
             } else {
                 message += String(arg) + " ";
             }
         }
 
-        const fields = [
-            `"level":${LEVEL_NUMBERS[level]}`,
-            `"time":${Date.now()}`,
-            `"msg":"${message.trim()}"`,
-            `"pid":${process.pid}`,
+        return JSON.stringify({
+            level: LEVEL_NUMBERS[level],
+            time: Date.now(),
+            msg: message.trim(),
+            pid: process.pid,
             ...extraFields,
-        ];
-
-        return `{${fields.join(",")}}`;
+        });
     };
 
     /**

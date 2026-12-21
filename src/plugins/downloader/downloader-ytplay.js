@@ -10,6 +10,18 @@ import { toOpus } from "#lib/converter.js";
 const YT_REGEX = /^(https?:\/\/)?((www|m|music)\.)?(youtube(-nocookie)?\.com\/(watch\?v=|shorts\/|live\/)|youtu\.be\/)[\w-]+(\S+)?$/i;
 const OPUS_MIME = "audio/ogg; codecs=opus";
 const DOWNLOAD_TIMEOUT_MS = 90_000;
+const API_TIMEOUT_MS = 30_000;
+
+const fetchJson = async (url) => {
+    const res = await fetch(url, { signal: AbortSignal.timeout(API_TIMEOUT_MS) });
+    if (!res.ok) throw new Error(`API returned HTTP ${res.status}`);
+
+    try {
+        return await res.json();
+    } catch {
+        throw new Error("API returned invalid JSON");
+    }
+};
 
 const extractUrl = (text) => {
     if (!text) return null;
@@ -74,8 +86,7 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
             if (!ytUrl) return m.reply("Invalid YouTube URL");
 
             const apiUrl = `https://api-faa.my.id/faa/ytmp4?url=${encodeURIComponent(ytUrl)}`;
-            const res = await fetch(apiUrl);
-            const data = await res.json();
+            const data = await fetchJson(apiUrl);
 
             if (!data.status || !data.result) {
                 throw new Error(data.message || 'API error');
@@ -92,8 +103,7 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
             if (!query) return m.reply(`Usage: ${usedPrefix + command} s <query>`);
 
             const apiUrl = `https://api-faa.my.id/faa/youtube?q=${encodeURIComponent(query)}`;
-            const res = await fetch(apiUrl);
-            const data = await res.json();
+            const data = await fetchJson(apiUrl);
 
             if (!data.status || !data.result || data.result.length === 0) {
                 return m.reply(`No results for "${query}"`);
@@ -130,8 +140,7 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
             const ytUrl = extractUrl(raw);
             const apiUrl = `https://api-faa.my.id/faa/ytmp3?url=${encodeURIComponent(ytUrl)}`;
 
-            const res = await fetch(apiUrl);
-            const data = await res.json();
+            const data = await fetchJson(apiUrl);
 
             if (!data.status || !data.result) {
                 throw new Error(data.message || 'API error');
@@ -146,8 +155,7 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
             const query = encodeURIComponent(raw);
             const apiUrl = `https://api-faa.my.id/faa/ytplay?query=${query}`;
 
-            const res = await fetch(apiUrl);
-            const data = await res.json();
+            const data = await fetchJson(apiUrl);
 
             if (!data.status || !data.result) {
                 throw new Error(data.message || 'API error');
