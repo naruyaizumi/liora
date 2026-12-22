@@ -99,3 +99,27 @@ test-results/
 docker-compose.override.yml
 .vagrant/
 *.box
+
+# ============================================
+# PACKAGE MANAGERS & LOCKFILES
+# ============================================
+package-lock.json
+npm-shrinkwrap.json
+.npm/
+yarn.lock
+.yarn/
+.pnp.*
+.yarnrc.yml
+pnpm-lock.yaml
+.pnpm-store/
+.pnpm-debug.log*
+bun.lock
+bun.lockb
+
+# ============================================
+# PACKAGE MANAGER CACHE
+# ============================================
+.npm-cache/
+.yarn-cache/
+.pnpm-cache/
+.bun-cache/
