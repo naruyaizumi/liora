@@ -259,6 +259,17 @@ process.on("SIGINT", async () => {
     process.exit(0);
 });
 
+process.on("SIGHUP", async () => {
+    if (isDown || !global.reloadAllPlugins) return;
+    
+    try {
+        await global.reloadAllPlugins();
+        global.logger.info("Plugins reloaded");
+    } catch (e) {
+        global.logger.error({ error: e.message, stack: e.stack }, "Reload failed");
+    }
+});
+
 process.on("uncaughtException", async (e) => {
     global.logger.error(
         { error: e.message, stack: e.stack },

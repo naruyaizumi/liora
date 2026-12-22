@@ -5,11 +5,10 @@
  * @author Naruya Izumi
  */
 
-import { sticker, toOpus } from "#lib/converter.js";
+import { runJob, sniff, sticker, toOpus } from "#lib/converter.js";
 import { safeFetch } from "#lib/fetch.js";
-import { fileTypeFromBuffer } from "file-type";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { downloadToFile, findMedia } from "#lib/media.js";
+import { open } from "node:fs/promises";
 import { join } from "node:path";
 
 const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024;
@@ -42,17 +41,28 @@ const recallSound = (id) => {
     return entry.node;
 };
 
-const isOggOpus = (buf) =>
-    buf.length > 0 && buf.length <= MAX_SOUND_BYTES && buf.toString("ascii", 0, 4) === "OggS";
+const isOggOpus = async (file) => {
+    const handle = await open(file);
+    try {
+        const { size } = await handle.stat();
+        if (!size || size > MAX_SOUND_BYTES) return false;
+        const head = Buffer.alloc(4);
+        await handle.read(head, 0, 4, 0);
+        return head.toString("ascii") === "OggS";
+    } finally {
+        await handle.close();
+    }
+};
 
-const fetchMedia = async (url) => {
-    const { buffer } = await safeFetch(url, { maxBytes: MAX_DOWNLOAD_BYTES });
-    const mime = (await fileTypeFromBuffer(buffer))?.mime || "";
+const fetchMedia = async (url, file) => {
+    await safeFetch(url, { file, maxBytes: MAX_DOWNLOAD_BYTES, deadlineMs: 180_000 });
+
+    const mime = (await sniff(file))?.mime || "";
     const kind = ["image", "video", "audio"].find((k) => mime.startsWith(`${k}/`));
 
     if (!kind) throw new Error("URL must point directly to an image, video or audio file");
 
-    return { buffer, kind };
+    return { file, kind };
 };
 
 const usage = (p) => `*Sticker Maker*
@@ -87,15 +97,13 @@ let handler = async (m, { sock, args, usedPrefix }) => {
         return (t.mediaType || "").replace(/Message$/, "").replace("sticker", "image");
     };
 
-    const download = async (t) => {
-        const content = contentOf(t);
-        const media = content?.audioStickerMessage
-            ? await sock.downloadMedia({ key: keyOf(t), message: unwrapSticker(content) })
-            : await t.download?.();
-
-        if (!media?.length) throw new Error("Download failed");
-        return media;
-    };
+    const download = (t, file) =>
+        downloadToFile(
+            sock,
+            { key: keyOf(t), hit: findMedia(contentOf(t)), fallback: () => t.download?.() },
+            file,
+            MAX_DOWNLOAD_BYTES
+        );
 
     const urls = args.filter(isHttp).slice(0, 2);
     const rest = args.filter((arg) => !isHttp(arg)).join(" ");
@@ -117,71 +125,83 @@ let handler = async (m, { sock, args, usedPrefix }) => {
             authorName = rest.slice(i + 1).trim();
         }
 
-        const fetched = await Promise.all(urls.map(fetchMedia));
-        const pick = (...kinds) => fetched.find((f) => kinds.includes(f.kind));
-        const isVisual = (t) => t && ["image", "video"].includes(kindOf(t));
-        const load = async (t) => ({ buffer: await download(t), kind: kindOf(t), source: t });
+        await runJob(async (dir) => {
+            const fetched = [];
+            for (const [i, url] of urls.entries()) {
+                fetched.push(await fetchMedia(url, join(dir, `url-${i}`)));
+            }
 
-        let visual = null;
-        if (isVisual(own)) visual = await load(own);
-        else if (pick("image", "video")) visual = { ...pick("image", "video"), source: null };
-        else if (isVisual(quoted)) visual = await load(quoted);
+            const pick = (...kinds) => fetched.find((f) => kinds.includes(f.kind));
+            const isVisual = (t) => t && ["image", "video"].includes(kindOf(t));
+            const load = async (t) => ({
+                file: await download(t, join(dir, "visual")),
+                kind: kindOf(t),
+                source: t,
+            });
 
-        let audio = pick("audio")?.buffer ?? null;
-        if (!audio) {
-            const holder = [quoted, own].find((t) => t && kindOf(t) === "audio");
-            if (holder) audio = await download(holder);
-        }
+            let visual = null;
+            if (isVisual(own)) visual = await load(own);
+            else if (pick("image", "video")) visual = { ...pick("image", "video"), source: null };
+            else if (isVisual(quoted)) visual = await load(quoted);
 
-        if (!visual) return await m.reply(audio ? audioOnly(usedPrefix) : usage(usedPrefix));
+            let audio = pick("audio")?.file ?? null;
+            if (!audio) {
+                const holder = [quoted, own].find((t) => t && kindOf(t) === "audio");
+                if (holder) audio = await download(holder, join(dir, "audio"));
+            }
 
-        const stc = await sticker(visual.buffer, {
-            packName,
-            authorName,
-            emojis: [],
-            maxDuration: MAX_SECONDS,
-        });
+            if (!visual) return m.reply(audio ? audioOnly(usedPrefix) : usage(usedPrefix));
 
-        let sound = null;
+            const stc = await sticker(visual.file, {
+                output: join(dir, "sticker.webp"),
+                packName,
+                authorName,
+                emojis: [],
+                maxDuration: MAX_SECONDS,
+            });
 
-        if (!m.isChannel) {
-            if (audio) {
-                sound = await toOpus(audio, { maxSeconds: MAX_SECONDS });
-            } else if (visual.source) {
-                const node =
-                    stickerAudioOf(contentOf(visual.source)) ?? recallSound(visual.source.id);
-                const own = node
-                    ? await sock.downloadMedia({
-                          key: keyOf(visual.source),
-                          message: { audioMessage: node },
-                      })
-                    : null;
+            const output = join(dir, "sound.ogg");
+            const convert = (input, options) =>
+                toOpus(input, { maxSeconds: MAX_SECONDS, output, ...options });
+            let sound = null;
 
-                if (own?.length) {
-                    sound = isOggOpus(own) ? own : await toOpus(own, { maxSeconds: MAX_SECONDS });
+            if (!m.isChannel) {
+                if (audio) {
+                    sound = await convert(audio);
+                } else if (visual.source) {
+                    const node =
+                        stickerAudioOf(contentOf(visual.source)) ?? recallSound(visual.source.id);
+                    const embedded = node
+                        ? await downloadToFile(
+                              sock,
+                              {
+                                  key: keyOf(visual.source),
+                                  hit: { type: "audioMessage", content: node },
+                              },
+                              join(dir, "embedded"),
+                              MAX_DOWNLOAD_BYTES
+                          ).catch((e) => {
+                              global.logger.warn({ error: e?.message }, "Sticker sound skipped");
+                              return null;
+                          })
+                        : null;
+
+                    if (embedded) {
+                        sound = (await isOggOpus(embedded)) ? embedded : await convert(embedded);
+                    }
+                }
+
+                if (!sound && visual.kind === "video") {
+                    sound = await convert(visual.file, { optional: true });
                 }
             }
 
-            if (!sound && visual.kind === "video") {
-                sound = await toOpus(visual.buffer, { maxSeconds: MAX_SECONDS, optional: true });
-            }
-        }
-
-        if (!sound) return await sock.sendMessage(m.chat, { sticker: stc }, { quoted: m });
-
-        const dir = await mkdtemp(join(tmpdir(), "liora-sound-"));
-
-        try {
-            const file = join(dir, "sound.ogg");
-            await writeFile(file, sound);
             await sock.sendMessage(
                 m.chat,
-                { sticker: stc, sound: { url: file } },
+                { sticker: { url: stc }, ...(sound ? { sound: { url: sound } } : {}) },
                 { quoted: m }
             );
-        } finally {
-            await rm(dir, { recursive: true, force: true });
-        }
+        });
     } catch (e) {
         global.logger.error({ error: e?.message, stack: e?.stack }, "Sticker failed");
         await m.reply(`Error: ${e.message}`);

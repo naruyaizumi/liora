@@ -6,7 +6,13 @@
  * @author Naruya Izumi
  */
 
+import { createLimiter, withWorkspace } from "#lib/converter.js";
 import { providers, uploader } from "#lib/uploader.js";
+import { stat } from "node:fs/promises";
+import { join } from "node:path";
+
+const MAX_BYTES = 100 * 1024 * 1024;
+const uploadSlot = createLimiter(1, 20);
 
 const formatSize = (bytes) =>
     bytes > 1024 * 1024
@@ -61,11 +67,16 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
     try {
         await global.loading(m, sock);
 
-        const buffer = await q.download?.();
-        if (!buffer?.length) return await m.reply("Failed to download media");
+        const { size, res } = await uploadSlot(() =>
+            withWorkspace(async (dir) => {
+                const file = await q.saveTo(join(dir, "upload"), MAX_BYTES);
 
-        const size = formatSize(buffer.length);
-        const res = await uploader(buffer, provider?.id);
+                return {
+                    size: formatSize((await stat(file)).size),
+                    res: await uploader(file, provider?.id),
+                };
+            })
+        );
 
         if (!res.success) {
             global.logger.warn({ attempts: res.attempts }, "Upload failed on all servers");

@@ -2,6 +2,56 @@
 
 All notable changes to Liora are documented in this file.
 
+# Media Pipeline Changelog
+
+**Date:** 2026-12-23
+**Bot Version:** Unchanged
+**Scope:** Media download, conversion and upload, plus plugin reload. Command names are unchanged.
+
+## Summary
+
+Media is now processed through temporary files instead of being held in memory wherever possible, and heavy jobs run through bounded queues. The goal is a lower and more predictable memory footprint.
+
+## Changed
+
+- **Streaming downloads:** WhatsApp media and link downloads used by `.s`, `.to` and `.tourl` are written directly to disk.
+- **Strict job ordering:** `.s` and `.to` jobs run one at a time, with only one FFmpeg process active. Up to 20 jobs may wait in the queue.
+- **Upload queue:** `.tourl` uses its own queue (one active, up to 20 waiting), and uploads are read from disk, including during provider fallback.
+- **Lazy loading:** `node-webpmux` and `file-type` are imported on first use.
+- **FFmpeg runner:** decoder and filter threads are limited, x264 lookahead is reduced, and only the last 4 KB of error output is retained.
+
+## Added
+
+- `sock.downloadToFile(message, file, maxBytes)`.
+- `m.saveTo(file, maxBytes)` and `m.media`, also available on `m.quoted`.
+- `lib/converter.js`: `runJob`, `withWorkspace`, `saveTo`, `sniff`, `findMedia` and `createLimiter`. Converters accept a Buffer, stream or file path, with an optional `output` path.
+- `safeFetch`: new `file` option for streaming to disk.
+- Optional `LIORA_TMP` environment variable for the location of temporary files.
+- `SIGHUP` handler in `main.js`: `systemctl reload` now reloads plugins without restarting the process.
+
+## Fixed
+
+- The `safeFetch` total deadline now covers all redirects instead of restarting on each one.
+- Media lookup no longer picks up attachments from a nested quoted message.
+- A failed download of embedded sticker audio no longer aborts sticker creation.
+
+## Limits
+
+- `.tourl` now rejects media larger than 100 MB.
+- Streamed media and link downloads in `.s` time out after 180 seconds.
+- Upload fallback stops trying new providers after 180 seconds.
+
+## Security
+
+- FFmpeg input is restricted to the `file` protocol.
+- `safeFetch` opens a new connection for every request, so the destination address is always checked.
+
+## Compatibility Notes
+
+- `m.download()` and `sock.downloadMedia()` still return a Buffer.
+- Converter functions still return a Buffer when no `output` path is given.
+- `uploader()` and `uploader1`..`uploader13` accept either a Buffer or a file path.
+
 # Shell Installer Changelog
 
 **Date:** 2026-12-21  

@@ -8,6 +8,8 @@
  */
 
 import bind from "./store/store.js";
+import { findMedia, saveTo } from "#lib/converter.js";
+import { stat } from "node:fs/promises";
 import { makeWASocket, jidNormalizedUser, downloadMediaMessage } from "baileys";
 
 export function naruyaizumi(connectionOptions) {
@@ -35,17 +37,35 @@ export function naruyaizumi(connectionOptions) {
             }
         );
 
+    const fetchContent = (m, type) =>
+        downloadMediaMessage(
+            m,
+            type,
+            {},
+            {
+                logger: connectionOptions.logger,
+                reuploadRequest: sock.updateMediaMessage,
+            }
+        );
+
+    sock.downloadToFile = async (m, file, maxBytes) => {
+        const hit = findMedia(m?.message);
+        if (!hit) throw new Error("Reply to a media message");
+
+        const stream = await fetchContent(
+            { key: m.key, message: { [hit.type]: hit.content } },
+            "stream"
+        );
+
+        await saveTo(stream, file, maxBytes);
+        if (!(await stat(file)).size) throw new Error("Download failed");
+
+        return file;
+    };
+
     sock.downloadMedia = async (m) => {
         try {
-            return await downloadMediaMessage(
-                m,
-                "buffer",
-                {},
-                {
-                    logger: connectionOptions.logger,
-                    reuploadRequest: sock.updateMediaMessage,
-                }
-            );
+            return await fetchContent(m, "buffer");
         } catch (e) {
             global.logger?.warn({ error: e?.message }, "Media download failed");
             return Buffer.alloc(0);

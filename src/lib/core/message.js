@@ -8,6 +8,7 @@
  */
 
 import { smsg } from "./smsg.js";
+import { findMedia } from "#lib/converter.js";
 import {
     proto,
     areJidsSameUser,
@@ -55,6 +56,11 @@ const download = async (sock, msg) => {
     if (!msg || !sock?.downloadMedia) return Buffer.alloc(0);
     const data = await sock.downloadMedia(msg);
     return Buffer.isBuffer(data) ? data : Buffer.alloc(0);
+};
+
+const saveMedia = async (sock, msg, file, maxBytes) => {
+    if (!sock?.downloadToFile) throw new Error("Connection not available");
+    return sock.downloadToFile(msg, file, maxBytes);
 };
 
 const createQuotedMessage = (self, ctx, quoted, rawNode, type) => {
@@ -149,6 +155,14 @@ const createQuotedMessage = (self, ctx, quoted, rawNode, type) => {
             },
             enumerable: true,
             configurable: true,
+        },
+        media: {
+            get: () => findMedia(quoted),
+        },
+        saveTo: {
+            value(file, maxBytes) {
+                return saveMedia(self.sock, this.vM, file, maxBytes);
+            },
         },
         reply: {
             value(text, chatId, options = {}) {
@@ -345,6 +359,18 @@ export function serialize() {
             },
             enumerable: true,
             configurable: true,
+        },
+
+        media: {
+            get() {
+                return findMedia(this.message);
+            },
+        },
+
+        saveTo: {
+            value(file, maxBytes) {
+                return saveMedia(this.sock, this, file, maxBytes);
+            },
         },
 
         reply: {
