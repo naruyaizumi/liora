@@ -10,7 +10,7 @@
         "url": "https://github.com/naruyaizumi"
     },
     "engines": {
-        "node": ">=26.15.0"
+        "node": ">=22.24.0"
     },
     "scripts": {
         "start": "node --expose-gc --heapsnapshot-signal=SIGUSR2 --enable-source-maps src/main.js"
