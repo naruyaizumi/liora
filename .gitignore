@@ -4,7 +4,7 @@
 node_modules/
 
 # ============================================
-# ENVIRONMENT & SECURITY
+# ENVIRONMENT & SECRETS
 # ============================================
 .env
 .env.local
@@ -15,9 +15,21 @@ keys/
 certificates/
 ssl/
 .current_version
+key
 
 # ============================================
-# DATABASE & DATA STORAGE
+# SSH & CONNECTION SECURITY
+# ============================================
+known_hosts
+
+# ============================================
+# WEBHOOK & API TEMPORARY DATA
+# ============================================
+payload.json
+src/lib/webhook.js
+
+# ============================================
+# DATABASE & PERSISTENT STORAGE
 # ============================================
 *.db
 *.db-wal
@@ -29,7 +41,7 @@ temp.db
 test.db
 
 # ============================================
-# LOGS & TEMPORARY FILES
+# LOGS & PROCESS RUNTIME FILES
 # ============================================
 logs/
 *.log
@@ -41,11 +53,15 @@ yarn-error.log*
 *.pid.lock
 
 # ============================================
-# OPERATING SYSTEM & EDITOR FILES
+# OPERATING SYSTEM FILES
 # ============================================
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ============================================
+# IDE & EDITOR FILES
+# ============================================
 .vscode/
 .idea/
 *.swp
@@ -54,22 +70,26 @@ desktop.ini
 ~*
 
 # ============================================
-# BUILD OUTPUT
+# BUILD OUTPUT & GENERATED ARTIFACTS
 # ============================================
 dist/
 build/
 out/
 
 # ============================================
-# MEDIA & CACHE
+# TEMPORARY FILES & CACHE
 # ============================================
 temp/
 tmp/
 cache/
+.prekey/
+
+# ============================================
+# MEDIA & USER-GENERATED CONTENT
+# ============================================
 downloads/
 media/
 uploads/
-.prekey/
 
 # ============================================
 # SERVICE & PROCESS MANAGEMENT
@@ -79,7 +99,7 @@ service
 .pm2/
 
 # ============================================
-# BACKUP & ARCHIVE
+# BACKUP & ARCHIVE FILES
 # ============================================
 *.bak
 *.backup
@@ -88,7 +108,7 @@ service
 dump.rdb
 
 # ============================================
-# TEST & COVERAGE
+# TEST & COVERAGE OUTPUT
 # ============================================
 coverage/
 test-results/
@@ -101,20 +121,23 @@ docker-compose.override.yml
 *.box
 
 # ============================================
-# PACKAGE MANAGERS & LOCKFILES
+# PACKAGE MANAGER LOCKFILES
 # ============================================
 package-lock.json
 npm-shrinkwrap.json
-.npm/
 yarn.lock
+pnpm-lock.yaml
+bun.lock
+bun.lockb
+
+# ============================================
+# PACKAGE MANAGER CONFIGURATION & DATA
+# ============================================
+.npm/
 .yarn/
 .pnp.*
 .yarnrc.yml
-pnpm-lock.yaml
 .pnpm-store/
-.pnpm-debug.log*
-bun.lock
-bun.lockb
 
 # ============================================
 # PACKAGE MANAGER CACHE
@@ -122,4 +145,5 @@ bun.lockb
 .npm-cache/
 .yarn-cache/
 .pnpm-cache/
+.pnpm-debug.log*
 .bun-cache/

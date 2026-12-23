@@ -3,12 +3,6 @@ name: Code Quality & Security
 on:
     push:
         branches: [main]
-        paths:
-            - "src/**/*.js"
-            - "*.js"
-            - "package.json"
-            - "install.sh"
-            - "src/lib/shell/**/*.sh"
     pull_request:
         branches: [main]
         paths:
@@ -24,63 +18,122 @@ permissions:
     actions: read
     pull-requests: write
 
+env:
+    YARN_NODE_LINKER: node-modules
+    YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
+    YARN_ENABLE_SCRIPTS: "false"
+
 jobs:
     eslint:
         name: ESLint Analysis
         runs-on: ubuntu-latest
+        outputs:
+            findings: ${{ steps.report.outputs.findings }}
+            detail: ${{ steps.report.outputs.detail }}
         steps:
             - name: Checkout code
               uses: actions/checkout@v7
 
-            - name: Setup Bun
-              uses: oven-sh/setup-bun@v2
+            - name: Setup Node.js
+              uses: actions/setup-node@v6
               with:
-                  bun-version: latest
+                  node-version: 26
+                  package-manager-cache: false
+
+            - name: Setup Yarn
+              run: npm install -g @yarnpkg/cli-dist@4.18.1
 
             - name: Install dependencies fresh
-              run: |
-                  bun add -D @eslint/js globals eslint
+              run: yarn add -D @eslint/js globals eslint
 
             - name: Run ESLint
-              run: bunx eslint . --config ./.github/eslint.config.js
+              run: yarn eslint . --config ./.github/eslint.config.js -f json -o "$RUNNER_TEMP/eslint.json"
+
+            - name: Report
+              id: report
+              if: always()
+              run: |
+                  file="$RUNNER_TEMP/eslint.json"
+                  [ -s "$file" ] || exit 0
+                  {
+                      echo "findings=$(jq '[.[] | .errorCount + .warningCount] | add // 0' "$file")"
+                      echo "detail<<__LIORA__"
+                      jq -r '"\([.[].errorCount] | add // 0) error, \([.[].warningCount] | add // 0) warning"' "$file"
+                      jq -r --arg root "$GITHUB_WORKSPACE/" '[.[] | .filePath as $f | .messages[] | "\($f | ltrimstr($root)):\(.line) \(.ruleId // "parse-error")"] | .[:5][]' "$file"
+                      echo "__LIORA__"
+                  } >> "$GITHUB_OUTPUT"
 
     dependency-audit:
         name: Dependency Security Audit
         runs-on: ubuntu-latest
+        outputs:
+            findings: ${{ steps.audit.outputs.findings }}
+            detail: ${{ steps.audit.outputs.detail }}
         steps:
             - name: Checkout code
               uses: actions/checkout@v7
 
-            - name: Setup Bun
-              uses: oven-sh/setup-bun@v2
+            - name: Setup Node.js
+              uses: actions/setup-node@v6
               with:
-                  bun-version: latest
+                  node-version: 26
+                  package-manager-cache: false
+
+            - name: Setup Yarn
+              run: npm install -g @yarnpkg/cli-dist@4.18.1
 
             - name: Install dependencies
-              run: bun install
+              run: yarn install
 
             - name: Run security audit
-              run: bun audit
+              id: audit
+              run: |
+                  status=0
+                  yarn npm audit --all --recursive --no-deprecations --json > audit.json || status=$?
+                  cat audit.json
+                  {
+                      echo "findings=$(jq -s 'length' audit.json)"
+                      echo "detail<<__LIORA__"
+                      jq -s -r 'def n($s): [.[] | select(.children.Severity == $s)] | length; "\(n("critical")) critical, \(n("high")) high, \(n("moderate")) moderate, \(n("low")) low"' audit.json
+                      jq -s -r '.[:5][] | "\(.children.Severity) \(.value) \(.children["Vulnerable Versions"])"' audit.json
+                      echo "__LIORA__"
+                  } >> "$GITHUB_OUTPUT"
+                  exit "$status"
 
     trivy-scan:
         name: Trivy Security Scan
         runs-on: ubuntu-latest
+        outputs:
+            findings: ${{ steps.report.outputs.findings }}
+            detail: ${{ steps.report.outputs.detail }}
         steps:
             - name: Checkout code
               uses: actions/checkout@v7
 
+            - name: Setup Node.js
+              uses: actions/setup-node@v6
+              with:
+                  node-version: 26
+                  package-manager-cache: false
+
+            - name: Setup Yarn
+              run: npm install -g @yarnpkg/cli-dist@4.18.1
+
+            - name: Resolve dependencies
+              run: yarn install --mode=update-lockfile
+
             - name: Run Trivy vulnerability scanner (Filesystem)
-              uses: aquasecurity/trivy-action@master
+              uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1
               with:
                   scan-type: "fs"
                   scan-ref: "."
-                  format: "sarif"
-                  output: "trivy-fs-results.sarif"
+                  format: "json"
+                  output: "trivy-fs-results.json"
                   severity: "CRITICAL,HIGH,MEDIUM"
                   exit-code: "0"
 
             - name: Run Trivy vulnerability scanner (Config files)
-              uses: aquasecurity/trivy-action@master
+              uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1
               with:
                   scan-type: "config"
                   scan-ref: "."
@@ -88,10 +141,25 @@ jobs:
                   output: "trivy-config-results.json"
                   exit-code: "0"
 
+            - name: Report
+              id: report
+              run: |
+                  all=$(jq -s '[.[].Results[]? | .Target as $t | ((.Vulnerabilities // [])[] | {s: .Severity, t: "\(.VulnerabilityID) \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion // "belum ada fix")"}), ((.Misconfigurations // [])[] | {s: .Severity, t: "\(.ID) \($t)"})]' trivy-fs-results.json trivy-config-results.json)
+                  {
+                      echo "findings=$(jq 'length' <<< "$all")"
+                      echo "detail<<__LIORA__"
+                      jq -r 'def n($s): [.[] | select(.s == $s)] | length; "\(n("CRITICAL")) critical, \(n("HIGH")) high, \(n("MEDIUM")) medium, \(n("LOW")) low"' <<< "$all"
+                      jq -r 'sort_by({CRITICAL: 0, HIGH: 1, MEDIUM: 2}[.s] // 3) | .[:5][] | "\(.s[:4]) \(.t)"' <<< "$all"
+                      echo "__LIORA__"
+                  } >> "$GITHUB_OUTPUT"
+
     codeql:
         name: CodeQL Analysis
         runs-on: ubuntu-latest
         timeout-minutes: 360
+        outputs:
+            findings: ${{ steps.report.outputs.findings }}
+            detail: ${{ steps.report.outputs.detail }}
         steps:
             - name: Checkout repository
               uses: actions/checkout@v7
@@ -117,3 +185,30 @@ jobs:
                   category: "/language:javascript"
                   upload: true
                   output: codeql-results
+
+            - name: Report
+              id: report
+              if: github.event_name == 'push'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  alerts=$(gh api --paginate "repos/$GITHUB_REPOSITORY/code-scanning/alerts?state=open&tool_name=CodeQL&ref=$GITHUB_REF&per_page=100" | jq -s 'add // []')
+                  {
+                      echo "findings=$(jq 'length' <<< "$alerts")"
+                      echo "detail<<__LIORA__"
+                      jq -r '"\(length) alert terbuka"' <<< "$alerts"
+                      jq -r '.[:5][] | "\(.rule.id) \(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line)"' <<< "$alerts"
+                      echo "__LIORA__"
+                  } >> "$GITHUB_OUTPUT"
+
+    notify:
+        needs: [eslint, dependency-audit, trivy-scan, codeql]
+        if: always() && github.event_name == 'push' && github.repository == 'naruyaizumi/liora'
+        permissions:
+            contents: read
+            actions: read
+        uses: ./.github/workflows/notify.yml
+        with:
+            kind: ci
+            needs: ${{ toJSON(needs) }}
+        secrets: inherit

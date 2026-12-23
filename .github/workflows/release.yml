@@ -75,8 +75,10 @@ jobs:
 
                   if [ -z "$PREV_TAG" ]; then
                     CHANGELOG=$(git log --pretty=format:"- %s (%h)" --no-merges)
+                    echo "url=https://github.com/$GITHUB_REPOSITORY/commits/v$VERSION" >> $GITHUB_OUTPUT
                   else
                     CHANGELOG=$(git log "$PREV_TAG..v$VERSION" --pretty=format:"- %s (%h)" --no-merges)
+                    echo "url=https://github.com/$GITHUB_REPOSITORY/compare/$PREV_TAG...v$VERSION" >> $GITHUB_OUTPUT
                   fi
 
                   echo "changelog<<EOF" >> $GITHUB_OUTPUT
@@ -89,7 +91,7 @@ jobs:
                   tag_name: v${{ needs.check-version.outputs.new_version }}
                   name: Release v${{ needs.check-version.outputs.new_version }}
                   body: |
-                      # 🎉 Release v${{ needs.check-version.outputs.new_version }}
+                      # Release v${{ needs.check-version.outputs.new_version }}
 
                       ## What's Changed
 
@@ -97,8 +99,21 @@ jobs:
 
                       ## Full Changelog
 
-                      **Full Changelog**: https://github.com/naruyaizumi/liora/compare/v${{ needs.check-version.outputs.new_version }}
+                      **Full Changelog**: ${{ steps.changelog.outputs.url }}
                   draft: false
                   prerelease: false
               env:
                   GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
+
+    notify:
+        needs: [check-version, create-tag, create-release]
+        if: always() && needs.check-version.outputs.should_release == 'true' && github.repository == 'naruyaizumi/liora'
+        permissions:
+            contents: read
+            actions: read
+        uses: ./.github/workflows/notify.yml
+        with:
+            kind: release
+            version: ${{ needs.check-version.outputs.new_version }}
+            needs: ${{ toJSON(needs) }}
+        secrets: inherit
