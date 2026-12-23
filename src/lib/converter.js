@@ -61,7 +61,7 @@ let fileTypeModule;
 const loadWebp = () => (webpModule ??= import("node-webpmux").then((mod) => mod.default));
 const loadFileType = () => (fileTypeModule ??= import("file-type"));
 
-const createLimiter = (concurrency, maxPending = Infinity) => {
+export const createLimiter = (concurrency, maxPending = Infinity) => {
     const waiting = [];
     let active = 0;
 
@@ -102,6 +102,27 @@ export async function withWorkspace(task) {
 }
 
 export const runJob = (task) => jobSlot(() => withWorkspace(task));
+
+const MEDIA_TYPES = [
+    "imageMessage",
+    "videoMessage",
+    "audioMessage",
+    "documentMessage",
+    "stickerMessage",
+];
+
+export function findMedia(node, depth = 0) {
+    if (!node || typeof node !== "object" || ArrayBuffer.isView(node) || depth > 5) return null;
+    for (const type of MEDIA_TYPES) {
+        if (node[type]) return { type, content: node[type] };
+    }
+    for (const [key, value] of Object.entries(node)) {
+        if (key === "quotedMessage") continue;
+        const hit = findMedia(value, depth + 1);
+        if (hit) return hit;
+    }
+    return null;
+}
 
 export async function saveTo(data, file, maxBytes = MAX_INPUT_BYTES) {
     const tooLarge = () => new Error(`Media exceeds ${Math.round(maxBytes / 1048576)} MB`);

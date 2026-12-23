@@ -7,7 +7,6 @@
 
 import { runJob, sniff, sticker, toOpus } from "#lib/converter.js";
 import { safeFetch } from "#lib/fetch.js";
-import { downloadToFile, findMedia } from "#lib/media.js";
 import { open } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -97,13 +96,7 @@ let handler = async (m, { sock, args, usedPrefix }) => {
         return (t.mediaType || "").replace(/Message$/, "").replace("sticker", "image");
     };
 
-    const download = (t, file) =>
-        downloadToFile(
-            sock,
-            { key: keyOf(t), hit: findMedia(contentOf(t)), fallback: () => t.download?.() },
-            file,
-            MAX_DOWNLOAD_BYTES
-        );
+    const download = (t, file) => t.saveTo(file, MAX_DOWNLOAD_BYTES);
 
     const urls = args.filter(isHttp).slice(0, 2);
     const rest = args.filter((arg) => !isHttp(arg)).join(" ");
@@ -172,18 +165,19 @@ let handler = async (m, { sock, args, usedPrefix }) => {
                     const node =
                         stickerAudioOf(contentOf(visual.source)) ?? recallSound(visual.source.id);
                     const embedded = node
-                        ? await downloadToFile(
-                              sock,
-                              {
-                                  key: keyOf(visual.source),
-                                  hit: { type: "audioMessage", content: node },
-                              },
-                              join(dir, "embedded"),
-                              MAX_DOWNLOAD_BYTES
-                          ).catch((e) => {
-                              global.logger.warn({ error: e?.message }, "Sticker sound skipped");
-                              return null;
-                          })
+                        ? await sock
+                              .downloadToFile(
+                                  { key: keyOf(visual.source), message: { audioMessage: node } },
+                                  join(dir, "embedded"),
+                                  MAX_DOWNLOAD_BYTES
+                              )
+                              .catch((e) => {
+                                  global.logger.warn(
+                                      { error: e?.message },
+                                      "Sticker sound skipped"
+                                  );
+                                  return null;
+                              })
                         : null;
 
                     if (embedded) {
