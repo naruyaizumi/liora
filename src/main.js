@@ -173,7 +173,7 @@ async function LIORA() {
         defaultQueryTimeoutMs: 60_000,
         retryRequestDelayMs: 250,
         maxMsgRetryCount: 5,
-        markOnlineOnConnect: false,
+        markOnlineOnConnect: true,
         emitOwnEvents: true,
         syncFullHistory: false,
         shouldSyncHistoryMessage: ({ syncType }) =>
