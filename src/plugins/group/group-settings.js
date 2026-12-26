@@ -5,208 +5,525 @@
  * @author Naruya Izumi
  */
 
-let handler = async (m, { sock, args, usedPrefix, command, participants, groupMetadata }) => {
-    const subcommand = (args[0] || "").toLowerCase();
-    
-    if (!subcommand) {
-        return m.reply(`*Group Management Commands*
+import { selectGroupHistoryMessages } from "baileys";
+import { runJob } from "#lib/converter.js";
+import {
+    createRouter,
+    findMember,
+    inviteBlocked,
+    inviteCodeOf,
+    parseTargets,
+    permitted,
+    restOf,
+    sendResults,
+    userOf,
+} from "#lib/subcommand.js";
+import { join } from "node:path";
 
-*Usage:*
-│ • ${usedPrefix + command} open / ${usedPrefix + command} o
-│ • ${usedPrefix + command} close / ${usedPrefix + command} c
-│ • ${usedPrefix + command} add [number/@mention] / ${usedPrefix + command} a [number/@mention]
-│ • ${usedPrefix + command} kick [number/@mention] / ${usedPrefix + command} k [number/@mention]
-│ • ${usedPrefix + command} promote [number/@mention] / ${usedPrefix + command} p [number/@mention]
-│ • ${usedPrefix + command} demote [number/@mention] / ${usedPrefix + command} d [number/@mention]
-│ • ${usedPrefix + command} link / ${usedPrefix + command} l
-│ • ${usedPrefix + command} revoke / ${usedPrefix + command} r
+const MAX_PICTURE_BYTES = 10 * 1024 * 1024;
+const MAX_LIST_CHARS = 4000;
+const TIMERS = { off: 0, "24h": 86_400, "7d": 604_800, "90d": 7_776_000 };
 
-*Examples:*
-│ • ${usedPrefix + command} open
-│ • ${usedPrefix + command} o
-│ • ${usedPrefix + command} close
-│ • ${usedPrefix + command} c
-│ • ${usedPrefix + command} add 6281234567890
-│ • ${usedPrefix + command} a 6281234567890
-│ • ${usedPrefix + command} add @mention
-│ • ${usedPrefix + command} a @mention
-│ • ${usedPrefix + command} kick 6281234567890
-│ • ${usedPrefix + command} k 6281234567890
-│ • ${usedPrefix + command} kick @mention
-│ • ${usedPrefix + command} k @mention
-│ • ${usedPrefix + command} promote 6281234567890
-│ • ${usedPrefix + command} p 6281234567890
-│ • ${usedPrefix + command} promote @mention
-│ • ${usedPrefix + command} p @mention
-│ • ${usedPrefix + command} demote 6281234567890
-│ • ${usedPrefix + command} d 6281234567890
-│ • ${usedPrefix + command} demote @mention
-│ • ${usedPrefix + command} d @mention
-│ • ${usedPrefix + command} link
-│ • ${usedPrefix + command} l
-│ • ${usedPrefix + command} revoke
-│ • ${usedPrefix + command} r
+const toggle = (value) => {
+    if (value === "on") return true;
+    if (value === "off") return false;
+    throw new Error("Use on or off");
+};
 
-*Note:* For member commands (add/kick/promote/demote), you can also reply to user's message`);
+const pick = (map, value) => {
+    if (!Object.hasOwn(map, value)) throw new Error(`Use ${Object.keys(map).join(" / ")}`);
+    return map[value];
+};
+
+const required = (value, what) => {
+    if (!value) throw new Error(`Provide ${what}`);
+    return value;
+};
+
+const supported = (sock, method) => {
+    if (typeof sock[method] !== "function") {
+        throw new Error("This needs Baileys 7.3.0 or newer");
     }
-    
-    const idOf = (p) => [p.id, p.lid, p.phoneNumber];
-    const inGroup = (t) => !!t && !!participants?.some((p) => idOf(p).includes(t));
-    
-    const getTargetUser = async (arg) => {
-        const direct = m.mentionedJid?.[0] || m.quoted?.sender;
-        if (direct) return direct;
-        
-        const num = (arg || "").replace(/[^0-9]/g, "");
-        if (num.length < 5) return null;
-        
-        const member = participants?.find((p) => idOf(p).some((id) => id?.split("@")[0] === num));
-        if (member) return member.id;
-        
-        const jid = `${num}@s.whatsapp.net`;
-        const lid = await sock.signalRepository?.lidMapping?.getLIDForPN?.(jid);
-        return lid || jid;
-    };
-    
-    try {
-        if (subcommand === "o" || subcommand === "open") {
-            await sock.groupSettingUpdate(m.chat, "not_announcement");
-            return m.reply("Group opened - all members can send messages");
-        }
-        
-        if (subcommand === "c" || subcommand === "close") {
-            await sock.groupSettingUpdate(m.chat, "announcement");
-            return m.reply("Group closed - only admins can send messages");
-        }
-        
-        if (subcommand === "a" || subcommand === "add") {
-            const t = await getTargetUser(args[1]);
-            if (!t) {
-                return m.reply(`*Add Member*
+    return sock[method];
+};
 
-*Usage:*
-│ • ${usedPrefix + command} add [number/@mention]
-│ • ${usedPrefix + command} a [number/@mention]
+const targetsOf = async ({ m, value, participants, sock }) => {
+    const targets = await parseTargets(m, value, participants, sock);
+    return required(targets.length && targets, "a number, mention, or reply");
+};
 
-*Examples:*
-│ • ${usedPrefix + command} add 6281234567890
-│ • ${usedPrefix + command} a 6281234567890
-│ • ${usedPrefix + command} add @mention
-│ • ${usedPrefix + command} a @mention
-│ • Reply to user's message with ${usedPrefix + command} add or ${usedPrefix + command} a`);
-            }
-            
-            const res = await sock.groupParticipantsUpdate(m.chat, [t], "add");
-            const u = res?.[0];
-            if (u?.status === "200") {
-                return sock.sendMessage(m.chat, { text: `Added @${t.split("@")[0]}`, mentions: [t] }, { quoted: m });
-            }
-            return m.reply(`Failed to add. Status: ${u?.status || "unknown"}`);
-        }
-        
-        if (subcommand === "k" || subcommand === "kick") {
-            const t = await getTargetUser(args[1]);
-            if (!inGroup(t)) {
-                return m.reply(`*Remove Member*
+const membersOf = async (ctx) => {
+    const own = [ctx.sock.user?.id, ctx.sock.user?.lid].map((id) => id && ctx.sock.decodeJid(id));
+    const members = (await targetsOf(ctx))
+        .map((jid) => findMember(ctx.participants, jid))
+        .filter((p) => p && !own.includes(p.id) && !own.includes(p.lid));
+    return required(members.length && members.map((p) => p.id), "a member of this group");
+};
 
-*Usage:*
-│ • ${usedPrefix + command} kick [number/@mention]
-│ • ${usedPrefix + command} k [number/@mention]
+const participantAction = (action, verb) => async (ctx) => {
+    const { m, sock } = ctx;
+    const results = await sock.groupParticipantsUpdate(m.chat, await membersOf(ctx), action);
+    await sendResults(sock, m, verb, results);
+};
 
-*Examples:*
-│ • ${usedPrefix + command} kick 6281234567890
-│ • ${usedPrefix + command} k 6281234567890
-│ • ${usedPrefix + command} kick @mention
-│ • ${usedPrefix + command} k @mention
-│ • Reply to user's message with ${usedPrefix + command} kick or ${usedPrefix + command} k`);
-            }
-            
-            await sock.groupParticipantsUpdate(m.chat, [t], "remove");
-            return sock.sendMessage(m.chat, { text: `Removed @${t.split("@")[0]}`, mentions: [t] }, { quoted: m });
-        }
-        
-        if (subcommand === "p" || subcommand === "promote") {
-            const t = await getTargetUser(args[1]);
-            if (!inGroup(t)) {
-                return m.reply(`*Promote Member*
+const setting = (value, done) => async ({ m, sock }) => {
+    await sock.groupSettingUpdate(m.chat, value);
+    await m.reply(done);
+};
 
-*Usage:*
-│ • ${usedPrefix + command} promote [number/@mention]
-│ • ${usedPrefix + command} p [number/@mention]
+const answerRequests = (action, verb) => async (ctx) => {
+    const { m, sock, value } = ctx;
+    const targets =
+        value === "all"
+            ? (await sock.groupRequestParticipantsList(m.chat)).map((r) => r.jid)
+            : await targetsOf(ctx);
+    if (!targets.length) return m.reply("No pending requests");
+    const results = await sock.groupRequestParticipantsUpdate(m.chat, targets, action);
+    await sendResults(sock, m, verb, results);
+};
 
-*Examples:*
-│ • ${usedPrefix + command} promote 6281234567890
-│ • ${usedPrefix + command} p 6281234567890
-│ • ${usedPrefix + command} promote @mention
-│ • ${usedPrefix + command} p @mention
-│ • Reply to user's message with ${usedPrefix + command} promote or ${usedPrefix + command} p`);
-            }
-            
-            await sock.groupParticipantsUpdate(m.chat, [t], "promote");
-            return sock.sendMessage(m.chat, { text: `Promoted @${t.split("@")[0]}`, mentions: [t] }, { quoted: m });
-        }
-        
-        if (subcommand === "d" || subcommand === "demote") {
-            const t = await getTargetUser(args[1]);
-            if (!inGroup(t)) {
-                return m.reply(`*Demote Member*
+const describe = (meta) => {
+    const admins = meta.participants.filter((p) => p.admin).length;
+    const yesNo = (flag) => (flag ? "yes" : "no");
+    return [
+        `*${meta.subject}*`,
+        `ID: ${meta.id}`,
+        meta.owner && `Creator: @${userOf(meta.owner)}`,
+        `Members: ${meta.participants.length} (${admins} admins)`,
+        `Admins only chat: ${yesNo(meta.announce)}`,
+        `Admins only settings: ${yesNo(meta.restrict)}`,
+        `Who adds members: ${meta.memberAddMode ? "all" : "admins"}`,
+        `Join approval: ${yesNo(meta.joinApprovalMode)}`,
+        `Disappearing: ${meta.ephemeralDuration || 0}s`,
+        meta.memberShareGroupHistoryMode && `History sharing: ${meta.memberShareGroupHistoryMode}`,
+        meta.allowAdminReports !== undefined && `Reports: ${yesNo(meta.allowAdminReports)}`,
+        meta.isCommunity && "Type: community",
+        meta.linkedParent && `Community: ${meta.linkedParent}`,
+        meta.suspended && "SUSPENDED by WhatsApp",
+        meta.desc && `\n${meta.desc}`,
+    ]
+        .filter(Boolean)
+        .join("\n");
+};
 
-*Usage:*
-│ • ${usedPrefix + command} demote [number/@mention]
-│ • ${usedPrefix + command} d [number/@mention]
-
-*Examples:*
-│ • ${usedPrefix + command} demote 6281234567890
-│ • ${usedPrefix + command} d 6281234567890
-│ • ${usedPrefix + command} demote @mention
-│ • ${usedPrefix + command} d @mention
-│ • Reply to user's message with ${usedPrefix + command} demote or ${usedPrefix + command} d`);
-            }
-            
-            await sock.groupParticipantsUpdate(m.chat, [t], "demote");
-            return sock.sendMessage(m.chat, { text: `Demoted @${t.split("@")[0]}`, mentions: [t] }, { quoted: m });
-        }
-        
-        if (subcommand === "l" || subcommand === "link") {
-            const invite = await sock.groupInviteCode(m.chat);
-            const link = `https://chat.whatsapp.com/${invite}`;
+const commands = [
+    {
+        names: ["open", "o"],
+        need: "manage",
+        run: setting("not_announcement", "Group opened - all members can send messages"),
+    },
+    {
+        names: ["close", "c"],
+        need: "manage",
+        run: setting("announcement", "Group closed - only admins can send messages"),
+    },
+    {
+        names: ["lock"],
+        need: "manage",
+        run: setting("locked", "Only admins can edit group info"),
+    },
+    {
+        names: ["unlock"],
+        need: "manage",
+        run: setting("unlocked", "All members can edit group info"),
+    },
+    {
+        names: ["add", "a"],
+        usage: "<numbers|@|reply>",
+        need: "manage",
+        run: async (ctx) => {
+            const { m, sock, groupMetadata } = ctx;
+            const targets = await targetsOf(ctx);
+            const results = await sock.groupParticipantsUpdate(m.chat, targets, "add");
+            await sendResults(sock, m, "Added", results);
+            const sent = await inviteBlocked(sock, m.chat, groupMetadata.subject, results);
+            if (sent) await m.reply(`Privacy settings blocked a direct add. Invites sent: ${sent}`);
+        },
+    },
+    {
+        names: ["kick", "k"],
+        usage: "<numbers|@|reply>",
+        need: "manage",
+        run: participantAction("remove", "Removed"),
+    },
+    {
+        names: ["promote", "p"],
+        usage: "<numbers|@|reply>",
+        need: "manage",
+        run: participantAction("promote", "Promoted"),
+    },
+    {
+        names: ["demote", "d"],
+        usage: "<numbers|@|reply>",
+        need: "manage",
+        run: participantAction("demote", "Demoted"),
+    },
+    {
+        names: ["link", "l"],
+        need: "manage",
+        run: async ({ m, sock, groupMetadata }) => {
+            const code = await sock.groupInviteCode(m.chat);
             await sock.sendMessage(m.chat, {
                 interactive: {
                     header: { title: "Group Link" },
                     body: `Group: ${groupMetadata.subject}\nID: ${m.chat}`,
                     footer: "Click button to copy",
                     nativeFlow: {
-                        buttons: [{ type: "cta_copy", text: "Copy", code: link }],
+                        buttons: [
+                            {
+                                type: "cta_copy",
+                                text: "Copy",
+                                code: `https://chat.whatsapp.com/${code}`,
+                            },
+                        ],
                     },
                 },
             });
-            return;
-        }
-        
-        if (subcommand === "r" || subcommand === "revoke") {
+        },
+    },
+    {
+        names: ["revoke", "r"],
+        need: "manage",
+        run: async ({ m, sock }) => {
             await sock.groupRevokeInvite(m.chat);
-            return m.reply("Group link revoked and reset");
-        }
-        
-        return m.reply(`Invalid subcommand. Available commands:
-│ • open / o - Open group
-│ • close / c - Close group
-│ • add / a - Add member
-│ • kick / k - Remove member
-│ • promote / p - Promote to admin
-│ • demote / d - Demote from admin
-│ • link / l - Get group link
-│ • revoke / r - Revoke link`);
+            await m.reply("Group link revoked and reset");
+        },
+    },
+    {
+        names: ["dl"],
+        usage: "[on|off]",
+        need: "manage",
+        run: async ({ m, sock, value }) => {
+            const enabled = sock.store.state.getSetting(m.chat, "dl") === "on";
+            const next = value ? toggle(value) : !enabled;
+            sock.store.state.setSetting(m.chat, "dl", next ? "on" : null);
+            await m.reply(
+                next
+                    ? "Auto delete is on. Messages from members are deleted, admins and owners are exempt"
+                    : "Auto delete is off"
+            );
+        },
+    },
+    {
+        names: ["info", "i"],
+        need: "admin",
+        run: async ({ m, sock }) => {
+            const meta = await sock.groupMetadata(m.chat);
+            await sock.sendMessage(
+                m.chat,
+                { text: describe(meta), mentions: meta.owner ? [meta.owner] : [] },
+                { quoted: m }
+            );
+        },
+    },
+    {
+        names: ["subject", "name"],
+        usage: "<text>",
+        need: "manage",
+        run: async ({ m, sock, value }) => {
+            await sock.groupUpdateSubject(m.chat, required(value, "a new name"));
+            await m.reply("Group name updated");
+        },
+    },
+    {
+        names: ["desc"],
+        usage: "<text | ->",
+        need: "manage",
+        run: async ({ m, sock, value }) => {
+            required(value, "a description, or - to remove it");
+            await sock.groupUpdateDescription(m.chat, value === "-" ? undefined : value);
+            await m.reply("Group description updated");
+        },
+    },
+    {
+        names: ["pp"],
+        need: "member",
+        run: async ({ m, sock }) => {
+            const url = await sock.profilePictureUrl(m.chat, "image").catch(() => null);
+            if (!url) return m.reply("No group picture");
+            await sock.sendMessage(m.chat, { image: { url } }, { quoted: m });
+        },
+    },
+    {
+        names: ["setpp"],
+        usage: "(reply image)",
+        need: "manage",
+        run: async ({ m, sock }) => {
+            const q = m.quoted?.media ? m.quoted : m;
+            if (q.media?.type !== "imageMessage") throw new Error("Reply to an image");
+            await runJob(async (dir) => {
+                const file = await q.saveTo(join(dir, "picture"), MAX_PICTURE_BYTES);
+                await sock.updateProfilePicture(m.chat, { url: file });
+            });
+            await m.reply("Group picture updated");
+        },
+    },
+    {
+        names: ["delpp"],
+        need: "manage",
+        run: async ({ m, sock }) => {
+            await sock.removeProfilePicture(m.chat);
+            await m.reply("Group picture removed");
+        },
+    },
+    {
+        names: ["addmode"],
+        usage: "all|admin",
+        need: "manage",
+        run: async ({ m, sock, value }) => {
+            const mode = pick({ all: "all_member_add", admin: "admin_add" }, value);
+            await sock.groupMemberAddMode(m.chat, mode);
+            await m.reply(`Who can add members: ${value}`);
+        },
+    },
+    {
+        names: ["approval"],
+        usage: "on|off",
+        need: "manage",
+        run: async ({ m, sock, value }) => {
+            toggle(value);
+            await sock.groupJoinApprovalMode(m.chat, value);
+            await m.reply(`Join approval ${value}`);
+        },
+    },
+    {
+        names: ["requests"],
+        need: "manage",
+        run: async ({ m, sock }) => {
+            const list = await sock.groupRequestParticipantsList(m.chat);
+            if (!list.length) return m.reply("No pending requests");
+            await sock.sendMessage(
+                m.chat,
+                {
+                    text: list.map((r, i) => `${i + 1}. @${userOf(r.jid)}`).join("\n"),
+                    mentions: list.map((r) => r.jid),
+                },
+                { quoted: m }
+            );
+        },
+    },
+    {
+        names: ["approve"],
+        usage: "<all|@>",
+        need: "manage",
+        run: answerRequests("approve", "Approved"),
+    },
+    {
+        names: ["reject"],
+        usage: "<all|@>",
+        need: "manage",
+        run: answerRequests("reject", "Rejected"),
+    },
+    {
+        names: ["ephemeral", "timer"],
+        usage: "off|24h|7d|90d",
+        need: "manage",
+        run: async ({ m, sock, value }) => {
+            await sock.groupToggleEphemeral(m.chat, pick(TIMERS, value));
+            await m.reply(`Disappearing messages: ${value}`);
+        },
+    },
+    {
+        names: ["history"],
+        usage: "who all|admin | auto on|off | send @ [limit=n days=n quiet] | import",
+        need: "manage",
+        run: async (ctx) => {
+            const { m, sock, value } = ctx;
+            const [action = "", ...rest] = value.split(/\s+/);
+            const arg = rest.join(" ");
+
+            if (action === "who") {
+                const mode = pick({ all: "all_member_share", admin: "admin_share" }, arg);
+                await sock.groupMemberShareHistoryMode(m.chat, mode);
+                return m.reply(`Who can share history: ${arg}`);
+            }
+
+            if (action === "auto") {
+                await sock.chatModify({ groupHistoryToggle: toggle(arg) }, m.chat);
+                return m.reply(`Share history with new members: ${arg}`);
+            }
+
+            if (action === "send") {
+                const flags = Object.fromEntries(
+                    [...arg.matchAll(/\b(limit|days)=(\d+)/g)].map(([, k, v]) => [k, Number(v)])
+                );
+                const options = {
+                    ...(flags.limit ? { limit: flags.limit } : {}),
+                    ...(flags.days ? { timeLimitSeconds: flags.days * 86_400 } : {}),
+                };
+                const who = arg.replace(/\b(limit|days)=\d+|\bquiet\b/g, "").trim();
+                const receivers = await membersOf({ ...ctx, value: who });
+                const stored = sock.storedMessages(m.chat, 500);
+                const messages = selectGroupHistoryMessages(m.chat, stored, options);
+                if (!messages.length) return m.reply("No shareable messages stored yet");
+                const result = await sock.sendGroupHistory(m.chat, receivers, messages, {
+                    ...options,
+                    ...(/\bquiet\b/.test(arg) ? { sendNotice: false } : {}),
+                });
+                const note = result.noticeError ? " (group notice failed)" : "";
+                return m.reply(`Sent ${messages.length} messages of history${note}`);
+            }
+
+            if (action === "import") {
+                const bundle = sock
+                    .storedMessages(m.chat, 500)
+                    .find((x) => x.message?.messageHistoryBundle && !x.key.fromMe);
+                if (!bundle) throw new Error("No history bundle received in this group");
+                const imported = await sock.importGroupHistoryBundle(bundle);
+                return m.reply(`Imported ${imported.length} messages`);
+            }
+
+            throw new Error("Use who, auto, send, or import");
+        },
+    },
+    {
+        names: ["reports"],
+        usage: "on|off",
+        need: "manage",
+        run: async ({ m, sock, value }) => {
+            await supported(sock, "groupAllowAdminReports")(m.chat, toggle(value));
+            await m.reply(`Reports to admins ${value}`);
+        },
+    },
+    {
+        names: ["report"],
+        usage: "(reply message)",
+        need: "member",
+        run: async ({ m, sock }) => {
+            const report = supported(sock, "groupReportMessageToAdmins");
+            await report(m.chat, required(m.quoted?.id, "a replied message"));
+            await m.reply("Reported to group admins");
+        },
+    },
+    {
+        names: ["reportlist"],
+        need: "manage",
+        run: async ({ m, sock }) => {
+            const reports = await supported(sock, "groupFetchAdminReports")(m.chat);
+            if (!reports.length) return m.reply("No reports");
+            const lines = reports.map(
+                (r) => `${r.messageId}: ${r.reporters.map((x) => `@${userOf(x.jid)}`).join(" ")}`
+            );
+            await sock.sendMessage(
+                m.chat,
+                {
+                    text: lines.join("\n").slice(0, MAX_LIST_CHARS),
+                    mentions: reports.flatMap((r) => r.reporters.map((x) => x.jid)),
+                },
+                { quoted: m }
+            );
+        },
+    },
+    {
+        names: ["tag"],
+        usage: "<text | ->",
+        need: "admin",
+        run: async ({ m, sock, value }) => {
+            required(value, "a tag, or - to remove it");
+            await sock.updateMemberLabel(m.chat, value === "-" ? "" : value);
+            await m.reply("Bot member tag updated");
+        },
+    },
+    {
+        names: ["uninvite"],
+        usage: "<numbers|@|reply>",
+        need: "manage",
+        run: async (ctx) => {
+            const { m, sock } = ctx;
+            for (const jid of await targetsOf(ctx)) await sock.groupRevokeInviteV4(m.chat, jid);
+            await m.reply("Invite revoked");
+        },
+    },
+    {
+        names: ["inviteinfo"],
+        usage: "<link>",
+        need: "owner",
+        run: async ({ m, sock, value }) => {
+            const code = required(inviteCodeOf(value || m.quoted?.text), "an invite link");
+            const meta = await sock.groupGetInviteInfo(code);
+            await m.reply(`*${meta.subject}*\nID: ${meta.id}\nMembers: ${meta.size}`);
+        },
+    },
+    {
+        names: ["join"],
+        usage: "<link>",
+        need: "owner",
+        run: async ({ m, sock, value }) => {
+            const code = required(inviteCodeOf(value || m.quoted?.text), "an invite link");
+            const jid = await sock.groupAcceptInvite(code);
+            await m.reply(`Joined or requested to join: ${jid}`);
+        },
+    },
+    {
+        names: ["accept"],
+        usage: "(reply invite card)",
+        need: "owner",
+        run: async ({ m, sock }) => {
+            const invite = m.quoted?.vM?.message?.groupInviteMessage;
+            if (!invite) throw new Error("Reply to a group invite message");
+            const jid = await sock.groupAcceptInviteV4(m.quoted.vM.key, invite);
+            await m.reply(`Joined: ${jid}`);
+        },
+    },
+    {
+        names: ["create"],
+        usage: "<name> | <numbers|@> | [all|admin history]",
+        need: "owner",
+        run: async ({ m, sock, value }) => {
+            const [name, numbers = "", history] = value.split("|").map((part) => part.trim());
+            required(name && !name.startsWith("@") && name, "a group name");
+            const members = await parseTargets(m, numbers, [], sock);
+            const options = history
+                ? {
+                      memberShareGroupHistoryMode: pick(
+                          { all: "all_member_share", admin: "admin_share" },
+                          history
+                      ),
+                  }
+                : undefined;
+            const group = await sock.groupCreate(name, members, options);
+            await m.reply(`Created ${name}\nID: ${group.id}`);
+        },
+    },
+    {
+        names: ["leave"],
+        usage: "confirm",
+        need: "owner",
+        run: async ({ m, sock, value }) => {
+            if (!m.isGroup) throw new Error("Use this inside the group");
+            if (value !== "confirm") return m.reply("Send leave confirm to leave this group");
+            await m.reply("Leaving this group");
+            await sock.groupLeave(m.chat);
+        },
+    },
+    {
+        names: ["list"],
+        need: "owner",
+        run: async ({ m, sock }) => {
+            const groups = Object.values(await sock.groupFetchAllParticipating());
+            const lines = groups.map((g) => `• ${g.subject}\n  ${g.id}`);
+            await m.reply(lines.join("\n").slice(0, MAX_LIST_CHARS) || "No groups");
+        },
+    },
+];
+
+const router = createRouter("Group Commands", commands);
+
+let handler = async (m, ctx) => {
+    const { args, usedPrefix, command } = ctx;
+    const entry = router.find((args[0] || "").toLowerCase());
+    if (!entry) return m.reply(router.help(usedPrefix + command));
+    if (!(await permitted(entry.need, m, ctx))) return;
+
+    try {
+        await entry.run({ ...ctx, m, value: restOf(m.text) });
     } catch (e) {
-        return m.reply(`Error: ${e.message}`);
+        await m.reply(`Error: ${e.message}`);
     }
 };
 
 handler.help = ["group"];
 handler.tags = ["group"];
 handler.command = /^(g|group)$/i;
-handler.group = true;
-handler.botAdmin = true;
-handler.admin = true;
 
 export default handler;

@@ -12,6 +12,9 @@ import {
     unlink,
     readFile,
     stat,
+    chmod,
+    rename,
+    rm,
 } from "node:fs/promises";
 
 import {
@@ -35,6 +38,7 @@ const RICH = { TEXT: 2, TABLE: 4, CODE: 5 };
 const HL = { DEFAULT: 0, KEYWORD: 1, METHOD: 2, STRING: 3, NUMBER: 4, COMMENT: 5 };
 
 const BOT_JID = "867051314767696@bot";
+const MAX_SAVE_BYTES = 100 * 1024 * 1024;
 const BLOCK_LINES = 500;
 const MAX_PARTS = 5;
 
@@ -550,34 +554,31 @@ ${list}`);
                 }
 
                 const q = m.quoted;
-                const mime = q.mimetype || q.mediaType || "";
+                const media = q.media;
 
-                if (
-                    !q?.download ||
-                    !/^(image|video|audio|application)/.test(mime)
-                ) {
+                if (!media) {
                     return m.reply("Need media or document");
                 }
 
-                const buf = await q.download().catch(() => null);
-
-                if (!buf?.length) {
-                    return m.reply("Download failed");
-                }
-
-                const ext =
-                    mime.split("/")[1] ||
-                    extname(q.fileName || "").slice(1) ||
-                    "bin";
-
-                const name = q.fileName
-                    ? basename(q.fileName)
-                    : `file-${Date.now()}.${ext}`;
-
+                const { mimetype = "", fileName } = media.content;
+                const ext = mimetype.split("/")[1]?.split(";")[0] || "bin";
+                const name = fileName ? basename(fileName) : `file-${Date.now()}.${ext}`;
                 const fp = resolve(t, name);
+                const tmp = `${fp}.${Date.now()}.tmp`;
 
                 await mkdir(dirname(fp), { recursive: true });
-                await writeFile(fp, buf);
+
+                try {
+                    await q.saveTo(tmp, MAX_SAVE_BYTES);
+                    const mode = await stat(fp).then(
+                        (s) => s.mode & 0o777,
+                        () => 0o644
+                    );
+                    await chmod(tmp, mode);
+                    await rename(tmp, fp);
+                } finally {
+                    await rm(tmp, { force: true });
+                }
 
                 return m.reply(
                     `Saved: ${relative(process.cwd(), fp)}`

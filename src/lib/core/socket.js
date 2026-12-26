@@ -8,13 +8,16 @@
  */
 
 import bind from "./store/store.js";
+import { bindEngine } from "./events/index.js";
+import { attachMessaging } from "./messaging.js";
 import { findMedia, saveTo } from "#lib/converter.js";
 import { stat } from "node:fs/promises";
 import { makeWASocket, jidNormalizedUser, downloadMediaMessage } from "baileys";
 
-export function naruyaizumi(connectionOptions) {
+export function naruyaizumi(connectionOptions, db) {
     const sock = makeWASocket({
         ...connectionOptions,
+        getMessage: (key) => db.getMessage(key, sock.signalRepository?.lidMapping),
         cachedGroupMetadata:
             connectionOptions.cachedGroupMetadata ?? (async (jid) => sock.peekGroup(jid)),
     });
@@ -25,7 +28,20 @@ export function naruyaizumi(connectionOptions) {
         return jidNormalizedUser(jid) || jid;
     };
 
-    bind(sock);
+    db.bind(sock.ev);
+    sock.store = db;
+    sock.storedMessages = (chat, limit) => db.recent(chat, limit);
+
+    const relayMessage = sock.relayMessage;
+    sock.relayMessage = async (jid, message, options) => {
+        const id = await relayMessage(jid, message, options);
+        if (!options?.participant) db.remember(jid, id, message);
+        return id;
+    };
+
+    bind(sock, db);
+    attachMessaging(sock, db);
+    bindEngine(sock, db);
 
     sock.reply = (jid, text = "", quoted, options = {}) =>
         sock.sendMessage(
@@ -52,6 +68,10 @@ export function naruyaizumi(connectionOptions) {
         const hit = findMedia(m?.message);
         if (!hit) throw new Error("Reply to a media message");
 
+        if (maxBytes && Number(hit.content.fileLength?.toString() || 0) > maxBytes) {
+            throw new Error(`Media exceeds ${Math.round(maxBytes / 1048576)} MB`);
+        }
+
         const stream = await fetchContent(
             { key: m.key, message: { [hit.type]: hit.content } },
             "stream"
@@ -71,10 +91,6 @@ export function naruyaizumi(connectionOptions) {
             return Buffer.alloc(0);
         }
     };
-
-    if (sock.user?.lid) {
-        sock.user.lid = sock.decodeJid(sock.user.lid);
-    }
 
     return sock;
 }

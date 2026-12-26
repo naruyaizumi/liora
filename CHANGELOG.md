@@ -2,6 +2,89 @@
 
 All notable changes to Liora are documented in this file.
 
+# Core Engine Changelog
+
+**Date:** 2026-12-26  
+**Bot Version:** Unchanged (12.0.0-rc.2)  
+**Scope:** Core engine, storage, events, identity and plugins. Upgrades Baileys from 7.2.4 to 7.3.0.
+
+## Summary
+
+Liora now keeps its own persistent message store, handles every Baileys 7.3.0 event through a single engine, and supports group, community, call and WhatsApp Business features. Several upload, crash and message-resending bugs are fixed.
+
+## Added
+
+### Engine
+
+- Persistent store on `node:sqlite` (`src/database/store.db`), separate from the session database. It backs `getMessage`, names, contacts, chat state, labels, reactions, receipts and poll votes.
+- Event engine that registers all 36 events once. Plugins can hook any of them through `handler.events`.
+- `lib/core/socket-config.js`: socket options built from the environment, with retry and scheduled-message caches that persist across restarts.
+- Auto-read and typing presence.
+- Owner configuration by phone number, with phone number, JID and LID resolution.
+- Message methods on `m` and `m.quoted`: react, edit, pin, unpin, keep, star, read, played, vote, RSVP and add poll option.
+- Socket helpers for polls, events, contacts, locations, status, group status and chat management.
+
+### Commands
+
+- `.g` / `.group`: now covers settings, members, join requests, invites, picture, history sharing, creation and leaving.
+- `.g dl`: deletes messages from regular members when Liora is a group admin.
+- `.community` / `.cm`: community management.
+- `.call`: voice, video, group calls, call links, media playback and announced recording (owner only).
+- `.msg` and `.send`: message actions, polls, events, contacts, locations, scheduled and status messages.
+- `.chat`, `.biz`, `.label`, `.username`, `.assign`: chat management and WhatsApp Business features (owner only).
+
+## Changed
+
+- Commands run at most once per message, including after a restart. Stale redelivered messages are ignored.
+- Incoming messages are marked as read by default.
+- Quoted and downloaded media are size-checked before download. `.play` streams audio to disk.
+- `.ht` / `.hidetag` keeps the original file name, type and media kind.
+- Downloader API requests time out after 30 seconds.
+- A logout, ban or replaced session now exits with code 78.
+- Dependencies: `baileys` 7.3.0 (pinned), `link-preview-js` ^4.0.4. New: `baileys-voip` 0.1.3 and `node-datachannel` 0.33.7.
+
+## Fixed
+
+- `.tourl` failed with "Expected the input argument to be of type Uint8Array or ArrayBuffer, got string".
+- Bot messages deleted from the phone could be sent again.
+- `getMessage` returned nothing, so retry requests for older messages failed.
+- An unsent permission notice or error reply could shut down the bot.
+- After a terminal disconnect, the process could stay running without a connection.
+- Quoted media in groups lacked the sender in its key, which broke re-upload and deletion.
+- Captioned documents and video notes could not be uploaded or downloaded.
+- Hidetag rejected PDF, ZIP and text files.
+- `.file s` rejected text and captioned documents and could leave a partly written file.
+- Plugin reloads could overlap or fail silently.
+
+## Security
+
+- Community actions require admin rights in the community itself, not only in one of its groups.
+- Each group subcommand enforces its own member, admin, bot-admin or owner requirement.
+- The message store is created with `600` permissions.
+
+## Compatibility Notes
+
+- Back up `src/database/` before updating, and add `src/database/store.db*` to `.gitignore`.
+- Run `npm install` after updating.
+- Set `OWNERS` to phone numbers with country code. Existing LID entries still work.
+- Add `RestartPreventExitStatus=78` to the systemd service.
+- Set `AUTO_READ=false` to stop sending read receipts.
+- Calls require `CALLS_ENABLED=true` to handle incoming calls, and FFmpeg with `libx264` for video.
+- New variables: `AUTO_READ`, `AUTO_READ_STATUS`, `AUTO_TYPING`, `MARK_ONLINE`, `SYNC_FULL_HISTORY`, `IGNORE_NEWSLETTERS`, `GROUP_HISTORY_IMPORT`, `STORE_RETENTION_DAYS`, `CALLS_ENABLED`, `CALL_INCOMING` and `COUNTRY_CODE`.
+
+## Known Limitations
+
+- One group call rings at most 31 people. In larger groups, mention who to ring.
+- Group reports require Baileys 7.3.0 or newer.
+- Features documented upstream but not released in 7.3.0, such as chat themes, chat notes and label reordering, are not included.
+- The unit of catalog product prices is unverified.
+
+## Testing Status
+
+- Automated tests on Node.js 22 used Baileys 7.3.0 with the WhatsApp network simulated, and a stand-in engine for calls.
+- Not tested on Node.js 26.
+- On a live account, only `.call` errors have been reported. The latest fixes for group ringing and re-ringing are not yet confirmed there.
+
 # Media Pipeline Changelog
 
 **Date:** 2026-12-23

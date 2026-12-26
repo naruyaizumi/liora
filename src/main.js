@@ -10,11 +10,9 @@
 import "./config.js";
 import { serialize } from "#core/message.js";
 import {
-    Browsers,
     fetchLatestBaileysVersion,
-    makeCacheableSignalKeyStore,
     useSqliteAuthState,
-    proto,
+    DisconnectReason,
 } from "baileys";
 import { mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -28,6 +26,9 @@ import {
     reloadSinglePlugin,
 } from "#core/connection.js";
 import { naruyaizumi } from "#core/socket.js";
+import { openStore } from "#core/store/db.js";
+import { socketConfig } from "#core/socket-config.js";
+import { destroyCalls, getCalls } from "#lib/calls.js";
 
 const pairNum = global.config.pairingNumber;
 const pairCode = global.config.pairingCode;
@@ -36,9 +37,20 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const AUTH_DB = join(__dirname, "database", "session.db");
+const STORE_DB = join(__dirname, "database", "store.db");
+
+const EXIT_TERMINAL = 78;
+const TERMINAL_CODES = new Set([
+    DisconnectReason.loggedOut,
+    DisconnectReason.forbidden,
+    DisconnectReason.multideviceMismatch,
+    DisconnectReason.connectionReplaced,
+]);
 
 let auth = null;
-let isDown = false;
+let store = null;
+let closing = null;
+let exitCode = null;
 
 const logger = () => {
     const LVL = {
@@ -154,54 +166,29 @@ async function LIORA() {
     
     const { state, saveCreds } = auth;
     const baileysLogger = logger();
+
+    store = openStore(STORE_DB, {
+        retentionDays: Number(process.env.STORE_RETENTION_DAYS) || 14,
+    });
     
     const { version: v } = await fetchLatestBaileysVersion();
     
     global.logger.info({ version: v.join(".") }, "Baileys version loaded");
     
-    const opt = {
-        version: v,
-        logger: baileysLogger,
-        browser: Browsers.macOS("Safari"),
-        auth: {
-            creds: state.creds,
-            keys: makeCacheableSignalKeyStore(state.keys, baileysLogger),
-        },
-        autoConnect: false,
-        connectTimeoutMs: 20_000,
-        keepAliveIntervalMs: 30_000,
-        defaultQueryTimeoutMs: 60_000,
-        retryRequestDelayMs: 250,
-        maxMsgRetryCount: 5,
-        markOnlineOnConnect: true,
-        emitOwnEvents: true,
-        syncFullHistory: false,
-        shouldSyncHistoryMessage: ({ syncType }) =>
-            syncType !== proto.HistorySync.HistorySyncType.FULL,
-        
-        // Message handling
-        getMessage: async (key) => {
-            // Todo.
-            return undefined;
-        },
-        shouldIgnoreJid: () => false,
-        generateHighQualityLinkPreview: true,
-        linkPreviewImageThumbnailWidth: 1024,
-        enableAutoSessionRecreation: true,
-        enableRecentMessageCache: true,
-        transactionOpts: {
-            maxCommitRetries: 10,
-            delayBetweenTriesMs: 3000,
-        },
-        fireInitQueries: true,
-        appStateMacVerification: {
-            patch: false,
-            snapshot: false,
-        },
-    };
+    const opt = socketConfig({ state, version: v, logger: baileysLogger, store });
     
-    global.sock = naruyaizumi(opt);
+    global.sock = naruyaizumi(opt, store);
     global.sock.isInit = false;
+    
+    global.sock.ev.on("connection.update", ({ connection, lastDisconnect }) => {
+        if (connection !== "close") return;
+        
+        const code = lastDisconnect?.error?.output?.statusCode;
+        if (!TERMINAL_CODES.has(code)) return;
+        if (lastDisconnect.initiatedBy === "local" && code !== DisconnectReason.loggedOut) return;
+        
+        die("disconnected", EXIT_TERMINAL);
+    });
     
     if (!state.creds.registered && pairNum) {
         pair(global.sock);
@@ -233,44 +220,55 @@ async function LIORA() {
     
     await global.sock.connect();
     
+    if (process.env.CALLS_ENABLED === "true") {
+        await getCalls(global.sock).catch((e) => {
+            global.logger.error({ error: e.message }, "Call engine unavailable");
+        });
+    }
+    
     try {
         const { startWebhook } = await import("./lib/webhook.js");
-        
         const server = startWebhook(() => global.sock);
         
-        server.once("listening", () => {
-            global.logger.info(
-                {
-                    host: "127.0.0.1",
-                    port: server.address()?.port,
-                    destinations: 2,
-                },
-                "[webhook] listening",
-            );
-        });
-        
-        server.on("close", () => {
-            global.logger.info("[webhook] server closed");
-        });
-    } catch (error) {
-        global.logger.error(
-            {
-                error: error.message,
-                stack: error.stack,
-            },
-            "[webhook] failed to start",
-        );
+        if (server) {
+            server.once("listening", () => global.logger.info("[webhook] listening on port 3000"));
+        } else {
+            global.logger.warn("[webhook] disabled: GITHUB_WEBHOOK_SECRET is not set");
+        }
+    } catch (e) {
+        if (e.code !== "ERR_MODULE_NOT_FOUND") {
+            global.logger.error({ error: e.message }, "[webhook] failed to start");
+        }
     }
 }
 
-async function shutdown(sig) {
-    if (isDown) return;
-    isDown = true;
-    
+function shutdown(sig) {
+    closing ??= runShutdown(sig);
+    return closing;
+}
+
+async function die(sig, code) {
+    exitCode ??= code;
+    await shutdown(sig);
+    process.exit(exitCode);
+}
+
+async function runShutdown(sig) {
     global.logger.info(`Shutdown (${sig})...`);
     
     try {
         cleanupReconnect();
+        
+        try {
+            await Promise.race([
+                destroyCalls(),
+                new Promise((_, rej) =>
+                    setTimeout(() => rej(new Error("Call shutdown timeout")), 10000)
+                ),
+            ]);
+        } catch (e) {
+            global.logger.warn({ error: e.message }, "Call shutdown error");
+        }
         
         if (global.sock && typeof global.sock.disconnect === "function") {
             try {
@@ -284,6 +282,15 @@ async function shutdown(sig) {
                 global.logger.debug("Socket disconnected");
             } catch (e) {
                 global.logger.error({ error: e.message }, "Socket disconnect error");
+            }
+        }
+        
+        if (store) {
+            try {
+                store.close();
+                store = null;
+            } catch (e) {
+                global.logger.error({ error: e.message }, "Store close error");
             }
         }
         
@@ -306,18 +313,12 @@ async function shutdown(sig) {
     }
 }
 
-process.on("SIGTERM", async () => {
-    await shutdown("SIGTERM");
-    process.exit(0);
-});
+process.on("SIGTERM", () => die("SIGTERM", 0));
 
-process.on("SIGINT", async () => {
-    await shutdown("SIGINT");
-    process.exit(0);
-});
+process.on("SIGINT", () => die("SIGINT", 0));
 
 process.on("SIGHUP", async () => {
-    if (isDown || !global.reloadAllPlugins) return;
+    if (closing || !global.reloadAllPlugins) return;
     
     try {
         await global.reloadAllPlugins();
@@ -332,8 +333,7 @@ process.on("uncaughtException", async (e) => {
         "Uncaught"
     );
     
-    await shutdown("uncaughtException");
-    process.exit(1);
+    await die("uncaughtException", 1);
 });
 
 process.on("unhandledRejection", async (e) => {
@@ -341,8 +341,7 @@ process.on("unhandledRejection", async (e) => {
         "Unhandled"
     );
     
-    await shutdown("unhandledRejection");
-    process.exit(1);
+    await die("unhandledRejection", 1);
 });
 
 LIORA().catch(async (e) => {
@@ -350,6 +349,5 @@ LIORA().catch(async (e) => {
         "Fatal"
     );
     
-    await shutdown("fatal");
-    process.exit(1);
+    await die("fatal", TERMINAL_CODES.has(e?.output?.statusCode) ? EXIT_TERMINAL : 1);
 });

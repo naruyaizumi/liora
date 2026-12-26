@@ -29,30 +29,46 @@ export async function getAllPlugins(dir) {
                 } else if (file.endsWith(".js")) {
                     results.push(filepath);
                 }
-            } catch {
-                // Silent fail
+            } catch (e) {
+                global.logger?.warn({ file: filepath, error: e.message }, "Plugin path skipped");
             }
         }
-    } catch {
-        // Silent fail
+    } catch (e) {
+        global.logger?.error({ dir, error: e.message }, "Plugin folder unreadable");
     }
 
     return results;
 }
 
-export async function loadPlugins(pluginFolder) {
+let pluginQueue = Promise.resolve();
+
+const serialized = (task) => {
+    const run = pluginQueue.then(task);
+    pluginQueue = run.then(
+        () => {},
+        () => {}
+    );
+    return run;
+};
+
+const cleanupPlugin = async (name, plugin) => {
+    if (typeof plugin?.cleanup !== "function") return;
+    try {
+        await plugin.cleanup();
+    } catch (e) {
+        global.logger?.warn({ file: name, error: e?.message }, "Plugin cleanup failed");
+    }
+};
+
+export const loadPlugins = (pluginFolder) => serialized(() => loadAll(pluginFolder));
+
+async function loadAll(pluginFolder) {
     let success = 0,
         failed = 0;
 
     const oldPlugins = global.plugins || {};
-    for (const plugin of Object.values(oldPlugins)) {
-        if (typeof plugin.cleanup === "function") {
-            try {
-                await plugin.cleanup();
-            } catch {
-                // Silent fail
-            }
-        }
+    for (const [name, plugin] of Object.entries(oldPlugins)) {
+        await cleanupPlugin(name, plugin);
     }
 
     global.plugins = {};
@@ -136,11 +152,7 @@ export class EventManager {
     unregisterHandlers(sock) {
         if (!this.isInit && sock?.ev) {
             for (const [event, handler] of this.eventHandlers) {
-                try {
-                    sock.ev.off(event, handler);
-                } catch {
-                    // Silent fail
-                }
+                sock.ev.off(event, handler);
             }
             this.clear();
         }
@@ -159,8 +171,11 @@ export class EventManager {
                     handler = HandlerModule;
                     eventManager.setHandler(handler);
                 }
-            } catch {
-                // Silent fail
+            } catch (e) {
+                global.logger?.error(
+                    { error: e?.message },
+                    "Handler reload failed, keeping the previous one"
+                );
             }
 
             if (!handler) return false;
@@ -180,7 +195,12 @@ export class EventManager {
     }
 }
 
-export async function handleDisconnect({ lastDisconnect, isNewLogin, connection }) {
+export async function handleDisconnect({
+    lastDisconnect,
+    isNewLogin,
+    connection,
+    reachoutTimeLock,
+}) {
     global.__reconnect ??= { keepAliveTimer: null };
 
     const statusCode = lastDisconnect?.error?.output?.statusCode;
@@ -189,11 +209,7 @@ export async function handleDisconnect({ lastDisconnect, isNewLogin, connection 
     const startKeepAlive = () => {
         if (global.__reconnect.keepAliveTimer) return;
         global.__reconnect.keepAliveTimer = setInterval(() => {
-            try {
-                global.timestamp.lastTick = Date.now();
-            } catch {
-                // Silent fail
-            }
+            global.timestamp.lastTick = Date.now();
         }, 45_000);
     };
 
@@ -205,6 +221,13 @@ export async function handleDisconnect({ lastDisconnect, isNewLogin, connection 
     };
 
     if (isNewLogin) global.sock.isInit = true;
+
+    if (reachoutTimeLock?.isActive) {
+        global.logger?.warn(
+            { until: reachoutTimeLock.timeEnforcementEnds },
+            "Account reach-out time lock active, outgoing messages are blocked"
+        );
+    }
 
     switch (connection) {
         case "connecting":
@@ -244,20 +267,16 @@ export function cleanupReconnect() {
     }
 }
 
-export async function reloadSinglePlugin(filepath, pluginFolder) {
+export const reloadSinglePlugin = (filepath, pluginFolder) =>
+    serialized(() => reloadOne(filepath, pluginFolder));
+
+async function reloadOne(filepath, pluginFolder) {
+    const filename = normalize(relative(pluginFolder, filepath)).replace(/\\/g, "/");
+
     try {
-        const filename = normalize(relative(pluginFolder, filepath)).replace(/\\/g, "/");
-        const oldPlugin = global.plugins[filename];
-
-        if (oldPlugin && typeof oldPlugin.cleanup === "function") {
-            try {
-                await oldPlugin.cleanup();
-            } catch {
-                // Silent fail
-            }
-        }
-
         const module = await import(`${pathToFileURL(filepath).href}?reload=${Date.now()}`);
+
+        await cleanupPlugin(filename, global.plugins[filename]);
 
         if (typeof module.default?.init === "function") {
             await module.default.init();
@@ -267,7 +286,8 @@ export async function reloadSinglePlugin(filepath, pluginFolder) {
 
         global.plugins[filename] = module.default || module;
         return true;
-    } catch {
+    } catch (e) {
+        global.logger?.error({ file: filename, error: e?.message }, "Plugin reload failed");
         return false;
     }
 }

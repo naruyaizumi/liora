@@ -39,6 +39,7 @@ storage/
 session.db
 temp.db
 test.db
+src/database/store.db*
 
 # ============================================
 # LOGS & PROCESS RUNTIME FILES

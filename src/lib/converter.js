@@ -109,6 +109,7 @@ const MEDIA_TYPES = [
     "audioMessage",
     "documentMessage",
     "stickerMessage",
+    "ptvMessage",
 ];
 
 export function findMedia(node, depth = 0) {

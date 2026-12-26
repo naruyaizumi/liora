@@ -1,0 +1,63 @@
+/**
+ * @file Socket configuration built from the environment
+ * @module core/socket-config
+ * @description Every SocketConfig option Liora sets. getMessage and
+ * cachedGroupMetadata are wired in socket.js, where the socket exists.
+ * @license Apache-2.0
+ * @author Naruya Izumi
+ */
+
+import { Browsers, isJidNewsletter, makeCacheableSignalKeyStore, proto } from "baileys";
+
+const HOUR_SEC = 3600;
+const SCHEDULED_TTL_SEC = 30 * 24 * HOUR_SEC;
+
+export function socketConfig({ state, version, logger, store, env = process.env }) {
+    const flag = (name, fallback) => {
+        if (env[name] === "true") return true;
+        if (env[name] === "false") return false;
+        return fallback;
+    };
+    const fullHistory = flag("SYNC_FULL_HISTORY", false);
+    const ignoreChannels = flag("IGNORE_NEWSLETTERS", false);
+
+    return {
+        version,
+        logger,
+        auth: {
+            creds: state.creds,
+            keys: makeCacheableSignalKeyStore(state.keys, logger),
+        },
+        browser: fullHistory ? Browsers.macOS("Desktop") : Browsers.macOS("Safari"),
+        ...(env.COUNTRY_CODE ? { countryCode: env.COUNTRY_CODE.toUpperCase() } : {}),
+
+        autoConnect: false,
+        reconnect: true,
+        connectTimeoutMs: 20_000,
+        keepAliveIntervalMs: 30_000,
+        defaultQueryTimeoutMs: 60_000,
+        markOnlineOnConnect: flag("MARK_ONLINE", false),
+
+        syncFullHistory: fullHistory,
+        shouldSyncHistoryMessage: ({ syncType }) =>
+            fullHistory || syncType !== proto.HistorySync.HistorySyncType.FULL,
+        autoImportGroupHistory: flag("GROUP_HISTORY_IMPORT", false),
+        fireInitQueries: true,
+        emitOwnEvents: true,
+        appStateMacVerification: { patch: false, snapshot: false },
+
+        shouldIgnoreJid: (jid) => ignoreChannels && !!isJidNewsletter(jid),
+
+        retryRequestDelayMs: 250,
+        maxMsgRetryCount: 5,
+        enableAutoSessionRecreation: true,
+        enableRecentMessageCache: true,
+        recentMessageCache: { maxMessages: 512 },
+        msgRetryCounterCache: store.state.cache("msg-retry", HOUR_SEC),
+        scheduledMessageCache: store.state.cache("scheduled", SCHEDULED_TTL_SEC),
+        transactionOpts: { maxCommitRetries: 10, delayBetweenTriesMs: 3000 },
+
+        generateHighQualityLinkPreview: true,
+        linkPreviewImageThumbnailWidth: 1024,
+    };
+}

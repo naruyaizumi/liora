@@ -74,12 +74,20 @@ export const ext = (txt) => {
     return null;
 };
 
+const API_TIMEOUT_MS = 30_000;
+
+export const api = async (endpoint) => {
+    const res = await fetch(endpoint, { signal: AbortSignal.timeout(API_TIMEOUT_MS) });
+    return res.json().catch(() => {
+        throw new Error(`API returned ${res.status}`);
+    });
+};
+
 /**
  * Download TikTok
  */
 export const tt = async (url) => {
-    const res = await fetch(`https://api-faa.my.id/faa/tiktok?url=${encodeURIComponent(url)}`);
-    const d = await res.json();
+    const d = await api(`https://api-faa.my.id/faa/tiktok?url=${encodeURIComponent(url)}`);
 
     if (!d.status || !d.result) throw new Error(d.message || 'TikTok API error');
 
@@ -96,8 +104,7 @@ export const tt = async (url) => {
  * Download Instagram
  */
 export const ig = async (url) => {
-    const res = await fetch(`https://api-faa.my.id/faa/igdl?url=${encodeURIComponent(url)}`);
-    const d = await res.json();
+    const d = await api(`https://api-faa.my.id/faa/igdl?url=${encodeURIComponent(url)}`);
 
     if (!d.status || !d.result || !d.result.url)
         throw new Error(d.message || 'Instagram API error');
@@ -112,8 +119,7 @@ export const ig = async (url) => {
  * Download Pinterest
  */
 export const pin = async (url) => {
-    const res = await fetch(`https://api-faa.my.id/faa/pin-down?url=${encodeURIComponent(url)}`);
-    const d = await res.json();
+    const d = await api(`https://api-faa.my.id/faa/pin-down?url=${encodeURIComponent(url)}`);
 
     if (!d.status || !d.result || !d.result.medias) throw new Error(d.message || 'Pinterest API error');
 
@@ -124,8 +130,7 @@ export const pin = async (url) => {
  * Download Facebook
  */
 export const fb = async (url) => {
-    const res = await fetch(`https://api-faa.my.id/faa/fbdownload?url=${encodeURIComponent(url)}`);
-    const d = await res.json();
+    const d = await api(`https://api-faa.my.id/faa/fbdownload?url=${encodeURIComponent(url)}`);
 
     if (!d.status || !d.result || !d.result.media) throw new Error(d.message || 'Facebook API error');
 
@@ -136,8 +141,7 @@ export const fb = async (url) => {
  * Download Twitter/X
  */
 export const tw = async (url) => {
-    const res = await fetch(`https://api.nexray.web.id/downloader/twitter?url=${encodeURIComponent(url)}`);
-    const d = await res.json();
+    const d = await api(`https://api.nexray.web.id/downloader/twitter?url=${encodeURIComponent(url)}`);
 
     if (!d.status || !d.result) throw new Error(d.message || 'Twitter/X API error');
 
@@ -148,8 +152,7 @@ export const tw = async (url) => {
  * Download Videy
  */
 export const vd = async (url) => {
-    const res = await fetch(`https://api.nexray.web.id/downloader/videy?url=${encodeURIComponent(url)}`);
-    const d = await res.json();
+    const d = await api(`https://api.nexray.web.id/downloader/videy?url=${encodeURIComponent(url)}`);
 
     if (!d.status || !d.result) throw new Error(d.message || 'Videy API error');
 
@@ -160,8 +163,7 @@ export const vd = async (url) => {
  * Download MediaFire
  */
 export const mf = async (url) => {
-    const res = await fetch(`https://api-faa.my.id/faa/mediafire?url=${encodeURIComponent(url)}`);
-    const d = await res.json();
+    const d = await api(`https://api-faa.my.id/faa/mediafire?url=${encodeURIComponent(url)}`);
 
     if (!d.status || !d.result) throw new Error(d.message || 'MediaFire API error');
 
@@ -172,8 +174,7 @@ export const mf = async (url) => {
  * Download Threads
  */
 export const th = async (url) => {
-    const res = await fetch(`https://api.nexray.web.id/downloader/threads?url=${encodeURIComponent(url)}`);
-    const d = await res.json();
+    const d = await api(`https://api.nexray.web.id/downloader/threads?url=${encodeURIComponent(url)}`);
 
     if (!d.status || !d.result || !d.result.media) throw new Error(d.message || 'Threads API error');
 
@@ -184,8 +185,7 @@ export const th = async (url) => {
  * Download Mega
  */
 export const mg = async (url) => {
-    const res = await fetch(`https://api.nexray.web.id/downloader/mega?url=${encodeURIComponent(url)}`);
-    const d = await res.json();
+    const d = await api(`https://api.nexray.web.id/downloader/mega?url=${encodeURIComponent(url)}`);
 
     if (!d.status || !d.result) throw new Error(d.message || 'Mega API error');
 
@@ -196,8 +196,7 @@ export const mg = async (url) => {
  * Download SoundCloud
  */
 export const sc = async (url) => {
-    const res = await fetch(`https://api.nexray.web.id/downloader/soundcloud?url=${encodeURIComponent(url)}`);
-    const d = await res.json();
+    const d = await api(`https://api.nexray.web.id/downloader/soundcloud?url=${encodeURIComponent(url)}`);
 
     if (!d.status || !d.result || !d.result.url) throw new Error(d.message || 'SoundCloud API error');
 
@@ -208,8 +207,7 @@ export const sc = async (url) => {
  * Download Spotify
  */
 export const sp = async (url) => {
-    const res = await fetch(`https://api.nexray.web.id/downloader/spotify?url=${encodeURIComponent(url)}`);
-    const d = await res.json();
+    const d = await api(`https://api.nexray.web.id/downloader/spotify?url=${encodeURIComponent(url)}`);
 
     if (!d.status || !d.result || !d.result.url) throw new Error(d.message || 'Spotify API error');
 
@@ -220,8 +218,7 @@ export const sp = async (url) => {
  * Download YouTube MP3
  */
 export const yt = async (url) => {
-    const res = await fetch(`https://api.nexray.web.id/downloader/ytmp3?url=${encodeURIComponent(url)}`);
-    const d = await res.json();
+    const d = await api(`https://api.nexray.web.id/downloader/ytmp3?url=${encodeURIComponent(url)}`);
 
     if (!d.status || !d.result || !d.result.url) throw new Error(d.message || 'YouTube API error');
 
@@ -232,8 +229,7 @@ export const yt = async (url) => {
  * Download Sfile
  */
 export const sf = async (url) => {
-    const res = await fetch(`https://api.nexray.web.id/downloader/sfile?url=${encodeURIComponent(url)}`);
-    const d = await res.json();
+    const d = await api(`https://api.nexray.web.id/downloader/sfile?url=${encodeURIComponent(url)}`);
 
     if (!d.status || !d.result || !d.result.url) throw new Error(d.message || 'Sfile API error');
 

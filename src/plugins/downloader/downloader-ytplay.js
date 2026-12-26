@@ -5,11 +5,15 @@
  * @author Naruya Izumi
  */
 
-import { toOpus } from "#lib/converter.js";
+import { runJob, toOpus } from "#lib/converter.js";
+import { api } from "#lib/downloader.js";
+import { safeFetch } from "#lib/fetch.js";
+import { join } from "node:path";
 
 const YT_REGEX = /^(https?:\/\/)?((www|m|music)\.)?(youtube(-nocookie)?\.com\/(watch\?v=|shorts\/|live\/)|youtu\.be\/)[\w-]+(\S+)?$/i;
 const OPUS_MIME = "audio/ogg; codecs=opus";
 const DOWNLOAD_TIMEOUT_MS = 90_000;
+const MAX_BYTES = 100 * 1024 * 1024;
 
 const extractUrl = (text) => {
     if (!text) return null;
@@ -17,22 +21,24 @@ const extractUrl = (text) => {
     return match ? match[0] : null;
 };
 
-const sendVoice = async (sock, m, mp3Url) => {
-    const res = await fetch(mp3Url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) });
-    if (!res.ok) throw new Error(`Download failed (${res.status})`);
+const sendVoice = (sock, m, mp3Url) =>
+    runJob(async (dir) => {
+        const file = join(dir, "source");
+        await safeFetch(mp3Url, {
+            file,
+            maxBytes: MAX_BYTES,
+            timeoutMs: 30_000,
+            deadlineMs: DOWNLOAD_TIMEOUT_MS,
+        });
 
-    const audio = await toOpus(Buffer.from(await res.arrayBuffer()), { maxSeconds: 0 });
+        const url = await toOpus(file, { maxSeconds: 0, output: join(dir, "output.ogg") });
 
-    await sock.sendMessage(
-        m.chat,
-        {
-            audio,
-            mimetype: OPUS_MIME,
-            ptt: true,
-        },
-        { quoted: m }
-    );
-};
+        await sock.sendMessage(
+            m.chat,
+            { audio: { url }, mimetype: OPUS_MIME, ptt: true },
+            { quoted: m }
+        );
+    });
 
 let handler = async (m, { sock, args, usedPrefix, command }) => {
     let raw = args.join(" ").trim();
@@ -74,8 +80,7 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
             if (!ytUrl) return m.reply("Invalid YouTube URL");
 
             const apiUrl = `https://api-faa.my.id/faa/ytmp4?url=${encodeURIComponent(ytUrl)}`;
-            const res = await fetch(apiUrl);
-            const data = await res.json();
+            const data = await api(apiUrl);
 
             if (!data.status || !data.result) {
                 throw new Error(data.message || 'API error');
@@ -92,8 +97,7 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
             if (!query) return m.reply(`Usage: ${usedPrefix + command} s <query>`);
 
             const apiUrl = `https://api-faa.my.id/faa/youtube?q=${encodeURIComponent(query)}`;
-            const res = await fetch(apiUrl);
-            const data = await res.json();
+            const data = await api(apiUrl);
 
             if (!data.status || !data.result || data.result.length === 0) {
                 return m.reply(`No results for "${query}"`);
@@ -130,8 +134,7 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
             const ytUrl = extractUrl(raw);
             const apiUrl = `https://api-faa.my.id/faa/ytmp3?url=${encodeURIComponent(ytUrl)}`;
 
-            const res = await fetch(apiUrl);
-            const data = await res.json();
+            const data = await api(apiUrl);
 
             if (!data.status || !data.result) {
                 throw new Error(data.message || 'API error');
@@ -146,8 +149,7 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
             const query = encodeURIComponent(raw);
             const apiUrl = `https://api-faa.my.id/faa/ytplay?query=${query}`;
 
-            const res = await fetch(apiUrl);
-            const data = await res.json();
+            const data = await api(apiUrl);
 
             if (!data.status || !data.result) {
                 throw new Error(data.message || 'API error');
@@ -159,7 +161,7 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
         }
     } catch (e) {
         global.logger.error({ error: e?.message, stack: e?.stack }, "play failed");
-        m.reply(`Error: ${e.message}`);
+        await m.reply(`Error: ${e.message}`);
     } finally {
         await global.loading(m, sock, true);
     }

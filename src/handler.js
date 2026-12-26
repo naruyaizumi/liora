@@ -8,11 +8,12 @@
  */
 
 import { smsg } from "#core/smsg.js";
+import { isDuplicate, isReadable, isStale, moderate, startTyping } from "#core/events/inbound.js";
+import { isOwner as matchOwner } from "#lib/owner.js";
 import { join } from "node:path";
 
 const CMD_PREFIX_RE = /^[/!.]/;
 const PLUGIN_DIR = join(import.meta.dirname, "plugins");
-const MAX_APPEND_AGE_SEC = 120;
 
 const safe = async (fn, fallback = undefined) => {
     try {
@@ -76,8 +77,6 @@ const indexParticipants = (participants) => {
     return map;
 };
 
-const toSeconds = (t) => (typeof t === "number" ? t : Number(t?.toString?.() ?? t) || 0);
-
 async function printMessage(
     m,
     sock = {
@@ -128,19 +127,16 @@ async function printMessage(
             },
             `${cmd} executed`
         );
-    } catch {
-        // Silent fail
+    } catch (e) {
+        global.logger?.debug({ error: e?.message }, "Command log failed");
     }
 }
 
 async function processMessage(m, chatUpdate) {
     if (!m || m.isBaileys || m.fromMe) return;
 
-    const senderLid = m.sender ? m.sender.split("@")[0] : "";
-    const regOwners = global.config.owner.map((id) => id.toString().split("@")[0]);
-    const isOwner = regOwners.includes(senderLid);
-
-    if (global.config.self && !isOwner) return;
+    const alt = m.key?.participant ? m.key.participantAlt : m.key?.remoteJidAlt;
+    const isOwner = await matchOwner(this, [m.sender, alt]);
 
     let groupMetadata = {};
     let participants = [];
@@ -166,6 +162,11 @@ async function processMessage(m, chatUpdate) {
         isBotAdmin = bot?.admin === "admin" || bot?.admin === "superadmin";
     }
 
+    const rights = { user, isAdmin, isOwner, isBotAdmin };
+    if (await moderate(this, this.store, m, rights)) return;
+
+    if (global.config.self && !isOwner) return;
+
     for (const name in global.plugins) {
         const plugin = global.plugins[name];
         if (!plugin || plugin.disabled) continue;
@@ -173,13 +174,15 @@ async function processMessage(m, chatUpdate) {
         const __filename = join(PLUGIN_DIR, name);
 
         if (typeof plugin.all === "function") {
-            await safe(() =>
-                plugin.all.call(this, m, {
+            try {
+                await plugin.all.call(this, m, {
                     chatUpdate,
                     __dirname: PLUGIN_DIR,
                     __filename,
-                })
-            );
+                });
+            } catch (e) {
+                global.logger.error({ plugin: name, error: e?.message }, "Plugin all() error");
+            }
         }
 
         if (typeof plugin !== "function") continue;
@@ -200,25 +203,31 @@ async function processMessage(m, chatUpdate) {
 
             m.plugin = name;
 
-            const fail = plugin.fail || global.dfail;
+            const fail = async (type) => {
+                try {
+                    await (plugin.fail || global.dfail)(type, m, this);
+                } catch (e) {
+                    global.logger.warn({ type, error: e?.message }, "Failure notice not sent");
+                }
+            };
 
             if (plugin.owner && !isOwner) {
-                fail("owner", m, this);
+                await fail("owner");
                 continue;
             }
 
             if (plugin.group && !m.isGroup) {
-                fail("group", m, this);
+                await fail("group");
                 continue;
             }
 
             if (plugin.botAdmin && !isBotAdmin) {
-                fail("botAdmin", m, this);
+                await fail("botAdmin");
                 continue;
             }
 
             if (plugin.admin && !isAdmin) {
-                fail("admin", m, this);
+                await fail("admin");
                 continue;
             }
 
@@ -243,6 +252,8 @@ async function processMessage(m, chatUpdate) {
                 __filename,
             };
 
+            const stopTyping = global.config.autoTyping && startTyping(this, m.chat);
+
             try {
                 await plugin.call(this, m, extra);
             } catch (e) {
@@ -251,6 +262,8 @@ async function processMessage(m, chatUpdate) {
                     "Plugin error"
                 );
                 await safe(() => m.reply("Something went wrong."));
+            } finally {
+                if (stopTyping) stopTyping();
             }
 
             break;
@@ -264,16 +277,29 @@ export async function handler(chatUpdate) {
     const messages = chatUpdate?.messages;
     if (!messages?.length) return;
 
-    const live = chatUpdate.type === "notify";
-    const now = Math.floor(Date.now() / 1000);
+    const fresh = [];
+    const unread = [];
 
     for (const raw of messages) {
         try {
             const m = smsg(this, raw);
-            if (!m) continue;
+            if (!m || isDuplicate(this.store, m)) continue;
 
-            if (!live && now - toSeconds(m.messageTimestamp) > MAX_APPEND_AGE_SEC) continue;
+            if (isReadable(m, { status: global.config.autoReadStatus })) unread.push(m.key);
+            if (!isStale(m, chatUpdate.type)) fresh.push(m);
+        } catch (e) {
+            global.logger.error({ error: e?.message, stack: e?.stack }, "Handler error");
+        }
+    }
 
+    if (global.config.autoRead && unread.length) {
+        this.readMessages(unread).catch((e) => {
+            global.logger.warn({ error: e?.message }, "Messages not marked as read");
+        });
+    }
+
+    for (const m of fresh) {
+        try {
             await processMessage.call(this, m, chatUpdate);
         } catch (e) {
             global.logger.error({ error: e?.message, stack: e?.stack }, "Handler error");

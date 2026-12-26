@@ -25,6 +25,7 @@ const MEDIA_TYPES = new Set([
     "audioMessage",
     "stickerMessage",
     "documentMessage",
+    "ptvMessage",
 ]);
 
 const fastKeys = (o) => (o && typeof o === "object" ? Object.keys(o) : []);
@@ -63,10 +64,74 @@ const saveMedia = async (sock, msg, file, maxBytes) => {
     return sock.downloadToFile(msg, file, maxBytes);
 };
 
+const messageActions = (sockOf, keyOf) => {
+    const socket = (msg) => {
+        const sock = sockOf(msg);
+        if (!sock?.sendMessage) throw new Error("Connection not available");
+        return sock;
+    };
+    const send = async (msg, content, options) =>
+        socket(msg).sendMessage(msg.chat, content, options);
+    const action = (value) => ({ value, configurable: true });
+
+    return {
+        send: action(function (content, options) {
+            return send(this, content, options);
+        }),
+        react: action(function (text) {
+            return send(this, { react: { text, key: keyOf(this) } });
+        }),
+        edit: action(async function (text, options) {
+            const key = keyOf(this);
+            if (!key.fromMe) throw new Error("Only my own messages can be edited");
+            return send(this, { text, edit: key }, options);
+        }),
+        pin: action(function (seconds = 86_400) {
+            const { PIN_FOR_ALL } = proto.PinInChat.Type;
+            return send(this, { pin: keyOf(this), type: PIN_FOR_ALL, time: seconds });
+        }),
+        unpin: action(function () {
+            const { UNPIN_FOR_ALL } = proto.PinInChat.Type;
+            return send(this, { pin: keyOf(this), type: UNPIN_FOR_ALL });
+        }),
+        keep: action(function (on = true) {
+            const key = keyOf(this);
+            return send(this, on ? { keep: key } : { unkeep: key });
+        }),
+        star: action(async function (on = true) {
+            return socket(this).chats.star(this.chat, keyOf(this), on);
+        }),
+        read: action(async function () {
+            return socket(this).readMessages([keyOf(this)]);
+        }),
+        played: action(async function () {
+            return socket(this).sendReceipts([keyOf(this)], "played");
+        }),
+        vote: action(function (selectedOptions) {
+            return send(this, { pollVote: { key: keyOf(this), selectedOptions } });
+        }),
+        rsvp: action(function (response, extraGuestCount = 0) {
+            return send(this, {
+                eventResponse: { key: keyOf(this), response, extraGuestCount },
+            });
+        }),
+        addPollOption: action(function (optionName) {
+            return send(this, { addPollOption: { key: keyOf(this), optionName } });
+        }),
+    };
+};
+
 const createQuotedMessage = (self, ctx, quoted, rawNode, type) => {
     const textNode = typeof rawNode === "string" ? rawNode : rawNode?.text;
     const base = typeof rawNode === "string" ? { text: rawNode } : rawNode || {};
     const out = Object.create(base);
+    Object.defineProperties(
+        out,
+        messageActions(
+            () => self.sock,
+            (msg) => msg.vM.key
+        )
+    );
 
     return Object.defineProperties(out, {
         mtype: {
@@ -136,14 +201,16 @@ const createQuotedMessage = (self, ctx, quoted, rawNode, type) => {
         },
         vM: {
             get() {
+                const shared = isJidGroup(this.chat) || this.chat === "status@broadcast";
                 return proto.WebMessageInfo.fromObject({
                     key: {
                         fromMe: this.fromMe,
                         remoteJid: this.chat,
                         id: this.id,
+                        ...(shared ? { participant: this.sender } : {}),
                     },
                     message: quoted,
-                    ...(self.isGroup ? { participant: this.sender } : {}),
+                    ...(shared ? { participant: this.sender } : {}),
                 });
             },
             enumerable: true,
@@ -203,6 +270,14 @@ const createQuotedMessage = (self, ctx, quoted, rawNode, type) => {
 };
 
 export function serialize() {
+    Object.defineProperties(
+        proto.WebMessageInfo.prototype,
+        messageActions(
+            (msg) => msg.sock,
+            (msg) => msg.key
+        )
+    );
+
     return Object.defineProperties(proto.WebMessageInfo.prototype, {
         sock: {
             value: undefined,

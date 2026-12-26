@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src=".github/assets/image.png" alt="Liora banner" width="100%">
+<img src=".github/assets/banner.png" alt="Liora banner" width="100%">
 
 # Liora
 

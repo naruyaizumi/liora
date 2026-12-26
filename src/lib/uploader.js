@@ -7,8 +7,9 @@
  * @author Naruya Izumi
  */
 
-import { fileTypeFromBuffer } from "file-type";
+import { fileTypeFromBuffer, fileTypeFromFile } from "file-type";
 import { createHash, randomBytes } from "node:crypto";
+import { openAsBlob } from "node:fs";
 
 const USER_AGENT = "Liora/11 (+https://github.com/naruyaizumi/liora)";
 const TIMEOUT_MS = 45_000;
@@ -100,7 +101,7 @@ export const providers = [
         id: 4,
         name: "Put.icu",
         label: "Put.icu (24h)",
-        raw: (buf, type) => ({
+        raw: (blob, type) => ({
             url: "https://put.icu/upload/",
             method: "PUT",
             headers: { "Content-Type": type.mime, Accept: "application/json" },
@@ -159,12 +160,12 @@ export const providers = [
         id: 10,
         name: "Filebin",
         label: "Filebin (7d)",
-        raw: (buf, type) => ({
+        raw: async (blob, type) => ({
             url: `https://filebin.net/${randomBytes(8).toString("hex")}/file.${type.ext}`,
             method: "POST",
             headers: {
                 "Content-Type": "application/octet-stream",
-                "Content-SHA256": createHash("sha256").update(buf).digest("hex"),
+                "Content-SHA256": await sha256(blob),
             },
         }),
         parse: filebinUrl,
@@ -220,25 +221,47 @@ const describe = (e) => {
     return e?.message || String(e);
 };
 
-function buildRequest(provider, buf, type) {
+const sha256 = async (blob) => {
+    const hash = createHash("sha256");
+    for await (const chunk of blob.stream()) hash.update(chunk);
+    return hash.digest("hex");
+};
+
+const UNKNOWN_TYPE = { mime: "application/octet-stream", ext: "bin" };
+
+async function toSource(input) {
+    if (typeof input === "string") {
+        const type = (await fileTypeFromFile(input)) ?? UNKNOWN_TYPE;
+        return { blob: await openAsBlob(input, { type: type.mime }), type };
+    }
+
+    if (input instanceof ArrayBuffer || input instanceof Uint8Array) {
+        const type = (await fileTypeFromBuffer(input)) ?? UNKNOWN_TYPE;
+        return { blob: new Blob([input], { type: type.mime }), type };
+    }
+
+    throw new TypeError("Upload input must be a file path, Buffer, Uint8Array or ArrayBuffer");
+}
+
+async function buildRequest(provider, blob, type) {
     const headers = { "User-Agent": USER_AGENT };
 
     if (provider.raw) {
-        const { url, method, headers: extra } = provider.raw(buf, type);
-        return { url, method, headers: { ...headers, ...extra }, body: buf };
+        const { url, method, headers: extra } = await provider.raw(blob, type);
+        return { url, method, headers: { ...headers, ...extra }, body: blob };
     }
 
     const body = new FormData();
     const fields =
         typeof provider.fields === "function" ? provider.fields() : (provider.fields ?? {});
     for (const [key, value] of Object.entries(fields)) body.append(key, value);
-    body.append(provider.field, new Blob([buf], { type: type.mime }), `file.${type.ext}`);
+    body.append(provider.field, blob, `file.${type.ext}`);
 
     return { url: provider.url, method: "POST", headers, body };
 }
 
-async function send(provider, buf, type) {
-    const { url: endpoint, method, headers, body } = buildRequest(provider, buf, type);
+async function send(provider, { blob, type }) {
+    const { url: endpoint, method, headers, body } = await buildRequest(provider, blob, type);
 
     const res = await fetch(endpoint, {
         method,
@@ -260,10 +283,13 @@ async function send(provider, buf, type) {
     return url;
 }
 
-export async function upload(buf, id) {
-    if (!buf?.length) throw new Error("Empty buffer");
+export async function upload(input, id) {
+    if (!input) throw new Error("Empty input");
 
-    const type = (await fileTypeFromBuffer(buf)) ?? { mime: "application/octet-stream", ext: "bin" };
+    const source = await toSource(input);
+    if (!source.blob.size) throw new Error("Empty input");
+
+    const { type } = source;
     const provider = providers.find((p) => p.id === id);
     if (!provider) throw new Error("Unknown provider");
 
@@ -271,15 +297,16 @@ export async function upload(buf, id) {
         throw new Error(`Need ${provider.note?.replace(" only", "").toLowerCase()}`);
     }
 
-    return send(provider, buf, type);
+    return send(provider, source);
 }
 
-export async function uploader(buf, preferred) {
+export async function uploader(input, preferred) {
     const attempts = [];
 
-    if (!buf?.length) return { success: false, url: null, provider: null, attempts };
+    const source = input ? await toSource(input) : null;
+    if (!source?.blob.size) return { success: false, url: null, provider: null, attempts };
 
-    const type = (await fileTypeFromBuffer(buf)) ?? { mime: "application/octet-stream", ext: "bin" };
+    const { type } = source;
 
     const eligible = (p) => !p.accepts || type.mime.startsWith(p.accepts);
     const first = providers.find((p) => p.id === preferred && eligible(p));
@@ -292,7 +319,7 @@ export async function uploader(buf, preferred) {
 
     for (const provider of queue) {
         try {
-            const url = await send(provider, buf, type);
+            const url = await send(provider, source);
             failedAt.delete(provider.id);
             attempts.push({ provider: provider.name, status: "success", url });
             return { success: true, url, provider: provider.name, attempts };
@@ -305,7 +332,7 @@ export async function uploader(buf, preferred) {
     return { success: false, url: null, provider: null, attempts };
 }
 
-const single = (id) => (buf) => upload(buf, id);
+const single = (id) => (input) => upload(input, id);
 
 export const uploader1 = single(1);
 export const uploader2 = single(2);

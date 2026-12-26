@@ -379,9 +379,7 @@ const initializeConfig = () => {
             const parsed = JSON.parse(ownersEnv);
 
             if (Array.isArray(parsed)) {
-                owners = parsed
-                    .filter((o) => typeof o === "string" && o.trim())
-                    .map((o) => o.trim());
+                owners = parsed.map((o) => String(o).trim()).filter(Boolean);
             }
         } catch {
             logger.warn("Invalid OWNERS format, use comma-separated values");
@@ -394,7 +392,7 @@ const initializeConfig = () => {
             .filter(Boolean);
     } else {
         // Single owner format
-        owners = [ownersEnv];
+        owners = [ownersEnv].filter(Boolean);
     }
 
     /**
@@ -412,6 +410,9 @@ const initializeConfig = () => {
         stickauth: process.env.STICKAUTH || "© Naruya Izumi",
         thumbnailUrl: sanitizeUrl(process.env.THUMBNAIL_URL),
         self: parseBoolean(process.env.SELF, false),
+        autoRead: parseBoolean(process.env.AUTO_READ, true),
+        autoReadStatus: parseBoolean(process.env.AUTO_READ_STATUS, false),
+        autoTyping: parseBoolean(process.env.AUTO_TYPING, true),
     };
 
     // Validate pairing code format

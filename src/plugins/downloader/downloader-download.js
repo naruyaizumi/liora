@@ -402,7 +402,7 @@ MediaFire
             }
         }
     } catch (e) {
-        m.reply(`Error: ${e.message}`);
+        await m.reply(`Error: ${e.message}`);
     } finally {
         await global.loading(m, sock, true);
     }

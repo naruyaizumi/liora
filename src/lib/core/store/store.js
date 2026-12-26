@@ -1,15 +1,14 @@
 /**
- * @file Lightweight group and name cache for Liora bot
+ * @file Lightweight group cache and name lookup for Liora bot
  * @module core/store/store
- * @description Bounded caches that back Baileys' cachedGroupMetadata and
- * name lookups. Entries are fetched lazily and evicted by size and age.
+ * @description Bounded cache that backs Baileys' cachedGroupMetadata, fetched
+ * lazily and evicted by size and age. Names come from the persistent store.
  * @license Apache-2.0
  * @author Naruya Izumi
  */
 
 const GROUP_TTL_MS = 60 * 60 * 1000;
 const MAX_GROUPS = 100;
-const MAX_NAMES = 2000;
 
 class LRU {
     constructor(max) {
@@ -46,9 +45,8 @@ const compact = (meta) => ({
     })),
 });
 
-export default function bind(sock) {
+export default function bind(sock, db) {
     const groups = new LRU(MAX_GROUPS);
-    const names = new LRU(MAX_NAMES);
     const pending = new Map();
     const queued = new Set();
 
@@ -68,7 +66,10 @@ export default function bind(sock) {
                 put({ ...meta, id });
                 return groups.get(id).meta;
             })
-            .catch(() => null)
+            .catch((e) => {
+                global.logger?.debug({ id, error: e?.message }, "Group metadata fetch failed");
+                return null;
+            })
             .finally(() => pending.delete(id));
 
         pending.set(id, task);
@@ -90,14 +91,6 @@ export default function bind(sock) {
         }
 
         if (!(await fetchGroup(id))) groups.delete(id);
-    };
-
-    const remember = (contact) => {
-        const name = contact?.name || contact?.notify;
-        if (!name) return;
-        for (const id of [contact.id, contact.lid, contact.phoneNumber]) {
-            if (id) names.set(id, name);
-        }
     };
 
     sock.peekGroup = (id) => {
@@ -122,7 +115,7 @@ export default function bind(sock) {
             return me.name || jid;
         }
 
-        return names.get(jid) || jid;
+        return db.nameOf(jid) || jid;
     };
 
     sock.ev.on("groups.upsert", (list) => {
@@ -137,23 +130,10 @@ export default function bind(sock) {
     });
 
     sock.ev.on("group-participants.update", ({ id }) => {
-        if (id && groups.get(id)) refreshGroup(id);
-    });
-
-    sock.ev.on("contacts.upsert", (list) => {
-        for (const contact of list || []) remember(contact);
-    });
-
-    sock.ev.on("contacts.update", (list) => {
-        for (const contact of list || []) remember(contact);
-    });
-
-    sock.ev.on("messages.upsert", ({ messages }) => {
-        for (const m of messages || []) {
-            if (m.pushName && !m.key?.fromMe) {
-                const id = sock.decodeJid(m.key?.participant || m.key?.remoteJid);
-                if (id) names.set(id, m.pushName);
-            }
+        if (id && groups.get(id)) {
+            refreshGroup(id).catch((e) => {
+                global.logger?.warn({ id, error: e?.message }, "Group refresh failed");
+            });
         }
     });
 }

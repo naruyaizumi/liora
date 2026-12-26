@@ -43,8 +43,8 @@ const failures = (attempts) =>
         .join("\n");
 
 let handler = async (m, { sock, args, usedPrefix, command }) => {
-    const q = m.quoted?.mimetype ? m.quoted : m;
-    const mime = (q.msg || q).mimetype || q.mediaType || "";
+    const q = m.quoted?.media ? m.quoted : m;
+    const mime = q.media ? q.media.content.mimetype || "application/octet-stream" : "";
 
     const pick = args[0]?.toString().match(/\d+/)?.[0];
     const provider = pick ? providers.find((p) => String(p.id) === pick) : null;
