@@ -8,7 +8,7 @@
  */
 
 import "./config.js";
-import { serialize } from "#core/message.js";
+import { serialize } from "#core/message/prototype.js";
 import {
     fetchLatestBaileysVersion,
     useSqliteAuthState,
@@ -20,14 +20,17 @@ import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
 import {
     loadPlugins,
+    reloadAllPlugins,
+    cleanupPlugins,
+    reloadSinglePlugin,
+} from "#core/plugins.js";
+import {
     EventManager,
     cleanupReconnect,
-    reloadAllPlugins,
-    reloadSinglePlugin,
-} from "#core/connection.js";
-import { naruyaizumi } from "#core/socket.js";
-import { openStore } from "#core/store/db.js";
-import { socketConfig } from "#core/socket-config.js";
+} from "#core/socket/lifecycle.js";
+import { naruyaizumi } from "#core/socket/client.js";
+import { openStore } from "#core/store/database.js";
+import { socketConfig } from "#core/socket/options.js";
 import { destroyCalls, getCalls } from "#lib/calls.js";
 
 const pairNum = global.config.pairingNumber;
@@ -48,6 +51,7 @@ const TERMINAL_CODES = new Set([
 ]);
 
 let auth = null;
+let events = null;
 let store = null;
 let closing = null;
 let exitCode = null;
@@ -199,6 +203,7 @@ async function LIORA() {
     const hdl = await import("./handler.js");
     evt.setHandler(hdl);
     
+    events = evt;
     global.reloadHandler = await evt.createReloadHandler(saveCreds);
     
     const plugDir = join(__dirname, "plugins");
@@ -253,22 +258,31 @@ async function die(sig, code) {
     process.exit(exitCode);
 }
 
+async function within(task, ms, label) {
+    let timer;
+    try {
+        await Promise.race([
+            task,
+            new Promise((_, rej) => {
+                timer = setTimeout(() => rej(new Error(`${label} timeout`)), ms);
+            }),
+        ]);
+    } catch (e) {
+        global.logger.warn({ error: e.message }, `${label} error`);
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 async function runShutdown(sig) {
     global.logger.info(`Shutdown (${sig})...`);
     
     try {
         cleanupReconnect();
         
-        try {
-            await Promise.race([
-                destroyCalls(),
-                new Promise((_, rej) =>
-                    setTimeout(() => rej(new Error("Call shutdown timeout")), 10000)
-                ),
-            ]);
-        } catch (e) {
-            global.logger.warn({ error: e.message }, "Call shutdown error");
-        }
+        if (events) await within(events.drain(global.sock), 10000, "Command drain");
+        await within(cleanupPlugins(), 5000, "Plugin cleanup");
+        await within(destroyCalls(), 10000, "Call shutdown");
         
         if (global.sock && typeof global.sock.disconnect === "function") {
             try {

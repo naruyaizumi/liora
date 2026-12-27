@@ -1,6 +1,6 @@
 /**
- * @file Outgoing message, status and chat helpers on the socket
- * @module core/messaging
+ * @file Outgoing message, status and chat helpers
+ * @module core/socket/send
  * @license Apache-2.0
  * @author Naruya Izumi
  */

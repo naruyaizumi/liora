@@ -1,6 +1,6 @@
 /**
- * @file Lightweight group cache and name lookup for Liora bot
- * @module core/store/store
+ * @file Group metadata cache and name lookup
+ * @module core/socket/groups
  * @description Bounded cache that backs Baileys' cachedGroupMetadata, fetched
  * lazily and evicted by size and age. Names come from the persistent store.
  * @license Apache-2.0

@@ -1,6 +1,6 @@
 /**
- * @file Persistent message, contact and chat store on node:sqlite
- * @module core/store/db
+ * @file Persistent message, contact and chat store
+ * @module core/store/database
  * @description Backs Baileys' getMessage, chat actions and name lookups across
  * restarts. Deleted messages are tombstoned so they can never be resent.
  * Kept apart from the auth database, bounded by age and rows.
@@ -19,7 +19,7 @@ import {
     jidNormalizedUser,
     proto,
 } from "baileys";
-import { openState } from "./state.js";
+import { openState } from "./records.js";
 
 const DAY_SEC = 86_400;
 const PRUNE_EVERY_MS = 6 * 60 * 60 * 1000;

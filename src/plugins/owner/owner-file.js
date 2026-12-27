@@ -8,7 +8,6 @@
 import {
     readdir,
     mkdir,
-    writeFile,
     unlink,
     readFile,
     stat,

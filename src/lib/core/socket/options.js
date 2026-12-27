@@ -1,6 +1,6 @@
 /**
- * @file Socket configuration built from the environment
- * @module core/socket-config
+ * @file Socket options built from the environment
+ * @module core/socket/options
  * @description Every SocketConfig option Liora sets. getMessage and
  * cachedGroupMetadata are wired in socket.js, where the socket exists.
  * @license Apache-2.0
@@ -28,7 +28,7 @@ export function socketConfig({ state, version, logger, store, env = process.env 
             creds: state.creds,
             keys: makeCacheableSignalKeyStore(state.keys, logger),
         },
-        browser: fullHistory ? Browsers.macOS("Desktop") : Browsers.macOS("Safari"),
+        browser: fullHistory ? Browsers.macOS("Desktop") : Browsers.android(),
         ...(env.COUNTRY_CODE ? { countryCode: env.COUNTRY_CODE.toUpperCase() } : {}),
 
         autoConnect: false,

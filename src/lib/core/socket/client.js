@@ -1,18 +1,20 @@
 /**
- * @file Socket wrapper and connection management for Liora bot
- * @module core/socket
+ * @file Socket creation and socket helpers
+ * @module core/socket/client
  * @description Thin wrapper over Baileys makeWASocket that adds the few helpers
  * Liora needs: JID decoding, reply, media download, group and name lookups.
  * @license Apache-2.0
  * @author Naruya Izumi
  */
 
-import bind from "./store/store.js";
-import { bindEngine } from "./events/index.js";
-import { attachMessaging } from "./messaging.js";
+import bind from "./groups.js";
+import { bindEngine } from "./events.js";
+import { attachMessaging } from "./send.js";
 import { findMedia, saveTo } from "#lib/converter.js";
 import { stat } from "node:fs/promises";
 import { makeWASocket, jidNormalizedUser, downloadMediaMessage } from "baileys";
+
+const MAX_BUFFERED_BYTES = 100 * 1024 * 1024;
 
 export function naruyaizumi(connectionOptions, db) {
     const sock = makeWASocket({
@@ -84,6 +86,12 @@ export function naruyaizumi(connectionOptions, db) {
     };
 
     sock.downloadMedia = async (m) => {
+        const size = Number(findMedia(m?.message)?.content.fileLength?.toString() || 0);
+        if (size > MAX_BUFFERED_BYTES) {
+            global.logger?.warn({ size }, "Media too large to buffer, use saveTo");
+            return Buffer.alloc(0);
+        }
+
         try {
             return await fetchContent(m, "buffer");
         } catch (e) {

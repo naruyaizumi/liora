@@ -1,6 +1,6 @@
 /**
- * @file Per-message checks before commands run
- * @module core/events/inbound
+ * @file Duplicate, stale, read, typing and auto-delete checks
+ * @module core/message/filter
  * @description Duplicate and staleness filtering, read receipts, typing presence
  * and the group auto-delete setting.
  * @license Apache-2.0

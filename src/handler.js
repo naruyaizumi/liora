@@ -7,8 +7,8 @@
  * @author Naruya Izumi
  */
 
-import { smsg } from "#core/smsg.js";
-import { isDuplicate, isReadable, isStale, moderate, startTyping } from "#core/events/inbound.js";
+import { smsg } from "#core/message/wrap.js";
+import { isDuplicate, isReadable, isStale, moderate, startTyping } from "#core/message/filter.js";
 import { isOwner as matchOwner } from "#lib/owner.js";
 import { join } from "node:path";
 
@@ -37,7 +37,9 @@ const matchPrefix = (prefix, text) => {
     if (Array.isArray(prefix)) {
         return prefix.map((p) => {
             const re =
-                p instanceof RegExp ? p : new RegExp(p.replace(/[|\\{}()[\]^$+*?.]/g, "\\$&"));
+                p instanceof RegExp
+                    ? p
+                    : new RegExp(`^${p.replace(/[|\\{}()[\]^$+*?.]/g, "\\$&")}`);
             return [re.exec(text), re];
         });
     }
@@ -51,13 +53,14 @@ const matchPrefix = (prefix, text) => {
     return [[[], new RegExp()]];
 };
 
-const isCmdMatch = (cmd, rule) => {
-    if (rule instanceof RegExp) return rule.test(cmd);
-    if (Array.isArray(rule))
-        return rule.some((r) => (r instanceof RegExp ? r.test(cmd) : r === cmd));
-    if (typeof rule === "string") return rule === cmd;
-    return false;
+const testRule = (cmd, rule) => {
+    if (!(rule instanceof RegExp)) return rule === cmd;
+    rule.lastIndex = 0;
+    return rule.test(cmd);
 };
+
+const isCmdMatch = (cmd, rule) =>
+    Array.isArray(rule) ? rule.some((r) => testRule(cmd, r)) : testRule(cmd, rule);
 
 const getGroupMetadata = async (sock, chat) => {
     try {
@@ -189,7 +192,7 @@ async function processMessage(m, chatUpdate) {
 
         const prefix = parsePrefix(this.prefix, plugin.customPrefix);
         const body = typeof m.text === "string" ? m.text : "";
-        const match = matchPrefix(prefix, body).find((p) => p[1]);
+        const match = matchPrefix(prefix, body).find((p) => p[0]);
 
         let usedPrefix;
         if ((usedPrefix = (match?.[0] || "")[0])) {

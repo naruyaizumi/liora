@@ -1,6 +1,6 @@
 /**
- * @file Message serialization and processing utility
- * @module core/smsg
+ * @file Incoming message wrapper
+ * @module core/message/wrap
  * @description Serializes WhatsApp message objects, normalizes protocol messages,
  * and adds connection context for enhanced message handling.
  * @license Apache-2.0

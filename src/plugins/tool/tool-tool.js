@@ -5,7 +5,7 @@
  * @author Naruya Izumi
  */
 
-import { runJob, sniff, toGif, toMp3, toMp4, toOpus, toPtv } from "#lib/converter.js";
+import { runJob, sniff, toGif, toMp3, toMp4, toOpus } from "#lib/converter.js";
 import { safeFetch } from "#lib/fetch.js";
 import { join } from "node:path";
 
@@ -34,7 +34,7 @@ const audioMime = (mime, ext) => {
 const autoContent = async (file, dir, { name, hint } = {}) => {
     const { mime, ext, kind } = await inspect(file, hint);
     const media = { url: file };
-
+    
     if (mime === "image/webp") return { sticker: media };
     if (mime === "image/gif") {
         const url = await toGif(file, { output: join(dir, "output.mp4") });
@@ -46,21 +46,42 @@ const autoContent = async (file, dir, { name, hint } = {}) => {
     return { document: media, mimetype: mime, fileName: name || `file.${ext}` };
 };
 
-const source = async (sock, m, dir, allowed) => {
+const mediaMessage = (m) => {
     const q = m.quoted ?? m;
-
+    
     if (!q.media) {
         const wrong = q.mtype && !TEXT_TYPES.has(q.mtype);
         throw new Error(wrong ? `Unsupported message (${q.mtype})` : "Reply to a media message");
     }
+    
+    return q;
+};
 
+const original = async (m, allowed) => {
+    const q = mediaMessage(m);
+    const { mimetype = "", ptt } = q.media.content;
+    const mime = mimetype.split(";")[0].trim();
+    const kind = mime.split("/")[0];
+    
+    if (!allowed.includes(kind)) throw new Error(`Supported: ${allowed.join(", ")}`);
+    if (kind === "video" && mime !== "video/mp4") throw new Error("Only MP4 video");
+    
+    const buffer = await q.download();
+    if (!buffer.length) throw new Error("Download failed");
+    
+    return { buffer, kind, mimetype, ptt: !!ptt };
+};
+
+const source = async (sock, m, dir, allowed) => {
+    const q = mediaMessage(m);
+    
     const file = await q.saveTo(join(dir, "source"), MAX_BYTES);
-
+    
     const info = await inspect(file);
     if (allowed && !allowed.includes(info.kind)) {
         throw new Error(`Supported: ${allowed.join(", ")}`);
     }
-
+    
     return { file, name: q.media.content.fileName, ...info };
 };
 
@@ -75,55 +96,56 @@ const actions = {
         const { file } = await source(sock, m, dir, ["audio", "video"]);
         return voiceNote(file, dir);
     },
-
+    
     async mp3({ m, sock, dir }) {
         const { file } = await source(sock, m, dir, ["audio", "video"]);
         const url = await toMp3(file, { output: join(dir, "output.mp3") });
         return { audio: { url }, mimetype: "audio/mpeg" };
     },
-
-    async ptv({ m, sock, dir }) {
-        const { file } = await source(sock, m, dir, ["video"]);
-        const url = await toPtv(file, { output: join(dir, "output.mp4") });
-        return { video: { url }, ptv: true };
+    
+    async ptv({ m }) {
+        const { buffer } = await original(m, ["video"]);
+        return { video: buffer, ptv: true };
     },
-
+    
     async gif({ m, sock, dir }) {
-        const { file, mime, kind } = await source(sock, m, dir, ["video", "image"]);
-        if (kind === "image" && mime !== "image/gif") throw new Error("Supported: video, gif");
-        const url = await toGif(file, { output: join(dir, "output.mp4") });
-        return { video: { url }, gifPlayback: true };
-    },
-
-    async viewonce({ m, sock, dir }) {
-        const { file, mime, kind } = await source(sock, m, dir, ["image", "video", "audio"]);
-        if (kind === "audio") return { ...(await voiceNote(file, dir)), viewOnce: true };
-        if (kind === "video") {
-            return { video: { url: await asMp4(file, mime, dir) }, viewOnce: true };
+        const q = mediaMessage(m);
+        if (q.media.content.mimetype === "image/gif") {
+            const { file } = await source(sock, m, dir);
+            const url = await toGif(file, { output: join(dir, "output.mp4") });
+            return { video: { url }, gifPlayback: true };
         }
-        return { image: { url: file }, viewOnce: true };
+        const { buffer } = await original(m, ["video"]);
+        return { video: buffer, gifPlayback: true };
     },
-
+    
+    async viewonce({ m }) {
+        const { buffer, kind, mimetype, ptt } = await original(m, ["image", "video", "audio"]);
+        if (kind === "audio") return { audio: buffer, mimetype, ptt, viewOnce: true };
+        return {
+            [kind]: buffer, viewOnce: true };
+    },
+    
     async media({ m, sock, dir }) {
         const { file, name } = await source(sock, m, dir);
         return autoContent(file, dir, { name });
     },
-
+    
     async get({ m, sock, dir, rest }) {
         const argUrl = rest.join(" ").match(URL_RE)?.[0];
         const q = m.quoted;
-
+        
         if (!argUrl && q?.media) {
             const { file, name } = await source(sock, m, dir);
             return autoContent(file, dir, { name });
         }
-
+        
         const url = argUrl ?? q?.text?.match(URL_RE)?.[0];
         if (!url) throw new Error("Reply to a media message or provide a link");
-
+        
         const file = join(dir, "source");
         const { fileName, contentType } = await safeFetch(url, { ...FETCH_OPTIONS, file });
-
+        
         return autoContent(file, dir, { name: fileName, hint: contentType.split(";")[0].trim() });
     },
 };
@@ -143,7 +165,7 @@ const usage = (prefix, command) =>
 let handler = async (m, { sock, args, usedPrefix, command }) => {
     const name = (args[0] || "").toLowerCase();
     if (!Object.hasOwn(actions, name)) return m.reply(usage(usedPrefix, command));
-
+    
     try {
         await global.loading(m, sock);
         await runJob(async (dir) => {

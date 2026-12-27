@@ -1,6 +1,6 @@
 /**
  * @file Deletion, dedupe, settings, addon, label and cache tables
- * @module core/store/state
+ * @module core/store/records
  * @license Apache-2.0
  * @author Naruya Izumi
  */

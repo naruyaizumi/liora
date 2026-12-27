@@ -2,6 +2,72 @@
 
 All notable changes to Liora are documented in this file.
 
+# Core Refactor Changelog
+
+**Date:** 2026-12-27  
+**Bot Version:** Unchanged (12.0.0-rc.2)  
+**Scope:** Core module layout, plugin removal, media conversion and post-audit fixes.
+
+## Summary
+
+`lib/core` is now split into `socket/`, `message/` and `store/` with single-word file names. Five rarely needed plugins are removed, and the issues confirmed by the audit are fixed.
+
+## Changed
+
+### Module Layout
+
+| Previous path | New path |
+| --- | --- |
+| `connection.js` | `socket/lifecycle.js`, `plugins.js` |
+| `socket.js` | `socket/client.js` |
+| `socket-config.js` | `socket/options.js` |
+| `events/index.js` | `socket/events.js` |
+| `store/store.js` | `socket/groups.js` |
+| `messaging.js` | `socket/send.js` |
+| `smsg.js` | `message/wrap.js` |
+| `message.js` | `message/prototype.js`, `message/quoted.js`, `message/actions.js`, `message/shared.js` |
+| `events/inbound.js` | `message/filter.js` |
+| `store/db.js` | `store/database.js` |
+| `store/state.js` | `store/records.js` |
+
+All paths are relative to `src/lib/core/`. Exported names are unchanged.
+
+### Media Tools
+
+- `.to ptv`, `.to gif` and `.to viewonce` send the original buffer with the matching flag, without FFmpeg conversion.
+- A real `.gif` file is still converted to MP4 for `.to gif`.
+- For video input, these three options accept MP4 only.
+- `.to viewonce` keeps the original audio format.
+
+## Removed
+
+- `.send`: poll, event, contact, location, scheduled, status and group status commands.
+- `.assign`: chat assignment commands.
+- `.biz` / `.business`: business profile, catalog, order, quick reply and quota commands.
+- `.username`: username commands.
+- `.label`: label commands.
+
+The underlying socket helpers, event handling and label storage remain available to other plugins. `.msg` and `.chat` are unchanged.
+
+## Fixed
+
+- Shutdown now waits up to 10 seconds for running commands, then runs each plugin's `cleanup()` before closing the store.
+- Only the first entry of an array `customPrefix` was matched. All entries now work, and string entries must appear at the start of the message.
+- Command patterns with the `g` flag matched only some of the time.
+- `m.download()` had no size limit. It now returns an empty buffer for media over 100 MB.
+
+## Compatibility Notes
+
+- Delete the previous core files after copying the new ones.
+- Update any custom plugin or `lib` file that imports an old `#core/` path.
+- Delete `tool-send.js`, `owner-assign.js`, `owner-business.js`, `owner-username.js` and `owner-label.js`.
+- No database migration or new environment variable is required.
+
+## Testing Status
+
+- Automated tests passed on Node.js 22 with Baileys 7.3.0 and the WhatsApp network simulated.
+- These changes have not been verified on a live account.
+
 # Core Engine Changelog
 
 **Date:** 2026-12-26  

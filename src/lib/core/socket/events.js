@@ -1,6 +1,6 @@
 /**
  * @file Single registration point for every Baileys event
- * @module core/events
+ * @module core/socket/events
  * @description Consumes all BaileysEventMap events once through ev.process, applies
  * the core side effects, then forwards them to `sock.events` (an EventEmitter) and
  * to plugins that export `handler.events = { "<event>": async (payload, ctx) => {} }`.

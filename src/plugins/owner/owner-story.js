@@ -48,7 +48,9 @@ const statusAudience = async (sock, m) => {
             for (const g of Object.values(groups)) {
                 for (const p of g.participants || []) add(p.phoneNumber ?? p.jid ?? p.id);
             }
-        } catch {}
+        } catch {
+            // silent
+        }
         audienceCache = { at: Date.now(), list: [...set] };
     }
     const self = sock.user?.id ? jidNormalizedUser(sock.user.id) : null;
