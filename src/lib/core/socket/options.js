@@ -9,6 +9,13 @@
 
 import { Browsers, isJidNewsletter, makeCacheableSignalKeyStore, proto } from "baileys";
 
+const BROWSERS = {
+    safari: () => Browsers.macOS("Safari"),
+    chrome: () => Browsers.macOS("Chrome"),
+    macos: () => Browsers.macOS("Desktop"),
+    windows: () => Browsers.windows("Desktop"),
+};
+
 const HOUR_SEC = 3600;
 const SCHEDULED_TTL_SEC = 30 * 24 * HOUR_SEC;
 
@@ -28,7 +35,7 @@ export function socketConfig({ state, version, logger, store, env = process.env 
             creds: state.creds,
             keys: makeCacheableSignalKeyStore(state.keys, logger),
         },
-        browser: fullHistory ? Browsers.macOS("Desktop") : Browsers.android(),
+        browser: (BROWSERS[env.BROWSER?.toLowerCase()] || BROWSERS.safari)(),
         ...(env.COUNTRY_CODE ? { countryCode: env.COUNTRY_CODE.toUpperCase() } : {}),
 
         autoConnect: false,

@@ -163,6 +163,20 @@ function pair(sock) {
     sock.ev.on("connection.update", onUpdate);
 }
 
+function showQr(sock) {
+    sock.ev.on("connection.update", async ({ qr }) => {
+        if (!qr) return;
+        
+        try {
+            const { default: qrcode } = await import("qrcode");
+            console.log(await qrcode.toString(qr, { type: "terminal", small: true }));
+            global.logger.info("Scan this QR in WhatsApp: Linked devices > Link a device");
+        } catch (e) {
+            global.logger.error({ error: e.message }, "QR error");
+        }
+    });
+}
+
 async function LIORA() {
     await mkdir(dirname(AUTH_DB), { recursive: true });
     
@@ -194,8 +208,9 @@ async function LIORA() {
         die("disconnected", EXIT_TERMINAL);
     });
     
-    if (!state.creds.registered && pairNum) {
-        pair(global.sock);
+    if (!state.creds.registered) {
+        if (pairNum && opt.browser[1] !== "Desktop") pair(global.sock);
+        else showQr(global.sock);
     }
     
     const evt = new EventManager();
