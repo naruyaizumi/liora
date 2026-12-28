@@ -105,27 +105,24 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
 
             const vids = data.result;
             const rows = vids.map((v, i) => ({
-                header: `Result ${i + 1}`,
+                id: `.play ${v.link}`,
                 title: v.title,
                 description: `${v.channel || "-"} • ${v.duration || "-"}`,
-                id: `.play ${v.link}`,
             }));
 
             await sock.sendMessage(m.chat, {
-                interactive: {
+                list: {
                     ...(vids[0]?.imageUrl && { header: { image: { url: vids[0].imageUrl } } }),
+                    title: `YouTube Search Results`,
                     body: `*YouTube Search Results*\n\n*Select a video below*\n\n*Query:* ${query}\n*Found:* ${vids.length} results`,
                     footer: `Search results for "${query}"`,
-                    nativeFlow: {
-                        buttons: [{
-                            type: "single_select",
-                            title: "Select Video",
-                            sections: [{
-                                title: `Results (${vids.length})`,
-                                rows,
-                            }],
-                        }],
-                    },
+                    buttonText: `Select Video (${vids.length})`,
+                    sections: [
+                        {
+                            title: `Results (${vids.length})`,
+                            rows,
+                        },
+                    ],
                 },
             }, { quoted: m });
         }
