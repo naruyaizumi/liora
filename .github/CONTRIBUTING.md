@@ -51,9 +51,11 @@ All reports will be reviewed promptly and confidentially.
 ### Prerequisites
 
 - Git
-- Bun v1.3.0 or higher
+- Node.js `>=22.24.0`
+- Yarn
+- FFmpeg for media and conversion testing
 - Text editor or IDE
-- Basic understanding of JavaScript/TypeScript
+- Basic understanding of JavaScript ES modules
 - Familiarity with WhatsApp bot concepts
 
 ### Fork and Clone
@@ -85,8 +87,7 @@ All reports will be reviewed promptly and confidentially.
 ### Install Dependencies
 
 ```bash
-# Install all dependencies
-bun install
+yarn install
 ```
 
 ### Configuration
@@ -108,9 +109,11 @@ Required environment variables:
 ### Running Development Server
 
 ```bash
-# Start in development mode with hot reload
-bun run dev
+yarn start
 ```
+
+There is no separate development server or hot-reload script. The `start`
+script runs `src/main.js` with source maps and the heap snapshot signal enabled.
 
 ### Project Structure
 
@@ -118,10 +121,10 @@ bun run dev
 liora/
 ├── src/
 │   ├── main.js          # Application entry point
-│   ├── handlers.js         # Message and event handlers
+│   ├── handler.js       # Message and command routing
 │   ├── plugins/          # Bot plugins/commands
 │   ├── lib/              # Shared utilities
-│   └── database/         # Database models and migrations
+│   └── database/         # SQLite session and store data
 └── .env                  # Configuration (git-ignored)
 ```
 
@@ -152,7 +155,7 @@ Clear description of the bug
 **Environment**
 
 - OS: [e.g., Ubuntu 24.04]
-- Bun version: [e.g., 1.3.5]
+- Node.js version: [e.g., 26.15.1]
 - Liora version: [e.g., 10.0.0]
 
 **Additional Context**
@@ -196,7 +199,7 @@ Look for issues labeled:
 
 ## Coding Standards
 
-### JavaScript/TypeScript
+### JavaScript
 
 **Style Guidelines**:
 
@@ -204,8 +207,9 @@ Look for issues labeled:
 - Prefer `const` over `let`, avoid `var`
 - Use meaningful variable names
 - Keep functions small and focused
-- Add JSDoc comments for complex functions
+- Keep existing file headers and add JSDoc for complex functions
 - Use async/await over promises
+- Use four-space indentation, double quotes, and semicolons
 
 **Example**:
 
@@ -228,41 +232,18 @@ async function downloadMedia(message) {
 
 ### Code Formatting
 
-We use Prettier for consistent formatting:
-
-```bash
-# Install Prettier
-bun add -D prettier
-
-# Format all files
-bunx prettier --write .
-
-# Check formatting
-bunx prettier --check .
-```
-
-**Prettier Configuration** (`.prettierrc`):
-
-```json
-{
-    "semi": true,
-    "singleQuote": true,
-    "tabWidth": 2,
-    "trailingComma": "es5",
-    "printWidth": 80
-}
-```
+Follow the existing four-space, double-quote style. Do not introduce a separate
+formatter configuration unless the repository adopts a formatter for the whole
+project.
 
 ### Linting
 
-We use ESLint for code quality:
+The CI workflow uses ESLint. Install the lint dependencies locally, then run
+the repository configuration:
 
 ```bash
-# Run linter
-bunx eslint .
-
-# Fix auto-fixable issues
-bunx eslint . --fix
+yarn add -D @eslint/js globals eslint
+yarn eslint . --config ./.github/eslint.config.js
 ```
 
 ---
@@ -288,7 +269,7 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/) specifica
 | `feat`     | New feature      | `feat(api): add TikTok downloader`   |
 | `fix`      | Bug fix          | `fix(auth): resolve session timeout` |
 | `docs`     | Documentation    | `docs(readme): update installation`  |
-| `style`    | Code style       | `style: format with prettier`        |
+| `style`    | Code style       | `style: align plugin formatting`     |
 | `refactor` | Code refactoring | `refactor(db): simplify query logic` |
 | `perf`     | Performance      | `perf(cache): optimize lookup`       |
 | `test`     | Tests            | `test(api): add unit tests`          |
@@ -363,10 +344,11 @@ Closes #789
     git commit -m "feat(scope): description"
     ```
 
-4. **Run tests**:
+4. **Run the available validation**:
 
     ```bash
-    bun test
+    find src -name '*.js' -print0 | xargs -0 -n1 node --check
+    yarn eslint . --config ./.github/eslint.config.js
     ```
 
 5. **Push to your fork**:
@@ -408,56 +390,19 @@ Closes #789
 
 ### Running Tests
 
+The repository does not currently contain an automated test suite or linter
+dependency. Do not claim that `yarn test` or `node --test` is available.
+
+Use the required validation below:
+
 ```bash
-# Run all tests
-bun test
-
-# Run specific test file
-bun test tests/api.test.js
-
-# Run with coverage
-bun test --coverage
+find src -name '*.js' -print0 | xargs -0 -n1 node --check
 ```
 
-### Writing Tests
-
-Place tests in `tests/` directory with `.test.js` suffix.
-
-**Example Test**:
-
-```javascript
-import { describe, it, expect } from "bun:test";
-import { downloadMedia } from "../src/lib/media.js";
-
-describe("Media Download", () => {
-    it("should download image successfully", async () => {
-        const mockMessage = {
-            message: {
-                imageMessage: {
-                    url: "https://example.com/image.jpg",
-                },
-            },
-        };
-
-        const result = await downloadMedia(mockMessage);
-        expect(result).toBeInstanceOf(Buffer);
-    });
-
-    it("should throw error for invalid message", async () => {
-        expect(async () => {
-            await downloadMedia({});
-        }).toThrow("Invalid message object");
-    });
-});
-```
-
-### Test Coverage
-
-Aim for:
-
-- **Unit tests**: 80%+ coverage
-- **Integration tests**: Critical paths covered
-- **E2E tests**: Major features tested
+`node --check` validates syntax only. Import or execute the changed code as
+appropriate. Use a throwaway database and stubbed WhatsApp socket; do not test
+against live `src/database/` files. Live testing on a real account requires
+human approval and should use a spare account.
 
 ---
 
