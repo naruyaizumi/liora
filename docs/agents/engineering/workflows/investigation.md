@@ -1,0 +1,13 @@
+# Issue Investigation
+
+1. **Collect** the exact error, command, versions, time and what changed recently. Remove secrets and personal data.
+2. **Locate** the code path from the error text. Search dependencies too.
+3. **Reproduce** in an isolated setup.
+4. **Explain** the root cause and state confidence: confirmed, likely or unknown.
+5. **Check** for the same mistake elsewhere.
+
+## Rules
+
+- An audit finding or a user's theory is a hypothesis until reproduced.
+- Server-side WhatsApp errors (for example `bad-request`, `412`) often cannot be reproduced offline. Say so.
+- Do not change code while still guessing, except to add temporary diagnostics.
