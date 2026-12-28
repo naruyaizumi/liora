@@ -46,8 +46,9 @@
 
 <!-- Provide test results, screenshots, or benchmarks if applicable -->
 
-- [ ] All existing tests pass
-- [ ] New tests added (if applicable)
+- [ ] Required syntax checks pass
+- [ ] Automated tests available for this change
+- [ ] Reproduction or manual validation completed
 - [ ] Manual testing completed
 
 ## Performance Impact
@@ -74,19 +75,18 @@
 
 <!-- Ensure all items are checked before requesting review -->
 
-- [ ] Code follows the project's style guidelines (Prettier/ESLint)
+- [ ] Code follows the project's style guidelines (ESM, ESLint, four-space indentation)
 - [ ] Self-reviewed my own code
 - [ ] Commented hard-to-understand areas
 - [ ] Made corresponding changes to documentation
 - [ ] No new warnings generated
-- [ ] Added tests that prove the fix is effective or the feature works
-- [ ] New and existing unit tests pass locally
-- [ ] Code is formatted with Prettier
+- [ ] Validation added or performed for this change
+- [ ] Syntax checks pass locally
 
 ## Database/Cache Changes (if applicable)
 
-- [ ] PostgreSQL schema changes documented
-- [ ] Redis cache invalidation handled properly
+- [ ] SQLite migration or compatibility impact documented
+- [ ] Session and store database handling reviewed
 - [ ] Migration scripts provided (if needed)
 - [ ] Backward compatibility considered
 
@@ -130,6 +130,6 @@
 
 **Note:** This PR will trigger automated checks:
 
-- ✅ Prettier/ESLint for JavaScript
-- ✅ Security scans (CodeQL, Njsscan)
+- ✅ ESLint for JavaScript
+- ✅ Security scans (CodeQL, Trivy)
 - ✅ Dependency audit

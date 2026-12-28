@@ -10,7 +10,7 @@ A plugin-based WhatsApp bot built with JavaScript and [Baileys](https://github.c
 [![Release](https://img.shields.io/github/v/release/naruyaizumi/liora?include_prereleases)](https://github.com/naruyaizumi/liora/releases)
 [![License](https://img.shields.io/github/license/naruyaizumi/liora)](LICENSE)
 [![Baileys](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/baileys?label=baileys)](package.json)
-[![Node.js](https://img.shields.io/badge/tested%20on-Node.js%2026.15.1-339933?logo=nodedotjs&logoColor=white)](#compatibility)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.24.0-339933?logo=nodedotjs&logoColor=white)](#compatibility)
 ![ESM](https://img.shields.io/badge/module-ESM-f7df1e?logo=javascript&logoColor=black)
 
 ![Tokens](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnaruyaizumi%2Fliora%2Fbadges%2Ftokens.json)
@@ -141,7 +141,7 @@ The entry point is `src/main.js`. See [PLUGINS.md](.github/PLUGINS.md) and [API.
 
 | Component | Version |
 | --- | --- |
-| Node.js | Tested on 26.15.1. Other versions are not verified. |
+| Node.js | `>=22.24.0` from [`package.json`](package.json). CI currently tests Node.js 26. |
 | Baileys | See [`package.json`](package.json) |
 | Module system | ESM |
 
