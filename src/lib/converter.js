@@ -270,7 +270,7 @@ async function extractAudio(input, format, options = {}) {
     } catch (e) {
         if (/matches no streams/i.test(e.stderr || e.message)) {
             if (optional) return null;
-            throw new Error("No audio track found");
+            throw new Error("No audio track found", { cause: e });
         }
         throw e;
     }

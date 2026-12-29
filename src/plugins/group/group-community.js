@@ -386,7 +386,7 @@ const router = createRouter("Community Commands", commands);
 const STANDALONE = new Set(["list", "create", "inviteinfo", "join", "accept"]);
 
 let handler = async (m, ctx) => {
-    const { args, usedPrefix, command, sock } = ctx;
+    const { args, usedPrefix, command } = ctx;
     const entry = router.find((args[0] || "").toLowerCase());
     if (!entry) return m.reply(router.help(usedPrefix + command));
     if (entry.need === "owner" && !(await permitted("owner", m, ctx))) return;

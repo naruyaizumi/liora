@@ -104,7 +104,7 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
             }
 
             const vids = data.result;
-            const rows = vids.map((v, i) => ({
+            const rows = vids.map((v) => ({
                 id: `.play ${v.link}`,
                 title: v.title,
                 description: `${v.channel || "-"} • ${v.duration || "-"}`,
