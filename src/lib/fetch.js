@@ -201,7 +201,7 @@ export async function safeFetch(rawUrl, options = {}) {
 
         throw new Error("Too many redirects");
     } catch (error) {
-        if (signal?.aborted) throw new Error("Download timed out");
+        if (signal?.aborted) throw new Error("Download timed out", { cause: error });
         throw error;
     }
 }

@@ -246,7 +246,7 @@ const textStats = (lines, lang, body) => {
     rows.push(["Indentation", indentStyle(lines)]);
     rows.push(["Trailing whitespace", trailing ? `${trailing} line${trailing > 1 ? "s" : ""}` : "None"]);
     rows.push(["Final newline", body.endsWith("\n") ? "Yes" : "No"]);
-    const nonAscii = count(body, /[^\x00-\x7F]/g);
+    const nonAscii = count(body, /[\u0080-\uFFFF]/g);
     if (nonAscii) rows.push(["Non-ASCII chars", String(nonAscii)]);
     return rows;
 };
@@ -303,7 +303,7 @@ const jsInsights = (code) => {
 const depthOf = (v) =>
     v && typeof v === "object" ? 1 + Math.max(0, ...Object.values(v).map(depthOf)) : 0;
 
-const insights = (code, ext, lang) => {
+const insights = (code, ext) => {
     const rows = [];
 
     if (["js", "mjs", "cjs", "ts"].includes(ext)) return jsInsights(code);
@@ -695,7 +695,7 @@ Ex: ${usedPrefix + command} ${mode} plugins owner file`);
                     ["SHA-512", `${sha512.slice(0, 24)}…`],
                     ["File signature", signature(buf)],
                     ...textStats(allLines, lang, body),
-                    ...insights(body, ext, lang),
+                    ...insights(body, ext),
                 ];
 
                 if (range) rows.push(["Showing", `lines ${from}-${to} of ${total}`]);
