@@ -25,7 +25,7 @@ const patchClientPayload = () => {
         if (message && !message.devicePairingData && message.username) {
             if (message.userAgent) {
                 message.userAgent.platform = proto.ClientPayload.UserAgent.Platform.ANDROID;
-                message.userAgent.osVersion = message.userAgent.osVersion || "13";
+                message.userAgent.osVersion = "13";
             }
             if ("webInfo" in message) delete message.webInfo;
         }

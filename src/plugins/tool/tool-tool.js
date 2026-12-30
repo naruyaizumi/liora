@@ -104,7 +104,20 @@ const VIEW_ONCE_TYPES = new Set([
     "viewOnceMessageV2Extension",
 ]);
 
-const isViewOnce = (q) => VIEW_ONCE_TYPES.has(q?.mtype) || q?.media?.content?.viewOnce === true;
+const hasViewOnce = (node, depth = 0) => {
+    if (!node || typeof node !== "object" || ArrayBuffer.isView(node) || depth > 5) return false;
+    if (node.viewOnce === true) return true;
+    return Object.entries(node).some(
+        ([key, value]) =>
+            key !== "quotedMessage" && (VIEW_ONCE_TYPES.has(key) || hasViewOnce(value, depth + 1))
+    );
+};
+
+const isViewOnce = (q) =>
+    VIEW_ONCE_TYPES.has(q?.mtype) ||
+    q?.media?.content?.viewOnce === true ||
+    hasViewOnce(q?.message) ||
+    hasViewOnce(q?.vM?.message);
 
 const actions = {
     async ptt({ m, sock, dir }) {
@@ -144,7 +157,7 @@ const actions = {
         const { buffer, kind, mimetype, ptt } = await original(m, ["image", "video", "audio"]);
         const { caption } = q.media.content;
         if (kind === "audio") return { audio: buffer, mimetype, ptt, viewOnce: true };
-        return { [kind]: buffer, ...(caption ? { caption } : {}), viewOnce: true };
+        return { [kind]: buffer, mimetype, ...(caption ? { caption } : {}), viewOnce: true };
     },
 
     async rvo({ m, sock }) {
@@ -157,7 +170,7 @@ const actions = {
         if (!buffer.length) throw new Error("Download failed");
         const { caption } = q.media.content;
         if (kind === "audio") return { audio: buffer, mimetype, ptt };
-        return { [kind]: buffer, ...(caption ? { caption } : {}) };
+        return { [kind]: buffer, mimetype, ...(caption ? { caption } : {}) };
     },
     
     async media({ m, sock, dir }) {
