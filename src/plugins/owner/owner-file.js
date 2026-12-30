@@ -497,11 +497,6 @@ const buildRich = ({ name, rows, parts, lang, total, shown, summary, footer }) =
     return { botForwardedMessage: { message: { richResponseMessage } } };
 };
 
-const codeOf = (text) => {
-    const fenced = /^```[^\n]*\n([\s\S]*?)\n?```$/.exec(text.trim());
-    return fenced ? fenced[1] : text;
-};
-
 const trimError = (text) =>
     text
         .split("\n")
@@ -636,7 +631,7 @@ ${list}`);
                 const media = q.media;
 
                 if (!media) {
-                    const code = codeOf(q.text || "");
+                    const code = q.text || "";
                     if (!code.trim()) {
                         return m.reply("Need media, document, or code to save");
                     }
