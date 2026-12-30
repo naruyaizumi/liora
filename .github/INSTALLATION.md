@@ -111,10 +111,10 @@ cd liora
 
 ### Step 3: Install Dependencies
 
-Liora uses pnpm 11. The exact version is set by the `packageManager` field in `package.json`.
+Liora uses pnpm 12. The exact version is set by the `packageManager` field in `package.json`.
 
 ```bash
-npm install -g pnpm@11
+npm install -g pnpm@12
 pnpm install --frozen-lockfile
 ```
 

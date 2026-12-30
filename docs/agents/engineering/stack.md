@@ -7,7 +7,7 @@
 | Area | Choice |
 | --- | --- |
 | Runtime | Node.js 22, 24 and 26 LTS, ESM only |
-| Package manager | pnpm 11, committed `pnpm-lock.yaml` |
+| Package manager | pnpm 12, committed `pnpm-lock.yaml` |
 | WhatsApp | `baileys` (official package, pinned exactly) |
 | Calls | `baileys-voip`, `node-datachannel` (loaded only when needed) |
 | Storage | `node:sqlite` |

@@ -37,7 +37,7 @@ Behavior may change between versions. Check the release notes before upgrading.
 ## Requirements
 
 - Node.js. See [Compatibility](#compatibility).
-- [pnpm](https://pnpm.io/) 11 and Git.
+- [pnpm](https://pnpm.io/) 12 and Git.
 - FFmpeg for media features.
 - A Linux environment if you use the automated installer.
 - A WhatsApp account to link.

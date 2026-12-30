@@ -52,7 +52,7 @@ All reports will be reviewed promptly and confidentially.
 
 - Git
 - Node.js `>=22.24.0`
-- pnpm 11
+- pnpm 12
 - FFmpeg for media and conversion testing
 - Text editor or IDE
 - Basic understanding of JavaScript ES modules

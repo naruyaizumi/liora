@@ -1,0 +1,2545 @@
+diff --git a/.dependency-cruiser.cjs b/.dependency-cruiser.cjs
+new file mode 100644
+index 0000000..2708135
+--- /dev/null
++++ b/.dependency-cruiser.cjs
+@@ -0,0 +1,36 @@
++module.exports = {
++    forbidden: [
++        { name: "no-circular", severity: "error", from: {}, to: { circular: true } },
++        {
++            name: "not-to-unresolvable",
++            severity: "error",
++            from: {},
++            to: { couldNotResolve: true, pathNot: "webhook" },
++        },
++        {
++            name: "lib-not-to-plugins",
++            severity: "error",
++            from: { path: "^src/lib" },
++            to: { path: "^src/plugins" },
++        },
++        {
++            name: "src-not-to-tooling",
++            severity: "error",
++            from: { path: "^src" },
++            to: { path: "^(tests|scripts)" },
++        },
++        {
++            name: "src-not-to-dev-dependency",
++            severity: "error",
++            from: { path: "^src" },
++            to: { dependencyTypes: ["npm-dev"] },
++        },
++    ],
++    options: {
++        doNotFollow: { path: "node_modules" },
++        enhancedResolveOptions: {
++            conditionNames: ["import", "node", "default"],
++            exportsFields: ["exports"],
++        },
++    },
++};
+diff --git a/.github/CONTRIBUTING.md b/.github/CONTRIBUTING.md
+index 7167672..79c53ff 100644
+--- a/.github/CONTRIBUTING.md
++++ b/.github/CONTRIBUTING.md
+@@ -52,7 +52,7 @@ All reports will be reviewed promptly and confidentially.
+ 
+ - Git
+ - Node.js `>=22.24.0`
+-- Yarn
++- pnpm 11
+ - FFmpeg for media and conversion testing
+ - Text editor or IDE
+ - Basic understanding of JavaScript ES modules
+@@ -87,7 +87,7 @@ All reports will be reviewed promptly and confidentially.
+ ### Install Dependencies
+ 
+ ```bash
+-yarn install
++pnpm install --frozen-lockfile
+ ```
+ 
+ ### Configuration
+@@ -109,7 +109,7 @@ Required environment variables:
+ ### Running Development Server
+ 
+ ```bash
+-yarn start
++pnpm start
+ ```
+ 
+ There is no separate development server or hot-reload script. The `start`
+@@ -238,12 +238,11 @@ project.
+ 
+ ### Linting
+ 
+-The CI workflow uses ESLint. Install the lint dependencies locally, then run
+-the repository configuration:
++The CI workflow runs ESLint with `eslint.config.js`, and checks Prettier
++formatting on new files and on files that were already formatted:
+ 
+ ```bash
+-yarn add -D @eslint/js globals eslint
+-yarn eslint . --config ./.github/eslint.config.js
++pnpm lint
+ ```
+ 
+ ---
+@@ -347,8 +346,9 @@ Closes #789
+ 4. **Run the available validation**:
+ 
+     ```bash
+-    find src -name '*.js' -print0 | xargs -0 -n1 node --check
+-    yarn eslint . --config ./.github/eslint.config.js
++    pnpm check
++    pnpm lint
++    pnpm test
+     ```
+ 
+ 5. **Push to your fork**:
+@@ -390,13 +390,12 @@ Closes #789
+ 
+ ### Running Tests
+ 
+-The repository does not currently contain an automated test suite or linter
+-dependency. Do not claim that `yarn test` or `node --test` is available.
+-
+-Use the required validation below:
++Tests use Vitest and live in `tests/unit`, `tests/integration` and `tests/regression`.
+ 
+ ```bash
+-find src -name '*.js' -print0 | xargs -0 -n1 node --check
++pnpm test
++pnpm lint
++pnpm check
+ ```
+ 
+ `node --check` validates syntax only. Import or execute the changed code as
+diff --git a/.github/INSTALLATION.md b/.github/INSTALLATION.md
+index 04718c5..854d12e 100644
+--- a/.github/INSTALLATION.md
++++ b/.github/INSTALLATION.md
+@@ -111,33 +111,14 @@ cd liora
+ 
+ ### Step 3: Install Dependencies
+ 
+-Choose a package manager:
++Liora uses pnpm 11. The exact version is set by the `packageManager` field in `package.json`.
+ 
+ ```bash
+-# npm
+-npm install
+-
+-# Yarn
+-yarn install
+-
+-# pnpm
+-pnpm install
+-```
+-
+-If the repository includes a lockfile, use the corresponding command to keep dependency resolution consistent:
+-
+-```bash
+-# npm
+-npm ci
+-
+-# Yarn
+-yarn install --frozen-lockfile
+-
+-# pnpm
++npm install -g pnpm@11
+ pnpm install --frozen-lockfile
+ ```
+ 
+-Use one package manager consistently for an installation. Do not mix lockfiles from different package managers.
++`--frozen-lockfile` installs exactly what `pnpm-lock.yaml` records.
+ 
+ ### Step 4: Environment Configuration
+ 
+@@ -183,7 +164,7 @@ Run the `start` script defined in `package.json`:
+ npm start
+ 
+ # Yarn
+-yarn start
++pnpm start
+ 
+ # pnpm
+ pnpm start
+@@ -350,7 +331,7 @@ npm start
+ You can use another package manager:
+ 
+ ```bash
+-yarn start
++pnpm start
+ # or
+ pnpm start
+ ```
+@@ -376,7 +357,7 @@ When Liora starts without an existing session, it will request device linking th
+ 
+    ```bash
+    npm start
+-   # or: yarn start
++   # or: pnpm start
+    # or: pnpm start
+    ```
+ 
+@@ -425,13 +406,11 @@ command -v node
+ 
+ If you use a version manager, activate the required Node.js version in the shell or environment where Liora runs.
+ 
+-### Issue: `npm`, `yarn`, or `pnpm: command not found`
++### Issue: `pnpm: command not found`
+ 
+ Make sure your chosen package manager is installed and available in `PATH`:
+ 
+ ```bash
+-command -v npm
+-command -v yarn
+ command -v pnpm
+ ```
+ 
+@@ -453,14 +432,7 @@ Run commands with appropriate permissions. JavaScript source files do not need t
+ Make sure dependencies are installed from the project directory:
+ 
+ ```bash
+-# npm
+-npm install
+-
+-# Yarn
+-yarn install
+-
+-# pnpm
+-pnpm install
++pnpm install --frozen-lockfile
+ ```
+ 
+ For a clean dependency installation, remove `node_modules` and reinstall using the selected package manager's lockfile:
+diff --git a/.github/actions/setup/action.yml b/.github/actions/setup/action.yml
+new file mode 100644
+index 0000000..07d6b22
+--- /dev/null
++++ b/.github/actions/setup/action.yml
+@@ -0,0 +1,16 @@
++name: Setup
++description: Node.js and pnpm with dependencies installed from the lockfile
++inputs:
++    node-version:
++        description: Node.js version
++        default: "24"
++runs:
++    using: composite
++    steps:
++        - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
++        - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
++          with:
++              node-version: ${{ inputs.node-version }}
++              cache: pnpm
++        - run: pnpm install --frozen-lockfile
++          shell: bash
+diff --git a/.github/dependabot.yml b/.github/dependabot.yml
+index 35144c8..4e1eda9 100644
+--- a/.github/dependabot.yml
++++ b/.github/dependabot.yml
+@@ -1,5 +1,4 @@
+ version: 2
+-
+ updates:
+     - package-ecosystem: "npm"
+       directory: "/"
+@@ -8,9 +7,9 @@ updates:
+           day: "monday"
+           time: "08:00"
+           timezone: "Asia/Jakarta"
++      cooldown:
++          default-days: 14
+       open-pull-requests-limit: 10
+-      reviewers:
+-          - "naruyaizumi"
+       assignees:
+           - "naruyaizumi"
+       labels:
+@@ -18,7 +17,6 @@ updates:
+           - "automated"
+       commit-message:
+           prefix: "chore(deps)"
+-          include: "scope"
+       groups:
+           minor-and-patch:
+               patterns:
+@@ -29,17 +27,18 @@ updates:
+       ignore:
+           - dependency-name: "*"
+             update-types: ["version-update:semver-major"]
+-
+     - package-ecosystem: "github-actions"
+-      directory: "/"
++      directories:
++          - "/"
++          - "/.github/actions/setup"
+       schedule:
+           interval: "weekly"
+           day: "monday"
+           time: "11:00"
+           timezone: "Asia/Jakarta"
++      cooldown:
++          default-days: 14
+       open-pull-requests-limit: 5
+-      reviewers:
+-          - "naruyaizumi"
+       assignees:
+           - "naruyaizumi"
+       labels:
+@@ -48,7 +47,6 @@ updates:
+           - "automated"
+       commit-message:
+           prefix: "chore(ci)"
+-          include: "scope"
+       groups:
+           github-actions:
+               patterns:
+diff --git a/.github/eslint.config.js b/.github/eslint.config.js
+deleted file mode 100644
+index 783d5ca..0000000
+--- a/.github/eslint.config.js
++++ /dev/null
+@@ -1,19 +0,0 @@
+-import js from "@eslint/js";
+-import globals from "globals";
+-
+-export default [
+-    js.configs.recommended,
+-    {
+-        files: ["**/*.js"],
+-        ignores: ["node_modules/", ".github/"],
+-        languageOptions: {
+-            globals: {
+-                ...globals.node,
+-                ...globals.es2021,
+-                Bun: "readonly",
+-            },
+-            ecmaVersion: "latest",
+-            sourceType: "module",
+-        },
+-    },
+-];
+diff --git a/.github/workflows/badge.yml b/.github/workflows/badge.yml
+index 348eca8..fe95470 100644
+--- a/.github/workflows/badge.yml
++++ b/.github/workflows/badge.yml
+@@ -6,38 +6,31 @@ on:
+             - "src/**"
+     workflow_dispatch:
+ permissions:
+-    contents: write
++    contents: read
++concurrency:
++    group: badges
++    cancel-in-progress: true
+ jobs:
+     tokens:
+-        name: Token Count
++        name: Token count
+         runs-on: ubuntu-latest
++        timeout-minutes: 5
++        permissions:
++            contents: write
+         steps:
+-            - uses: actions/checkout@v7
+-            - name: Count and publish
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++              with:
++                  persist-credentials: false
++            - uses: ./.github/actions/setup
++            - run: node scripts/badge/tokens.mjs
++            - name: Publish to the badges branch
+               env:
+-                  YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
++                  GH_TOKEN: ${{ github.token }}
+               run: |
+-                  mkdir "$RUNNER_TEMP/count"
+-                  cd "$RUNNER_TEMP/count"
+-                  echo '{"type":"module"}' > package.json
+-                  touch yarn.lock
+-                  yarn add gpt-tokenizer@3.0.1 --ignore-scripts
+-                  cat > count.js <<'JS'
+-                  import { execSync } from "node:child_process";
+-                  import { readFileSync, writeFileSync } from "node:fs";
+-                  import { encode } from "gpt-tokenizer/encoding/cl100k_base";
+-                  const root = process.env.GITHUB_WORKSPACE;
+-                  const files = execSync("git ls-files -z src", { cwd: root, encoding: "utf8" }).split("\0").filter((f) => f.endsWith(".js"));
+-                  const total = files.reduce((sum, f) => sum + encode(readFileSync(`${root}/${f}`, "utf8")).length, 0);
+-                  const message = total >= 1000 ? `${(total / 1000).toFixed(1)}k` : String(total);
+-                  writeFileSync("tokens.json", JSON.stringify({ schemaVersion: 1, label: "tokens (cl100k)", message, color: "blue" }));
+-                  JS
+-                  node count.js
+-                  cd "$GITHUB_WORKSPACE"
++                  cd badges-out
++                  git init -q -b badges
+                   git config user.name "github-actions[bot]"
+                   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+-                  git switch --orphan badges
+-                  cp "$RUNNER_TEMP/count/tokens.json" .
+                   git add tokens.json
+-                  git commit -m "chore: update token badge"
+-                  git push --force origin badges
++                  git commit -q -m "chore: update token badge"
++                  git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 3b1f910..f2cdd23 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -1,208 +1,230 @@
+-name: Code Quality & Security
+-
++name: CI
+ on:
+     push:
+         branches: [main]
+     pull_request:
+         branches: [main]
+-        paths:
+-            - "src/**/*.js"
+-            - "*.js"
+-            - "package.json"
+-            - "install.sh"
+-            - "src/lib/shell/**/*.sh"
+-
+ permissions:
+     contents: read
+-    security-events: write
+-    actions: read
+-    pull-requests: write
+-
+-env:
+-    YARN_NODE_LINKER: node-modules
+-    YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
+-    YARN_ENABLE_SCRIPTS: "false"
+-
++concurrency:
++    group: ci-${{ github.ref }}
++    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+ jobs:
+     eslint:
+-        name: ESLint Analysis
++        name: ESLint
+         runs-on: ubuntu-latest
++        timeout-minutes: 10
+         outputs:
+             findings: ${{ steps.report.outputs.findings }}
+             detail: ${{ steps.report.outputs.detail }}
+         steps:
+-            - name: Checkout code
+-              uses: actions/checkout@v7
+-
+-            - name: Setup Node.js
+-              uses: actions/setup-node@v7
+-              with:
+-                  node-version: 26
+-                  package-manager-cache: false
+-
+-            - name: Setup Yarn
+-              run: npm install -g @yarnpkg/cli-dist@4.18.1
+-
+-            - name: Install dependencies fresh
+-              run: yarn add -D @eslint/js globals eslint
+-
+-            - name: Run ESLint
+-              run: yarn eslint . --config ./.github/eslint.config.js
+-
+-            - name: Report
+-              id: report
+-              if: always()
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++              with:
++                  persist-credentials: false
++            - uses: ./.github/actions/setup
++            - id: report
++              run: node scripts/ci/eslint.mjs
++    static:
++        name: Static checks
++        runs-on: ubuntu-latest
++        timeout-minutes: 10
++        steps:
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++              with:
++                  fetch-depth: 0
++                  persist-credentials: false
++            - uses: ./.github/actions/setup
++            - name: Syntax
++              run: pnpm check
++            - name: Format of changed files
++              env:
++                  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
++              run: bash scripts/ci/format.sh "$BASE_SHA"
++            - name: Unused files and dependencies
++              run: pnpm knip
++            - name: Module boundaries
++              run: pnpm deps:check
++    test:
++        name: Test (Node ${{ matrix.node }})
++        runs-on: ubuntu-latest
++        timeout-minutes: 15
++        strategy:
++            fail-fast: false
++            matrix:
++                node: [22, 24, 26]
++        steps:
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++              with:
++                  persist-credentials: false
++            - uses: ./.github/actions/setup
++              with:
++                  node-version: ${{ matrix.node }}
++            - name: Install FFmpeg
++              run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
++            - name: Tests
++              if: matrix.node != 24
++              run: pnpm test
++            - name: Tests with coverage
++              if: matrix.node == 24
+               run: |
+-                  file="$RUNNER_TEMP/eslint.json"
+-                  [ -s "$file" ] || exit 0
++                  pnpm coverage
+                   {
+-                      echo "findings=$(jq '[.[] | .errorCount + .warningCount] | add // 0' "$file")"
+-                      echo "detail<<__LIORA__"
+-                      jq -r '"\([.[].errorCount] | add // 0) error, \([.[].warningCount] | add // 0) warning"' "$file"
+-                      jq -r --arg root "$GITHUB_WORKSPACE/" '[.[] | .filePath as $f | .messages[] | "\($f | ltrimstr($root)):\(.line) \(.ruleId // "parse-error")"] | .[:5][]' "$file"
+-                      echo "__LIORA__"
+-                  } >> "$GITHUB_OUTPUT"
+-
++                      echo "### Coverage"
++                      jq -r '.total | to_entries[] | select(.value.pct != null) | "- \(.key): \(.value.pct)%"' coverage/coverage-summary.json
++                  } >> "$GITHUB_STEP_SUMMARY"
++            - if: matrix.node == 24
++              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++              with:
++                  name: coverage
++                  path: coverage/
++                  retention-days: 14
++    shell:
++        name: ShellCheck
++        runs-on: ubuntu-latest
++        timeout-minutes: 5
++        steps:
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++              with:
++                  persist-credentials: false
++            - run: shellcheck --severity=error install.sh scripts/shell/*.sh scripts/ci/*.sh
++    workflows:
++        name: Workflow lint
++        runs-on: ubuntu-latest
++        timeout-minutes: 5
++        steps:
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++              with:
++                  persist-credentials: false
++            - name: actionlint
++              uses: docker://rhysd/actionlint:1.7.12
++              with:
++                  args: -color
++            - name: zizmor
++              uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
++              with:
++                  advanced-security: false
++                  min-severity: medium
++    dependency-review:
++        name: Dependency review
++        if: github.event_name == 'pull_request'
++        runs-on: ubuntu-latest
++        timeout-minutes: 5
++        steps:
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++              with:
++                  persist-credentials: false
++            - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
++              with:
++                  fail-on-severity: high
+     dependency-audit:
+-        name: Dependency Security Audit
++        name: Dependency audit
+         runs-on: ubuntu-latest
++        timeout-minutes: 10
+         outputs:
+             findings: ${{ steps.audit.outputs.findings }}
+             detail: ${{ steps.audit.outputs.detail }}
+         steps:
+-            - name: Checkout code
+-              uses: actions/checkout@v7
+-
+-            - name: Setup Node.js
+-              uses: actions/setup-node@v7
+-              with:
+-                  node-version: 26
+-                  package-manager-cache: false
+-
+-            - name: Setup Yarn
+-              run: npm install -g @yarnpkg/cli-dist@4.18.1
+-
+-            - name: Install dependencies
+-              run: yarn install
+-
+-            - name: Run security audit
+-              id: audit
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++              with:
++                  persist-credentials: false
++            - uses: ./.github/actions/setup
++            - id: audit
++              run: node scripts/ci/audit.mjs
++    osv:
++        name: OSV-Scanner
++        runs-on: ubuntu-latest
++        timeout-minutes: 10
++        steps:
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++              with:
++                  persist-credentials: false
++            - uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
++              with:
++                  scan-args: --lockfile=pnpm-lock.yaml
++    gitleaks:
++        name: Gitleaks
++        runs-on: ubuntu-latest
++        timeout-minutes: 10
++        steps:
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++              with:
++                  fetch-depth: 0
++                  persist-credentials: false
++            - name: Scan new commits for secrets
++              env:
++                  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+               run: |
+-                  status=0
+-                  yarn npm audit --all --recursive --no-deprecations --json > audit.json || status=$?
+-                  cat audit.json
+-                  {
+-                      echo "findings=$(jq -s 'length' audit.json)"
+-                      echo "detail<<__LIORA__"
+-                      jq -s -r 'def n($s): [.[] | select(.children.Severity == $s)] | length; "\(n("critical")) critical, \(n("high")) high, \(n("moderate")) moderate, \(n("low")) low"' audit.json
+-                      jq -s -r '.[:5][] | "\(.children.Severity) \(.value) \(.children["Vulnerable Versions"])"' audit.json
+-                      echo "__LIORA__"
+-                  } >> "$GITHUB_OUTPUT"
+-                  exit "$status"
+-
++                  range="HEAD~1..HEAD"
++                  if git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then range="${BASE_SHA}..HEAD"; fi
++                  docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
++                      git --no-banner --redact --log-opts="$range" /repo
+     trivy-scan:
+-        name: Trivy Security Scan
++        name: Trivy
+         runs-on: ubuntu-latest
++        timeout-minutes: 15
+         outputs:
+             findings: ${{ steps.report.outputs.findings }}
+             detail: ${{ steps.report.outputs.detail }}
+         steps:
+-            - name: Checkout code
+-              uses: actions/checkout@v7
+-
+-            - name: Setup Node.js
+-              uses: actions/setup-node@v7
+-              with:
+-                  node-version: 26
+-                  package-manager-cache: false
+-
+-            - name: Setup Yarn
+-              run: npm install -g @yarnpkg/cli-dist@4.18.1
+-
+-            - name: Resolve dependencies
+-              run: yarn install --mode=update-lockfile
+-
+-            - name: Run Trivy vulnerability scanner (Filesystem)
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++              with:
++                  persist-credentials: false
++            - name: Filesystem scan
+               uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+               with:
+-                  scan-type: "fs"
+-                  scan-ref: "."
+-                  format: "json"
+-                  output: "trivy-fs-results.json"
+-                  severity: "CRITICAL,HIGH,MEDIUM"
++                  scan-type: fs
++                  scan-ref: .
++                  format: json
++                  output: trivy-fs-results.json
++                  severity: CRITICAL,HIGH,MEDIUM
+                   exit-code: "0"
+-
+-            - name: Run Trivy vulnerability scanner (Config files)
++            - name: Configuration scan
+               uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+               with:
+-                  scan-type: "config"
+-                  scan-ref: "."
+-                  format: "json"
+-                  output: "trivy-config-results.json"
++                  scan-type: config
++                  scan-ref: .
++                  format: json
++                  output: trivy-config-results.json
+                   exit-code: "0"
+-
+-            - name: Report
+-              id: report
+-              run: |
+-                  all=$(jq -s '[.[].Results[]? | .Target as $t | ((.Vulnerabilities // [])[] | {s: .Severity, t: "\(.VulnerabilityID) \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion // "belum ada fix")"}), ((.Misconfigurations // [])[] | {s: .Severity, t: "\(.ID) \($t)"})]' trivy-fs-results.json trivy-config-results.json)
+-                  {
+-                      echo "findings=$(jq 'length' <<< "$all")"
+-                      echo "detail<<__LIORA__"
+-                      jq -r 'def n($s): [.[] | select(.s == $s)] | length; "\(n("CRITICAL")) critical, \(n("HIGH")) high, \(n("MEDIUM")) medium, \(n("LOW")) low"' <<< "$all"
+-                      jq -r 'sort_by({CRITICAL: 0, HIGH: 1, MEDIUM: 2}[.s] // 3) | .[:5][] | "\(.s[:4]) \(.t)"' <<< "$all"
+-                      echo "__LIORA__"
+-                  } >> "$GITHUB_OUTPUT"
+-
++            - id: report
++              run: node scripts/ci/trivy.mjs
+     codeql:
+-        name: CodeQL Analysis
++        name: CodeQL
+         runs-on: ubuntu-latest
+-        timeout-minutes: 360
++        timeout-minutes: 30
++        permissions:
++            contents: read
++            actions: read
++            security-events: write
+         outputs:
+             findings: ${{ steps.report.outputs.findings }}
+             detail: ${{ steps.report.outputs.detail }}
+         steps:
+-            - name: Checkout repository
+-              uses: actions/checkout@v7
+-
+-            - name: Initialize CodeQL
+-              uses: github/codeql-action/init@v4
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++              with:
++                  persist-credentials: false
++            - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+               with:
+-                  languages: javascript
++                  languages: javascript-typescript,actions
+                   queries: security-extended,security-and-quality
+-                  config: |
+-                      paths:
+-                        - src
+-                      paths-ignore:
+-                        - node_modules
+-                        - "**/*.md"
+-                        - "**/*.json"
+-                        - "**/*.yml"
+-                        - "**/*.yaml"
+-
+-            - name: Perform CodeQL Analysis
+-              uses: github/codeql-action/analyze@v4
+-              with:
+-                  category: "/language:javascript"
+-                  upload: true
+-                  output: codeql-results
+-
+-            - name: Report
+-              id: report
++            - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
++            - id: report
+               if: github.event_name == 'push'
+               env:
+                   GH_TOKEN: ${{ github.token }}
+-              run: |
+-                  alerts=$(gh api --paginate "repos/$GITHUB_REPOSITORY/code-scanning/alerts?state=open&tool_name=CodeQL&ref=$GITHUB_REF&per_page=100" | jq -s 'add // []')
+-                  {
+-                      echo "findings=$(jq 'length' <<< "$alerts")"
+-                      echo "detail<<__LIORA__"
+-                      jq -r '"\(length) alert terbuka"' <<< "$alerts"
+-                      jq -r '.[:5][] | "\(.rule.id) \(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line)"' <<< "$alerts"
+-                      echo "__LIORA__"
+-                  } >> "$GITHUB_OUTPUT"
+-
++              run: node scripts/ci/codeql.mjs
+     notify:
+-        needs: [eslint, dependency-audit, trivy-scan, codeql]
++        needs:
++            - eslint
++            - static
++            - test
++            - shell
++            - workflows
++            - dependency-audit
++            - osv
++            - gitleaks
++            - trivy-scan
++            - codeql
+         if: always() && github.event_name == 'push' && github.repository == 'naruyaizumi/liora'
+         permissions:
+             contents: read
+@@ -211,4 +233,4 @@ jobs:
+         with:
+             kind: ci
+             needs: ${{ toJSON(needs) }}
+-        secrets: inherit
++        secrets: inherit # zizmor: ignore[secrets-inherit]
+diff --git a/.github/workflows/notify.yml b/.github/workflows/notify.yml
+index 3e29be4..c3418ed 100644
+--- a/.github/workflows/notify.yml
++++ b/.github/workflows/notify.yml
+@@ -20,6 +20,9 @@ jobs:
+         runs-on: ubuntu-latest
+         timeout-minutes: 3
+         steps:
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++              with:
++                  persist-credentials: false
+             - env:
+                   KIND: ${{ inputs.kind }}
+                   NEEDS: ${{ inputs.needs }}
+@@ -29,37 +32,4 @@ jobs:
+                   KEY: ${{ secrets.VPS_SSH_KEY }}
+                   HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+                   HOST: ${{ secrets.VPS_HOST }}
+-              run: |
+-                  api="repos/$GITHUB_REPOSITORY"
+-                  before=$(jq -r '.before' "$GITHUB_EVENT_PATH")
+-                  gh api "$api/actions/runs/$GITHUB_RUN_ID/jobs?per_page=50" > jobs.json || echo '{"jobs":[]}' > jobs.json
+-                  gh api "$api/compare/$before...$GITHUB_SHA" > diff.json || echo '{}' > diff.json
+-                  echo '{}' > release.json
+-                  if [ "$KIND" = release ]; then
+-                      gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" --json url,body > release.json || echo '{}' > release.json
+-                  fi
+-                  jq -c -n --arg kind "$KIND" --arg version "$VERSION" --argjson needs "$NEEDS" \
+-                      --slurpfile event "$GITHUB_EVENT_PATH" --slurpfile jobs jobs.json --slurpfile diff diff.json --slurpfile release release.json '{
+-                      kind: $kind,
+-                      version: $version,
+-                      repo: env.GITHUB_REPOSITORY,
+-                      branch: env.GITHUB_REF_NAME,
+-                      sha: env.GITHUB_SHA[0:7],
+-                      actor: env.GITHUB_ACTOR,
+-                      attempt: env.GITHUB_RUN_ATTEMPT,
+-                      number: env.GITHUB_RUN_NUMBER,
+-                      time: $event[0].head_commit.timestamp,
+-                      forced: $event[0].forced,
+-                      run: "\(env.GITHUB_SERVER_URL)/\(env.GITHUB_REPOSITORY)/actions/runs/\(env.GITHUB_RUN_ID)",
+-                      compare: $event[0].compare,
+-                      commits: [$event[0].commits[] | {id: .id[0:7], author: .author.name, message: .message[0:600]}],
+-                      files: [($diff[0].files // [])[] | {name: .filename, status, add: .additions, del: .deletions}],
+-                      jobs: ($needs | map_values({result, outputs})),
+-                      timing: [$jobs[0].jobs[] | select(.conclusion != null) | {name, seconds: ((.completed_at | fromdate) - (.started_at | fromdate)), failed: [.steps[]? | select(.conclusion == "failure") | .name]}],
+-                      release: $release[0]
+-                  }' > payload.json
+-                  install -m 600 /dev/null key
+-                  printf '%s\n' "$KEY" > key
+-                  printf '%s\n' "$HOSTS" > known_hosts
+-                  SIG="sha256=$(openssl dgst -sha256 -hmac "$SECRET" < payload.json | awk '{print $NF}')"
+-                  ssh -i key -o UserKnownHostsFile=known_hosts root@"$HOST" "$SIG" < payload.json
++              run: bash scripts/ci/notify.sh
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index 32071c8..87787c3 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -1,112 +1,72 @@
+-name: Release Management
+-
++name: Release
+ on:
+     push:
+         branches: [main]
+-
+ permissions:
+-    contents: write
+-    issues: write
+-    pull-requests: write
+-
++    contents: read
++concurrency:
++    group: release
++    cancel-in-progress: false
+ jobs:
+     check-version:
+-        name: Check Version Change
++        name: Check version
+         runs-on: ubuntu-latest
++        timeout-minutes: 5
+         outputs:
+             should_release: ${{ steps.check.outputs.release }}
+             new_version: ${{ steps.check.outputs.version }}
++            prerelease: ${{ steps.check.outputs.prerelease }}
+         steps:
+-            - name: Checkout code
+-              uses: actions/checkout@v7
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+               with:
+                   fetch-depth: 0
+-
+-            - name: Check version vs tag
+-              id: check
+-              run: |
+-                  PACKAGE_VERSION=$(jq -r '.version' package.json)
+-                  echo "version=$PACKAGE_VERSION" >> $GITHUB_OUTPUT
+-
+-                  if git rev-parse "v$PACKAGE_VERSION" >/dev/null 2>&1; then
+-                    echo "Tag already exists: v$PACKAGE_VERSION"
+-                    echo "release=false" >> $GITHUB_OUTPUT
+-                  else
+-                    echo "New version detected: $PACKAGE_VERSION"
+-                    echo "release=true" >> $GITHUB_OUTPUT
+-                  fi
+-
+-    create-tag:
+-        name: Create Tag if Needed
++                  persist-credentials: false
++            - id: check
++              run: node scripts/release/version.mjs
++    verify:
++        name: Verify
+         needs: check-version
+         if: needs.check-version.outputs.should_release == 'true'
+         runs-on: ubuntu-latest
++        timeout-minutes: 15
+         steps:
+-            - name: Checkout code
+-              uses: actions/checkout@v7
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+               with:
+-                  token: ${{ secrets.PAT_TOKEN }}
+-                  fetch-depth: 0
+-
+-            - name: Create tag
+-              run: |
+-                  VERSION="${{ needs.check-version.outputs.new_version }}"
+-                  git config user.name "liora-bot"
+-                  git config user.email "liora.bot.official@gmail.com"
+-                  git tag -a "v$VERSION" -m "Release v$VERSION"
+-                  git push origin "v$VERSION"
+-
++                  persist-credentials: false
++            - uses: ./.github/actions/setup
++            - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
++            - run: pnpm check && pnpm lint && pnpm test
+     create-release:
+-        name: Create GitHub Release
+-        needs: [check-version, create-tag]
+-        if: needs.check-version.outputs.should_release == 'true'
++        name: Create GitHub release
++        needs: [check-version, verify]
+         runs-on: ubuntu-latest
++        timeout-minutes: 10
++        permissions:
++            contents: write
+         steps:
+-            - name: Checkout code
+-              uses: actions/checkout@v7
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+               with:
+                   fetch-depth: 0
+-
+-            - name: Generate changelog
+-              id: changelog
+-              run: |
+-                  VERSION="${{ needs.check-version.outputs.new_version }}"
+-                  PREV_TAG=$(git describe --tags --abbrev=0 "v$VERSION^" 2>/dev/null || echo "")
+-
+-                  if [ -z "$PREV_TAG" ]; then
+-                    CHANGELOG=$(git log --pretty=format:"- %s (%h)" --no-merges)
+-                    echo "url=https://github.com/$GITHUB_REPOSITORY/commits/v$VERSION" >> $GITHUB_OUTPUT
+-                  else
+-                    CHANGELOG=$(git log "$PREV_TAG..v$VERSION" --pretty=format:"- %s (%h)" --no-merges)
+-                    echo "url=https://github.com/$GITHUB_REPOSITORY/compare/$PREV_TAG...v$VERSION" >> $GITHUB_OUTPUT
+-                  fi
+-
+-                  echo "changelog<<EOF" >> $GITHUB_OUTPUT
+-                  echo "$CHANGELOG" >> $GITHUB_OUTPUT
+-                  echo "EOF" >> $GITHUB_OUTPUT
+-
+-            - name: Create GitHub Release
+-              uses: softprops/action-gh-release@v3
++                  persist-credentials: false
++            - name: Release notes
++              run: node scripts/release/version.mjs --notes
++            - name: Software bill of materials
++              uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
++              with:
++                  format: spdx-json
++                  output-file: liora.spdx.json
++                  upload-release-assets: false
++            - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+               with:
++                  token: ${{ secrets.PAT_TOKEN || github.token }}
+                   tag_name: v${{ needs.check-version.outputs.new_version }}
++                  target_commitish: ${{ github.sha }}
+                   name: Release v${{ needs.check-version.outputs.new_version }}
+-                  body: |
+-                      # Release v${{ needs.check-version.outputs.new_version }}
+-
+-                      ## What's Changed
+-
+-                      ${{ steps.changelog.outputs.changelog }}
+-
+-                      ## Full Changelog
+-
+-                      **Full Changelog**: ${{ steps.changelog.outputs.url }}
+-                  draft: false
+-                  prerelease: false
+-              env:
+-                  GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
+-
++                  body_path: release-notes.md
++                  prerelease: ${{ needs.check-version.outputs.prerelease }}
++                  files: liora.spdx.json
+     notify:
+-        needs: [check-version, create-tag, create-release]
++        needs: [check-version, verify, create-release]
+         if: always() && needs.check-version.outputs.should_release == 'true' && github.repository == 'naruyaizumi/liora'
+         permissions:
+             contents: read
+@@ -116,4 +76,4 @@ jobs:
+             kind: release
+             version: ${{ needs.check-version.outputs.new_version }}
+             needs: ${{ toJSON(needs) }}
+-        secrets: inherit
++        secrets: inherit # zizmor: ignore[secrets-inherit]
+diff --git a/.github/workflows/scorecard.yml b/.github/workflows/scorecard.yml
+new file mode 100644
+index 0000000..5ac83c4
+--- /dev/null
++++ b/.github/workflows/scorecard.yml
+@@ -0,0 +1,29 @@
++name: Scorecard
++on:
++    push:
++        branches: [main]
++    schedule:
++        - cron: "17 2 * * 1"
++permissions:
++    contents: read
++jobs:
++    analysis:
++        name: OpenSSF Scorecard
++        runs-on: ubuntu-latest
++        timeout-minutes: 15
++        permissions:
++            contents: read
++            security-events: write
++            id-token: write
++        steps:
++            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++              with:
++                  persist-credentials: false
++            - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
++              with:
++                  results_file: scorecard.sarif
++                  results_format: sarif
++                  publish_results: true
++            - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
++              with:
++                  sarif_file: scorecard.sarif
+diff --git a/.gitignore b/.gitignore
+index 739d3b3..a859a92 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -127,7 +127,6 @@ docker-compose.override.yml
+ package-lock.json
+ npm-shrinkwrap.json
+ yarn.lock
+-pnpm-lock.yaml
+ bun.lock
+ bun.lockb
+ 
+@@ -147,4 +146,6 @@ bun.lockb
+ .yarn-cache/
+ .pnpm-cache/
+ .pnpm-debug.log*
+-.bun-cache/
+\ No newline at end of file
++.bun-cache/coverage/
++release-notes.md
++badges-out/
+diff --git a/.gitleaks.toml b/.gitleaks.toml
+new file mode 100644
+index 0000000..4c65b7a
+--- /dev/null
++++ b/.gitleaks.toml
+@@ -0,0 +1,6 @@
++[extend]
++useDefault = true
++[[allowlists]]
++description = "Empty sticker author default in the installer"
++regexTarget = "match"
++regexes = ['''^STICKAUTH=""''']
+diff --git a/.prettierignore b/.prettierignore
+new file mode 100644
+index 0000000..beb688a
+--- /dev/null
++++ b/.prettierignore
+@@ -0,0 +1,5 @@
++node_modules
++coverage
++pnpm-lock.yaml
++CHANGELOG.md
++*.md
+diff --git a/.prettierrc.json b/.prettierrc.json
+new file mode 100644
+index 0000000..c47fbb6
+--- /dev/null
++++ b/.prettierrc.json
+@@ -0,0 +1,9 @@
++{
++    "printWidth": 100,
++    "tabWidth": 4,
++    "useTabs": false,
++    "semi": true,
++    "singleQuote": false,
++    "trailingComma": "es5",
++    "arrowParens": "always"
++}
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 7be8086..0bb77ec 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,6 +2,36 @@
+ 
+ All notable changes to Liora are documented in this file.
+ 
++# CI and Tooling Changelog
++
++**Date:** 2026-12-28  
++**Bot Version:** Unchanged (12.0.0-rc.2)  
++**Scope:** GitHub Actions, tests, administrative scripts and package management.
++
++## Added
++
++- Test suite with Vitest in `tests/unit`, `tests/integration` and `tests/regression`.
++- CI jobs for static checks, tests on Node.js 22, 24 and 26, ShellCheck, actionlint, zizmor, dependency review, OSV-Scanner and Gitleaks.
++- OpenSSF Scorecard workflow and an SPDX software bill of materials on releases.
++- `scripts/` for CI reports, release notes, the token badge and the webhook sender.
++
++## Changed
++
++- All workflows use pnpm 11 and the committed lockfile. Actions are pinned to commit SHAs.
++- Installer modules moved from `src/lib/shell/` to `scripts/shell/`.
++- Releases run the tests first. Versions with a suffix such as `-rc.2` are marked as pre-releases.
++- `engines.node` is now `>=22.24.0 <27`.
++
++## Fixed
++
++- The event engine now forwards the additional events declared by the custom Baileys build.
++- Lint errors, mainly errors rethrown without their cause.
++
++## Compatibility Notes
++
++- Run `pnpm install` once and commit `pnpm-lock.yaml` before the first CI run.
++- Ten advisories from `link-preview-js` through `cheerio` are accepted until 2027-03-31 in `osv-scanner.toml`.
++
+ # Core Refactor Changelog
+ 
+ **Date:** 2026-12-27  
+diff --git a/README.md b/README.md
+index 9df0b96..dddd105 100644
+--- a/README.md
++++ b/README.md
+@@ -10,7 +10,7 @@ A plugin-based WhatsApp bot built with JavaScript and [Baileys](https://github.c
+ [![Release](https://img.shields.io/github/v/release/naruyaizumi/liora?include_prereleases)](https://github.com/naruyaizumi/liora/releases)
+ [![License](https://img.shields.io/github/license/naruyaizumi/liora)](LICENSE)
+ [![Baileys](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/baileys?label=baileys)](package.json)
+-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.24.0-339933?logo=nodedotjs&logoColor=white)](#compatibility)
++[![Node.js](https://img.shields.io/badge/tested%20on-Node.js%2022%20%7C%2024%20%7C%2026-339933?logo=nodedotjs&logoColor=white)](#compatibility)
+ ![ESM](https://img.shields.io/badge/module-ESM-f7df1e?logo=javascript&logoColor=black)
+ 
+ ![Tokens](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnaruyaizumi%2Fliora%2Fbadges%2Ftokens.json)
+@@ -37,19 +37,27 @@ Behavior may change between versions. Check the release notes before upgrading.
+ ## Requirements
+ 
+ - Node.js. See [Compatibility](#compatibility).
+-- [Yarn](https://yarnpkg.com/) and Git.
++- [pnpm](https://pnpm.io/) 11 and Git.
+ - FFmpeg for media features.
+ - A Linux environment if you use the automated installer.
+ - A WhatsApp account to link.
+ 
++## Development
++
++```bash
++pnpm lint
++pnpm test
++pnpm check
++```
++
+ ## Quick start
+ 
+ ```bash
+ git clone https://github.com/naruyaizumi/liora.git
+ cd liora
+-yarn install
++pnpm install --frozen-lockfile
+ cp .env.example .env
+-yarn start
++pnpm start
+ ```
+ 
+ On Linux, the installer can set up system packages and a systemd service. It may require root privileges, so read [`install.sh`](install.sh) before running it.
+@@ -141,7 +149,7 @@ The entry point is `src/main.js`. See [PLUGINS.md](.github/PLUGINS.md) and [API.
+ 
+ | Component | Version |
+ | --- | --- |
+-| Node.js | `>=22.24.0` from [`package.json`](package.json). CI currently tests Node.js 26. |
++| Node.js | 22, 24 and 26 LTS, tested in CI. |
+ | Baileys | See [`package.json`](package.json) |
+ | Module system | ESM |
+ 
+@@ -160,7 +168,7 @@ Report vulnerabilities privately to [liora.bot.official@gmail.com](mailto:liora.
+ | No pairing code appears | An existing session may be present. Check `PAIRING_NUMBER` and the startup logs. |
+ | Pairing fails | Confirm the number format, then request a new code. |
+ | Media commands fail | Confirm `ffmpeg -version` works for the user running the bot. |
+-| Startup errors after an update | Check your Node.js version, run `yarn install` again and review the release notes. |
++| Startup errors after an update | Check your Node.js version, run `pnpm install` again and review the release notes. |
+ | Not enough detail in logs | Set `LOG_LEVEL=debug` or `BAILEYS_LOG_LEVEL=debug`. Remove private data before sharing logs. |
+ 
+ ## Development
+diff --git a/docs/agents/engineering/architecture.md b/docs/agents/engineering/architecture.md
+index 8ff0771..bf08ef2 100644
+--- a/docs/agents/engineering/architecture.md
++++ b/docs/agents/engineering/architecture.md
+@@ -15,9 +15,10 @@ src/
+       store/         database, records
+     calls.js converter.js downloader.js fetch.js
+     owner.js subcommand.js uploader.js
+-    shell/           installer and CLI scripts
+   plugins/<category>/<category>-<name>.js
+   database/          session.db and store.db (never committed)
++scripts/             CI, release, badge and installer (shell/) scripts
++tests/               unit, integration and regression tests
+ ```
+ 
+ Import aliases: `#core/*` is `src/lib/core/*`, `#lib/*` is `src/lib/*`.
+diff --git a/docs/agents/engineering/stack.md b/docs/agents/engineering/stack.md
+index b9ea692..a0f4941 100644
+--- a/docs/agents/engineering/stack.md
++++ b/docs/agents/engineering/stack.md
+@@ -6,7 +6,8 @@
+ 
+ | Area | Choice |
+ | --- | --- |
+-| Runtime | Node.js `>=22.24.0`, ESM only |
++| Runtime | Node.js 22, 24 and 26 LTS, ESM only |
++| Package manager | pnpm 11, committed `pnpm-lock.yaml` |
+ | WhatsApp | `baileys` (official package, pinned exactly) |
+ | Calls | `baileys-voip`, `node-datachannel` (loaded only when needed) |
+ | Storage | `node:sqlite` |
+@@ -19,5 +20,5 @@
+ - Adding, removing or upgrading a dependency requires human approval.
+ - Pin exactly: `baileys`, `baileys-voip`, `node-datachannel`, `qrcode`.
+ - Before proposing a package, check its maintainer, license, install scripts, native binaries and release age. Avoid releases younger than two weeks unless the owner accepts the risk.
+-- Run `npm install` from a clean directory to confirm there are no peer conflicts. Do not hide conflicts with `--force` or `--legacy-peer-deps`.
++- Install with `pnpm install --frozen-lockfile`. Do not hide conflicts with `--force`.
+ - After a Baileys upgrade, re-check event names, socket options and method signatures against the new `.d.ts` files.
+diff --git a/docs/agents/engineering/testing.md b/docs/agents/engineering/testing.md
+index c6f13e2..95c9300 100644
+--- a/docs/agents/engineering/testing.md
++++ b/docs/agents/engineering/testing.md
+@@ -1,14 +1,16 @@
+ # Testing and Validation
+ 
+-The repository has no automated test suite or linter yet. Do not imply that it does.
++Tests use Vitest (`tests/unit`, `tests/integration`, `tests/regression`). Lint uses ESLint.
+ 
+ ## Required for Every Change
+ 
+ ```bash
+-find src -name '*.js' -print0 | xargs -0 -n1 node --check
++pnpm check
++pnpm lint
++pnpm test
+ ```
+ 
+-`node --check` validates syntax only. Also import or execute the changed code.
++`pnpm check` validates syntax only. Every fixed bug gets a test in `tests/regression`.
+ 
+ ## Required by Change Type
+ 
+@@ -27,5 +29,3 @@ find src -name '*.js' -print0 | xargs -0 -n1 node --check
+ - Simulate WhatsApp with a stubbed socket, and keep Baileys itself real.
+ - Label every result as simulated or live.
+ - Live tests on a real number need human approval. Use a spare number.
+-
+-Proposed improvement: add a `test/` folder using `node:test`.
+diff --git a/eslint.config.js b/eslint.config.js
+new file mode 100644
+index 0000000..3efc2b2
+--- /dev/null
++++ b/eslint.config.js
+@@ -0,0 +1,16 @@
++import js from "@eslint/js";
++import globals from "globals";
++export default [
++    { ignores: ["node_modules/", "coverage/"] },
++    js.configs.recommended,
++    {
++        files: ["**/*.{js,mjs,cjs}"],
++        languageOptions: {
++            ecmaVersion: "latest",
++            sourceType: "module",
++            globals: { ...globals.node },
++        },
++        rules: { "no-control-regex": "off" },
++    },
++    { files: ["**/*.cjs"], languageOptions: { sourceType: "commonjs" } },
++];
+diff --git a/install.sh b/install.sh
+index 185a538..ad65d86 100644
+--- a/install.sh
++++ b/install.sh
+@@ -2,7 +2,7 @@
+ 
+ set -Eeuo pipefail
+ 
+-GITHUB_RAW="${LIORA_RAW_URL:-https://raw.githubusercontent.com/naruyaizumi/liora/main/src/lib/shell}"
++GITHUB_RAW="${LIORA_RAW_URL:-https://raw.githubusercontent.com/naruyaizumi/liora/main/scripts/shell}"
+ MODULES=(core.sh deps.sh version.sh config.sh service.sh cli.sh)
+ LOCAL_DIR="${LIORA_LOCAL_SHELL_DIR:-}"
+ 
+diff --git a/knip.json b/knip.json
+new file mode 100644
+index 0000000..527aed7
+--- /dev/null
++++ b/knip.json
+@@ -0,0 +1,14 @@
++{
++    "$schema": "https://unpkg.com/knip@6/schema.json",
++    "entry": [
++        "src/handler.js",
++        "src/plugins/**/*.js",
++        "scripts/**/*.{js,mjs}",
++        "tests/**/*.test.js"
++    ],
++    "project": ["src/**/*.js", "scripts/**/*.{js,mjs}", "tests/**/*.js"],
++    "rules": {
++        "exports": "off"
++    },
++    "ignoreBinaries": ["ffmpeg"]
++}
+diff --git a/osv-scanner.toml b/osv-scanner.toml
+new file mode 100644
+index 0000000..39da3be
+--- /dev/null
++++ b/osv-scanner.toml
+@@ -0,0 +1,40 @@
++[[IgnoredVulns]]
++id = "GHSA-2xp8-p559-r942"
++effectiveUntil = 2027-03-31
++reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
++[[IgnoredVulns]]
++id = "GHSA-42h4-gpjh-8xhf"
++effectiveUntil = 2027-03-31
++reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
++[[IgnoredVulns]]
++id = "GHSA-4x64-245j-54h4"
++effectiveUntil = 2027-03-31
++reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
++[[IgnoredVulns]]
++id = "GHSA-5pwf-qwq7-cwxj"
++effectiveUntil = 2027-03-31
++reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
++[[IgnoredVulns]]
++id = "GHSA-67qx-9g9r-35qr"
++effectiveUntil = 2027-03-31
++reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
++[[IgnoredVulns]]
++id = "GHSA-9j36-46c5-8qff"
++effectiveUntil = 2027-03-31
++reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
++[[IgnoredVulns]]
++id = "GHSA-f3vc-4w2g-4762"
++effectiveUntil = 2027-03-31
++reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
++[[IgnoredVulns]]
++id = "GHSA-pvqx-4ghw-x6gp"
++effectiveUntil = 2027-03-31
++reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
++[[IgnoredVulns]]
++id = "GHSA-qx47-vpjg-465w"
++effectiveUntil = 2027-03-31
++reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
++[[IgnoredVulns]]
++id = "GHSA-wp8c-jm64-5g84"
++effectiveUntil = 2027-03-31
++reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
+diff --git a/package.json b/package.json
+index 9f3b8f9..afa4923 100644
+--- a/package.json
++++ b/package.json
+@@ -9,10 +9,21 @@
+         "url": "https://github.com/naruyaizumi"
+     },
+     "engines": {
+-        "node": ">=22.24.0"
++        "node": ">=22.24.0 <27"
+     },
+     "scripts": {
+-        "start": "node --expose-gc --heapsnapshot-signal=SIGUSR2 --enable-source-maps src/main.js"
++        "start": "node src/main.js",
++        "check": "node scripts/ci/syntax.mjs",
++        "lint": "eslint .",
++        "format": "prettier --write .",
++        "format:check": "prettier --check .",
++        "test": "vitest run",
++        "test:unit": "vitest run tests/unit",
++        "test:integration": "vitest run tests/integration",
++        "test:regression": "vitest run tests/regression",
++        "coverage": "vitest run --coverage",
++        "knip": "knip",
++        "deps:check": "depcruise src scripts --config .dependency-cruiser.cjs"
+     },
+     "dependencies": {
+         "audio-decode": "^3.12.0",
+@@ -28,5 +39,17 @@
+     "imports": {
+         "#core/*": "./src/lib/core/*",
+         "#lib/*": "./src/lib/*"
++    },
++    "packageManager": "pnpm@11.29.1",
++    "devDependencies": {
++        "@eslint/js": "10.0.1",
++        "@vitest/coverage-v8": "5.1.2",
++        "dependency-cruiser": "18.9.1",
++        "eslint": "10.17.0",
++        "globals": "17.15.0",
++        "gpt-tokenizer": "4.1.2",
++        "knip": "6.56.0",
++        "prettier": "3.10.2",
++        "vitest": "5.1.2"
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
+new file mode 100644
+index 0000000..ac3c2cb
+--- /dev/null
++++ b/pnpm-workspace.yaml
+@@ -0,0 +1,5 @@
++allowBuilds:
++  baileys: false
++  node-datachannel: true
++  sharp: true
++  protobufjs: false
+diff --git a/scripts/badge/tokens.mjs b/scripts/badge/tokens.mjs
+new file mode 100644
+index 0000000..0209d3d
+--- /dev/null
++++ b/scripts/badge/tokens.mjs
+@@ -0,0 +1,16 @@
++import { execFileSync } from "node:child_process";
++import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
++import { encode } from "gpt-tokenizer/encoding/cl100k_base";
++
++const total = execFileSync("git", ["ls-files", "-z", "src"], { encoding: "utf8" })
++    .split("\0")
++    .filter((file) => file.endsWith(".js"))
++    .reduce((sum, file) => sum + encode(readFileSync(file, "utf8")).length, 0);
++const message = total >= 1000 ? `${(total / 1000).toFixed(1)}k` : String(total);
++
++mkdirSync("badges-out", { recursive: true });
++writeFileSync(
++    "badges-out/tokens.json",
++    JSON.stringify({ schemaVersion: 1, label: "tokens (cl100k)", message, color: "blue" })
++);
++console.log(`Tokens: ${message}`);
+diff --git a/scripts/ci/audit.mjs b/scripts/ci/audit.mjs
+new file mode 100644
+index 0000000..5188427
+--- /dev/null
++++ b/scripts/ci/audit.mjs
+@@ -0,0 +1,38 @@
++import { spawnSync } from "node:child_process";
++import { readFileSync } from "node:fs";
++import { report, tally } from "./output.mjs";
++
++const run = spawnSync("pnpm", ["audit", "--json"], {
++    encoding: "utf8",
++    maxBuffer: 32 * 1024 * 1024,
++});
++
++let data;
++try {
++    data = JSON.parse(run.stdout);
++} catch {
++    console.error(run.stdout, run.stderr);
++    process.exit(2);
++}
++if (data.error) {
++    console.error(data.error.message || data.error);
++    process.exit(2);
++}
++
++const advisories = Object.values(data.advisories || {});
++const lines = advisories.map((a) => `${a.severity} ${a.module_name} ${a.vulnerable_versions}`);
++const summary = tally(advisories, (a) => a.severity, ["critical", "high", "moderate", "low"]);
++
++for (const line of lines) console.log(line);
++report("Dependency audit", advisories.length, summary, lines);
++const accepted = new Set(
++    readFileSync("osv-scanner.toml", "utf8")
++        .split("[[IgnoredVulns]]")
++        .filter((block) => new Date(block.match(/effectiveUntil = (\S+)/)?.[1] || 0) > new Date())
++        .map((block) => block.match(/id = "([^"]+)"/)?.[1])
++);
++const blocking = advisories.filter(
++    (a) => ["high", "critical"].includes(a.severity) && !accepted.has(a.github_advisory_id)
++);
++for (const a of blocking) console.error(`Not accepted: ${a.github_advisory_id} ${a.module_name}`);
++if (blocking.length) process.exit(1);
+diff --git a/scripts/ci/codeql.mjs b/scripts/ci/codeql.mjs
+new file mode 100644
+index 0000000..f616368
+--- /dev/null
++++ b/scripts/ci/codeql.mjs
+@@ -0,0 +1,16 @@
++import { execFileSync } from "node:child_process";
++import { report } from "./output.mjs";
++
++const { GITHUB_REPOSITORY: repo, GITHUB_REF: ref } = process.env;
++const query = `repos/${repo}/code-scanning/alerts?state=open&tool_name=CodeQL&ref=${ref}&per_page=100`;
++const pages = execFileSync("gh", ["api", "--paginate", "--slurp", query], {
++    encoding: "utf8",
++    maxBuffer: 32 * 1024 * 1024,
++});
++const alerts = JSON.parse(pages).flat();
++const lines = alerts.map((a) => {
++    const { path, start_line: line } = a.most_recent_instance.location;
++    return `${a.rule.id} ${path}:${line}`;
++});
++
++report("CodeQL", alerts.length, `${alerts.length} alert terbuka`, lines);
+diff --git a/scripts/ci/eslint.mjs b/scripts/ci/eslint.mjs
+new file mode 100644
+index 0000000..f0c1c38
+--- /dev/null
++++ b/scripts/ci/eslint.mjs
+@@ -0,0 +1,25 @@
++import { spawnSync } from "node:child_process";
++import { relative } from "node:path";
++import { report } from "./output.mjs";
++
++const run = spawnSync("node_modules/.bin/eslint", [".", "--format", "json"], {
++    encoding: "utf8",
++    maxBuffer: 32 * 1024 * 1024,
++});
++if (run.status > 1 || !run.stdout) {
++    console.error(run.stderr);
++    process.exit(2);
++}
++
++const files = JSON.parse(run.stdout);
++const lines = files.flatMap((file) =>
++    file.messages.map(
++        (m) => `${relative(process.cwd(), file.filePath)}:${m.line} ${m.ruleId || "parse-error"}`
++    )
++);
++const errors = files.reduce((sum, file) => sum + file.errorCount, 0);
++const warnings = files.reduce((sum, file) => sum + file.warningCount, 0);
++
++for (const line of lines) console.log(line);
++report("ESLint", errors + warnings, `${errors} error, ${warnings} warning`, lines);
++process.exit(run.status);
+diff --git a/scripts/ci/format.sh b/scripts/ci/format.sh
+new file mode 100755
+index 0000000..5773a93
+--- /dev/null
++++ b/scripts/ci/format.sh
+@@ -0,0 +1,21 @@
++#!/usr/bin/env bash
++set -euo pipefail
++
++base="${1:-}"
++if [ -z "$base" ] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
++    echo "No base commit to compare against, skipping format check"
++    exit 0
++fi
++
++prettier=node_modules/.bin/prettier
++failed=0
++
++while IFS= read -r -d '' file; do
++    previous="$(git show "${base}:${file}" 2>/dev/null || true)"
++    if [ -n "$previous" ] && ! printf '%s\n' "$previous" | "$prettier" --stdin-filepath "$file" --check >/dev/null 2>&1; then
++        continue
++    fi
++    "$prettier" --check --ignore-unknown -- "$file" || failed=1
++done < <(git diff -z --name-only --diff-filter=AMR "$base" -- '*.js' '*.mjs' '*.cjs' '*.json' '*.yml')
++
++exit "$failed"
+diff --git a/scripts/ci/notify.sh b/scripts/ci/notify.sh
+new file mode 100755
+index 0000000..be7a748
+--- /dev/null
++++ b/scripts/ci/notify.sh
+@@ -0,0 +1,36 @@
++#!/usr/bin/env bash
++set -euo pipefail
++
++api="repos/$GITHUB_REPOSITORY"
++before=$(jq -r '.before' "$GITHUB_EVENT_PATH")
++gh api "$api/actions/runs/$GITHUB_RUN_ID/jobs?per_page=50" > jobs.json || echo '{"jobs":[]}' > jobs.json
++gh api "$api/compare/$before...$GITHUB_SHA" > diff.json || echo '{}' > diff.json
++echo '{}' > release.json
++if [ "$KIND" = release ]; then
++    gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" --json url,body > release.json || echo '{}' > release.json
++fi
++jq -c -n --arg kind "$KIND" --arg version "$VERSION" --argjson needs "$NEEDS" \
++    --slurpfile event "$GITHUB_EVENT_PATH" --slurpfile jobs jobs.json --slurpfile diff diff.json --slurpfile release release.json '{
++    kind: $kind,
++    version: $version,
++    repo: env.GITHUB_REPOSITORY,
++    branch: env.GITHUB_REF_NAME,
++    sha: env.GITHUB_SHA[0:7],
++    actor: env.GITHUB_ACTOR,
++    attempt: env.GITHUB_RUN_ATTEMPT,
++    number: env.GITHUB_RUN_NUMBER,
++    time: $event[0].head_commit.timestamp,
++    forced: $event[0].forced,
++    run: "\(env.GITHUB_SERVER_URL)/\(env.GITHUB_REPOSITORY)/actions/runs/\(env.GITHUB_RUN_ID)",
++    compare: $event[0].compare,
++    commits: [$event[0].commits[] | {id: .id[0:7], author: .author.name, message: .message[0:600]}],
++    files: [($diff[0].files // [])[] | {name: .filename, status, add: .additions, del: .deletions}],
++    jobs: ($needs | map_values({result, outputs})),
++    timing: [$jobs[0].jobs[] | select(.conclusion != null) | {name, seconds: ((.completed_at | fromdate) - (.started_at | fromdate)), failed: [.steps[]? | select(.conclusion == "failure") | .name]}],
++    release: $release[0]
++}' > payload.json
++install -m 600 /dev/null key
++printf '%s\n' "$KEY" > key
++printf '%s\n' "$HOSTS" > known_hosts
++SIG="sha256=$(openssl dgst -sha256 -hmac "$SECRET" < payload.json | awk '{print $NF}')"
++ssh -i key -o UserKnownHostsFile=known_hosts root@"$HOST" "$SIG" < payload.json
+diff --git a/scripts/ci/output.mjs b/scripts/ci/output.mjs
+new file mode 100644
+index 0000000..1afe6fb
+--- /dev/null
++++ b/scripts/ci/output.mjs
+@@ -0,0 +1,25 @@
++import { appendFileSync } from "node:fs";
++import { randomUUID } from "node:crypto";
++
++export function setOutput(name, value) {
++    const file = process.env.GITHUB_OUTPUT;
++    if (!file) return console.log(`${name}=${value}`);
++    const marker = `ghadelimiter_${randomUUID()}`;
++    appendFileSync(file, `${name}<<${marker}\n${value}\n${marker}\n`);
++}
++
++export function report(title, findings, headline, lines, limit = 5) {
++    const detail = [headline, ...lines.slice(0, limit)].join("\n");
++    setOutput("findings", findings);
++    setOutput("detail", detail);
++
++    const summary = process.env.GITHUB_STEP_SUMMARY;
++    if (summary) appendFileSync(summary, `### ${title}\n\n\`\`\`text\n${detail}\n\`\`\`\n\n`);
++}
++
++export const tally = (items, severity, levels) =>
++    levels
++        .map(
++            (level) => `${items.filter((i) => severity(i) === level).length} ${level.toLowerCase()}`
++        )
++        .join(", ");
+diff --git a/scripts/ci/syntax.mjs b/scripts/ci/syntax.mjs
+new file mode 100644
+index 0000000..19a0cb5
+--- /dev/null
++++ b/scripts/ci/syntax.mjs
+@@ -0,0 +1,17 @@
++import { spawnSync } from "node:child_process";
++import { readdirSync } from "node:fs";
++import { join } from "node:path";
++
++const walk = (dir) =>
++    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
++        const path = join(dir, entry.name);
++        if (entry.isDirectory()) return entry.name === "node_modules" ? [] : walk(path);
++        return /\.(js|mjs|cjs)$/.test(entry.name) ? [path] : [];
++    });
++
++const files = ["src", "scripts", "tests"].flatMap(walk);
++const failed = files.filter(
++    (file) => spawnSync(process.execPath, ["--check", file], { stdio: "inherit" }).status !== 0
++);
++console.log(`${files.length - failed.length}/${files.length} files passed the syntax check`);
++if (failed.length) process.exit(1);
+diff --git a/scripts/ci/trivy.mjs b/scripts/ci/trivy.mjs
+new file mode 100644
+index 0000000..cae2e9d
+--- /dev/null
++++ b/scripts/ci/trivy.mjs
+@@ -0,0 +1,25 @@
++import { readFileSync } from "node:fs";
++import { report, tally } from "./output.mjs";
++
++const read = (file) => JSON.parse(readFileSync(file, "utf8")).Results || [];
++const RANK = { CRITICAL: 0, HIGH: 1, MEDIUM: 2 };
++
++const items = [...read("trivy-fs-results.json"), ...read("trivy-config-results.json")]
++    .flatMap((result) => [
++        ...(result.Vulnerabilities || []).map((v) => ({
++            severity: v.Severity,
++            text: `${v.VulnerabilityID} ${v.PkgName} ${v.InstalledVersion} -> ${v.FixedVersion || "belum ada fix"}`,
++        })),
++        ...(result.Misconfigurations || []).map((c) => ({
++            severity: c.Severity,
++            text: `${c.ID} ${result.Target}`,
++        })),
++    ])
++    .sort((a, b) => (RANK[a.severity] ?? 3) - (RANK[b.severity] ?? 3));
++
++report(
++    "Trivy",
++    items.length,
++    tally(items, (i) => i.severity, ["CRITICAL", "HIGH", "MEDIUM", "LOW"]),
++    items.map((i) => `${i.severity.slice(0, 4)} ${i.text}`)
++);
+diff --git a/scripts/release/version.mjs b/scripts/release/version.mjs
+new file mode 100644
+index 0000000..c0c1f3a
+--- /dev/null
++++ b/scripts/release/version.mjs
+@@ -0,0 +1,31 @@
++import { execFileSync } from "node:child_process";
++import { readFileSync, writeFileSync } from "node:fs";
++import { setOutput } from "../ci/output.mjs";
++
++const { version } = JSON.parse(readFileSync("package.json", "utf8"));
++if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version)) {
++    console.error(`Invalid version: ${version}`);
++    process.exit(1);
++}
++
++const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
++const tag = `v${version}`;
++const tags = git("tag", "--list").split("\n");
++
++if (process.argv.includes("--notes")) {
++    const previous = git("tag", "--merged", "HEAD", "--sort=-creatordate")
++        .split("\n")
++        .find((name) => name && name !== tag);
++    const range = previous ? `${previous}..HEAD` : "HEAD";
++    const changes = git("log", range, "--pretty=format:- %s (%h)", "--no-merges");
++    const base = `https://github.com/${process.env.GITHUB_REPOSITORY}`;
++    const url = previous ? `${base}/compare/${previous}...${tag}` : `${base}/commits/${tag}`;
++    writeFileSync(
++        "release-notes.md",
++        `# Release ${tag}\n\n## What's Changed\n\n${changes}\n\n## Full Changelog\n\n**Full Changelog**: ${url}\n`
++    );
++}
++
++setOutput("version", version);
++setOutput("release", String(!tags.includes(tag)));
++setOutput("prerelease", String(version.includes("-")));
+diff --git a/src/lib/shell/cli.sh b/scripts/shell/cli.sh
+similarity index 100%
+rename from src/lib/shell/cli.sh
+rename to scripts/shell/cli.sh
+diff --git a/src/lib/shell/config.sh b/scripts/shell/config.sh
+similarity index 100%
+rename from src/lib/shell/config.sh
+rename to scripts/shell/config.sh
+diff --git a/src/lib/shell/core.sh b/scripts/shell/core.sh
+similarity index 100%
+rename from src/lib/shell/core.sh
+rename to scripts/shell/core.sh
+diff --git a/src/lib/shell/deps.sh b/scripts/shell/deps.sh
+similarity index 100%
+rename from src/lib/shell/deps.sh
+rename to scripts/shell/deps.sh
+diff --git a/src/lib/shell/service.sh b/scripts/shell/service.sh
+similarity index 100%
+rename from src/lib/shell/service.sh
+rename to scripts/shell/service.sh
+diff --git a/src/lib/shell/version.sh b/scripts/shell/version.sh
+similarity index 100%
+rename from src/lib/shell/version.sh
+rename to scripts/shell/version.sh
+diff --git a/src/lib/core/socket/events.js b/src/lib/core/socket/events.js
+index a0bc23d..5ae63d9 100644
+--- a/src/lib/core/socket/events.js
++++ b/src/lib/core/socket/events.js
+@@ -51,6 +51,33 @@ export const EVENTS = Object.freeze([
+     "newsletter-settings.update",
+     "message-capping.update",
+     "settings.update",
++    "labels.reorder",
++    "labels.sublist",
++    "chat-notes.update",
++    "quick-replies.update",
++    "stickers.favorite",
++    "stickers.remove-recent",
++    "call-log.sync",
++    "messaging-history.error",
++    "contacts.number-change",
++    "contacts.lid-change",
++    "contacts.sync-request",
++    "messages.distribution-mismatch",
++    "groups.delete",
++    "community.groups.update",
++    "community-participants.update",
++    "group.invite-revoked",
++    "group.admin-report",
++    "groups.dirty",
++    "community.owner.update",
++    "group.membership-request",
++    "chat-theme.update",
++    "account.notice",
++    "event.notification",
++    "chats.lock-settings",
++    "chats.clear",
++    "favorites.update",
++    "status-mute.update",
+ ]);
+ 
+ const MAX_PRESENCE_CHATS = 500;
+diff --git a/tests/helpers/bot.js b/tests/helpers/bot.js
+new file mode 100644
+index 0000000..737ce7c
+--- /dev/null
++++ b/tests/helpers/bot.js
+@@ -0,0 +1,112 @@
++import { mkdtempSync, rmSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { generateWAMessage, proto, useSqliteAuthState } from "baileys";
++import { serialize } from "#core/message/prototype.js";
++import { loadPlugins } from "#core/plugins.js";
++import { naruyaizumi } from "#core/socket/client.js";
++import { socketConfig } from "#core/socket/options.js";
++import { openStore } from "#core/store/database.js";
++import { handler } from "../../src/handler.js";
++
++export const PLUGINS = join(import.meta.dirname, "../../src/plugins");
++export const GROUP = "123@g.us";
++export const now = () => Math.floor(Date.now() / 1000);
++
++const quiet = {
++    level: "silent",
++    child: () => quiet,
++    trace() {},
++    debug() {},
++    info() {},
++    warn() {},
++    error() {},
++    fatal() {},
++};
++
++export const member = (id, phoneNumber, admin = null) => ({ id, phoneNumber, admin });
++
++export const dm = (number) => ({ remoteJid: `${number}@s.whatsapp.net` });
++
++export const inGroup = (lid, number) => ({
++    remoteJid: GROUP,
++    participant: lid,
++    participantAlt: `${number}@s.whatsapp.net`,
++});
++
++export async function createBot({ plugins = false } = {}) {
++    if (!proto.WebMessageInfo.prototype.react) serialize();
++
++    const dir = mkdtempSync(join(tmpdir(), "liora-test-"));
++    const auth = await useSqliteAuthState({ dbPath: ":memory:" });
++    auth.state.creds.me = { id: "62999:4@s.whatsapp.net", lid: "999:4@lid", name: "Liora" };
++
++    const store = openStore(join(dir, "store.db"));
++    const config = socketConfig({
++        state: auth.state,
++        version: [2, 3000, 1],
++        logger: quiet,
++        store,
++        env: {},
++    });
++    const sock = naruyaizumi(config, store);
++
++    const sent = [];
++    const read = [];
++    const upload = async () => ({ mediaUrl: "https://mmg.whatsapp.net/u", directPath: "/u" });
++
++    sock.participants = [
++        member("111@lid", "628111@s.whatsapp.net", "admin"),
++        member("222@lid", "628222@s.whatsapp.net"),
++        member("999@lid", "62999@s.whatsapp.net", "admin"),
++    ];
++    sock.groupMetadata = async (id) => ({ id, subject: "Test", participants: sock.participants });
++    sock.readMessages = async (keys) => read.push(...keys.map((key) => key.id));
++    sock.sendPresenceUpdate = async () => {};
++    sock.sendMessage = async (jid, content, options) => {
++        if (content.react || content.delete) {
++            sent.push({ jid, content });
++            return {};
++        }
++        const msg = await generateWAMessage(jid, content, {
++            userJid: sock.user.id,
++            upload,
++            logger: quiet,
++            ...options,
++        });
++        sent.push({ jid, content, message: msg.message, key: msg.key });
++        sock.messageRetryManager?.addRecentMessage(jid, msg.key.id, msg.message);
++        sock.ev.emit("messages.upsert", { type: "append", messages: [msg] });
++        return msg;
++    };
++
++    global.plugins = {};
++    if (plugins) await loadPlugins(PLUGINS);
++
++    let sequence = 0;
++    const deliver = async (message, key = {}, { age = 0, type = "notify" } = {}) => {
++        sent.length = 0;
++        const raw = proto.WebMessageInfo.create({
++            key: { fromMe: false, id: `IN${++sequence}`, ...dm("62888"), ...key },
++            messageTimestamp: now() - age,
++            message: proto.Message.create(message),
++        });
++        if (key.participantAlt) raw.key.participantAlt = key.participantAlt;
++        const update = { type, messages: [raw] };
++        sock.ev.emit("messages.upsert", update);
++        await handler.call(sock, update);
++        return raw.key;
++    };
++
++    const say = (text, key, options) => deliver({ conversation: text }, key, options);
++
++    const texts = () => sent.map((item) => item.content.text || "");
++
++    const close = () => {
++        store.close();
++        auth.close?.();
++        rmSync(dir, { recursive: true, force: true });
++    };
++
++    return { sock, store, sent, read, deliver, say, texts, close, dir, config };
++}
+diff --git a/tests/helpers/setup.js b/tests/helpers/setup.js
+new file mode 100644
+index 0000000..4d689f3
+--- /dev/null
++++ b/tests/helpers/setup.js
+@@ -0,0 +1,4 @@
++process.env.LOG_LEVEL = "silent";
++process.env.OWNERS = "628999000";
++
++await import("../../src/config.js");
+diff --git a/tests/integration/events.test.js b/tests/integration/events.test.js
+new file mode 100644
+index 0000000..76f97f6
+--- /dev/null
++++ b/tests/integration/events.test.js
+@@ -0,0 +1,46 @@
++import { readFileSync } from "node:fs";
++import { createRequire } from "node:module";
++import { dirname, join } from "node:path";
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import { EVENTS } from "#core/socket/events.js";
++import { createBot } from "../helpers/bot.js";
++
++const require = createRequire(import.meta.url);
++
++const declaredEvents = () => {
++    const types = join(dirname(require.resolve("baileys")), "Types/Events.d.ts");
++    const source = readFileSync(types, "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
++    const names = [];
++    for (const match of source.matchAll(
++        /(?:type|interface) (?:Baileys|Business)EventMap\b[^{]*\{/g
++    )) {
++        let depth = 1;
++        let level = "";
++        for (let i = match.index + match[0].length; depth && i < source.length; i++) {
++            if (source[i] === "{") depth++;
++            else if (source[i] === "}") depth--;
++            else if (depth === 1) level += source[i];
++        }
++        names.push(
++            ...[...level.matchAll(/'([a-z][a-z.-]+)'\s*:|\b(call)\s*:/g)].map((m) => m[1] || m[2])
++        );
++    }
++    return names;
++};
++
++let bot;
++beforeAll(async () => (bot = await createBot()));
++afterAll(() => bot.close());
++
++describe("event engine", () => {
++    it("covers every event declared by the installed Baileys", () => {
++        expect(declaredEvents().filter((name) => !EVENTS.includes(name))).toEqual([]);
++    });
++
++    it("forwards an event to plugin hooks exactly once", async () => {
++        const seen = [];
++        global.plugins["hook.js"] = { events: { "message-capping.update": () => seen.push(1) } };
++        bot.sock.ev.emit("message-capping.update", { capping_status: "NONE" });
++        await expect.poll(() => seen.length).toBe(1);
++    });
++});
+diff --git a/tests/integration/handler.test.js b/tests/integration/handler.test.js
+new file mode 100644
+index 0000000..388a72d
+--- /dev/null
++++ b/tests/integration/handler.test.js
+@@ -0,0 +1,48 @@
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import { createBot, dm, inGroup } from "../helpers/bot.js";
++
++const ADMIN = inGroup("111@lid", "628111");
++const USER = inGroup("222@lid", "628222");
++
++let bot;
++const calls = [];
++beforeAll(async () => {
++    bot = await createBot({ plugins: true });
++    global.plugins["probe.js"] = Object.assign(async (m) => calls.push(m.id), {
++        command: "probe",
++    });
++});
++afterAll(() => bot.close());
++
++describe("message pipeline", () => {
++    it("runs a command once, even when redelivered", async () => {
++        const key = await bot.say(".probe", dm("62888"));
++        await bot.say(".probe", { ...dm("62888"), id: key.id });
++        expect(calls).toEqual([key.id]);
++        expect(bot.read).toContain(key.id);
++    });
++
++    it("ignores stale messages", async () => {
++        await bot.say(".probe", dm("62888"), { age: 3600 });
++        expect(calls).toHaveLength(1);
++    });
++
++    it("keeps owner commands for owners", async () => {
++        await bot.say("> 1+1", dm("62888"));
++        expect(bot.texts().join()).not.toContain("2");
++    });
++
++    it("auto deletes members but not admins with .g dl", async () => {
++        await bot.say(".g dl on", ADMIN);
++        await bot.say("spam", USER);
++        expect(bot.sent.map((s) => s.content.delete?.participant)).toContain("222@lid");
++        await bot.say("admin talk", ADMIN);
++        expect(bot.sent.filter((s) => s.content.delete)).toHaveLength(0);
++        await bot.say(".g dl off", ADMIN);
++    });
++
++    it("does not let members change group settings", async () => {
++        await bot.say(".g dl on", USER);
++        expect(bot.store.state.getSetting("123@g.us", "dl")).toBeUndefined();
++    });
++});
+diff --git a/tests/integration/media.test.js b/tests/integration/media.test.js
+new file mode 100644
+index 0000000..c697ec1
+--- /dev/null
++++ b/tests/integration/media.test.js
+@@ -0,0 +1,29 @@
++import { execFileSync, spawnSync } from "node:child_process";
++import { mkdtempSync, rmSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import { runJob, toOpus, toWebp } from "#lib/converter.js";
++
++const ffmpeg = spawnSync("ffmpeg", ["-version"]).status === 0;
++const dir = mkdtempSync(join(tmpdir(), "liora-media-"));
++const video = join(dir, "v.mp4");
++
++describe.skipIf(!ffmpeg)("media conversion", () => {
++    beforeAll(() => {
++        execFileSync("ffmpeg", [
++            ...["-y", "-loglevel", "error"],
++            ...["-f", "lavfi", "-i", "testsrc=d=1:s=320x240"],
++            ...["-f", "lavfi", "-i", "sine=d=1", "-shortest", video],
++        ]);
++    });
++    afterAll(() => rmSync(dir, { recursive: true, force: true }));
++
++    it.each([
++        ["opus", toOpus],
++        ["webp", toWebp],
++    ])("converts video to %s", async (_, convert) => {
++        const output = await runJob(() => convert(video));
++        expect(output.length).toBeGreaterThan(100);
++    });
++});
+diff --git a/tests/integration/plugins.test.js b/tests/integration/plugins.test.js
+new file mode 100644
+index 0000000..c17d475
+--- /dev/null
++++ b/tests/integration/plugins.test.js
+@@ -0,0 +1,14 @@
++import { readdirSync } from "node:fs";
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import { createBot, PLUGINS } from "../helpers/bot.js";
++
++let bot;
++beforeAll(async () => (bot = await createBot({ plugins: true })));
++afterAll(() => bot.close());
++
++describe("plugins", () => {
++    it("loads every plugin file", () => {
++        const files = readdirSync(PLUGINS, { recursive: true }).filter((f) => f.endsWith(".js"));
++        expect(Object.keys(global.plugins).sort()).toEqual(files.sort());
++    });
++});
+diff --git a/tests/integration/store.test.js b/tests/integration/store.test.js
+new file mode 100644
+index 0000000..4cd89d7
+--- /dev/null
++++ b/tests/integration/store.test.js
+@@ -0,0 +1,46 @@
++import { mkdtempSync, rmSync, statSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { DatabaseSync } from "node:sqlite";
++import { proto } from "baileys";
++import { afterAll, describe, expect, it } from "vitest";
++import { openStore } from "#core/store/database.js";
++
++const dir = mkdtempSync(join(tmpdir(), "liora-store-"));
++const path = join(dir, "store.db");
++const key = { remoteJid: "1@s.whatsapp.net", id: "OLD", fromMe: false };
++afterAll(() => rmSync(dir, { recursive: true, force: true }));
++
++describe("message store", () => {
++    it("upgrades an old database without losing data", async () => {
++        const old = new DatabaseSync(path);
++        old.exec(
++            "CREATE TABLE messages (chat TEXT NOT NULL, id TEXT NOT NULL, from_me INTEGER NOT NULL, alt TEXT, ts INTEGER NOT NULL, starred INTEGER NOT NULL DEFAULT 0, data BLOB NOT NULL, PRIMARY KEY (chat, id, from_me))"
++        );
++        old.prepare("INSERT INTO messages (chat,id,from_me,ts,data) VALUES (?,?,?,?,?)").run(
++            key.remoteJid,
++            key.id,
++            0,
++            Math.floor(Date.now() / 1000),
++            proto.Message.encode({ conversation: "kept" }).finish()
++        );
++        old.close();
++
++        const store = openStore(path);
++        await expect(store.getMessage(key)).resolves.toMatchObject({ conversation: "kept" });
++        store.close();
++    });
++
++    it("is readable only by its owner", () => {
++        expect(statSync(path).mode & 0o777).toBe(0o600);
++    });
++
++    it("claims a message once across restarts", () => {
++        const first = openStore(path);
++        expect(first.state.claim("c", "1")).toBe(true);
++        first.close();
++        const second = openStore(path);
++        expect(second.state.claim("c", "1")).toBe(false);
++        second.close();
++    });
++});
+diff --git a/tests/regression/chat-actions.test.js b/tests/regression/chat-actions.test.js
+new file mode 100644
+index 0000000..38dfb2f
+--- /dev/null
++++ b/tests/regression/chat-actions.test.js
+@@ -0,0 +1,19 @@
++import { chatModificationToAppPatch } from "baileys";
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import { createBot, dm } from "../helpers/bot.js";
++
++let bot;
++beforeAll(async () => (bot = await createBot()));
++afterAll(() => bot.close());
++
++describe("stored messages for chat actions", () => {
++    it("carry the chat in their key", async () => {
++        const { remoteJid } = dm("62888");
++        await bot.say("hello", dm("62888"));
++        const lastMessages = bot.store.lastMessages(remoteJid);
++        expect(lastMessages[0].key.remoteJid).toBe(remoteJid);
++        expect(() =>
++            chatModificationToAppPatch({ archive: true, lastMessages }, remoteJid)
++        ).not.toThrow();
++    });
++});
+diff --git a/tests/regression/deleted-resend.test.js b/tests/regression/deleted-resend.test.js
+new file mode 100644
+index 0000000..c02a21d
+--- /dev/null
++++ b/tests/regression/deleted-resend.test.js
+@@ -0,0 +1,48 @@
++import { setTimeout as sleep } from "node:timers/promises";
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import { createBot, now } from "../helpers/bot.js";
++
++const jid = "62888@s.whatsapp.net";
++let bot;
++const lookups = [];
++
++beforeAll(async () => {
++    bot = await createBot();
++    const manager = bot.sock.messageRetryManager;
++    const original = manager.getRecentMessage.bind(manager);
++    manager.getRecentMessage = (to, id) => {
++        const found = original(to, id);
++        lookups.push({ id, found: !!found });
++        return found;
++    };
++});
++afterAll(() => bot.close());
++
++const retry = async (id) => {
++    const t = String(now());
++    bot.sock.ws.emit("CB:receipt", {
++        tag: "receipt",
++        attrs: { id, from: jid, type: "retry", t },
++        content: [
++            { tag: "retry", attrs: { v: "1", count: "1", id, t } },
++            { tag: "registration", attrs: {}, content: Buffer.from([0, 0, 0, 1]) },
++        ],
++    });
++    await sleep(300);
++};
++
++describe("a deleted message is never resent", () => {
++    it("is gone from the retry cache and the store after a phone delete", async () => {
++        const { key } = await bot.sock.sendMessage(jid, { text: "delete me" });
++        await retry(key.id);
++        expect(lookups).toContainEqual({ id: key.id, found: true });
++
++        bot.sock.ev.emit("messages.update", [{ key, update: { message: null } }]);
++        await sleep(100);
++        lookups.length = 0;
++        await retry(key.id);
++
++        expect(lookups.filter((l) => l.id === key.id && l.found)).toEqual([]);
++        await expect(bot.store.getMessage(key)).resolves.toBeUndefined();
++    });
++});
+diff --git a/tests/regression/download-limit.test.js b/tests/regression/download-limit.test.js
+new file mode 100644
+index 0000000..e79070e
+--- /dev/null
++++ b/tests/regression/download-limit.test.js
+@@ -0,0 +1,21 @@
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import { createBot } from "../helpers/bot.js";
++
++let bot;
++beforeAll(async () => (bot = await createBot()));
++afterAll(() => bot.close());
++
++describe("buffered downloads", () => {
++    it("refuses media over 100 MB without fetching it", async () => {
++        const video = {
++            url: "https://mmg.whatsapp.net/x",
++            mediaKey: Buffer.alloc(32),
++            fileLength: 200 * 1024 * 1024,
++        };
++        const output = await bot.sock.downloadMedia({
++            key: { id: "B" },
++            message: { videoMessage: video },
++        });
++        expect(output).toHaveLength(0);
++    });
++});
+diff --git a/tests/regression/group-call-limit.test.js b/tests/regression/group-call-limit.test.js
+new file mode 100644
+index 0000000..4878480
+--- /dev/null
++++ b/tests/regression/group-call-limit.test.js
+@@ -0,0 +1,57 @@
++import { EventEmitter } from "node:events";
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import { destroyCalls, getCalls } from "#lib/calls.js";
++import { createBot, inGroup, member } from "../helpers/bot.js";
++
++const OWNER = inGroup("888@lid", "628999000");
++const placed = [];
++let bot;
++
++beforeAll(async () => {
++    bot = await createBot({ plugins: true });
++    bot.sock.participants = [
++        member("888@lid", "628999000@s.whatsapp.net", "admin"),
++        ...Array.from({ length: 40 }, (_, i) =>
++            member(`${5000 + i}@lid`, `62700${i}@s.whatsapp.net`)
++        ),
++    ];
++    const call = () =>
++        Object.assign(new EventEmitter(), { id: `c${placed.length}`, status: "active" });
++    await getCalls(bot.sock, async () => ({
++        createCallManager: () =>
++            Object.assign(new EventEmitter(), {
++                placeGroupCall: async (targets, options) => {
++                    placed.push({ targets, options });
++                    return call();
++                },
++                destroy: async () => {},
++            }),
++    }));
++});
++
++afterAll(async () => {
++    await destroyCalls();
++    bot.close();
++});
++
++describe("group calls in large groups", () => {
++    it("refuses to ring more than 31 people", async () => {
++        await bot.say(".call group confirm", OWNER);
++        expect(placed).toHaveLength(0);
++        expect(bot.texts().join()).toContain("at most 31");
++    });
++
++    it("rings picked members in a call that is not tied to the group", async () => {
++        await bot.deliver(
++            {
++                extendedTextMessage: {
++                    text: ".call group confirm @a",
++                    contextInfo: { mentionedJid: ["5001@lid", "5002@lid"] },
++                },
++            },
++            OWNER
++        );
++        expect(placed.at(-1)).toMatchObject({ targets: ["5001@lid", "5002@lid"] });
++        expect(placed.at(-1).options.group).toBeUndefined();
++    });
++});
+diff --git a/tests/regression/prefix.test.js b/tests/regression/prefix.test.js
+new file mode 100644
+index 0000000..46c7adb
+--- /dev/null
++++ b/tests/regression/prefix.test.js
+@@ -0,0 +1,26 @@
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import { createBot, dm } from "../helpers/bot.js";
++
++let bot;
++let runs = 0;
++beforeAll(async () => (bot = await createBot()));
++afterAll(() => bot.close());
++
++describe("command matching", () => {
++    it("accepts every entry of an array prefix", async () => {
++        global.plugins["p.js"] = Object.assign(async () => runs++, {
++            command: "arr",
++            customPrefix: ["#", "$$"],
++        });
++        await bot.say("#arr", dm("62888"));
++        await bot.say("$$arr", dm("62888"));
++        expect(runs).toBe(2);
++    });
++
++    it("matches a global regex every time", async () => {
++        runs = 0;
++        global.plugins["p.js"] = Object.assign(async () => runs++, { command: /^flag$/g });
++        for (let i = 0; i < 3; i++) await bot.say(".flag", dm("62888"));
++        expect(runs).toBe(3);
++    });
++});
+diff --git a/tests/regression/shutdown-drain.test.js b/tests/regression/shutdown-drain.test.js
+new file mode 100644
+index 0000000..cfa41a8
+--- /dev/null
++++ b/tests/regression/shutdown-drain.test.js
+@@ -0,0 +1,14 @@
++import { setTimeout as sleep } from "node:timers/promises";
++import { describe, expect, it } from "vitest";
++import { EventManager } from "#core/socket/lifecycle.js";
++
++describe("shutdown", () => {
++    it("waits for running commands before closing", async () => {
++        const manager = new EventManager();
++        let done = false;
++        const task = sleep(100).then(() => (done = true));
++        manager.inflight.add(task);
++        await manager.drain({ ev: { off() {} } });
++        expect(done).toBe(true);
++    });
++});
+diff --git a/tests/regression/upload-path.test.js b/tests/regression/upload-path.test.js
+new file mode 100644
+index 0000000..1ff0e17
+--- /dev/null
++++ b/tests/regression/upload-path.test.js
+@@ -0,0 +1,40 @@
++import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
++import { createServer } from "node:http";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import { providers, uploader } from "#lib/uploader.js";
++
++const dir = mkdtempSync(join(tmpdir(), "liora-upload-"));
++const file = join(dir, "a.jpg");
++const data = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(4096, 7)]);
++const bodies = [];
++let server;
++
++beforeAll(async () => {
++    writeFileSync(file, data);
++    server = createServer(async (req, res) => {
++        const chunks = [];
++        for await (const chunk of req) chunks.push(chunk);
++        bodies.push(Buffer.concat(chunks));
++        res.end("https://example.test/ok");
++    });
++    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
++    providers[0].url = `http://127.0.0.1:${server.address().port}/`;
++});
++
++afterAll(() => {
++    server.close();
++    rmSync(dir, { recursive: true, force: true });
++});
++
++describe("upload accepts a file path", () => {
++    it.each([
++        ["path", file],
++        ["buffer", data],
++    ])("uploads the bytes from a %s", async (_, input) => {
++        const result = await uploader(input, 1);
++        expect(result.success).toBe(true);
++        expect(bodies.at(-1).includes(data)).toBe(true);
++    });
++});
+diff --git a/tests/unit/fetch.test.js b/tests/unit/fetch.test.js
+new file mode 100644
+index 0000000..c9c9fbd
+--- /dev/null
++++ b/tests/unit/fetch.test.js
+@@ -0,0 +1,17 @@
++import { describe, expect, it } from "vitest";
++import { isBlockedAddress, safeFetch } from "#lib/fetch.js";
++
++describe("SSRF guard", () => {
++    it.each(["127.0.0.1", "10.0.0.1", "169.254.169.254", "::1", "::ffff:127.0.0.1", "fd00::1"])(
++        "blocks %s",
++        (address) => expect(isBlockedAddress(address)).toBeTruthy()
++    );
++
++    it("allows a public address", () => {
++        expect(isBlockedAddress("1.1.1.1")).toBeFalsy();
++    });
++
++    it("refuses to fetch a private URL", async () => {
++        await expect(safeFetch("http://127.0.0.1:1/x")).rejects.toThrow(/private/);
++    });
++});
+diff --git a/tests/unit/options.test.js b/tests/unit/options.test.js
+new file mode 100644
+index 0000000..685481b
+--- /dev/null
++++ b/tests/unit/options.test.js
+@@ -0,0 +1,22 @@
++import { describe, expect, it } from "vitest";
++import { socketConfig } from "#core/socket/options.js";
++
++const build = (env) =>
++    socketConfig({
++        state: { creds: {}, keys: { get() {}, set() {} } },
++        version: [2, 3000, 1],
++        logger: { child: () => ({}) },
++        store: { state: { cache: () => ({}) } },
++        env,
++    });
++
++describe("socket options", () => {
++    it("uses a web browser identity by default, also with full history", () => {
++        expect(build({}).browser[1]).toBe("Safari");
++        expect(build({ SYNC_FULL_HISTORY: "true" }).browser[1]).toBe("Safari");
++    });
++
++    it("selects desktop only when asked", () => {
++        expect(build({ BROWSER: "windows" }).browser.slice(0, 2)).toEqual(["Windows", "Desktop"]);
++    });
++});
+diff --git a/tests/unit/owner.test.js b/tests/unit/owner.test.js
+new file mode 100644
+index 0000000..7a8591a
+--- /dev/null
++++ b/tests/unit/owner.test.js
+@@ -0,0 +1,28 @@
++import { describe, expect, it } from "vitest";
++import { isOwner, ownerEntries } from "#lib/owner.js";
++
++const sock = (pn) => ({
++    decodeJid: (jid) => jid.replace(/:\d+@/, "@"),
++    signalRepository: { lidMapping: { getPNForLID: async () => pn } },
++});
++
++describe("owner matching", () => {
++    it("normalizes phone numbers", () => {
++        expect(ownerEntries(["+62 812-3456", " ", "55@lid"])).toEqual(["628123456", "55@lid"]);
++    });
++
++    it("matches by phone number JID", async () => {
++        await expect(isOwner(sock(), ["628123@s.whatsapp.net"], ["628123"])).resolves.toBe(true);
++    });
++
++    it("maps a LID sender back to its phone number", async () => {
++        const mapped = sock("628123:0@s.whatsapp.net");
++        await expect(isOwner(mapped, ["700@lid"], ["628123"])).resolves.toBe(true);
++    });
++
++    it("rejects strangers, groups and an empty owner list", async () => {
++        await expect(isOwner(sock(), ["628999@s.whatsapp.net"], ["628123"])).resolves.toBe(false);
++        await expect(isOwner(sock(), ["628123@g.us"], ["628123"])).resolves.toBe(false);
++        await expect(isOwner(sock(), ["628123@s.whatsapp.net"], [])).resolves.toBe(false);
++    });
++});
+diff --git a/tests/unit/subcommand.test.js b/tests/unit/subcommand.test.js
+new file mode 100644
+index 0000000..3b10724
+--- /dev/null
++++ b/tests/unit/subcommand.test.js
+@@ -0,0 +1,25 @@
++import { describe, expect, it } from "vitest";
++import { inviteCodeOf, jidOf, pick, restOf } from "#lib/subcommand.js";
++
++describe("subcommand helpers", () => {
++    it("reads a JID or phone number", () => {
++        expect(jidOf("to 1234-55@g.us", "x")).toBe("1234-55@g.us");
++        expect(jidOf("+62 812 345 678", "x")).toBe("62812345678@s.whatsapp.net");
++        expect(jidOf("", "fallback")).toBe("fallback");
++    });
++
++    it("extracts invite codes", () => {
++        expect(inviteCodeOf("join https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrSt")).toBe(
++            "AbCdEfGhIjKlMnOpQrSt"
++        );
++        expect(inviteCodeOf("nothing here")).toBeUndefined();
++    });
++
++    it("keeps line breaks after the subcommand", () => {
++        expect(restOf(".g desc line one\nline two")).toBe("line one\nline two");
++    });
++
++    it("rejects unknown choices", () => {
++        expect(() => pick({ on: 1 }, "maybe")).toThrow("Use on");
++    });
++});
+diff --git a/vitest.config.js b/vitest.config.js
+new file mode 100644
+index 0000000..2362534
+--- /dev/null
++++ b/vitest.config.js
+@@ -0,0 +1,14 @@
++import { defineConfig } from "vitest/config";
++export default defineConfig({
++    test: {
++        include: ["tests/**/*.test.js"],
++        setupFiles: ["tests/helpers/setup.js"],
++        testTimeout: 30_000,
++        hookTimeout: 30_000,
++        coverage: {
++            provider: "v8",
++            include: ["src/**/*.js"],
++            reporter: ["text-summary", "json-summary", "lcov"],
++        },
++    },
++});
