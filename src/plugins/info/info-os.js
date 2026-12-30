@@ -1,5 +1,5 @@
 /**
- * @file OS and memory usage command handler
+ * @file OS command handler
  * @module plugins/info/os
  * @license Apache-2.0
  * @author Naruya Izumi
@@ -50,20 +50,7 @@ const storage = async () => {
     }
 };
 
-let handler = async (m, { command }) => {
-    if (command === "rrs") {
-        const usage = process.memoryUsage();
-        return m.reply(
-            [
-                `RSS: ${formatBytes(usage.rss)}`,
-                `Heap Total: ${formatBytes(usage.heapTotal)}`,
-                `Heap Used: ${formatBytes(usage.heapUsed)}`,
-                `External: ${formatBytes(usage.external)}`,
-                `Array Buffers: ${formatBytes(usage.arrayBuffers)}`,
-            ].join("\n")
-        );
-    }
-
+let handler = async (m) => {
     const cpus = os.cpus();
     return m.reply(
         [
@@ -82,8 +69,8 @@ let handler = async (m, { command }) => {
     );
 };
 
-handler.help = ["os", "rrs"];
+handler.help = ["os"];
 handler.tags = ["info"];
-handler.command = /^(os|rrs)$/i;
+handler.command = /^(os)$/i;
 
 export default handler;
