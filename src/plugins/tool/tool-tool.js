@@ -57,7 +57,7 @@ const mediaMessage = (m) => {
     return q;
 };
 
-const original = async (m, allowed) => {
+const originalKind = (m, allowed) => {
     const q = mediaMessage(m);
     const { mimetype = "", ptt } = q.media.content;
     const mime = mimetype.split(";")[0].trim();
@@ -66,10 +66,17 @@ const original = async (m, allowed) => {
     if (!allowed.includes(kind)) throw new Error(`Supported: ${allowed.join(", ")}`);
     if (kind === "video" && mime !== "video/mp4") throw new Error("Only MP4 video");
     
+    return { kind, mimetype, ptt: !!ptt };
+};
+
+const original = async (m, allowed) => {
+    const q = mediaMessage(m);
+    const info = originalKind(m, allowed);
+    
     const buffer = await q.download();
     if (!buffer.length) throw new Error("Download failed");
     
-    return { buffer, kind, mimetype, ptt: !!ptt };
+    return { buffer, ...info };
 };
 
 const source = async (sock, m, dir, allowed) => {
@@ -90,6 +97,14 @@ const voiceNote = async (file, dir) => ({
     mimetype: OPUS_MIME,
     ptt: true,
 });
+
+const VIEW_ONCE_TYPES = new Set([
+    "viewOnceMessage",
+    "viewOnceMessageV2",
+    "viewOnceMessageV2Extension",
+]);
+
+const isViewOnce = (q) => VIEW_ONCE_TYPES.has(q?.mtype) || q?.media?.content?.viewOnce === true;
 
 const actions = {
     async ptt({ m, sock, dir }) {
@@ -119,11 +134,30 @@ const actions = {
         return { video: buffer, gifPlayback: true };
     },
     
-    async viewonce({ m }) {
+    async viewonce({ m, sock }) {
+        return actions.vo({ m, sock });
+    },
+
+    async vo({ m }) {
+        const q = mediaMessage(m);
+        if (isViewOnce(q)) throw new Error("That media is already view once, use rvo to read it");
         const { buffer, kind, mimetype, ptt } = await original(m, ["image", "video", "audio"]);
+        const { caption } = q.media.content;
         if (kind === "audio") return { audio: buffer, mimetype, ptt, viewOnce: true };
-        return {
-            [kind]: buffer, viewOnce: true };
+        return { [kind]: buffer, ...(caption ? { caption } : {}), viewOnce: true };
+    },
+
+    async rvo({ m, sock }) {
+        const q = mediaMessage(m);
+        if (!isViewOnce(q)) throw new Error("Reply to a view once message first");
+        const { kind, mimetype, ptt } = originalKind(m, ["image", "video", "audio"]);
+        const stored = m.quoted ? sock.store?.find(m.chat, q.id) : null;
+        let buffer = stored?.message ? await sock.downloadMedia(stored) : Buffer.alloc(0);
+        if (!buffer.length) buffer = await q.download();
+        if (!buffer.length) throw new Error("Download failed");
+        const { caption } = q.media.content;
+        if (kind === "audio") return { audio: buffer, mimetype, ptt };
+        return { [kind]: buffer, ...(caption ? { caption } : {}) };
     },
     
     async media({ m, sock, dir }) {
@@ -157,7 +191,8 @@ const usage = (prefix, command) =>
     `│ • ${prefix + command} mp3 - Audio/video to MP3\n` +
     `│ • ${prefix + command} ptv - Video to video note\n` +
     `│ • ${prefix + command} gif - Video to GIF\n` +
-    `│ • ${prefix + command} viewonce - Image/video/audio to view once\n` +
+    `│ • ${prefix + command} vo - Image/video/audio to view once\n` +
+    `│ • ${prefix + command} rvo - Reply to view once media to read it as regular media\n` +
     `│ • ${prefix + command} media - Document to regular media\n` +
     `│ • ${prefix + command} get <link> - Download & resend any media\n\n` +
     `*Note:* Reply to the media (get also works on a reply to a link)`;
