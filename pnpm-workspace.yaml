@@ -3,3 +3,5 @@ allowBuilds:
   node-datachannel: true
   sharp: true
   protobufjs: false
+overrides:
+  ws: ^8.23.2
