@@ -47,7 +47,9 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
     try {
         await global.loading(m, sock);
 
-        const buffer = await target.download();
+        const stored = read && m.quoted ? sock.store?.find(m.chat, target.id) : null;
+        let buffer = stored?.message ? await sock.downloadMedia(stored) : Buffer.alloc(0);
+        if (!buffer.length) buffer = await target.download();
         if (!buffer.length) throw new Error("Download failed");
 
         const { caption, mimetype, ptt } = target.media.content;
