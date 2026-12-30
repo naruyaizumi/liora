@@ -111,33 +111,14 @@ cd liora
 
 ### Step 3: Install Dependencies
 
-Choose a package manager:
+Liora uses pnpm 11. The exact version is set by the `packageManager` field in `package.json`.
 
 ```bash
-# npm
-npm install
-
-# Yarn
-yarn install
-
-# pnpm
-pnpm install
-```
-
-If the repository includes a lockfile, use the corresponding command to keep dependency resolution consistent:
-
-```bash
-# npm
-npm ci
-
-# Yarn
-yarn install --frozen-lockfile
-
-# pnpm
+npm install -g pnpm@11
 pnpm install --frozen-lockfile
 ```
 
-Use one package manager consistently for an installation. Do not mix lockfiles from different package managers.
+`--frozen-lockfile` installs exactly what `pnpm-lock.yaml` records.
 
 ### Step 4: Environment Configuration
 
@@ -183,7 +164,7 @@ Run the `start` script defined in `package.json`:
 npm start
 
 # Yarn
-yarn start
+pnpm start
 
 # pnpm
 pnpm start
@@ -350,7 +331,7 @@ npm start
 You can use another package manager:
 
 ```bash
-yarn start
+pnpm start
 # or
 pnpm start
 ```
@@ -376,7 +357,7 @@ When Liora starts without an existing session, it will request device linking th
 
    ```bash
    npm start
-   # or: yarn start
+   # or: pnpm start
    # or: pnpm start
    ```
 
@@ -425,13 +406,11 @@ command -v node
 
 If you use a version manager, activate the required Node.js version in the shell or environment where Liora runs.
 
-### Issue: `npm`, `yarn`, or `pnpm: command not found`
+### Issue: `pnpm: command not found`
 
 Make sure your chosen package manager is installed and available in `PATH`:
 
 ```bash
-command -v npm
-command -v yarn
 command -v pnpm
 ```
 
@@ -453,14 +432,7 @@ Run commands with appropriate permissions. JavaScript source files do not need t
 Make sure dependencies are installed from the project directory:
 
 ```bash
-# npm
-npm install
-
-# Yarn
-yarn install
-
-# pnpm
-pnpm install
+pnpm install --frozen-lockfile
 ```
 
 For a clean dependency installation, remove `node_modules` and reinstall using the selected package manager's lockfile:

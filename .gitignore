@@ -127,7 +127,6 @@ docker-compose.override.yml
 package-lock.json
 npm-shrinkwrap.json
 yarn.lock
-pnpm-lock.yaml
 bun.lock
 bun.lockb
 
@@ -147,4 +146,6 @@ bun.lockb
 .yarn-cache/
 .pnpm-cache/
 .pnpm-debug.log*
-.bun-cache/
+.bun-cache/coverage/
+release-notes.md
+badges-out/

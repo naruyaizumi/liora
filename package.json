@@ -16,7 +16,7 @@
     },
     "dependencies": {
         "audio-decode": "^3.12.0",
-        "baileys": "github:naruyaizumi/baileys#build",
+        "baileys": "^7.3.1",
         "baileys-voip": "^0.1.3",
         "file-type": "^22.3.0",
         "link-preview-js": "^6.0.2",

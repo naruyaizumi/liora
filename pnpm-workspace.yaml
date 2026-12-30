@@ -1,0 +1,5 @@
+allowBuilds:
+  baileys: false
+  node-datachannel: true
+  sharp: true
+  protobufjs: false

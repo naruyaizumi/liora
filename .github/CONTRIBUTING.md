@@ -52,7 +52,7 @@ All reports will be reviewed promptly and confidentially.
 
 - Git
 - Node.js `>=22.24.0`
-- Yarn
+- pnpm 11
 - FFmpeg for media and conversion testing
 - Text editor or IDE
 - Basic understanding of JavaScript ES modules
@@ -87,7 +87,7 @@ All reports will be reviewed promptly and confidentially.
 ### Install Dependencies
 
 ```bash
-yarn install
+pnpm install --frozen-lockfile
 ```
 
 ### Configuration
@@ -109,7 +109,7 @@ Required environment variables:
 ### Running Development Server
 
 ```bash
-yarn start
+pnpm start
 ```
 
 There is no separate development server or hot-reload script. The `start`
@@ -238,12 +238,11 @@ project.
 
 ### Linting
 
-The CI workflow uses ESLint. Install the lint dependencies locally, then run
-the repository configuration:
+The CI workflow runs ESLint with `eslint.config.js`, and checks Prettier
+formatting on new files and on files that were already formatted:
 
 ```bash
-yarn add -D @eslint/js globals eslint
-yarn eslint . --config ./.github/eslint.config.js
+pnpm lint
 ```
 
 ---
@@ -347,8 +346,9 @@ Closes #789
 4. **Run the available validation**:
 
     ```bash
-    find src -name '*.js' -print0 | xargs -0 -n1 node --check
-    yarn eslint . --config ./.github/eslint.config.js
+    pnpm check
+    pnpm lint
+    pnpm test
     ```
 
 5. **Push to your fork**:
@@ -390,13 +390,12 @@ Closes #789
 
 ### Running Tests
 
-The repository does not currently contain an automated test suite or linter
-dependency. Do not claim that `yarn test` or `node --test` is available.
-
-Use the required validation below:
+Tests use Vitest and live in `tests/unit`, `tests/integration` and `tests/regression`.
 
 ```bash
-find src -name '*.js' -print0 | xargs -0 -n1 node --check
+pnpm test
+pnpm lint
+pnpm check
 ```
 
 `node --check` validates syntax only. Import or execute the changed code as

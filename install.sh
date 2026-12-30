@@ -2,7 +2,7 @@
 
 set -Eeuo pipefail
 
-GITHUB_RAW="${LIORA_RAW_URL:-https://raw.githubusercontent.com/naruyaizumi/liora/main/src/lib/shell}"
+GITHUB_RAW="${LIORA_RAW_URL:-https://raw.githubusercontent.com/naruyaizumi/liora/main/scripts/shell}"
 MODULES=(core.sh deps.sh version.sh config.sh service.sh cli.sh)
 LOCAL_DIR="${LIORA_LOCAL_SHELL_DIR:-}"
 

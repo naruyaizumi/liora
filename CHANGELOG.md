@@ -2,6 +2,36 @@
 
 All notable changes to Liora are documented in this file.
 
+# CI and Tooling Changelog
+
+**Date:** 2026-12-28  
+**Bot Version:** Unchanged (12.0.0-rc.2)  
+**Scope:** GitHub Actions, tests, administrative scripts and package management.
+
+## Added
+
+- Test suite with Vitest in `tests/unit`, `tests/integration` and `tests/regression`.
+- CI jobs for static checks, tests on Node.js 22, 24 and 26, ShellCheck, actionlint, zizmor, dependency review, OSV-Scanner and Gitleaks.
+- OpenSSF Scorecard workflow and an SPDX software bill of materials on releases.
+- `scripts/` for CI reports, release notes, the token badge and the webhook sender.
+
+## Changed
+
+- All workflows use pnpm 11 and the committed lockfile. Actions are pinned to commit SHAs.
+- Installer modules moved from `src/lib/shell/` to `scripts/shell/`.
+- Releases run the tests first. Versions with a suffix such as `-rc.2` are marked as pre-releases.
+- `engines.node` is now `>=22.24.0 <27`.
+
+## Fixed
+
+- The event engine now forwards the additional events declared by the custom Baileys build.
+- Lint errors, mainly errors rethrown without their cause.
+
+## Compatibility Notes
+
+- Run `pnpm install` once and commit `pnpm-lock.yaml` before the first CI run.
+- Ten advisories from `link-preview-js` through `cheerio` are accepted until 2027-03-31 in `osv-scanner.toml`.
+
 # Core Refactor Changelog
 
 **Date:** 2026-12-27  

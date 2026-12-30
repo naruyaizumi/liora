@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+[[allowlists]]
+description = "Empty sticker author default in the installer"
+regexTarget = "match"
+regexes = ['''^STICKAUTH=""''']

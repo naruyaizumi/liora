@@ -1,0 +1,40 @@
+[[IgnoredVulns]]
+id = "GHSA-2xp8-p559-r942"
+effectiveUntil = 2027-03-31
+reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+effectiveUntil = 2027-03-31
+reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4"
+effectiveUntil = 2027-03-31
+reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
+[[IgnoredVulns]]
+id = "GHSA-5pwf-qwq7-cwxj"
+effectiveUntil = 2027-03-31
+reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
+[[IgnoredVulns]]
+id = "GHSA-67qx-9g9r-35qr"
+effectiveUntil = 2027-03-31
+reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff"
+effectiveUntil = 2027-03-31
+reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
+[[IgnoredVulns]]
+id = "GHSA-f3vc-4w2g-4762"
+effectiveUntil = 2027-03-31
+reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
+[[IgnoredVulns]]
+id = "GHSA-pvqx-4ghw-x6gp"
+effectiveUntil = 2027-03-31
+reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
+[[IgnoredVulns]]
+id = "GHSA-qx47-vpjg-465w"
+effectiveUntil = 2027-03-31
+reason = "Via link-preview-js > cheerio, no compatible fixed release yet"
+[[IgnoredVulns]]
+id = "GHSA-wp8c-jm64-5g84"
+effectiveUntil = 2027-03-31
+reason = "Via link-preview-js > cheerio, no compatible fixed release yet"

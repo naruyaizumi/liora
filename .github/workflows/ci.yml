@@ -1,208 +1,230 @@
-name: Code Quality & Security
-
+name: CI
 on:
     push:
         branches: [main]
     pull_request:
         branches: [main]
-        paths:
-            - "src/**/*.js"
-            - "*.js"
-            - "package.json"
-            - "install.sh"
-            - "src/lib/shell/**/*.sh"
-
 permissions:
     contents: read
-    security-events: write
-    actions: read
-    pull-requests: write
-
-env:
-    YARN_NODE_LINKER: node-modules
-    YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
-    YARN_ENABLE_SCRIPTS: "false"
-
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
     eslint:
-        name: ESLint Analysis
+        name: ESLint
         runs-on: ubuntu-latest
+        timeout-minutes: 10
         outputs:
             findings: ${{ steps.report.outputs.findings }}
             detail: ${{ steps.report.outputs.detail }}
         steps:
-            - name: Checkout code
-              uses: actions/checkout@v7
-
-            - name: Setup Node.js
-              uses: actions/setup-node@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
-                  node-version: 26
-                  package-manager-cache: false
-
-            - name: Setup Yarn
-              run: npm install -g @yarnpkg/cli-dist@4.18.1
-
-            - name: Install dependencies fresh
-              run: yarn add -D @eslint/js globals eslint
-
-            - name: Run ESLint
-              run: yarn eslint . --config ./.github/eslint.config.js
-
-            - name: Report
-              id: report
-              if: always()
-              run: |
-                  file="$RUNNER_TEMP/eslint.json"
-                  [ -s "$file" ] || exit 0
-                  {
-                      echo "findings=$(jq '[.[] | .errorCount + .warningCount] | add // 0' "$file")"
-                      echo "detail<<__LIORA__"
-                      jq -r '"\([.[].errorCount] | add // 0) error, \([.[].warningCount] | add // 0) warning"' "$file"
-                      jq -r --arg root "$GITHUB_WORKSPACE/" '[.[] | .filePath as $f | .messages[] | "\($f | ltrimstr($root)):\(.line) \(.ruleId // "parse-error")"] | .[:5][]' "$file"
-                      echo "__LIORA__"
-                  } >> "$GITHUB_OUTPUT"
-
-    dependency-audit:
-        name: Dependency Security Audit
+                  persist-credentials: false
+            - uses: ./.github/actions/setup
+            - id: report
+              run: node scripts/ci/eslint.mjs
+    static:
+        name: Static checks
         runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - uses: ./.github/actions/setup
+            - name: Syntax
+              run: pnpm check
+            - name: Format of changed files
+              env:
+                  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+              run: bash scripts/ci/format.sh "$BASE_SHA"
+            - name: Unused files and dependencies
+              run: pnpm knip
+            - name: Module boundaries
+              run: pnpm deps:check
+    test:
+        name: Test (Node ${{ matrix.node }})
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        strategy:
+            fail-fast: false
+            matrix:
+                node: [22, 24, 26]
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: ./.github/actions/setup
+              with:
+                  node-version: ${{ matrix.node }}
+            - name: Install FFmpeg
+              run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+            - name: Tests
+              if: matrix.node != 24
+              run: pnpm test
+            - name: Tests with coverage
+              if: matrix.node == 24
+              run: |
+                  pnpm coverage
+                  {
+                      echo "### Coverage"
+                      jq -r '.total | to_entries[] | select(.value.pct != null) | "- \(.key): \(.value.pct)%"' coverage/coverage-summary.json
+                  } >> "$GITHUB_STEP_SUMMARY"
+            - if: matrix.node == 24
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: coverage
+                  path: coverage/
+                  retention-days: 14
+    shell:
+        name: ShellCheck
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - run: shellcheck --severity=error install.sh scripts/shell/*.sh scripts/ci/*.sh
+    workflows:
+        name: Workflow lint
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - name: actionlint
+              uses: docker://rhysd/actionlint:1.7.12
+              with:
+                  args: -color
+            - name: zizmor
+              uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+              with:
+                  advanced-security: false
+                  min-severity: medium
+    dependency-review:
+        name: Dependency review
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+              with:
+                  fail-on-severity: high
+    dependency-audit:
+        name: Dependency audit
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
         outputs:
             findings: ${{ steps.audit.outputs.findings }}
             detail: ${{ steps.audit.outputs.detail }}
         steps:
-            - name: Checkout code
-              uses: actions/checkout@v7
-
-            - name: Setup Node.js
-              uses: actions/setup-node@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
-                  node-version: 26
-                  package-manager-cache: false
-
-            - name: Setup Yarn
-              run: npm install -g @yarnpkg/cli-dist@4.18.1
-
-            - name: Install dependencies
-              run: yarn install
-
-            - name: Run security audit
-              id: audit
+                  persist-credentials: false
+            - uses: ./.github/actions/setup
+            - id: audit
+              run: node scripts/ci/audit.mjs
+    osv:
+        name: OSV-Scanner
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+              with:
+                  scan-args: --lockfile=pnpm-lock.yaml
+    gitleaks:
+        name: Gitleaks
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - name: Scan new commits for secrets
+              env:
+                  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
               run: |
-                  status=0
-                  yarn npm audit --all --recursive --no-deprecations --json > audit.json || status=$?
-                  cat audit.json
-                  {
-                      echo "findings=$(jq -s 'length' audit.json)"
-                      echo "detail<<__LIORA__"
-                      jq -s -r 'def n($s): [.[] | select(.children.Severity == $s)] | length; "\(n("critical")) critical, \(n("high")) high, \(n("moderate")) moderate, \(n("low")) low"' audit.json
-                      jq -s -r '.[:5][] | "\(.children.Severity) \(.value) \(.children["Vulnerable Versions"])"' audit.json
-                      echo "__LIORA__"
-                  } >> "$GITHUB_OUTPUT"
-                  exit "$status"
-
+                  range="HEAD~1..HEAD"
+                  if git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then range="${BASE_SHA}..HEAD"; fi
+                  docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
+                      git --no-banner --redact --log-opts="$range" /repo
     trivy-scan:
-        name: Trivy Security Scan
+        name: Trivy
         runs-on: ubuntu-latest
+        timeout-minutes: 15
         outputs:
             findings: ${{ steps.report.outputs.findings }}
             detail: ${{ steps.report.outputs.detail }}
         steps:
-            - name: Checkout code
-              uses: actions/checkout@v7
-
-            - name: Setup Node.js
-              uses: actions/setup-node@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
-                  node-version: 26
-                  package-manager-cache: false
-
-            - name: Setup Yarn
-              run: npm install -g @yarnpkg/cli-dist@4.18.1
-
-            - name: Resolve dependencies
-              run: yarn install --mode=update-lockfile
-
-            - name: Run Trivy vulnerability scanner (Filesystem)
+                  persist-credentials: false
+            - name: Filesystem scan
               uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
               with:
-                  scan-type: "fs"
-                  scan-ref: "."
-                  format: "json"
-                  output: "trivy-fs-results.json"
-                  severity: "CRITICAL,HIGH,MEDIUM"
+                  scan-type: fs
+                  scan-ref: .
+                  format: json
+                  output: trivy-fs-results.json
+                  severity: CRITICAL,HIGH,MEDIUM
                   exit-code: "0"
-
-            - name: Run Trivy vulnerability scanner (Config files)
+            - name: Configuration scan
               uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
               with:
-                  scan-type: "config"
-                  scan-ref: "."
-                  format: "json"
-                  output: "trivy-config-results.json"
+                  scan-type: config
+                  scan-ref: .
+                  format: json
+                  output: trivy-config-results.json
                   exit-code: "0"
-
-            - name: Report
-              id: report
-              run: |
-                  all=$(jq -s '[.[].Results[]? | .Target as $t | ((.Vulnerabilities // [])[] | {s: .Severity, t: "\(.VulnerabilityID) \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion // "belum ada fix")"}), ((.Misconfigurations // [])[] | {s: .Severity, t: "\(.ID) \($t)"})]' trivy-fs-results.json trivy-config-results.json)
-                  {
-                      echo "findings=$(jq 'length' <<< "$all")"
-                      echo "detail<<__LIORA__"
-                      jq -r 'def n($s): [.[] | select(.s == $s)] | length; "\(n("CRITICAL")) critical, \(n("HIGH")) high, \(n("MEDIUM")) medium, \(n("LOW")) low"' <<< "$all"
-                      jq -r 'sort_by({CRITICAL: 0, HIGH: 1, MEDIUM: 2}[.s] // 3) | .[:5][] | "\(.s[:4]) \(.t)"' <<< "$all"
-                      echo "__LIORA__"
-                  } >> "$GITHUB_OUTPUT"
-
+            - id: report
+              run: node scripts/ci/trivy.mjs
     codeql:
-        name: CodeQL Analysis
+        name: CodeQL
         runs-on: ubuntu-latest
-        timeout-minutes: 360
+        timeout-minutes: 30
+        permissions:
+            contents: read
+            actions: read
+            security-events: write
         outputs:
             findings: ${{ steps.report.outputs.findings }}
             detail: ${{ steps.report.outputs.detail }}
         steps:
-            - name: Checkout repository
-              uses: actions/checkout@v7
-
-            - name: Initialize CodeQL
-              uses: github/codeql-action/init@v4
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
-                  languages: javascript
+                  persist-credentials: false
+            - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+              with:
+                  languages: javascript-typescript,actions
                   queries: security-extended,security-and-quality
-                  config: |
-                      paths:
-                        - src
-                      paths-ignore:
-                        - node_modules
-                        - "**/*.md"
-                        - "**/*.json"
-                        - "**/*.yml"
-                        - "**/*.yaml"
-
-            - name: Perform CodeQL Analysis
-              uses: github/codeql-action/analyze@v4
-              with:
-                  category: "/language:javascript"
-                  upload: true
-                  output: codeql-results
-
-            - name: Report
-              id: report
+            - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+            - id: report
               if: github.event_name == 'push'
               env:
                   GH_TOKEN: ${{ github.token }}
-              run: |
-                  alerts=$(gh api --paginate "repos/$GITHUB_REPOSITORY/code-scanning/alerts?state=open&tool_name=CodeQL&ref=$GITHUB_REF&per_page=100" | jq -s 'add // []')
-                  {
-                      echo "findings=$(jq 'length' <<< "$alerts")"
-                      echo "detail<<__LIORA__"
-                      jq -r '"\(length) alert terbuka"' <<< "$alerts"
-                      jq -r '.[:5][] | "\(.rule.id) \(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line)"' <<< "$alerts"
-                      echo "__LIORA__"
-                  } >> "$GITHUB_OUTPUT"
-
+              run: node scripts/ci/codeql.mjs
     notify:
-        needs: [eslint, dependency-audit, trivy-scan, codeql]
+        needs:
+            - eslint
+            - static
+            - test
+            - shell
+            - workflows
+            - dependency-audit
+            - osv
+            - gitleaks
+            - trivy-scan
+            - codeql
         if: always() && github.event_name == 'push' && github.repository == 'naruyaizumi/liora'
         permissions:
             contents: read
@@ -211,4 +233,4 @@ jobs:
         with:
             kind: ci
             needs: ${{ toJSON(needs) }}
-        secrets: inherit
+        secrets: inherit # zizmor: ignore[secrets-inherit]

@@ -10,7 +10,7 @@ A plugin-based WhatsApp bot built with JavaScript and [Baileys](https://github.c
 [![Release](https://img.shields.io/github/v/release/naruyaizumi/liora?include_prereleases)](https://github.com/naruyaizumi/liora/releases)
 [![License](https://img.shields.io/github/license/naruyaizumi/liora)](LICENSE)
 [![Baileys](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/baileys?label=baileys)](package.json)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.24.0-339933?logo=nodedotjs&logoColor=white)](#compatibility)
+[![Node.js](https://img.shields.io/badge/tested%20on-Node.js%2022%20%7C%2024%20%7C%2026-339933?logo=nodedotjs&logoColor=white)](#compatibility)
 ![ESM](https://img.shields.io/badge/module-ESM-f7df1e?logo=javascript&logoColor=black)
 
 ![Tokens](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnaruyaizumi%2Fliora%2Fbadges%2Ftokens.json)
@@ -37,19 +37,27 @@ Behavior may change between versions. Check the release notes before upgrading.
 ## Requirements
 
 - Node.js. See [Compatibility](#compatibility).
-- [Yarn](https://yarnpkg.com/) and Git.
+- [pnpm](https://pnpm.io/) 11 and Git.
 - FFmpeg for media features.
 - A Linux environment if you use the automated installer.
 - A WhatsApp account to link.
+
+## Development
+
+```bash
+pnpm lint
+pnpm test
+pnpm check
+```
 
 ## Quick start
 
 ```bash
 git clone https://github.com/naruyaizumi/liora.git
 cd liora
-yarn install
+pnpm install --frozen-lockfile
 cp .env.example .env
-yarn start
+pnpm start
 ```
 
 On Linux, the installer can set up system packages and a systemd service. It may require root privileges, so read [`install.sh`](install.sh) before running it.
@@ -141,7 +149,7 @@ The entry point is `src/main.js`. See [PLUGINS.md](.github/PLUGINS.md) and [API.
 
 | Component | Version |
 | --- | --- |
-| Node.js | `>=22.24.0` from [`package.json`](package.json). CI currently tests Node.js 26. |
+| Node.js | 22, 24 and 26 LTS, tested in CI. |
 | Baileys | See [`package.json`](package.json) |
 | Module system | ESM |
 
@@ -160,7 +168,7 @@ Report vulnerabilities privately to [liora.bot.official@gmail.com](mailto:liora.
 | No pairing code appears | An existing session may be present. Check `PAIRING_NUMBER` and the startup logs. |
 | Pairing fails | Confirm the number format, then request a new code. |
 | Media commands fail | Confirm `ffmpeg -version` works for the user running the bot. |
-| Startup errors after an update | Check your Node.js version, run `yarn install` again and review the release notes. |
+| Startup errors after an update | Check your Node.js version, run `pnpm install` again and review the release notes. |
 | Not enough detail in logs | Set `LOG_LEVEL=debug` or `BAILEYS_LOG_LEVEL=debug`. Remove private data before sharing logs. |
 
 ## Development

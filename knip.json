@@ -1,0 +1,14 @@
+{
+    "$schema": "https://unpkg.com/knip@6/schema.json",
+    "entry": [
+        "src/handler.js",
+        "src/plugins/**/*.js",
+        "scripts/**/*.{js,mjs}",
+        "tests/**/*.test.js"
+    ],
+    "project": ["src/**/*.js", "scripts/**/*.{js,mjs}", "tests/**/*.js"],
+    "rules": {
+        "exports": "off"
+    },
+    "ignoreBinaries": ["ffmpeg"]
+}

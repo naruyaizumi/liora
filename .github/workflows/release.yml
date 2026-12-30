@@ -1,112 +1,72 @@
-name: Release Management
-
+name: Release
 on:
     push:
         branches: [main]
-
 permissions:
-    contents: write
-    issues: write
-    pull-requests: write
-
+    contents: read
+concurrency:
+    group: release
+    cancel-in-progress: false
 jobs:
     check-version:
-        name: Check Version Change
+        name: Check version
         runs-on: ubuntu-latest
+        timeout-minutes: 5
         outputs:
             should_release: ${{ steps.check.outputs.release }}
             new_version: ${{ steps.check.outputs.version }}
+            prerelease: ${{ steps.check.outputs.prerelease }}
         steps:
-            - name: Checkout code
-              uses: actions/checkout@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   fetch-depth: 0
-
-            - name: Check version vs tag
-              id: check
-              run: |
-                  PACKAGE_VERSION=$(jq -r '.version' package.json)
-                  echo "version=$PACKAGE_VERSION" >> $GITHUB_OUTPUT
-
-                  if git rev-parse "v$PACKAGE_VERSION" >/dev/null 2>&1; then
-                    echo "Tag already exists: v$PACKAGE_VERSION"
-                    echo "release=false" >> $GITHUB_OUTPUT
-                  else
-                    echo "New version detected: $PACKAGE_VERSION"
-                    echo "release=true" >> $GITHUB_OUTPUT
-                  fi
-
-    create-tag:
-        name: Create Tag if Needed
+                  persist-credentials: false
+            - id: check
+              run: node scripts/release/version.mjs
+    verify:
+        name: Verify
         needs: check-version
         if: needs.check-version.outputs.should_release == 'true'
         runs-on: ubuntu-latest
+        timeout-minutes: 15
         steps:
-            - name: Checkout code
-              uses: actions/checkout@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
-                  token: ${{ secrets.PAT_TOKEN }}
-                  fetch-depth: 0
-
-            - name: Create tag
-              run: |
-                  VERSION="${{ needs.check-version.outputs.new_version }}"
-                  git config user.name "liora-bot"
-                  git config user.email "liora.bot.official@gmail.com"
-                  git tag -a "v$VERSION" -m "Release v$VERSION"
-                  git push origin "v$VERSION"
-
+                  persist-credentials: false
+            - uses: ./.github/actions/setup
+            - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+            - run: pnpm check && pnpm lint && pnpm test
     create-release:
-        name: Create GitHub Release
-        needs: [check-version, create-tag]
-        if: needs.check-version.outputs.should_release == 'true'
+        name: Create GitHub release
+        needs: [check-version, verify]
         runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: write
         steps:
-            - name: Checkout code
-              uses: actions/checkout@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   fetch-depth: 0
-
-            - name: Generate changelog
-              id: changelog
-              run: |
-                  VERSION="${{ needs.check-version.outputs.new_version }}"
-                  PREV_TAG=$(git describe --tags --abbrev=0 "v$VERSION^" 2>/dev/null || echo "")
-
-                  if [ -z "$PREV_TAG" ]; then
-                    CHANGELOG=$(git log --pretty=format:"- %s (%h)" --no-merges)
-                    echo "url=https://github.com/$GITHUB_REPOSITORY/commits/v$VERSION" >> $GITHUB_OUTPUT
-                  else
-                    CHANGELOG=$(git log "$PREV_TAG..v$VERSION" --pretty=format:"- %s (%h)" --no-merges)
-                    echo "url=https://github.com/$GITHUB_REPOSITORY/compare/$PREV_TAG...v$VERSION" >> $GITHUB_OUTPUT
-                  fi
-
-                  echo "changelog<<EOF" >> $GITHUB_OUTPUT
-                  echo "$CHANGELOG" >> $GITHUB_OUTPUT
-                  echo "EOF" >> $GITHUB_OUTPUT
-
-            - name: Create GitHub Release
-              uses: softprops/action-gh-release@v3
+                  persist-credentials: false
+            - name: Release notes
+              run: node scripts/release/version.mjs --notes
+            - name: Software bill of materials
+              uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
               with:
+                  format: spdx-json
+                  output-file: liora.spdx.json
+                  upload-release-assets: false
+            - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+              with:
+                  token: ${{ secrets.PAT_TOKEN || github.token }}
                   tag_name: v${{ needs.check-version.outputs.new_version }}
+                  target_commitish: ${{ github.sha }}
                   name: Release v${{ needs.check-version.outputs.new_version }}
-                  body: |
-                      # Release v${{ needs.check-version.outputs.new_version }}
-
-                      ## What's Changed
-
-                      ${{ steps.changelog.outputs.changelog }}
-
-                      ## Full Changelog
-
-                      **Full Changelog**: ${{ steps.changelog.outputs.url }}
-                  draft: false
-                  prerelease: false
-              env:
-                  GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
-
+                  body_path: release-notes.md
+                  prerelease: ${{ needs.check-version.outputs.prerelease }}
+                  files: liora.spdx.json
     notify:
-        needs: [check-version, create-tag, create-release]
+        needs: [check-version, verify, create-release]
         if: always() && needs.check-version.outputs.should_release == 'true' && github.repository == 'naruyaizumi/liora'
         permissions:
             contents: read
@@ -116,4 +76,4 @@ jobs:
             kind: release
             version: ${{ needs.check-version.outputs.new_version }}
             needs: ${{ toJSON(needs) }}
-        secrets: inherit
+        secrets: inherit # zizmor: ignore[secrets-inherit]

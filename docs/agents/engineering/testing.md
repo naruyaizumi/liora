@@ -1,14 +1,16 @@
 # Testing and Validation
 
-The repository has no automated test suite or linter yet. Do not imply that it does.
+Tests use Vitest (`tests/unit`, `tests/integration`, `tests/regression`). Lint uses ESLint.
 
 ## Required for Every Change
 
 ```bash
-find src -name '*.js' -print0 | xargs -0 -n1 node --check
+pnpm check
+pnpm lint
+pnpm test
 ```
 
-`node --check` validates syntax only. Also import or execute the changed code.
+`pnpm check` validates syntax only. Every fixed bug gets a test in `tests/regression`.
 
 ## Required by Change Type
 
@@ -27,5 +29,3 @@ find src -name '*.js' -print0 | xargs -0 -n1 node --check
 - Simulate WhatsApp with a stubbed socket, and keep Baileys itself real.
 - Label every result as simulated or live.
 - Live tests on a real number need human approval. Use a spare number.
-
-Proposed improvement: add a `test/` folder using `node:test`.

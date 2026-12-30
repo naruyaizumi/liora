@@ -15,9 +15,10 @@ src/
       store/         database, records
     calls.js converter.js downloader.js fetch.js
     owner.js subcommand.js uploader.js
-    shell/           installer and CLI scripts
   plugins/<category>/<category>-<name>.js
   database/          session.db and store.db (never committed)
+scripts/             CI, release, badge and installer (shell/) scripts
+tests/               unit, integration and regression tests
 ```
 
 Import aliases: `#core/*` is `src/lib/core/*`, `#lib/*` is `src/lib/*`.

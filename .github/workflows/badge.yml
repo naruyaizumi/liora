@@ -6,38 +6,31 @@ on:
             - "src/**"
     workflow_dispatch:
 permissions:
-    contents: write
+    contents: read
+concurrency:
+    group: badges
+    cancel-in-progress: true
 jobs:
     tokens:
-        name: Token Count
+        name: Token count
         runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: write
         steps:
-            - uses: actions/checkout@v7
-            - name: Count and publish
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: ./.github/actions/setup
+            - run: node scripts/badge/tokens.mjs
+            - name: Publish to the badges branch
               env:
-                  YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
+                  GH_TOKEN: ${{ github.token }}
               run: |
-                  mkdir "$RUNNER_TEMP/count"
-                  cd "$RUNNER_TEMP/count"
-                  echo '{"type":"module"}' > package.json
-                  touch yarn.lock
-                  yarn add gpt-tokenizer@3.0.1 --ignore-scripts
-                  cat > count.js <<'JS'
-                  import { execSync } from "node:child_process";
-                  import { readFileSync, writeFileSync } from "node:fs";
-                  import { encode } from "gpt-tokenizer/encoding/cl100k_base";
-                  const root = process.env.GITHUB_WORKSPACE;
-                  const files = execSync("git ls-files -z src", { cwd: root, encoding: "utf8" }).split("\0").filter((f) => f.endsWith(".js"));
-                  const total = files.reduce((sum, f) => sum + encode(readFileSync(`${root}/${f}`, "utf8")).length, 0);
-                  const message = total >= 1000 ? `${(total / 1000).toFixed(1)}k` : String(total);
-                  writeFileSync("tokens.json", JSON.stringify({ schemaVersion: 1, label: "tokens (cl100k)", message, color: "blue" }));
-                  JS
-                  node count.js
-                  cd "$GITHUB_WORKSPACE"
+                  cd badges-out
+                  git init -q -b badges
                   git config user.name "github-actions[bot]"
                   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                  git switch --orphan badges
-                  cp "$RUNNER_TEMP/count/tokens.json" .
                   git add tokens.json
-                  git commit -m "chore: update token badge"
-                  git push --force origin badges
+                  git commit -q -m "chore: update token badge"
+                  git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
