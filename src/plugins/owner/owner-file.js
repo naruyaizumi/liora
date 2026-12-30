@@ -581,7 +581,7 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
 │ • ${usedPrefix + command} r - Reload plugins
 
 *Examples:*
-│ • ${usedPrefix + command} s src lib\n│ • ${usedPrefix + command} s src plugins tool tool-vo.js (reply to code)
+│ • ${usedPrefix + command} s src lib\n│ • ${usedPrefix + command} s src plugins tool tool-vo (reply to code, .js added)
 │ • ${usedPrefix + command} d src lib core.js
 │ • ${usedPrefix + command} g src plugins info info-ping.js
 │ • ${usedPrefix + command} g src main.js:10-60`);
@@ -635,11 +635,12 @@ ${list}`);
                     if (!code.trim()) {
                         return m.reply("Need media, document, or code to save");
                     }
-                    if (!pth.length || !extname(t)) {
+                    if (!pth.length) {
                         return m.reply(
-                            `Reply to code with the full file path\nEx: ${usedPrefix + command} s src plugins tool tool-vo.js`
+                            `Reply to code with the full file path\nEx: ${usedPrefix + command} s src plugins tool tool-vo`
                         );
                     }
+                    if (!extname(t)) t += ".js";
 
                     const { reloaded } = await saveChecked(t, (tmp) =>
                         writeFile(tmp, code.endsWith("\n") ? code : `${code}\n`)
