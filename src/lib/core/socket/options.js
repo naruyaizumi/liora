@@ -16,10 +16,29 @@ const BROWSERS = {
     windows: () => Browsers.windows("Desktop"),
 };
 
+const patchClientPayload = () => {
+    const payload = proto.ClientPayload;
+    if (payload.__lioraAndroidPatched || typeof payload.encode !== "function") return;
+
+    const encode = payload.encode.bind(payload);
+    payload.encode = function (message, writer) {
+        if (message && !message.devicePairingData && message.username) {
+            if (message.userAgent) {
+                message.userAgent.platform = proto.ClientPayload.UserAgent.Platform.ANDROID;
+                message.userAgent.osVersion = "13";
+            }
+            if ("webInfo" in message) delete message.webInfo;
+        }
+        return encode.call(this, message, writer);
+    };
+    payload.__lioraAndroidPatched = true;
+};
+
 const HOUR_SEC = 3600;
 const SCHEDULED_TTL_SEC = 30 * 24 * HOUR_SEC;
 
 export function socketConfig({ state, version, logger, store, env = process.env }) {
+    patchClientPayload();
     const flag = (name, fallback) => {
         if (env[name] === "true") return true;
         if (env[name] === "false") return false;
