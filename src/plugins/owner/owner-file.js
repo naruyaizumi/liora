@@ -14,6 +14,7 @@ import {
     chmod,
     rename,
     rm,
+    writeFile,
 } from "node:fs/promises";
 
 import {
@@ -29,6 +30,7 @@ import {
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { pathToFileURL } from "node:url";
 import { builtinModules } from "node:module";
 
 const run = promisify(execFile);
@@ -495,18 +497,91 @@ const buildRich = ({ name, rows, parts, lang, total, shown, summary, footer }) =
     return { botForwardedMessage: { message: { richResponseMessage } } };
 };
 
+const trimError = (text) =>
+    text
+        .split("\n")
+        .filter((line) => line.trim() && !line.includes("node:internal"))
+        .slice(0, 8)
+        .join("\n");
+
+const checkJavaScript = async (fp) => {
+    try {
+        await run(process.execPath, ["--check", fp], { timeout: 10_000 });
+    } catch (e) {
+        return trimError(e.stderr || e.message || "Syntax check failed");
+    }
+
+    const pluginDir = resolve(process.cwd(), "src", "plugins");
+    if (!fp.startsWith(pluginDir + sep)) return null;
+
+    try {
+        await run(
+            process.execPath,
+            ["--input-type=module", "-e", `await import(${JSON.stringify(pathToFileURL(fp).href)})`],
+            { cwd: process.cwd(), timeout: 15_000 }
+        );
+        return null;
+    } catch (e) {
+        return trimError(e.stderr || e.message || "Plugin import failed");
+    }
+};
+
+const saveChecked = async (fp, write) => {
+    const backup = await readFile(fp).catch(() => null);
+    const mode = await stat(fp).then(
+        (s) => s.mode & 0o777,
+        () => 0o644
+    );
+    const tmp = `${fp}.${Date.now()}.tmp`;
+
+    await mkdir(dirname(fp), { recursive: true });
+    try {
+        await write(tmp);
+        await chmod(tmp, mode);
+        await rename(tmp, fp);
+    } finally {
+        await rm(tmp, { force: true });
+    }
+
+    const rollback = async () => {
+        if (backup) await writeFile(fp, backup);
+        else await rm(fp, { force: true });
+    };
+
+    if (extname(fp).toLowerCase() !== ".js") return { reloaded: false };
+
+    const problem = await checkJavaScript(fp);
+    if (problem) {
+        await rollback();
+        throw new Error(`Invalid JavaScript, save rolled back:\n${problem}`);
+    }
+
+    const pluginDir = resolve(process.cwd(), "src", "plugins");
+    if (!fp.startsWith(pluginDir + sep) || !global.reloadSinglePlugin) {
+        return { reloaded: false };
+    }
+
+    if (!(await global.reloadSinglePlugin(fp))) {
+        await rollback();
+        if (backup) await global.reloadSinglePlugin(fp);
+        throw new Error("Plugin reload failed, save rolled back. Check the bot log for the import error.");
+    }
+
+    return { reloaded: true };
+};
+
 let handler = async (m, { sock, args, usedPrefix, command }) => {
     if (!args.length) return m.reply(`*File Manager*
 
 *Usage:*
-│ • ${usedPrefix + command} s <path> - Save file (reply to media/doc)
+│ • ${usedPrefix + command} s <path> - Save file (reply to media/doc, or reply to code with the full file path)
 │ • ${usedPrefix + command} d <path> - Delete file
 │ • ${usedPrefix + command} g <path>[:from-to] - Get file (preview)
 │ • ${usedPrefix + command} gd <path> - Get file (document)
 │ • ${usedPrefix + command} r - Reload plugins
 
 *Examples:*
-│ • ${usedPrefix + command} s src lib
+│ • ${usedPrefix + command} s src lib\n│ • ${usedPrefix + command} s src plugins tool tool-vo (reply to code, .js added)
 │ • ${usedPrefix + command} d src lib core.js
 │ • ${usedPrefix + command} g src plugins info info-ping.js
 │ • ${usedPrefix + command} g src main.js:10-60`);
@@ -556,31 +631,37 @@ ${list}`);
                 const media = q.media;
 
                 if (!media) {
-                    return m.reply("Need media or document");
+                    const code = q.text || "";
+                    if (!code.trim()) {
+                        return m.reply("Need media, document, or code to save");
+                    }
+                    if (!pth.length) {
+                        return m.reply(
+                            `Reply to code with the full file path\nEx: ${usedPrefix + command} s src plugins tool tool-vo`
+                        );
+                    }
+                    if (!extname(t)) t += ".js";
+
+                    const { reloaded } = await saveChecked(t, (tmp) =>
+                        writeFile(tmp, code.endsWith("\n") ? code : `${code}\n`)
+                    );
+
+                    return m.reply(
+                        `Saved: ${relative(process.cwd(), t)}${reloaded ? "\nPlugin reloaded" : ""}`
+                    );
                 }
 
                 const { mimetype = "", fileName } = media.content;
                 const ext = mimetype.split("/")[1]?.split(";")[0] || "bin";
                 const name = fileName ? basename(fileName) : `file-${Date.now()}.${ext}`;
                 const fp = resolve(t, name);
-                const tmp = `${fp}.${Date.now()}.tmp`;
 
-                await mkdir(dirname(fp), { recursive: true });
-
-                try {
-                    await q.saveTo(tmp, MAX_SAVE_BYTES);
-                    const mode = await stat(fp).then(
-                        (s) => s.mode & 0o777,
-                        () => 0o644
-                    );
-                    await chmod(tmp, mode);
-                    await rename(tmp, fp);
-                } finally {
-                    await rm(tmp, { force: true });
-                }
+                const { reloaded } = await saveChecked(fp, (tmp) =>
+                    q.saveTo(tmp, MAX_SAVE_BYTES)
+                );
 
                 return m.reply(
-                    `Saved: ${relative(process.cwd(), fp)}`
+                    `Saved: ${relative(process.cwd(), fp)}${reloaded ? "\nPlugin reloaded" : ""}`
                 );
             }
 
