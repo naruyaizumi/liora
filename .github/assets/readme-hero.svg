@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Liora plugin message flow</title>
+  <desc id="desc">An animated diagram showing WhatsApp messages moving through the Liora core into plugins and SQLite storage.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1200" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#101416"/>
+      <stop offset="1" stop-color="#1B2326"/>
+    </linearGradient>
+    <linearGradient id="flow" x1="244" y1="232" x2="1136" y2="232" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5F6B70"/>
+      <stop offset="1" stop-color="#25D366"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" stroke="#FFFFFF" stroke-opacity="0.04"/>
+    </pattern>
+    <filter id="glow" x="-200%" y="-200%" width="400%" height="400%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="360" rx="24" fill="url(#background)"/>
+  <rect width="1200" height="360" rx="24" fill="url(#grid)"/>
+
+  <text x="64" y="82" fill="#F3F4F6" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" letter-spacing="5">LIORA</text>
+  <text x="64" y="116" fill="#9AA4A8" font-family="Arial, Helvetica, sans-serif" font-size="18">Plugin-based WhatsApp automation</text>
+
+  <rect x="64" y="140" width="210" height="34" rx="17" fill="#202A27" stroke="#2E4A3B"/>
+  <circle cx="84" cy="157" r="5" fill="#25D366">
+    <animate attributeName="opacity" values="1;0.25;1" dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+  <text x="100" y="162" fill="#B7C0C4" font-family="Arial, Helvetica, sans-serif" font-size="12" letter-spacing="1.4">PLUGIN ECOSYSTEM</text>
+
+  <path d="M244 232H460" stroke="url(#flow)" stroke-width="2"/>
+  <path d="M680 232H800V172H920" stroke="url(#flow)" stroke-width="2"/>
+  <path d="M680 232H800V288H920" stroke="url(#flow)" stroke-width="2"/>
+
+  <rect x="64" y="196" width="180" height="72" rx="16" fill="#1D2426" stroke="#3A4548"/>
+  <circle cx="100" cy="232" r="17" fill="#25D366" fill-opacity="0.14" stroke="#25D366"/>
+  <text x="100" y="237" text-anchor="middle" fill="#25D366" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700">WA</text>
+  <text x="128" y="228" fill="#F3F4F6" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600">WhatsApp</text>
+  <text x="128" y="250" fill="#8F9A9E" font-family="Arial, Helvetica, sans-serif" font-size="12">Baileys socket</text>
+
+  <rect x="460" y="196" width="220" height="72" rx="16" fill="#202A27" stroke="#25D366" stroke-opacity="0.65"/>
+  <circle cx="500" cy="232" r="25" stroke="#25D366" stroke-width="2">
+    <animate attributeName="r" values="22;34;22" dur="3s" repeatCount="indefinite"/>
+    <animate attributeName="stroke-opacity" values="0.9;0;0.9" dur="3s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="500" cy="232" r="17" fill="#25D366" fill-opacity="0.16"/>
+  <text x="500" y="237" text-anchor="middle" fill="#25D366" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700">L</text>
+  <text x="532" y="228" fill="#F3F4F6" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600">Liora core</text>
+  <text x="532" y="250" fill="#8F9A9E" font-family="Arial, Helvetica, sans-serif" font-size="12">handler + lifecycle</text>
+
+  <rect x="920" y="136" width="216" height="72" rx="16" fill="#1D2426" stroke="#3A4548"/>
+  <circle cx="956" cy="172" r="17" fill="#F3F4F6" fill-opacity="0.08" stroke="#7E8A8F"/>
+  <text x="956" y="177" text-anchor="middle" fill="#D1D5DB" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700">P</text>
+  <text x="984" y="168" fill="#F3F4F6" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600">Plugins</text>
+  <text x="984" y="190" fill="#8F9A9E" font-family="Arial, Helvetica, sans-serif" font-size="12">commands + tools</text>
+
+  <rect x="920" y="252" width="216" height="72" rx="16" fill="#1D2426" stroke="#3A4548"/>
+  <ellipse cx="956" cy="276" rx="17" ry="7" fill="#F3F4F6" fill-opacity="0.08" stroke="#7E8A8F"/>
+  <path d="M939 276v20c0 4 7.6 7 17 7s17-3 17-7v-20" stroke="#7E8A8F" stroke-width="2"/>
+  <text x="984" y="284" fill="#F3F4F6" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600">SQLite</text>
+  <text x="984" y="306" fill="#8F9A9E" font-family="Arial, Helvetica, sans-serif" font-size="12">auth + message store</text>
+
+  <circle r="5" fill="#25D366" filter="url(#glow)">
+    <animateMotion dur="2.8s" repeatCount="indefinite" path="M244 232H460"/>
+  </circle>
+  <circle r="4" fill="#D1D5DB">
+    <animateMotion begin="1.4s" dur="2.8s" repeatCount="indefinite" path="M244 232H460"/>
+  </circle>
+  <circle r="4" fill="#D1D5DB">
+    <animateMotion begin="0.5s" dur="4s" repeatCount="indefinite" path="M680 232H800V172H920"/>
+  </circle>
+  <circle r="5" fill="#25D366" filter="url(#glow)">
+    <animateMotion begin="1.8s" dur="4.6s" repeatCount="indefinite" path="M680 232H800V288H920"/>
+  </circle>
+</svg>
