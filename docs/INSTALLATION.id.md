@@ -4,12 +4,11 @@
 
 <div align="center">
 
-[![EN](../.github/assets/badge-lang-en.svg)](INSTALLATION.md)
-[![ID](../.github/assets/badge-lang-id.svg)](INSTALLATION.id.md)
+[![EN](https://flagcdn.com/w40/gb.png)](INSTALLATION.md)
+[![ID](https://flagcdn.com/w40/id.png)](INSTALLATION.id.md)
 
 </div>
 
-<img src="../.github/assets/readme-signal.svg" alt="" width="100%">
 
 Panduan ini menjelaskan jalur instalasi yang diimplementasikan oleh repositori saat ini. Panduan ini tidak menyatakan dukungan untuk platform atau deployment tools yang tidak dikonfigurasi di sini.
 
@@ -214,9 +213,8 @@ Setelah penautan, coba `.menu` atau `.help` dan `.ping`. Ketersediaan command be
 Anda tetap bertanggung jawab melindungi `.env` dan `apps/bot/src/database/`, meninjau plugin, menjaga satu instance per basis data, membuat backup, menerapkan update, dan memverifikasi service setelah perubahan. Automasi dapat menginstal dan merestart komponen, tetapi tidak mengalihkan tanggung jawab tersebut ke proyek atau AI agent.
 
 <p align="center">
-  <a href="#top"><img src="../.github/assets/badge-kembali-ke-atas.svg" alt="Kembali ke atas"></a>
-  <a href="INSTALLATION.md"><img src="../.github/assets/badge-lang-en.svg" alt="English"></a>
-  <a href="INSTALLATION.id.md"><img src="../.github/assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
+  <a href="#top">Kembali ke atas</a>
+  <a href="INSTALLATION.md"><img src="https://flagcdn.com/w40/gb.png" alt="English"></a>
+  <a href="INSTALLATION.id.md"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></a>
 </p>
 
-<img src="../.github/assets/readme-footer.svg" alt="Footer Liora yang animasi" width="100%">

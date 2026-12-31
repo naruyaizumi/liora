@@ -1,6 +1,6 @@
 # Testing and Validation
 
-Tests use Bun's built-in test runner (`bun:test`) (`tests/unit`, `tests/integration`, and `tests/regression`). Lint uses ESLint.
+Tests use Vitest (`tests/unit`, `tests/integration`, and `tests/regression`). Lint uses ESLint.
 
 ## Baseline for code changes
 

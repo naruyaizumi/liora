@@ -4,12 +4,11 @@
 
 <div align="center">
 
-[![EN](assets/badge-lang-en.svg)](SECURITY.md)
-[![ID](assets/badge-lang-id.svg)](SECURITY.id.md)
+[![EN](https://flagcdn.com/w40/gb.png)](SECURITY.md)
+[![ID](https://flagcdn.com/w40/id.png)](SECURITY.id.md)
 
 </div>
 
-<img src="assets/readme-signal.svg" alt="" width="100%">
 
 ## Cakupan dan versi yang didukung
 
@@ -91,9 +90,8 @@ Laporan keamanan: [sexystyle088@gmail.com](mailto:sexystyle088@gmail.com).
 Jangan buka issue publik untuk vulnerability. Sertakan hanya informasi yang aman dibagikan dan ikuti coordinated-disclosure instructions maintainer.
 
 <p align="center">
-  <a href="#top"><img src="assets/badge-kembali-ke-atas.svg" alt="Kembali ke atas"></a>
-  <a href="SECURITY.md"><img src="assets/badge-lang-en.svg" alt="English"></a>
-  <a href="SECURITY.id.md"><img src="assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
+  <a href="#top">Kembali ke atas</a>
+  <a href="SECURITY.md"><img src="https://flagcdn.com/w40/gb.png" alt="English"></a>
+  <a href="SECURITY.id.md"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></a>
 </p>
 
-<img src="assets/readme-footer.svg" alt="Footer Liora yang animasi" width="100%">

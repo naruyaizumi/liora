@@ -4,12 +4,11 @@
 
 <div align="center">
 
-[![EN](../.github/assets/badge-lang-en.svg)](API.md)
-[![ID](../.github/assets/badge-lang-id.svg)](API.id.md)
+[![EN](https://flagcdn.com/w40/gb.png)](API.md)
+[![ID](https://flagcdn.com/w40/id.png)](API.id.md)
 
 </div>
 
-<img src="../.github/assets/readme-signal.svg" alt="" width="100%">
 
 Liora tidak mengekspos public HTTP API atau stable plugin SDK. Dokumen ini mencatat internal JavaScript interfaces yang ada di current source tree. Perlakukan modul tersebut sebagai implementation details: verifikasi signatures terhadap source dan installed dependencies sebelum mengubah atau memperluasnya.
 
@@ -157,9 +156,8 @@ bun run test
 Untuk perubahan network, media, store, atau lifecycle, tambahkan focused tests dan nyatakan apakah validasi disimulasikan atau dilakukan terhadap live service. Jangan menyimpulkan kompatibilitas WhatsApp langsung dari automated suite.
 
 <p align="center">
-  <a href="#top"><img src="../.github/assets/badge-kembali-ke-atas.svg" alt="Kembali ke atas"></a>
-  <a href="API.md"><img src="../.github/assets/badge-lang-en.svg" alt="English"></a>
-  <a href="API.id.md"><img src="../.github/assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
+  <a href="#top">Kembali ke atas</a>
+  <a href="API.md"><img src="https://flagcdn.com/w40/gb.png" alt="English"></a>
+  <a href="API.id.md"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></a>
 </p>
 
-<img src="../.github/assets/readme-footer.svg" alt="Footer Liora yang animasi" width="100%">

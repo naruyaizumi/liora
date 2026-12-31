@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none" role="img" aria-labelledby="title">
-  <title id="title">Experimental voice and video calls</title>
-  <rect x="1" y="1" width="94" height="94" rx="20" fill="#151B1E" stroke="#3A4548" stroke-width="2"/>
-  <path d="M28 22l10 14-8 8c6 10 14 18 24 24l8-8 14 10v10c0 4-4 8-8 8C38 80 16 58 16 32c0-4 4-8 8-8h4z" stroke="#D1D5DB" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M62 24c6 2 10 6 12 12M66 16c9 3 15 9 18 18" stroke="#25D366" stroke-width="3" stroke-linecap="round">
-
-  </path>
-</svg>
