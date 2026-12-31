@@ -1,4 +1,15 @@
+<a id="top"></a>
+
 # Documentation
+
+<div align="center">
+
+[![EN](../.github/assets/badge-lang-en.svg)](README.md)
+[![ID](../.github/assets/badge-lang-id.svg)](README.id.md)
+
+</div>
+
+<img src="../.github/assets/readme-signal.svg" alt="" width="100%">
 
 This index describes the documentation owned by Liora and where to find it. The implementation and configuration are the source of truth; historical documents do not override them.
 
@@ -55,3 +66,11 @@ GitHub-recognized community files remain in `.github/`:
 | `CHANGELOG.md` and `docs/changes/` | Historical records; do not rewrite them to fit current behavior. |
 
 When behavior changes, update the relevant guide in the same change. When files move, update every reference and run the documentation link checks described in [CONTRIBUTING.md](../.github/CONTRIBUTING.md#documentation).
+
+<p align="center">
+  <a href="#top"><img src="../.github/assets/badge-back-to-top.svg" alt="Back to top"></a>
+  <a href="README.md"><img src="../.github/assets/badge-lang-en.svg" alt="English"></a>
+  <a href="README.id.md"><img src="../.github/assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
+</p>
+
+<img src="../.github/assets/readme-footer.svg" alt="Animated Liora footer" width="100%">

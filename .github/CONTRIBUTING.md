@@ -1,4 +1,15 @@
+<a id="top"></a>
+
 # Contributing to Liora
+
+<div align="center">
+
+[![EN](assets/badge-lang-en.svg)](CONTRIBUTING.md)
+[![ID](assets/badge-lang-id.svg)](CONTRIBUTING.id.md)
+
+</div>
+
+<img src="assets/readme-signal.svg" alt="" width="100%">
 
 Thank you for contributing. This guide covers the repository's development and pull-request workflow. Project direction is in [PROJECT.md](../PROJECT.md); technical installation, plugin, and internal API references are in [the documentation index](../docs/README.md).
 
@@ -178,3 +189,11 @@ Report vulnerabilities privately through [SECURITY.md](SECURITY.md). Do not incl
 ## License
 
 By contributing, you agree that your contributions will be licensed under the [Apache License 2.0](../LICENSE). You retain copyright to your contributions.
+
+<p align="center">
+  <a href="#top"><img src="assets/badge-back-to-top.svg" alt="Back to top"></a>
+  <a href="CONTRIBUTING.md"><img src="assets/badge-lang-en.svg" alt="English"></a>
+  <a href="CONTRIBUTING.id.md"><img src="assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
+</p>
+
+<img src="assets/readme-footer.svg" alt="Animated Liora footer" width="100%">

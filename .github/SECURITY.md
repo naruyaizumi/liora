@@ -1,4 +1,15 @@
+<a id="top"></a>
+
 # Security Policy
+
+<div align="center">
+
+[![EN](assets/badge-lang-en.svg)](SECURITY.md)
+[![ID](assets/badge-lang-id.svg)](SECURITY.id.md)
+
+</div>
+
+<img src="assets/readme-signal.svg" alt="" width="100%">
 
 ## Scope and supported versions
 
@@ -10,7 +21,7 @@ The current release workflow can mark version suffixes such as `-rc.2` as prerel
 
 Do not report security vulnerabilities through public GitHub issues or pull requests.
 
-Email [liora.bot.official@gmail.com](mailto:liora.bot.official@gmail.com?subject=Security%20Vulnerability%20Report) with:
+Email [sexystyle088@gmail.com](mailto:sexystyle088@gmail.com?subject=Security%20Vulnerability%20Report) with:
 
 - The affected Liora version and commit, if known.
 - Node.js version and operating system.
@@ -75,6 +86,14 @@ After deployment:
 
 ## Contact
 
-Security reports: [liora.bot.official@gmail.com](mailto:liora.bot.official@gmail.com).
+Security reports: [sexystyle088@gmail.com](mailto:sexystyle088@gmail.com).
 
 Do not open a public issue for a vulnerability. Include only information that is safe to share and follow the maintainer's coordinated-disclosure instructions.
+
+<p align="center">
+  <a href="#top"><img src="assets/badge-back-to-top.svg" alt="Back to top"></a>
+  <a href="SECURITY.md"><img src="assets/badge-lang-en.svg" alt="English"></a>
+  <a href="SECURITY.id.md"><img src="assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
+</p>
+
+<img src="assets/readme-footer.svg" alt="Animated Liora footer" width="100%">
