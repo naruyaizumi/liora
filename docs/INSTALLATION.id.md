@@ -4,11 +4,12 @@
 
 <div align="center">
 
-[![EN](https://flagcdn.com/w40/gb.png)](INSTALLATION.md)
-[![ID](https://flagcdn.com/w40/id.png)](INSTALLATION.id.md)
+[![EN](../.github/assets/badge-lang-en.svg)](INSTALLATION.md)
+[![ID](../.github/assets/badge-lang-id.svg)](INSTALLATION.id.md)
 
 </div>
 
+<img src="../.github/assets/readme-signal.svg" alt="" width="100%">
 
 Panduan ini menjelaskan jalur instalasi yang diimplementasikan oleh repositori saat ini. Panduan ini tidak menyatakan dukungan untuk platform atau deployment tools yang tidak dikonfigurasi di sini.
 
@@ -28,9 +29,10 @@ CI berjalan di Ubuntu dengan Bun 1.5.0. Sistem operasi dan rilis Bun lain tidak 
 
 ### 1. Instal runtime dan package manager
 
-Instal versi Bun yang memenuhi `engines.bun` dan field `packageManager` di `package.json` (Bun 1.5.0), lalu verifikasi runtime yang aktif:
+Instal Bun 1.5.0 atau lebih baru yang memenuhi `engines.bun` dan field `packageManager` di `package.json`, menggunakan installer resmi, lalu verifikasi runtime yang aktif:
 
 ```bash
+curl -fsSL https://bun.sh/install | bash
 bun --version
 ```
 
@@ -118,6 +120,13 @@ Pengaturan boolean menggunakan lowercase `true` atau `false` saat diharapkan ole
 ## Instalasi otomatis
 
 Tinjau [`install.sh`](../install.sh) dan modul di [`apps/bot/scripts/shell/`](../apps/bot/scripts/shell/) sebelum menjalankan pemasang. Pemasang dapat menginstal paket sistem, clone dan memeriksa revisi, memasang dependensi, menulis `.env`, serta membuat service dan CLI. Beberapa langkah dapat mengubah host dan mungkin memerlukan hak istimewa yang ditinggikan.
+
+```bash
+# Satu baris dari jarak jauh
+curl -fsSL https://raw.githubusercontent.com/naruyaizumi/liora/main/install.sh | bash
+```
+
+Atau clone repositori dan jalankan secara lokal:
 
 ```bash
 bash install.sh --help
@@ -213,8 +222,9 @@ Setelah penautan, coba `.menu` atau `.help` dan `.ping`. Ketersediaan command be
 Anda tetap bertanggung jawab melindungi `.env` dan `apps/bot/src/database/`, meninjau plugin, menjaga satu instance per basis data, membuat backup, menerapkan update, dan memverifikasi service setelah perubahan. Automasi dapat menginstal dan merestart komponen, tetapi tidak mengalihkan tanggung jawab tersebut ke proyek atau AI agent.
 
 <p align="center">
-  <a href="#top">Kembali ke atas</a>
-  <a href="INSTALLATION.md"><img src="https://flagcdn.com/w40/gb.png" alt="English"></a>
-  <a href="INSTALLATION.id.md"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></a>
+  <a href="#top"><img src="../.github/assets/badge-kembali-ke-atas.svg" alt="Kembali ke atas"></a>
+  <a href="INSTALLATION.md"><img src="../.github/assets/badge-lang-en.svg" alt="English"></a>
+  <a href="INSTALLATION.id.md"><img src="../.github/assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
 </p>
 
+<img src="../.github/assets/readme-footer.svg" alt="Footer Liora yang animasi" width="100%">

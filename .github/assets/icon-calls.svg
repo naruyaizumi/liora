@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none" role="img" aria-labelledby="title">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F2F2F7"/>
+    </linearGradient>
+    <filter id="emboss" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#000000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <title id="title">Experimental voice and video calls</title>
+  <rect x="1" y="1" width="94" height="94" rx="20" filter="url(#emboss)" fill="url(#glass)" stroke="#C7C7CC" stroke-width="2"/>
+  <path d="M28 22l10 14-8 8c6 10 14 18 24 24l8-8 14 10v10c0 4-4 8-8 8C38 80 16 58 16 32c0-4 4-8 8-8h4z" stroke="#8E8E93" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M62 24c6 2 10 6 12 12M66 16c9 3 15 9 18 18" stroke="#34C759" stroke-width="3" stroke-linecap="round">
+
+  </path>
+</svg>

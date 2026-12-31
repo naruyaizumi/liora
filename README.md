@@ -1,28 +1,30 @@
 <p align="center">
-  <img src=".github/assets/logo.png" alt="Liora logo" width="72">
+  <img src=".github/assets/banner.png" alt="Liora banner" width="100%">
 </p>
 
 # Liora
 
 ## Introduction
 
-Liora is a plugin-based WhatsApp automation framework built with Bun, JavaScript ES modules, and [Baileys](https://github.com/WhiskeySockets/Baileys).
+Liora is a plugin-based WhatsApp automation framework built with **TypeScript**, **Bun**, and [Baileys](https://github.com/WhiskeySockets/Baileys). *Where Automation Evolves.*
 
-## Choose a language
+## Quick start
 
-Select **EN** for English or **ID** for Bahasa Indonesia.
+```bash
+git clone https://github.com/naruyaizumi/liora.git
+cd liora
+bun install --frozen-lockfile
+cp .env.example .env
+```
 
-<table>
-  <tr>
-    <td align="center">
-      <a href="README.en.md">
-        <img src="https://flagcdn.com/w80/gb.png" alt="Read the English documentation" width="80">
-      </a>
-    </td>
-    <td align="center">
-      <a href="README.id.md">
-        <img src="https://flagcdn.com/w80/id.png" alt="Baca dokumentasi Bahasa Indonesia" width="80">
-      </a>
-    </td>
-  </tr>
-</table>
+Or run the automated installer directly:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/naruyaizumi/liora/main/install.sh | bash
+```
+
+## Documentation
+
+- [Full English README](README.en.md) — overview, configuration, architecture, and contributing guide.
+- [Documentation index](docs/README.md) — technical guides and references.
+- [Installation and operation](docs/INSTALLATION.md) — requirements, installer options, and deployment.

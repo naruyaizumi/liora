@@ -4,11 +4,12 @@
 
 <div align="center">
 
-[![EN](https://flagcdn.com/w40/gb.png)](CODE_OF_CONDUCT.md)
-[![ID](https://flagcdn.com/w40/id.png)](CODE_OF_CONDUCT.id.md)
+[![EN](assets/badge-lang-en.svg)](CODE_OF_CONDUCT.md)
+[![ID](assets/badge-lang-id.svg)](CODE_OF_CONDUCT.id.md)
 
 </div>
 
+<img src="assets/readme-signal.svg" alt="" width="100%">
 
 ## Komitmen kami
 
@@ -296,8 +297,9 @@ Perubahan berlaku segera setelah diposting.
 Dengan berpartisipasi dalam proyek ini, Anda setuju mematuhi Kode Etik ini. Kami menghargai kerja sama Anda dalam menjadikan komunitas ini ramah dan produktif.
 
 <p align="center">
-  <a href="#top">Kembali ke atas</a>
-  <a href="CODE_OF_CONDUCT.md"><img src="https://flagcdn.com/w40/gb.png" alt="English"></a>
-  <a href="CODE_OF_CONDUCT.id.md"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></a>
+  <a href="#top"><img src="assets/badge-kembali-ke-atas.svg" alt="Kembali ke atas"></a>
+  <a href="CODE_OF_CONDUCT.md"><img src="assets/badge-lang-en.svg" alt="English"></a>
+  <a href="CODE_OF_CONDUCT.id.md"><img src="assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
 </p>
 
+<img src="assets/readme-footer.svg" alt="Footer Liora yang animasi" width="100%">

@@ -4,11 +4,12 @@
 
 <div align="center">
 
-[![EN](https://flagcdn.com/w40/gb.png)](CONTRIBUTING.md)
-[![ID](https://flagcdn.com/w40/id.png)](CONTRIBUTING.id.md)
+[![EN](assets/badge-lang-en.svg)](CONTRIBUTING.md)
+[![ID](assets/badge-lang-id.svg)](CONTRIBUTING.id.md)
 
 </div>
 
+<img src="assets/readme-signal.svg" alt="" width="100%">
 
 Terima kasih telah berkontribusi ke Liora.
 
@@ -146,7 +147,7 @@ Maintainer meninjau dan merge perubahan. Jangan mengklaim maintainer review, liv
 
 ## Pengujian
 
-Tests menggunakan Vitest dan diorganisasikan di bawah `apps/bot/tests/unit`, `apps/bot/tests/integration`, dan `apps/bot/tests/regression`. Jalankan pemeriksaan baseline:
+Tests menggunakan Bun test runner dan diorganisasikan di bawah `apps/bot/tests/unit`, `apps/bot/tests/integration`, dan `apps/bot/tests/regression`. Jalankan pemeriksaan baseline:
 
 ```bash
 bun run check
@@ -191,8 +192,9 @@ Laporkan vulnerabilities secara pribadi melalui [SECURITY.md](SECURITY.id.md). J
 Kontribusi Anda dilisensikan di bawah [Apache License 2.0](../LICENSE). Anda mempertahankan hak cipta atas kontribusi Anda.
 
 <p align="center">
-  <a href="#top">Kembali ke atas</a>
-  <a href="CONTRIBUTING.md"><img src="https://flagcdn.com/w40/gb.png" alt="English"></a>
-  <a href="CONTRIBUTING.id.md"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></a>
+  <a href="#top"><img src="assets/badge-kembali-ke-atas.svg" alt="Kembali ke atas"></a>
+  <a href="CONTRIBUTING.md"><img src="assets/badge-lang-en.svg" alt="English"></a>
+  <a href="CONTRIBUTING.id.md"><img src="assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
 </p>
 
+<img src="assets/readme-footer.svg" alt="Footer Liora yang animasi" width="100%">

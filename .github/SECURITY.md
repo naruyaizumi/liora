@@ -4,11 +4,12 @@
 
 <div align="center">
 
-[![EN](https://flagcdn.com/w40/gb.png)](SECURITY.md)
-[![ID](https://flagcdn.com/w40/id.png)](SECURITY.id.md)
+[![EN](assets/badge-lang-en.svg)](SECURITY.md)
+[![ID](assets/badge-lang-id.svg)](SECURITY.id.md)
 
 </div>
 
+<img src="assets/readme-signal.svg" alt="" width="100%">
 
 ## Scope and supported versions
 
@@ -90,8 +91,9 @@ Security reports: [sexystyle088@gmail.com](mailto:sexystyle088@gmail.com).
 Do not open a public issue for a vulnerability. Include only information that is safe to share and follow the maintainer's coordinated-disclosure instructions.
 
 <p align="center">
-  <a href="#top">Back to top</a>
-  <a href="SECURITY.md"><img src="https://flagcdn.com/w40/gb.png" alt="English"></a>
-  <a href="SECURITY.id.md"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></a>
+  <a href="#top"><img src="assets/badge-back-to-top.svg" alt="Back to top"></a>
+  <a href="SECURITY.md"><img src="assets/badge-lang-en.svg" alt="English"></a>
+  <a href="SECURITY.id.md"><img src="assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
 </p>
 
+<img src="assets/readme-footer.svg" alt="Animated Liora footer" width="100%">

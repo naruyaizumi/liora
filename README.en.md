@@ -1,47 +1,44 @@
 <a id="top"></a>
 
 <p align="center">
-  <img src=".github/assets/logo.png" alt="Liora logo" width="88">
+  <img src=".github/assets/banner.png" alt="Liora banner" width="100%">
 </p>
 
 <h1 align="center">Liora</h1>
 
 <p align="center"><strong>Plugin-based WhatsApp automation, engineered as an extensible Bun ecosystem.</strong></p>
 
-<div align="center">
-
-[![EN](https://flagcdn.com/w40/gb.png)](README.en.md)
-[![ID](https://flagcdn.com/w40/id.png)](README.id.md)
-
-</div>
-
+<img src=".github/assets/readme-hero.svg" alt="Animated Liora message flow from WhatsApp through plugins and SQLite" width="100%">
 
 <div align="center">
 
-[![CI](https://img.shields.io/github/actions/workflow/status/naruyaizumi/liora/ci.yml?label=CI)](https://github.com/naruyaizumi/liora/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://img.shields.io/github/actions/workflow/status/naruyaizumi/liora/scorecard.yml?label=OpenSSF%20Scorecard)](https://github.com/naruyaizumi/liora/actions/workflows/scorecard.yml)
-[![Version](https://img.shields.io/github/v/release/naruyaizumi/liora)](https://github.com/naruyaizumi/liora/releases)
-[![License](https://img.shields.io/github/license/naruyaizumi/liora)](LICENSE)
+[![CI](.github/assets/badge-ci.svg)](https://github.com/naruyaizumi/liora/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](.github/assets/badge-scorecard.svg)](https://github.com/naruyaizumi/liora/actions/workflows/scorecard.yml)
+[![Version](.github/assets/badge-version.svg)](https://github.com/naruyaizumi/liora/releases)
+[![License](.github/assets/badge-license.svg)](LICENSE)
 
-[![Bun](https://img.shields.io/badge/Bun-1.5.0-000000?logo=bun&logoColor=white)](https://bun.sh)
-[![Baileys](https://img.shields.io/badge/Baileys-7.3.1-4A90D9)](https://github.com/WhiskeySockets/Baileys)
-[![ESM](https://img.shields.io/badge/ESM-only-2E7D32)](package.json)
-[![SQLite](https://img.shields.io/badge/SQLite-bun:sqlite-003B57)](https://bun.com/docs/runtime/sqlite)
-[![FFmpeg](https://img.shields.io/badge/FFmpeg-007808?logo=ffmpeg)](https://ffmpeg.org)
-[![bun:test](https://img.shields.io/badge/tests-bun:test-000000?logo=bun&logoColor=white)](https://bun.com/docs/cli/test)
+[![Bun](.github/assets/badge-bun.svg)](https://bun.sh)
+[![Baileys](.github/assets/badge-baileys.svg)](https://github.com/WhiskeySockets/Baileys)
+[![ESM](.github/assets/badge-esm.svg)](package.json)
+[![SQLite](.github/assets/badge-sqlite.svg)](https://bun.com/docs/runtime/sqlite)
+[![FFmpeg](.github/assets/badge-ffmpeg.svg)](https://ffmpeg.org)
+[![bun:test](.github/assets/badge-bun-test.svg)](https://bun.com/docs/cli/test)
 
 </div>
 
-<p align="center">
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#configuration">Configuration</a> ·
-  <a href="#architecture">Architecture</a> ·
-  <a href="#dependencies">Dependencies</a> ·
-  <a href="#activity">Activity</a> ·
-  <a href="#security">Security</a> ·
-  <a href="#contributing">Contributing</a>
-</p>
+<div align="center">
 
+[![Quick start](.github/assets/badge-nav-quick-start.svg)](#quick-start)
+[![Configuration](.github/assets/badge-nav-configuration.svg)](#configuration)
+[![Architecture](.github/assets/badge-nav-architecture.svg)](#architecture)
+[![Dependencies](.github/assets/badge-nav-dependencies.svg)](#dependencies)
+[![Activity](.github/assets/badge-nav-activity.svg)](#activity)
+[![Security](.github/assets/badge-nav-security.svg)](#security)
+[![Contributing](.github/assets/badge-nav-contributing.svg)](#contributing)
+
+</div>
+
+<img src=".github/assets/readme-signal.svg" alt="" width="100%">
 
 ## Overview
 
@@ -55,12 +52,36 @@ Liora is not an official WhatsApp or Meta product. It uses an unofficial client 
 
 The repository includes plugins for:
 
-- [Commands and menus](docs/PLUGINS.md)
-- [Media and downloaders](docs/PLUGINS.md)
-- [Groups and communities](docs/PLUGINS.md)
-- [Owner tools](docs/PLUGINS.md)
-- [Experimental calls](docs/PLUGINS.md)
-- [Security and safety](.github/SECURITY.md)
+<table>
+  <tr>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-commands.svg" alt="Commands and menus" width="72" height="72"></a><br>
+      <sub>Commands and menus</sub>
+    </td>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-media.svg" alt="Media and downloaders" width="72" height="72"></a><br>
+      <sub>Media and downloaders</sub>
+    </td>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-groups.svg" alt="Groups and communities" width="72" height="72"></a><br>
+      <sub>Groups and communities</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-owner.svg" alt="Owner tools" width="72" height="72"></a><br>
+      <sub>Owner tools</sub>
+    </td>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-calls.svg" alt="Experimental calls" width="72" height="72"></a><br>
+      <sub>Experimental calls</sub>
+    </td>
+    <td align="center">
+      <a href=".github/SECURITY.md"><img src=".github/assets/icon-security.svg" alt="Security and safety" width="72" height="72"></a><br>
+      <sub>Security and safety</sub>
+    </td>
+  </tr>
+</table>
 
 <details>
 <summary><strong>Capability details</strong></summary>
@@ -179,6 +200,13 @@ See [API.md](docs/API.md) for internal utility interfaces and [the agent archite
 The repository includes [`install.sh`](install.sh) and modules under [`apps/bot/scripts/shell/`](apps/bot/scripts/shell/). Review them before running the installer. It can install system packages, clone and check out a revision, install dependencies, write `.env`, and create a service and `bot` CLI; some steps may require elevated privileges.
 
 ```bash
+# Remote one-liner
+curl -fsSL https://raw.githubusercontent.com/naruyaizumi/liora/main/install.sh | bash
+```
+
+Or clone the repository and run it locally:
+
+```bash
 bash install.sh --help
 bash install.sh --pm bun
 ```
@@ -189,31 +217,31 @@ The installer supports several package-manager and service-backend options. The 
 
 ## Technology stack and dependencies
 
-Badge versions are read from the npm registry; no API key is required.
+The badges below read versions from the repository's `package.json`; no API key is required.
 
 **WhatsApp, calls, and core runtime**
 
-[![baileys](https://img.shields.io/npm/v/baileys)](package.json)
-[![baileys-voip](https://img.shields.io/npm/v/baileys-voip)](package.json)
-[![node-datachannel](https://img.shields.io/npm/v/node-datachannel)](package.json)
+[![baileys](.github/assets/badge-dep-baileys.svg)](package.json)
+[![baileys-voip](.github/assets/badge-dep-baileys-voip.svg)](package.json)
+[![node-datachannel](.github/assets/badge-dep-node-datachannel.svg)](package.json)
 
 **Media and content**
 
-[![audio-decode](https://img.shields.io/npm/v/audio-decode)](package.json)
-[![file-type](https://img.shields.io/npm/v/file-type)](package.json)
-[![link-preview-js](https://img.shields.io/npm/v/link-preview-js)](package.json)
-[![node-webpmux](https://img.shields.io/npm/v/node-webpmux)](package.json)
-[![qrcode](https://img.shields.io/npm/v/qrcode)](package.json)
-[![sharp](https://img.shields.io/npm/v/sharp)](package.json)
+[![audio-decode](.github/assets/badge-dep-audio-decode.svg)](package.json)
+[![file-type](.github/assets/badge-dep-file-type.svg)](package.json)
+[![link-preview-js](.github/assets/badge-dep-link-preview-js.svg)](package.json)
+[![node-webpmux](.github/assets/badge-dep-node-webpmux.svg)](package.json)
+[![qrcode](.github/assets/badge-dep-qrcode.svg)](package.json)
+[![sharp](.github/assets/badge-dep-sharp.svg)](package.json)
 
 **Development and quality**
 
-[![dependency-cruiser](https://img.shields.io/npm/v/dependency-cruiser)](package.json)
-[![eslint](https://img.shields.io/npm/v/eslint)](package.json)
-[![globals](https://img.shields.io/npm/v/globals)](package.json)
-[![gpt-tokenizer](https://img.shields.io/npm/v/gpt-tokenizer)](package.json)
-[![knip](https://img.shields.io/npm/v/knip)](package.json)
-[![prettier](https://img.shields.io/npm/v/prettier)](package.json)
+[![dependency-cruiser](.github/assets/badge-dep-dependency-cruiser.svg)](package.json)
+[![eslint](.github/assets/badge-dep-eslint.svg)](package.json)
+[![globals](.github/assets/badge-dep-globals.svg)](package.json)
+[![gpt-tokenizer](.github/assets/badge-dep-gpt-tokenizer.svg)](package.json)
+[![knip](.github/assets/badge-dep-knip.svg)](package.json)
+[![prettier](.github/assets/badge-dep-prettier.svg)](package.json)
 
 ## Development
 
@@ -223,7 +251,7 @@ bun run lint
 bun run test
 ```
 
-Tests are organized under `tests/unit`, `tests/integration`, and `tests/regression`. See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for the contribution workflow and the checks appropriate to your change.
+Tests are organized under `apps/bot/tests/unit`, `apps/bot/tests/integration`, and `apps/bot/tests/regression`. See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for the contribution workflow and the checks appropriate to your change.
 
 ## Compatibility
 
@@ -242,6 +270,7 @@ Behavior can change between versions. Review release notes and test your configu
 
 ## Contributors
 
+<img src=".github/assets/readme-signal.svg" alt="" width="100%">
 
 <p align="center">
   <a href="https://github.com/naruyaizumi"><img src="https://github.com/naruyaizumi.png?size=96" alt="naruyaizumi" width="64" height="64"></a>
@@ -255,7 +284,7 @@ Behavior can change between versions. Review release notes and test your configu
 
 <p align="center">
   <a href="https://github.com/naruyaizumi/liora/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=naruyaizumi/liora" alt="View all contributors">
+    <img src=".github/assets/badge-all-contributors.svg" alt="View all contributors">
   </a>
 </p>
 
@@ -264,23 +293,33 @@ Behavior can change between versions. Review release notes and test your configu
 ## Project activity
 
 <p align="center">
-  <a href="https://github.com/naruyaizumi/liora/issues">GitHub issues and community</a>
+  <a href="https://github.com/naruyaizumi/liora/issues">
+    <img src=".github/assets/icon-chat.svg" alt="GitHub issues and community" width="64" height="64">
+  </a>
 </p>
 
 <div align="center">
 
-[![Stars](https://img.shields.io/github/stars/naruyaizumi/liora)](https://github.com/naruyaizumi/liora/stargazers)
-[![Forks](https://img.shields.io/github/forks/naruyaizumi/liora)](https://github.com/naruyaizumi/liora/network/members)
-[![Watchers](https://img.shields.io/github/watchers/naruyaizumi/liora)](https://github.com/naruyaizumi/liora/watchers)
-[![Issues](https://img.shields.io/github/issues/naruyaizumi/liora)](https://github.com/naruyaizumi/liora/issues)
-[![Pull requests](https://img.shields.io/github/issues-pr/naruyaizumi/liora)](https://github.com/naruyaizumi/liora/pulls)
-[![Contributors](https://img.shields.io/github/contributors/naruyaizumi/liora)](https://github.com/naruyaizumi/liora/graphs/contributors)
+[![Stars](.github/assets/badge-stars.svg)](https://github.com/naruyaizumi/liora/stargazers)
+[![Forks](.github/assets/badge-forks.svg)](https://github.com/naruyaizumi/liora/network/members)
+[![Watchers](.github/assets/badge-watchers.svg)](https://github.com/naruyaizumi/liora/watchers)
+[![Issues](.github/assets/badge-issues.svg)](https://github.com/naruyaizumi/liora/issues)
+[![Pull requests](.github/assets/badge-prs.svg)](https://github.com/naruyaizumi/liora/pulls)
+[![Contributors](.github/assets/badge-contributors.svg)](https://github.com/naruyaizumi/liora/graphs/contributors)
 
 </div>
 
 <p align="center">
   <a href="https://star-history.com/#naruyaizumi/liora&amp;Date">
-    <img src="https://api.star-history.com/svg?repos=naruyaizumi/liora&type=Date" alt="GitHub star history chart for naruyaizumi/liora" width="100%">
+    <img src=".github/assets/readme-star-history.svg" alt="GitHub star history chart for naruyaizumi/liora" width="100%">
+  </a>
+</p>
+
+<p align="center"><sub>Static snapshot generated 2026-12-31 from GitHub stargazers data.</sub></p>
+
+<p align="center">
+  <a href="https://star-history.com/#naruyaizumi/liora&amp;Date">
+    <img src=".github/assets/badge-star-history.svg" alt="Open interactive star chart">
   </a>
 </p>
 
@@ -335,8 +374,7 @@ Using unofficial clients and automation may violate WhatsApp's terms and can res
 The software is provided "as is", without warranty, as described in the license.
 
 <p align="center">
-  <a href="#top">Back to top</a>
-  <a href="README.en.md"><img src="https://flagcdn.com/w40/gb.png" alt="English"></a>
-  <a href="README.id.md"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></a>
+  <a href="#top"><img src=".github/assets/badge-back-to-top.svg" alt="Back to top"></a>
 </p>
 
+<img src=".github/assets/readme-footer.svg" alt="Animated Liora footer" width="100%">

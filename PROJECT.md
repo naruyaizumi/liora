@@ -4,11 +4,12 @@
 
 <div align="center">
 
-[![EN](https://flagcdn.com/w40/gb.png)](PROJECT.md)
-[![ID](https://flagcdn.com/w40/id.png)](PROJECT.id.md)
+[![EN](.github/assets/badge-lang-en.svg)](PROJECT.md)
+[![ID](.github/assets/badge-lang-id.svg)](PROJECT.id.md)
 
 </div>
 
+<img src=".github/assets/readme-signal.svg" alt="" width="100%">
 
 ## Purpose
 
@@ -68,7 +69,7 @@ The owner, Naruya Izumi, directs the project. Contributors and AI agents perform
 ## Testing and validation
 
 - Run the checks appropriate to the change: `bun run check`, `bun run lint`, and `bun run test` are the baseline; use the other configured checks when the affected area warrants them.
-- `bun run check` is a syntax check, not a substitute for behavioral tests. Use Vitest unit, integration, and regression tests as appropriate.
+- `bun run check` is a syntax check, not a substitute for behavioral tests. Use `bun:test` unit, integration, and regression tests as appropriate.
 - Use temporary directories and databases with stubbed WhatsApp interactions. Label results as simulated or live; never present a simulation as a live-account test.
 - Add a regression test for a fixed bug when the behavior can be tested safely. For permissions, cover allowed and denied cases.
 - Do not claim production readiness, live WhatsApp compatibility, security, or performance without supporting evidence.
@@ -106,8 +107,9 @@ Agent-specific instructions and modular references live in [AGENTS.md](AGENTS.md
 Documentation changes must describe verifiable behavior, preserve useful history, and avoid duplicating the charter, contributor guide, or agent references.
 
 <p align="center">
-  <a href="#top">Back to top</a>
-  <a href="PROJECT.md"><img src="https://flagcdn.com/w40/gb.png" alt="English"></a>
-  <a href="PROJECT.id.md"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></a>
+  <a href="#top"><img src=".github/assets/badge-back-to-top.svg" alt="Back to top"></a>
+  <a href="PROJECT.md"><img src=".github/assets/badge-lang-en.svg" alt="English"></a>
+  <a href="PROJECT.id.md"><img src=".github/assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
 </p>
 
+<img src=".github/assets/readme-footer.svg" alt="Animated Liora footer" width="100%">
