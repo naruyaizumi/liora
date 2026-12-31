@@ -1,21 +1,19 @@
 # Coding Standards and Development Guidelines
 
-## Coding Standards
+## Coding standards
 
-- ES modules, `async`/`await`, four-space indentation, double quotes, semicolons.
-- File names are one lowercase word. Only plugin files use `<category>-<name>.js`.
-- Avoid ambiguous or near-identical names such as `store/store.js`.
-- Keep the existing file header (`@file`, `@module`, `@license`, `@author`).
-- Comment the reason, not the syntax.
-- Configuration files carry no comments or blank lines. `env.example` is the documented exception.
+- Use ES modules, `async`/`await`, four-space indentation, double quotes, and semicolons.
+- Follow nearby naming conventions: concise lowercase core module names and `<category>-<name>.js` plugin files. Do not rename unrelated files during a focused change.
+- Preserve existing file headers where present; use the standard header for new source files when consistent with neighboring modules.
+- Comment the reason for non-obvious behavior, not the syntax.
+- Follow the existing configuration formatting. `.env.example` is a documented exception and intentionally contains comments.
 
-## Development Guidelines
+## Development guidelines
 
 - Read the module and its callers before editing.
-- Await or return every `m.reply` and `sendMessage`. An unhandled rejection shuts the bot down.
-- Give every network call a timeout and every download a size limit.
-- Fetch untrusted URLs with `safeFetch`.
-- Convert media through `runJob` so concurrency and temp files stay bounded.
+- Await or return every `m.reply` and `sendMessage`; an unhandled rejection can terminate the process.
+- Give network calls a timeout and downloads a size limit. Use `safeFetch` for untrusted URLs.
+- Convert media through the existing workspace/job helpers so concurrency and temporary files stay bounded.
 - Persist through the store API. Do not open the database from a plugin.
 - Do not add a helper that only renames a Baileys call.
-- One logical change per branch.
+- Keep one logical change per branch and preserve unrelated work.

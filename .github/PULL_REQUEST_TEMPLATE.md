@@ -1,135 +1,81 @@
 ## Description
 
-<!-- Provide a clear and concise description of what this PR does -->
+<!-- Explain the problem, the change, and why this approach was chosen. -->
 
-## Type of Change
+## Type of change
 
-<!-- Mark the relevant option with an 'x' -->
+- [ ] Bug fix
+- [ ] New feature
+- [ ] Breaking change
+- [ ] Documentation
+- [ ] Code style or formatting
+- [ ] Refactoring
+- [ ] Performance
+- [ ] Tests
+- [ ] Build or CI
+- [ ] Dependencies
 
-- [ ] 🐛 Bug fix (non-breaking change which fixes an issue)
-- [ ] ✨ New feature (non-breaking change which adds functionality)
-- [ ] 💥 Breaking change (fix or feature that would cause existing functionality to not work as expected)
-- [ ] 📝 Documentation update
-- [ ] 🎨 Code style/formatting
-- [ ] ♻️ Code refactoring (no functional changes)
-- [ ] ⚡ Performance improvement
-- [ ] ✅ Test updates
-- [ ] 🔧 Build/CI changes
-- [ ] 📦 Dependency updates
+## Changes made
 
-## Changes Made
-
-<!-- Detailed list of changes -->
+<!-- List the focused changes. -->
 
 -
--
--
 
-## Related Issues
+## Related issues
 
-<!-- Link to related issues. Use "Fixes #123" or "Closes #123" to auto-close issues -->
+<!-- Use Closes #<number> only when this change resolves the issue. -->
 
-- Fixes #
+- Closes #
 - Related to #
 
-## Testing
+## Validation performed
 
-### How to Test
+<!-- List exact commands and their actual results. Do not mark a check as passed if it was not run. -->
 
-<!-- Describe how to test these changes -->
+- `pnpm check` — result:
+- `pnpm lint` — result:
+- `pnpm test` — result:
+- Other commands — result:
 
-1.
-2.
-3.
+### Test environment
 
-### Test Results
+- Simulated/stubbed tests: yes / no / not applicable
+- Live WhatsApp or third-party testing: not performed / performed with approval — details:
 
-<!-- Provide test results, screenshots, or benchmarks if applicable -->
+## Documentation
 
-- [ ] Required syntax checks pass
-- [ ] Automated tests available for this change
-- [ ] Reproduction or manual validation completed
-- [ ] Manual testing completed
+- [ ] Internal links and relative paths were checked.
+- [ ] Commands match `package.json` and repository configuration.
+- [ ] Environment variables and examples were checked against the implementation.
+- [ ] Historical changelog entries were preserved.
+- [ ] Unverified claims are labeled or removed.
 
-## Performance Impact
+## Performance impact
 
-<!-- If applicable, provide performance benchmarks -->
+- [ ] Not measured; no benchmark is claimed.
+- [ ] Measured with this command and environment: <command and result>
 
-**Before:**
+## Breaking changes and migration
 
-```
-<!-- Benchmark results before changes -->
-```
+<!-- Describe compatibility impact, migration steps, and rollback, or write None. -->
 
-**After:**
+None / details:
 
-```
-<!-- Benchmark results after changes -->
-```
+## Security and operational impact
 
-**Impact:**
+<!-- Describe credential, permission, database, external-service, or deployment impact, or write None. -->
 
-<!-- e.g., "20% faster", "Reduces memory by 15%", "No performance impact" -->
+None / details:
 
-## Code Quality Checklist
+## Unverified items and remaining risks
 
-<!-- Ensure all items are checked before requesting review -->
+<!-- State anything that remains untested, uncertain, or requires maintainer decisions. -->
 
-- [ ] Code follows the project's style guidelines (ESM, ESLint, four-space indentation)
-- [ ] Self-reviewed my own code
-- [ ] Commented hard-to-understand areas
-- [ ] Made corresponding changes to documentation
-- [ ] No new warnings generated
-- [ ] Validation added or performed for this change
-- [ ] Syntax checks pass locally
+## Reviewer checklist
 
-## Database/Cache Changes (if applicable)
+- [ ] The change is focused and preserves unrelated work.
+- [ ] Validation claims match the evidence in this description.
+- [ ] Documentation and historical records are consistent.
+- [ ] Security, compatibility, and operational risks are addressed or explicitly accepted by a maintainer.
 
-- [ ] SQLite migration or compatibility impact documented
-- [ ] Session and store database handling reviewed
-- [ ] Migration scripts provided (if needed)
-- [ ] Backward compatibility considered
-
-## Breaking Changes
-
-<!-- If this PR introduces breaking changes, describe them and migration steps -->
-
-**Breaking:**
-
-- **Migration Guide:**
-
-```javascript
-// Before
-...
-
-// After
-...
-```
-
-## Screenshots/Demos
-
-<!-- If applicable, add screenshots or demo videos -->
-
-## Additional Context
-
-<!-- Add any other context about the PR here -->
-
-## Checklist for Reviewers
-
-<!-- For maintainers reviewing this PR -->
-
-- [ ] Code quality is acceptable
-- [ ] Tests are comprehensive
-- [ ] Documentation is updated
-- [ ] Performance impact is acceptable
-- [ ] Security implications have been considered
-- [ ] Breaking changes are properly documented
-- [ ] Commit messages follow conventional commits
-
----
-
-**Note:** This PR will trigger automated checks:
-
-- ✅ ESLint for JavaScript
-- ✅ Security scans (CodeQL, Trivy)
-- ✅ Dependency audit
+<!-- CI runs the repository's configured checks. Review their actual results; this template does not replace them. -->

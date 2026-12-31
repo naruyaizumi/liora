@@ -24,4 +24,4 @@ The owner wants a reliable, resource-efficient, understandable WhatsApp bot. See
 
 For owner decisions, present the options, a recommendation, the trade-off and what happens if nothing changes.
 
-Record lasting decisions in the pull request and changelog.
+Record lasting technical decisions in the pull request. Add changelog entries for user-visible changes without rewriting historical entries.

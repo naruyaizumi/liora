@@ -1,32 +1,27 @@
 # Knowledge Sources
 
-## Order of Trust
+## Order of trust
 
-1. Installed code in `node_modules` (`.js`, `.d.ts`, package README)
-2. Official documentation for the installed version
-3. Issues and pull requests in the upstream repository
-4. Other sources, clearly marked as unverified
+1. Current repository implementation, configuration, tests, and lockfile.
+2. Installed code in `node_modules` (`.js`, `.d.ts`, and package README).
+3. Official documentation for the installed version.
+4. Upstream issues and pull requests, clearly marked as external context.
+5. Other sources, clearly marked as unverified.
 
 ## Sources
 
 | Topic | Source |
 | --- | --- |
-| Baileys | MCP server `https://baileys.wiki/mcp`, and [baileys.wiki](https://baileys.wiki) |
+| Baileys | Installed `node_modules/baileys` and the official repository/documentation for the installed version |
 | Node.js | [nodejs.org/docs](https://nodejs.org/docs/latest/api/) |
-| npm | [docs.npmjs.com](https://docs.npmjs.com) |
+| pnpm | [pnpm.io/docs](https://pnpm.io/docs) |
 | GitHub | [docs.github.com](https://docs.github.com) |
 | Security | [OWASP Cheat Sheets](https://cheatsheetseries.owasp.org/) |
 | SQLite | [sqlite.org/docs.html](https://www.sqlite.org/docs.html) |
 | FFmpeg | [ffmpeg.org/documentation.html](https://ffmpeg.org/documentation.html) |
 | systemd | [freedesktop.org/software/systemd/man](https://www.freedesktop.org/software/systemd/man/latest/) |
-| Other dependencies | README inside `node_modules/<package>` |
+| Other dependencies | README and type declarations inside `node_modules/<package>` |
 
-## Baileys MCP
+External wikis can describe unreleased or different APIs. Confirm every event, method, option, and configuration claim against the installed version before using it.
 
-| Tool | Use |
-| --- | --- |
-| `search_baileys` | find a topic |
-| `query_docs_filesystem_baileys` | read a full page |
-| `submit_feedback` | report a documentation error. This sends data out, so ask first |
-
-The wiki can describe features that are not yet released. In the past it listed events and methods missing from Baileys 7.3.0. Confirm each one exists in `node_modules/baileys` before using it.
+If a Baileys documentation connector is explicitly connected to an agent session, use it after checking the installed package. Do not assume that MCP tools or a particular wiki service are available in every session.

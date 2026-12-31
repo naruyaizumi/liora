@@ -1,462 +1,180 @@
 # Contributing to Liora
 
-Thank you for considering contributing to Liora. This document provides guidelines and instructions for contributing to the project.
-
----
-
-## Table of Contents
-
-- [Code of Conduct](#code-of-conduct)
-- [Getting Started](#getting-started)
-- [Development Setup](#development-setup)
-- [How to Contribute](#how-to-contribute)
-- [Coding Standards](#coding-standards)
-- [Commit Guidelines](#commit-guidelines)
-- [Pull Request Process](#pull-request-process)
-- [Testing](#testing)
-- [Documentation](#documentation)
-
----
+Thank you for contributing. This guide covers the repository's development and pull-request workflow. Project direction is in [PROJECT.md](../PROJECT.md); technical installation, plugin, and internal API references are in [the documentation index](../docs/README.md).
 
 ## Code of Conduct
 
-This project adheres to the [GitHub Community Code of Conduct](https://docs.github.com/en/site-policy/github-terms/github-community-code-of-conduct). By participating, you are expected to uphold this code.
+Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md). Be respectful, constructive, and careful with other people's private information.
 
-### Expected Behavior
+Report conduct concerns to [liora.bot.official@gmail.com](mailto:liora.bot.official@gmail.com). Do not use public issues for private reports.
 
-- Be respectful and inclusive
-- Welcome newcomers and help them learn
-- Focus on constructive feedback
-- Acknowledge different viewpoints
-- Prioritize community well-being
-
-### Unacceptable Behavior
-
-- Harassment or discriminatory language
-- Personal attacks or trolling
-- Publishing private information
-- Spamming or off-topic content
-- Any conduct that could reasonably be considered inappropriate
-
-### Reporting
-
-Report violations to: liora.bot.official@gmail.com
-
-All reports will be reviewed promptly and confidentially.
-
----
-
-## Getting Started
+## Getting started
 
 ### Prerequisites
 
-- Git
-- Node.js `>=22.24.0`
-- pnpm 12
-- FFmpeg for media and conversion testing
-- Text editor or IDE
-- Basic understanding of JavaScript ES modules
-- Familiarity with WhatsApp bot concepts
+- Git.
+- Node.js `>=22.24.0 <27`, matching `package.json`.
+- pnpm `12.31.0`, matching the `packageManager` field.
+- FFmpeg for media conversion and related tests.
+- Native build tools if a dependency requires them.
+- JavaScript ES module and WhatsApp/Baileys basics.
 
-### Fork and Clone
+CI uses Ubuntu with a Node.js 22, 24, and 26 test matrix. Other platforms are not verified by that matrix.
 
-1. **Fork the repository** on GitHub
+### Fork and clone
 
-2. **Clone your fork**:
+1. Fork the repository on GitHub.
+2. Clone your fork and add the upstream remote:
 
     ```bash
     git clone https://github.com/YOUR-USERNAME/liora.git
     cd liora
-    ```
-
-3. **Add upstream remote**:
-
-    ```bash
     git remote add upstream https://github.com/naruyaizumi/liora.git
     ```
 
-4. **Verify remotes**:
+3. Create a task branch from the current upstream `main`:
+
     ```bash
-    git remote -v
+    git fetch upstream
+    git checkout -b your-task-branch upstream/main
     ```
 
----
+AI agents working in the provided development environment should follow the branch and delivery instructions in [AGENTS.md](../AGENTS.md) instead of pushing directly to `main`.
 
-## Development Setup
+## Development setup
 
-### Install Dependencies
+### Install dependencies
 
 ```bash
 pnpm install --frozen-lockfile
 ```
 
-### Configuration
+The committed `pnpm-lock.yaml` is the canonical lockfile. Do not add an npm or Yarn lockfile or change dependency versions as part of an unrelated change.
+
+### Configure and run
 
 ```bash
-# Copy example environment file
 cp .env.example .env
-
-# Edit configuration
-nano .env
 ```
 
-Required environment variables:
-
-- `PAIRING_NUMBER`: WhatsApp number for pairing
-- `PAIRING_CODE`: Code for authentication
-- `OWNERS`: Array of owner numbers
-
-### Running Development Server
+Edit `.env`, then start with the environment file loaded:
 
 ```bash
-pnpm start
+node --env-file=.env src/main.js
 ```
 
-There is no separate development server or hot-reload script. The `start`
-script runs `src/main.js` with source maps and the heap snapshot signal enabled.
+`pnpm start` runs `node src/main.js` and does not load `.env` by itself. Use `node --env-file=.env src/main.js`, export the variables, or configure a service manager to load them. See [INSTALLATION.md](../docs/INSTALLATION.md) for pairing and service operation.
 
-### Project Structure
+### Project structure
 
-```
-liora/
-├── src/
-│   ├── main.js          # Application entry point
-│   ├── handler.js       # Message and command routing
-│   ├── plugins/          # Bot plugins/commands
-│   ├── lib/              # Shared utilities
-│   └── database/         # SQLite session and store data
-└── .env                  # Configuration (git-ignored)
-```
-
----
-
-## How to Contribute
-
-### Reporting Bugs
-
-Before creating a bug report:
-
-1. Check existing issues to avoid duplicates
-2. Verify the issue exists in the latest version
-3. Collect relevant information
-
-**Bug Report Template**:
-
-```markdown
-**Description**
-Clear description of the bug
-
-**Steps to Reproduce**
-
-1. Step one
-2. Step two
-3. Expected vs actual behavior
-
-**Environment**
-
-- OS: [e.g., Ubuntu 24.04]
-- Node.js version: [e.g., 26.15.1]
-- Liora version: [e.g., 10.0.0]
-
-**Additional Context**
-Logs, screenshots, or other relevant information
+```text
+src/
+├── main.js          # Startup, socket, databases, and shutdown
+├── handler.js       # Command routing and permissions
+├── config.js        # Environment configuration and global helpers
+├── lib/             # Core modules and shared utilities
+└── plugins/         # Recursively loaded command plugins
+scripts/             # CI, release, badge, and installer scripts
+tests/               # Unit, integration, and regression tests
 ```
 
-### Suggesting Features
+`src/database/` contains runtime SQLite files and is not tracked source code. Never commit it, `.env`, or other credentials.
 
-Feature suggestions are welcome! Please provide:
+## Contribution workflow
 
-- Clear description of the feature
-- Use cases and benefits
-- Potential implementation approach
-- Any relevant examples from other projects
+1. Check existing issues and choose one logical change.
+2. Read the affected source, tests, and documentation before editing.
+3. Make the smallest change that addresses the problem.
+4. Add or update regression coverage when the behavior can be tested safely.
+5. Update documentation in the same change when behavior or interfaces change.
+6. Run the relevant validation and inspect the complete diff.
+7. Push your task branch and open a pull request with actual validation results.
 
-**Feature Request Template**:
+Do not revert or reformat unrelated work. Stage files explicitly rather than using `git add .` when generated files or local artifacts are present.
 
-```markdown
-**Feature Description**
-What feature would you like to see?
+## Coding and formatting
 
-**Problem Statement**
-What problem does this solve?
+Follow the surrounding source style: ES modules, `async`/`await`, four-space indentation, double quotes, and semicolons. Preserve existing file headers where present and keep names specific.
 
-**Proposed Solution**
-How should this feature work?
-
-**Alternatives Considered**
-Other approaches you've thought about
-```
-
-### First Contribution
-
-Look for issues labeled:
-
-- `good first issue` - Beginner-friendly tasks
-- `help wanted` - Tasks needing assistance
-- `documentation` - Documentation improvements
-
----
-
-## Coding Standards
-
-### JavaScript
-
-**Style Guidelines**:
-
-- Use ESM (ES Modules) syntax
-- Prefer `const` over `let`, avoid `var`
-- Use meaningful variable names
-- Keep functions small and focused
-- Keep existing file headers and add JSDoc for complex functions
-- Use async/await over promises
-- Use four-space indentation, double quotes, and semicolons
-
-**Example**:
-
-```javascript
-/**
- * Downloads media from a WhatsApp message
- * @param {Object} message - WhatsApp message object
- * @returns {Promise<Buffer>} Downloaded media buffer
- */
-async function downloadMedia(message) {
-    if (!message.message) {
-        throw new Error("Invalid message object");
-    }
-
-    // Implementation
-    const buffer = await downloadMediaMessage(message);
-    return buffer;
-}
-```
-
-### Code Formatting
-
-Follow the existing four-space, double-quote style. Do not introduce a separate
-formatter configuration unless the repository adopts a formatter for the whole
-project.
-
-### Linting
-
-The CI workflow runs ESLint with `eslint.config.js`, and checks Prettier
-formatting on new files and on files that were already formatted:
+Use the repository's Prettier configuration for changed files:
 
 ```bash
-pnpm lint
+pnpm exec prettier --write <changed-files>
+pnpm exec prettier --check <changed-files>
 ```
 
----
+Avoid running a repository-wide formatter as part of a focused change because it can modify unrelated files. CI checks formatting for changed files using `scripts/ci/format.sh`.
 
-## Commit Guidelines
+## Commit guidelines
 
-We follow [Conventional Commits](https://www.conventionalcommits.org/) specification.
+Use [Conventional Commits](https://www.conventionalcommits.org/) with a concise subject:
 
-### Commit Message Format
-
-```
+```text
 <type>(<scope>): <subject>
-
-<body>
-
-<footer>
 ```
 
-### Types
+Common types include `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, and `chore`. Use a scope only when it is useful. Include a body or footer for breaking changes, migration notes, or issue references when needed.
 
-| Type       | Description      | Example                              |
-| ---------- | ---------------- | ------------------------------------ |
-| `feat`     | New feature      | `feat(api): add TikTok downloader`   |
-| `fix`      | Bug fix          | `fix(auth): resolve session timeout` |
-| `docs`     | Documentation    | `docs(readme): update installation`  |
-| `style`    | Code style       | `style: align plugin formatting`     |
-| `refactor` | Code refactoring | `refactor(db): simplify query logic` |
-| `perf`     | Performance      | `perf(cache): optimize lookup`       |
-| `test`     | Tests            | `test(api): add unit tests`          |
-| `build`    | Build system     | `build: update dependencies`         |
-| `ci`       | CI/CD            | `ci: add GitHub Actions workflow`    |
-| `chore`    | Maintenance      | `chore: update .gitignore`           |
+Before committing, check `git status` and the staged diff. Confirm that no `.env`, database, session, log, coverage, or temporary file is staged.
 
-### Scope
+## Pull request process
 
-Common scopes:
+1. Push the task branch to your fork.
+2. Open a pull request against `main` using [.github/PULL_REQUEST_TEMPLATE.md](PULL_REQUEST_TEMPLATE.md).
+3. Link related issues with `Closes #<number>` when applicable.
+4. List the exact commands and results you actually ran. Mark unrun or live checks explicitly.
+5. Respond to review feedback with focused commits and update the documentation if needed.
 
-- `api` - API integrations
-- `auth` - Authentication
-- `db` - Database
-- `cli` - Command-line interface
-- `plugin` - Plugin system
-- `deps` - Dependencies
-- `config` - Configuration
-
-### Examples
-
-```bash
-# Feature
-feat(plugin): add image generation command
-
-Add new plugin for AI image generation using DALL-E API.
-Includes error handling and rate limiting.
-
-Closes #123
-
-# Bug fix
-fix(db): prevent duplicate message processing
-
-Check message ID before processing to avoid duplicates.
-Add unique constraint to messages table.
-
-Fixes #456
-
-# Breaking change
-feat(auth)!: change authentication flow
-
-BREAKING CHANGE: Sessions now expire after 7 days instead of 30.
-Users will need to re-authenticate after updating.
-
-Closes #789
-```
-
----
-
-## Pull Request Process
-
-### Before Submitting
-
-1. **Update your fork**:
-
-    ```bash
-    git fetch upstream
-    git checkout main
-    git merge upstream/main
-    ```
-
-2. **Create feature branch**:
-
-    ```bash
-    git checkout -b feature/your-feature-name
-    ```
-
-3. **Make changes and commit**:
-
-    ```bash
-    git add .
-    git commit -m "feat(scope): description"
-    ```
-
-4. **Run the available validation**:
-
-    ```bash
-    pnpm check
-    pnpm lint
-    pnpm test
-    ```
-
-5. **Push to your fork**:
-    ```bash
-    git push origin feature/your-feature-name
-    ```
-
-### Submitting PR
-
-1. **Create Pull Request** on GitHub
-2. **Fill in the PR template** completely
-3. **Link related issues** using keywords (Closes #123)
-4. **Request review** from maintainers
-5. **Respond to feedback** promptly
-
-### PR Checklist
-
-- [ ] Code follows project style guidelines
-- [ ] Self-review completed
-- [ ] Comments added for complex logic
-- [ ] Documentation updated
-- [ ] Tests added/updated
-- [ ] All tests passing
-- [ ] No new warnings or errors
-- [ ] Commit messages follow conventions
-- [ ] PR description is clear and complete
-
-### Review Process
-
-1. **Automated checks** run on PR submission
-2. **Maintainer review** within 3-5 business days
-3. **Address feedback** through new commits
-4. **Final approval** by maintainer
-5. **Merge** using squash and merge strategy
-
----
+A maintainer reviews and merges the change. Do not claim that a maintainer review, live test, benchmark, or production deployment occurred unless it actually did.
 
 ## Testing
 
-### Running Tests
+Tests use Vitest and are organized as:
 
-Tests use Vitest and live in `tests/unit`, `tests/integration` and `tests/regression`.
+- `tests/unit`
+- `tests/integration`
+- `tests/regression`
+
+Run the baseline checks:
 
 ```bash
-pnpm test
-pnpm lint
 pnpm check
+pnpm lint
+pnpm test
 ```
 
-`node --check` validates syntax only. Import or execute the changed code as
-appropriate. Use a throwaway database and stubbed WhatsApp socket; do not test
-against live `src/database/` files. Live testing on a real account requires
-human approval and should use a spare account.
+Useful focused commands include:
 
----
+```bash
+pnpm test:unit
+pnpm test:integration
+pnpm test:regression
+pnpm coverage
+pnpm knip
+pnpm deps:check
+```
+
+`pnpm check` validates JavaScript syntax only. Use temporary directories and databases with stubbed WhatsApp interactions. Do not test against live `src/database/` files. Live testing on a real account requires maintainer approval and should use a spare account.
+
+For media changes, run the relevant real FFmpeg test when available and report whether it was executed. For network or upload changes, distinguish simulated tests from tests against third-party services.
 
 ## Documentation
 
-### Code Documentation
+- Public project documentation belongs in `README.md`, `PROJECT.md`, and `docs/`.
+- Technical guides belong in `docs/`, not in `.github/`.
+- GitHub-recognized community files remain in `.github/`.
+- Agent-only operational references remain under `docs/agents/`.
+- `CHANGELOG.md` and `docs/changes/` are historical records; do not rewrite old entries to match current behavior.
+- Update affected links when files move and verify commands, environment variables, and code examples against the implementation.
 
-- Add JSDoc comments to all exported functions
-- Document complex algorithms or business logic
-- Include usage examples for public APIs
+Run the documentation link check described in the final validation report for your change, and use Markdown formatting consistent with the surrounding documents.
 
-### Project Documentation
+## Questions and security reports
 
-When updating features, also update:
+Use [GitHub Issues](https://github.com/naruyaizumi/liora/issues) for bugs and feature discussions. Use the [issue templates](../.github/ISSUE_TEMPLATE/) when available.
 
-- README.md
-- API documentation (if applicable)
-- Configuration examples
-- Migration guides (for breaking changes)
-
-### Documentation Style
-
-- Use clear, concise language
-- Include code examples
-- Provide context and rationale
-- Keep it up-to-date
-
----
-
-## Recognition
-
-Contributors are recognized through:
-
-- Listed in CONTRIBUTORS.md
-- Mentioned in release notes
-- GitHub contributor badge
-- Special thanks in major releases
-
----
-
-## Questions?
-
-- **GitHub Issues**: Report bugs with `question` label
-- **Email**: liora.bot.official@gmail.com
-
----
+Report vulnerabilities privately through [SECURITY.md](SECURITY.md). Do not include credentials, session data, or private messages in an issue.
 
 ## License
 
-By contributing to Liora, you agree that your contributions will be licensed under the Apache License 2.0.
-
-You retain copyright to your contributions but grant Liora and users the rights specified in the Apache License 2.0.
-
----
-
-**Thank you for contributing to Liora!**
-
-Made with dedication by the Liora community.
+By contributing, you agree that your contributions will be licensed under the [Apache License 2.0](../LICENSE). You retain copyright to your contributions.

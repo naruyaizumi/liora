@@ -1,30 +1,32 @@
 # Git and Pull Requests
 
-Status: proposed. Confirm against the owner's current practice.
+Status: agent operational guidance. The human owner can adjust the workflow for a task.
 
 ## Branching
 
 - `main` stays deployable. Agents never push to it directly.
-- Branch names: `fix/…`, `feat/…`, `refactor/…`, `docs/…`, `chore/…`.
+- In the provided AI development environment, use `vibe/<short-slug>-<suffix>` unless the human supplies another branch name.
+- Human contributors may use their own descriptive branch workflow; do not rewrite shared history.
 
 ## Commits
 
-[Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`, imperative, under 72 characters.
+Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`, with a concise imperative subject.
 
-## Before Committing
+## Before committing
 
 - Check `git status` and the full diff.
-- Confirm no database, session, `.env` or temporary file is staged.
+- Confirm no database, session, `.env`, log, coverage, or temporary file is staged.
+- Stage task files explicitly; do not use `git add .` when generated artifacts are present.
 - Do not revert or reformat changes you did not make.
 
-## Pull Request
+## Pull request
 
 Include:
 
-1. Problem and evidence
-2. What changed and why this approach
-3. Tests run, marked simulated or live
-4. Risks, migration steps and rollback
-5. What was not verified
+1. Problem and evidence.
+2. What changed and why this approach was chosen.
+3. Exact commands and results, marked simulated or live.
+4. Risks, migration steps, and rollback where relevant.
+5. What was not verified.
 
-Keep it small enough to review in one sitting. A human merges.
+Open a draft pull request unless the task explicitly asks for ready-for-review delivery. A human reviews and merges. Keep the change small enough to review in one sitting.
