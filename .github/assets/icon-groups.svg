@@ -5,6 +5,6 @@
   <circle cx="32" cy="36" r="9" stroke="#D1D5DB" stroke-width="3"/>
   <circle cx="64" cy="36" r="9" stroke="#D1D5DB" stroke-width="3"/>
   <circle cx="48" cy="62" r="10" stroke="#25D366" stroke-width="3">
-    <animate attributeName="r" values="9;12;9" dur="2.8s" repeatCount="indefinite"/>
+
   </circle>
 </svg>

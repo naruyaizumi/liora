@@ -4,6 +4,6 @@
   <rect x="20" y="24" width="56" height="46" rx="8" stroke="#D1D5DB" stroke-width="3"/>
   <path d="M32 40l8 8-8 8M48 56h14" stroke="#25D366" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="66" y="50" width="4" height="10" rx="1" fill="#25D366">
-    <animate attributeName="opacity" values="1;0;1" dur="1.2s" repeatCount="indefinite"/>
+
   </rect>
 </svg>

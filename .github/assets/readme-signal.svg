@@ -8,7 +8,5 @@
     </linearGradient>
   </defs>
   <path d="M0 14H1200" stroke="url(#line)" stroke-width="2"/>
-  <circle r="4" fill="#25D366">
-    <animateMotion dur="7s" repeatCount="indefinite" path="M0 14H1200"/>
-  </circle>
+
 </svg>
