@@ -139,7 +139,7 @@ A maintainer reviews and merges the change. Do not claim that a maintainer revie
 
 ## Testing
 
-Tests use Vitest and are organized as:
+Tests use Bun's built-in test runner and are organized as:
 
 - `apps/bot/tests/unit`
 - `apps/bot/tests/integration`

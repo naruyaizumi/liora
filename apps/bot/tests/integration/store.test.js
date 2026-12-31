@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Database } from "bun:sqlite";
 import { proto } from "baileys";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "bun:test";
 import { openStore } from "#core/store/database";
 
 const dir = mkdtempSync(join(tmpdir(), "liora-store-"));

@@ -215,7 +215,7 @@ See [API.md](API.md) for the actual helper interfaces and [INSTALLATION.md](INST
 
 ## Testing plugins
 
-Use Vitest with the repository's stubbed socket and temporary database helpers. Do not use a live account or live `apps/bot/src/database/` files for routine tests. Live testing on a real number requires maintainer approval and should use a spare account.
+Use Bun's test runner (`bun:test`) with the repository's stubbed socket and temporary database helpers. Do not use a live account or live `apps/bot/src/database/` files for routine tests. Live testing on a real number requires maintainer approval and should use a spare account.
 
 ```bash
 bun run check

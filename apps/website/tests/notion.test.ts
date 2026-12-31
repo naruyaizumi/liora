@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, mock } from "bun:test";
 import { NotionClient, NotionApiError } from "../src/lib/notion/client.js";
 import { ingestNotionContent, flattenPages, buildRouteMap } from "../src/lib/notion/ingest.js";
 import type { NotionPage, NotionBlock } from "../src/lib/notion/types.js";
@@ -49,7 +49,7 @@ describe("NotionClient", () => {
     });
 
     it("handles API errors", async () => {
-        const mockFetch = vi.fn().mockResolvedValue({
+        const mockFetch = mock().mockResolvedValue({
             ok: false,
             status: 404,
             json: () =>
@@ -65,7 +65,7 @@ describe("NotionClient", () => {
             apiKey: "test",
             rootPageId: "test",
             fetchFn: mockFetch as unknown as typeof fetch,
-            logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+            logger: { info: mock(), warn: mock(), error: mock() },
         });
 
         await expect(client.getPage("nonexistent")).rejects.toThrow(NotionApiError);
@@ -73,7 +73,7 @@ describe("NotionClient", () => {
 
     it("retries on rate limit (429)", async () => {
         let callCount = 0;
-        const mockFetch = vi.fn().mockImplementation(() => {
+        const mockFetch = mock().mockImplementation(() => {
             callCount++;
             if (callCount < 3) {
                 return Promise.resolve({ ok: false, status: 429, json: () => Promise.resolve({}) });
@@ -89,7 +89,7 @@ describe("NotionClient", () => {
             apiKey: "test",
             rootPageId: "test",
             fetchFn: mockFetch as unknown as typeof fetch,
-            logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+            logger: { info: mock(), warn: mock(), error: mock() },
         });
 
         const page = await client.getPage("page1");
@@ -99,7 +99,7 @@ describe("NotionClient", () => {
 
     it("paginates block children", async () => {
         let callCount = 0;
-        const mockFetch = vi.fn().mockImplementation((_url: string) => {
+        const mockFetch = mock().mockImplementation((_url: string) => {
             callCount++;
             if (callCount === 1) {
                 return Promise.resolve({
@@ -135,7 +135,7 @@ describe("NotionClient", () => {
             apiKey: "test",
             rootPageId: "test",
             fetchFn: mockFetch as unknown as typeof fetch,
-            logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+            logger: { info: mock(), warn: mock(), error: mock() },
         });
 
         const result = await client.getBlockChildren("page1");
@@ -149,7 +149,7 @@ describe("ingestNotionContent", () => {
         const rootPage = createMockPage("root", "Documentation");
         const childPage = createMockPage("child1", "Getting Started");
 
-        const mockFetch = vi.fn().mockImplementation((url: string) => {
+        const mockFetch = mock().mockImplementation((url: string) => {
             if (url.includes("/pages/root")) {
                 return Promise.resolve({ ok: true, json: () => Promise.resolve(rootPage) });
             }
@@ -214,7 +214,7 @@ describe("ingestNotionContent", () => {
             apiKey: "test",
             rootPageId: "root",
             fetchFn: mockFetch as unknown as typeof fetch,
-            logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+            logger: { info: mock(), warn: mock(), error: mock() },
         });
 
         const nodes = await ingestNotionContent(client);

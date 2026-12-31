@@ -18,7 +18,7 @@ const headings = [
     <h2 id="releases">Releases</h2>
     <p>
         Releases are created by GitHub Actions when changes are pushed to <code>main</code>.
-        The release workflow checks the version, runs verification (<code>pnpm check && pnpm lint && pnpm test</code>),
+        The release workflow checks the version, runs verification (<code>bun run check && bun run lint && bun run test</code>),
         and creates a GitHub release with release notes and an SBOM.
     </p>
     <p>
@@ -33,8 +33,8 @@ const headings = [
 
     <h2 id="dependencies">Dependencies</h2>
     <p>
-        Dependencies are managed with pnpm and locked in <code>pnpm-lock.yaml</code>.
-        Installation uses <code>pnpm install --frozen-lockfile</code> for reproducibility.
+        Dependencies are managed with bun and locked in <code>bun.lock</code>.
+        Installation uses <code>bun install --frozen-lockfile</code> for reproducibility.
     </p>
     <h3>Runtime dependencies</h3>
     <ul>

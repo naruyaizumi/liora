@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { isOwner, ownerEntries } from "#lib/owner";
 
 const sock = (pn) => ({

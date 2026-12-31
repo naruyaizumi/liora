@@ -119,7 +119,7 @@ async function main(
         `Version : ${pkg.version}`,
         `License : ${pkg.license}`,
         `Type    : ${pkg.type}`,
-        `Runtime : Node.js ${process.version}`,
+        `Runtime : Bun ${Bun.version}`,
         `VPS Up  : ${upSys}`,
         `Bot Up  : ${upBot}`,
         "",

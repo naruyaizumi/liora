@@ -27,9 +27,9 @@
 [![Bun](.github/assets/badge-bun.svg)](https://bun.sh)
 [![Baileys](.github/assets/badge-baileys.svg)](https://github.com/WhiskeySockets/Baileys)
 [![ESM](.github/assets/badge-esm.svg)](package.json)
-[![SQLite](.github/assets/badge-sqlite.svg)](https://nodejs.org/api/sqlite.html)
+[![SQLite](.github/assets/badge-sqlite.svg)](https://bun.com/docs/runtime/sqlite)
 [![FFmpeg](.github/assets/badge-ffmpeg.svg)](https://ffmpeg.org)
-[![Vitest](.github/assets/badge-vitest.svg)](https://vitest.dev)
+[![bun:test](.github/assets/badge-bun-test.svg)](https://bun.com/docs/cli/test)
 
 </div>
 
@@ -242,7 +242,6 @@ The badges below read versions from the repository's `package.json`; no API key 
 [![gpt-tokenizer](.github/assets/badge-dep-gpt-tokenizer.svg)](package.json)
 [![knip](.github/assets/badge-dep-knip.svg)](package.json)
 [![prettier](.github/assets/badge-dep-prettier.svg)](package.json)
-[![vitest](.github/assets/badge-dep-vitest.svg)](package.json)
 
 ## Development
 
