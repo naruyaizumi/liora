@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="28" viewBox="0 0 1200 28" fill="none" role="img" aria-label="Animated section divider">
+  <defs>
+    <linearGradient id="line" x1="0" y1="14" x2="1200" y2="14" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2E383C" stop-opacity="0"/>
+      <stop offset="0.2" stop-color="#3A4548"/>
+      <stop offset="0.8" stop-color="#3A4548"/>
+      <stop offset="1" stop-color="#2E383C" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 14H1200" stroke="url(#line)" stroke-width="2"/>
+  <circle r="4" fill="#25D366">
+    <animateMotion dur="7s" repeatCount="indefinite" path="M0 14H1200"/>
+  </circle>
+</svg>
