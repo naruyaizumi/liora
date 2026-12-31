@@ -16,12 +16,12 @@ Select **EN** for English or **ID** for Bahasa Indonesia.
   <tr>
     <td align="center">
       <a href="README.en.md">
-        <img src=".github/assets/readme-language-en.svg" alt="Read the English documentation" width="360">
+        <img src="https://flagcdn.com/w80/gb.png" alt="Read the English documentation" width="80">
       </a>
     </td>
     <td align="center">
       <a href="README.id.md">
-        <img src=".github/assets/readme-language-id.svg" alt="Baca dokumentasi Bahasa Indonesia" width="360">
+        <img src="https://flagcdn.com/w80/id.png" alt="Baca dokumentasi Bahasa Indonesia" width="80">
       </a>
     </td>
   </tr>
