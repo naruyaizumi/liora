@@ -23,9 +23,7 @@ const formatUptime = (seconds) => {
     const days = Math.floor(seconds / 86400);
     const hours = Math.floor((seconds % 86400) / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
-    return [days && `${days}d`, hours && `${hours}h`, `${minutes}m`]
-        .filter(Boolean)
-        .join(" ");
+    return [days && `${days}d`, hours && `${hours}h`, `${minutes}m`].filter(Boolean).join(" ");
 };
 
 const osName = async () => {
@@ -33,7 +31,9 @@ const osName = async () => {
         const release = await readFile("/etc/os-release", "utf8");
         const name = /^PRETTY_NAME="?([^"\n]+)"?$/m.exec(release)?.[1];
         if (name) return name;
-    } catch {}
+    } catch {
+        // /etc/os-release not available, fall back to os.type()
+    }
     return `${os.type()} ${os.release()}`;
 };
 
