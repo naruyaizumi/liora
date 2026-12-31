@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isOwner, ownerEntries } from "#lib/owner.js";
+import { isOwner, ownerEntries } from "#lib/owner";
 
 const sock = (pn) => ({
     decodeJid: (jid) => jid.replace(/:\d+@/, "@"),

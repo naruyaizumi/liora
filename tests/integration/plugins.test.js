@@ -8,7 +8,7 @@ afterAll(() => bot.close());
 
 describe("plugins", () => {
     it("loads every plugin file", () => {
-        const files = readdirSync(PLUGINS, { recursive: true }).filter((f) => f.endsWith(".js"));
+        const files = readdirSync(PLUGINS, { recursive: true }).filter((f) => f.endsWith(".ts"));
         expect(Object.keys(global.plugins).sort()).toEqual(files.sort());
     });
 });

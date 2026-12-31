@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isBlockedAddress, safeFetch } from "#lib/fetch.js";
+import { isBlockedAddress, safeFetch } from "#lib/fetch";
 
 describe("SSRF guard", () => {
     it.each(["127.0.0.1", "10.0.0.1", "169.254.169.254", "::1", "::ffff:127.0.0.1", "fd00::1"])(

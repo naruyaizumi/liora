@@ -2,12 +2,12 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { generateWAMessage, proto, useSqliteAuthState } from "baileys";
-import { serialize } from "#core/message/prototype.js";
-import { loadPlugins } from "#core/plugins.js";
-import { naruyaizumi } from "#core/socket/client.js";
-import { socketConfig } from "#core/socket/options.js";
-import { openStore } from "#core/store/database.js";
-import { handler } from "../../src/handler.js";
+import { serialize } from "#core/message/prototype";
+import { loadPlugins } from "#core/plugins";
+import { naruyaizumi } from "#core/socket/client";
+import { socketConfig } from "#core/socket/options";
+import { openStore } from "#core/store/database";
+import { handler } from "../../src/handler.ts";
 
 export const PLUGINS = join(import.meta.dirname, "../../src/plugins");
 export const GROUP = "123@g.us";

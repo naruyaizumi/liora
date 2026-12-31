@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { describe, expect, it } from "vitest";
-import { EventManager } from "#core/socket/lifecycle.js";
+import { EventManager } from "#core/socket/lifecycle";
 
 describe("shutdown", () => {
     it("waits for running commands before closing", async () => {

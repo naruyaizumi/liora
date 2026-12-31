@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inviteCodeOf, jidOf, pick, restOf } from "#lib/subcommand.js";
+import { inviteCodeOf, jidOf, pick, restOf } from "#lib/subcommand";
 
 describe("subcommand helpers", () => {
     it("reads a JID or phone number", () => {
