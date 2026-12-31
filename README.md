@@ -1,23 +1,33 @@
+<p align="center">
+  <img src=".github/assets/logo.png" alt="Liora logo" width="96">
+</p>
+
+<h1 align="center">Liora</h1>
+
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com/?lines=WhatsApp+Automation+Framework;Plugin-based+and+Extensible;Built+with+Baileys&font=Fira+Code&size=22&color=555555&center=v&width=600&height=90" alt="Animated Liora taglines">
+</p>
+
 <div align="center">
 
-<img src=".github/assets/banner.png" alt="Liora banner" width="100%">
+[![CI](https://img.shields.io/github/actions/workflow/status/naruyaizumi/liora/ci.yml?label=CI&color=555555&logo=githubactions&logoColor=white)](https://github.com/naruyaizumi/liora/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/naruyaizumi/liora?include_prereleases&label=Version&color=555555&logo=semanticrelease&logoColor=white)](https://github.com/naruyaizumi/liora/releases)
+[![License](https://img.shields.io/github/license/naruyaizumi/liora?label=License&color=555555&logo=opensourceinitiative&logoColor=white)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.24.0%20%3C27-555555?logo=nodedotjs&logoColor=white)](docs/INSTALLATION.md#requirements)
+[![Baileys](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/baileys?label=Baileys&color=555555&logo=whatsapp&logoColor=white)](package.json)
+[![ESM](https://img.shields.io/badge/module-ESM-555555?logo=javascript&logoColor=F7DF1E)](package.json)
+[![pnpm](https://img.shields.io/badge/pnpm-12.31.0-555555?logo=pnpm&logoColor=white)](https://pnpm.io)
 
-<img src=".github/assets/logo.png" alt="Liora logo" width="72">
-
-# Liora
-
-A plugin-based WhatsApp automation framework built with Node.js, JavaScript ES modules, and [Baileys](https://github.com/WhiskeySockets/Baileys).
-
-[![CI](https://github.com/naruyaizumi/liora/actions/workflows/ci.yml/badge.svg)](https://github.com/naruyaizumi/liora/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/naruyaizumi/liora?include_prereleases)](https://github.com/naruyaizumi/liora/releases)
-[![License](https://img.shields.io/github/license/naruyaizumi/liora)](LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.24.0%20%3C27-339933?logo=nodedotjs)](docs/INSTALLATION.md#requirements)
-[![Baileys](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/baileys?label=Baileys)](package.json)
-[![ESM](https://img.shields.io/badge/module-ESM-f7df1e?logo=javascript&logoColor=black)](package.json)
+[![Stars](https://img.shields.io/github/stars/naruyaizumi/liora?label=Stars&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/stargazers)
+[![Forks](https://img.shields.io/github/forks/naruyaizumi/liora?label=Forks&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/network/members)
+[![Issues](https://img.shields.io/github/issues/naruyaizumi/liora?label=Issues&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/issues)
+[![Pull requests](https://img.shields.io/github/issues-pr/naruyaizumi/liora?label=PRs&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/pulls)
 
 [Documentation](docs/README.md) · [Installation](docs/INSTALLATION.md) · [Plugins](docs/PLUGINS.md) · [Internal APIs](docs/API.md) · [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md)
 
 </div>
+
+---
 
 ## Overview
 
@@ -26,6 +36,8 @@ Liora connects to WhatsApp through Baileys, routes messages and events to plugin
 The current package is `12.0.0-rc.2`, a release candidate. See [CHANGELOG.md](CHANGELOG.md) for historical release records and [PROJECT.md](PROJECT.md) for the project's engineering direction.
 
 Liora is not an official WhatsApp or Meta product. It uses an unofficial client library rather than the official WhatsApp Business Platform API, so account restrictions remain a risk.
+
+---
 
 ## Capabilities and limitations
 
@@ -46,6 +58,8 @@ Important boundaries:
 - Automated tests use simulated WhatsApp interactions and temporary databases. They do not establish live-account compatibility or production readiness.
 - You are responsible for reviewing plugins, protecting credentials and databases, configuring the service, and verifying your deployment.
 
+---
+
 ## Requirements
 
 | Component | Requirement |
@@ -58,6 +72,8 @@ Important boundaries:
 | WhatsApp account | Required for live use; use an account you control |
 
 CI defines a Node.js 22, 24, and 26 test matrix on Ubuntu. That matrix is evidence of the configured checks, not a compatibility guarantee for every Node.js release or operating system. See [INSTALLATION.md](docs/INSTALLATION.md#requirements) for platform and dependency notes.
+
+---
 
 ## Quick start
 
@@ -78,6 +94,8 @@ node --env-file=.env src/main.js
 
 On first connection, Liora displays a QR code or pairing code depending on the session and browser configuration. Open WhatsApp, go to **Linked devices**, and follow the displayed linking method. An existing session is reused; do not delete the authentication database unless you intentionally want to pair again.
 
+---
+
 ## Configuration
 
 Liora reads environment variables; it does not automatically open `.env`. The complete template and comments are in [`.env.example`](.env.example), with deployment details in [INSTALLATION.md](docs/INSTALLATION.md#configuration).
@@ -96,6 +114,8 @@ Liora reads environment variables; it does not automatically open `.env`. The co
 
 `LOG_COLORIZE`, `LOG_TIME_FORMAT`, and `LOG_IGNORE` are present in the example file but are not read by the current implementation. They have no effect.
 
+---
+
 ## Usage
 
 Start Liora as shown above, link the device, and send a command using the default prefixes `.`, `!`, or `/`:
@@ -107,6 +127,8 @@ Start Liora as shown above, link the device, and send a command using the defaul
 ```
 
 The available commands depend on the installed plugins and configuration. See [PLUGINS.md](docs/PLUGINS.md) for the plugin contract, examples, permissions, reload behavior, and owner-only file management.
+
+---
 
 ## Architecture
 
@@ -128,6 +150,8 @@ flowchart LR
 
 See [API.md](docs/API.md) for internal utility interfaces and [the agent architecture reference](docs/agents/engineering/architecture.md) for implementation details.
 
+---
+
 ## Automated installer
 
 The repository includes [`install.sh`](install.sh) and modules under [`scripts/shell/`](scripts/shell/). Review them before running the installer. It can install system packages, clone and check out a revision, install dependencies, write `.env`, and create a service and `bot` CLI; some steps may require elevated privileges.
@@ -139,6 +163,8 @@ bash install.sh --pm pnpm
 
 The installer supports several package-manager and service-backend options. The committed `pnpm-lock.yaml` is the canonical dependency lockfile for manual and CI installation. See [INSTALLATION.md](docs/INSTALLATION.md#automated-installation) for options and operational responsibilities.
 
+---
+
 ## Development
 
 ```bash
@@ -148,6 +174,8 @@ pnpm test
 ```
 
 Tests are organized under `tests/unit`, `tests/integration`, and `tests/regression`. See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for the contribution workflow and the checks appropriate to your change.
+
+---
 
 ## Compatibility
 
@@ -162,6 +190,8 @@ Tests are organized under `tests/unit`, `tests/integration`, and `tests/regressi
 
 Behavior can change between versions. Review release notes and test your configuration before upgrading.
 
+---
+
 ## Security and operator responsibilities
 
 - Never commit `.env`, `src/database/`, authentication databases, session files, or other secrets.
@@ -170,6 +200,8 @@ Behavior can change between versions. Review release notes and test your configu
 - Review every plugin before installing it. Plugins are not isolated from the bot process.
 - External download and upload services can receive your content and may retain it according to their own policies.
 - Report vulnerabilities privately to [liora.bot.official@gmail.com](mailto:liora.bot.official@gmail.com). Do not open a public issue. See [SECURITY.md](.github/SECURITY.md).
+
+---
 
 ## Troubleshooting
 
@@ -183,15 +215,21 @@ Behavior can change between versions. Review release notes and test your configu
 | Database is locked | Stop duplicate Liora instances using the same database; do not remove SQLite files while running. |
 | More diagnostic output is needed | Set `LOG_LEVEL=debug` or `BAILEYS_LOG_LEVEL=debug`, then remove private data before sharing logs. |
 
+---
+
 ## Contributing and project documents
 
 Read [CONTRIBUTING.md](.github/CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](.github/CODE_OF_CONDUCT.md) before contributing. The [documentation index](docs/README.md) explains ownership and navigation.
 
 For AI-assisted development, start with [AGENTS.md](AGENTS.md); the public engineering charter is [PROJECT.md](PROJECT.md).
 
+---
+
 ## License
 
 Licensed under the [Apache License 2.0](LICENSE). Keep the applicable copyright and license notices when redistributing.
+
+---
 
 ## Disclaimer
 
@@ -200,3 +238,9 @@ Liora is an independent project. It is not affiliated with, endorsed by, or spon
 Using unofficial clients and automation may violate WhatsApp's terms and can result in account restrictions or bans. You are responsible for how you use this software, including compliance with the [WhatsApp Terms of Service](https://www.whatsapp.com/legal/terms-of-service) and applicable laws. Do not use it for spam, harassment, surveillance, or unsolicited bulk messaging.
 
 The software is provided "as is", without warranty, as described in the license.
+
+---
+
+<p align="center">
+  <sub>Built with <a href="https://github.com/WhiskeySockets/Baileys">Baileys</a> · Powered by <a href="https://nodejs.org">Node.js</a></sub>
+</p>
