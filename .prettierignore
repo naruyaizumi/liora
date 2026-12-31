@@ -1,6 +1,6 @@
 node_modules
 coverage
-pnpm-lock.yaml
+bun.lock
 CHANGELOG.md
 *.md
 apps/website/.astro/

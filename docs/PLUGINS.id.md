@@ -215,7 +215,7 @@ Lihat [API.md](API.md) untuk antarmuka helper aktual dan [INSTALLATION.md](INSTA
 
 ## Pengujian plugin
 
-Gunakan Vitest dengan stubbed socket dan temporary database helpers repositori. Jangan gunakan akun langsung atau file live `apps/bot/src/database/` untuk pengujian rutin. Pengujian live pada nomor nyata memerlukan persetujuan maintainer dan harus menggunakan spare account.
+Gunakan Bun test runner (`bun:test`) dengan stubbed socket dan temporary database helpers repositori. Jangan gunakan akun langsung atau file live `apps/bot/src/database/` untuk pengujian rutin. Pengujian live pada nomor nyata memerlukan persetujuan maintainer dan harus menggunakan spare account.
 
 ```bash
 bun run check

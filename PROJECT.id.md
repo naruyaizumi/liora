@@ -69,7 +69,7 @@ Pemilik proyek, Naruya Izumi, mengarahkan proyek ini. Kontributor dan AI agent m
 ## Pengujian dan validasi
 
 - Jalankan pemeriksaan yang sesuai dengan perubahan: `bun run check`, `bun run lint`, dan `bun run test` adalah baseline; gunakan pemeriksaan konfigurasi lain saat area yang terpengaruh membutuhkannya.
-- `bun run check` adalah pemeriksaan sintaks, bukan pengganti behavioral tests. Gunakan Vitest unit, integration, dan regression tests sesuai kebutuhan.
+- `bun run check` adalah pemeriksaan sintaks, bukan pengganti behavioral tests. Gunakan `bun:test` unit, integration, dan regression tests sesuai kebutuhan.
 - Gunakan direktori sementara dan basis data dengan interaksi WhatsApp yang di-stub. Label hasil sebagai simulasi atau live; jangan pernah menyajikan simulasi sebagai pengujian akun langsung.
 - Tambahkan regression test untuk bug yang diperbaiki saat perilaku dapat diuji dengan aman. Untuk permissions, tutup kasus yang diizinkan dan ditolak.
 - Jangan mengklaim kesiapan produksi, kompatibilitas WhatsApp langsung, keamanan, atau performa tanpa bukti pendukung.

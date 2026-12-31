@@ -147,7 +147,7 @@ Maintainer meninjau dan merge perubahan. Jangan mengklaim maintainer review, liv
 
 ## Pengujian
 
-Tests menggunakan Vitest dan diorganisasikan di bawah `apps/bot/tests/unit`, `apps/bot/tests/integration`, dan `apps/bot/tests/regression`. Jalankan pemeriksaan baseline:
+Tests menggunakan Bun test runner dan diorganisasikan di bawah `apps/bot/tests/unit`, `apps/bot/tests/integration`, dan `apps/bot/tests/regression`. Jalankan pemeriksaan baseline:
 
 ```bash
 bun run check

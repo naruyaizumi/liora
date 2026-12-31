@@ -69,7 +69,7 @@ The owner, Naruya Izumi, directs the project. Contributors and AI agents perform
 ## Testing and validation
 
 - Run the checks appropriate to the change: `bun run check`, `bun run lint`, and `bun run test` are the baseline; use the other configured checks when the affected area warrants them.
-- `bun run check` is a syntax check, not a substitute for behavioral tests. Use Vitest unit, integration, and regression tests as appropriate.
+- `bun run check` is a syntax check, not a substitute for behavioral tests. Use `bun:test` unit, integration, and regression tests as appropriate.
 - Use temporary directories and databases with stubbed WhatsApp interactions. Label results as simulated or live; never present a simulation as a live-account test.
 - Add a regression test for a fixed bug when the behavior can be tested safely. For permissions, cover allowed and denied cases.
 - Do not claim production readiness, live WhatsApp compatibility, security, or performance without supporting evidence.

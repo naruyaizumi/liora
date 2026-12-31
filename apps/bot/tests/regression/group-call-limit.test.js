@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { destroyCalls, getCalls } from "#lib/calls";
 import { createBot, inGroup, member } from "../helpers/bot.js";
 

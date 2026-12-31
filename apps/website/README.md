@@ -26,7 +26,7 @@ website/
 │   ├── lib/
 │   │   └── notion/   # Notion API client, ingestion, block rendering
 │   └── integrations/ # Astro integrations (sitemap)
-├── tests/            # Vitest tests
+├── tests/            # bun:test tests
 ├── astro.config.mjs
 ├── package.json
 ├── tsconfig.json

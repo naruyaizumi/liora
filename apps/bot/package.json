@@ -16,11 +16,11 @@
         "check": "bun scripts/ci/syntax.mjs",
         "check:types": "tsc --noEmit",
         "lint": "eslint .",
-        "test": "vitest run",
-        "test:unit": "vitest run tests/unit",
-        "test:integration": "vitest run tests/integration",
-        "test:regression": "vitest run tests/regression",
-        "coverage": "vitest run --coverage",
+        "test": "bun test --preload ./tests/helpers/setup.js --timeout 30000",
+        "test:unit": "bun test tests/unit --preload ./tests/helpers/setup.js --timeout 30000",
+        "test:integration": "bun test tests/integration --preload ./tests/helpers/setup.js --timeout 30000",
+        "test:regression": "bun test tests/regression --preload ./tests/helpers/setup.js --timeout 30000",
+        "coverage": "bun test --preload ./tests/helpers/setup.js --timeout 30000 --coverage",
         "knip": "knip",
         "deps:check": "depcruise src scripts --config .dependency-cruiser.cjs"
     },
@@ -43,14 +43,12 @@
         "@eslint/js": "^10.0.1",
         "@types/bun": "^1.5.0",
         "@types/node": "^26.6.12",
-        "@vitest/coverage-v8": "^5.1.2",
         "dependency-cruiser": "^18.9.1",
         "eslint": "^10.17.0",
         "globals": "^17.15.0",
         "gpt-tokenizer": "^4.1.2",
         "knip": "6.56.0",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.79.0",
-        "vitest": "^5.1.2"
+        "typescript-eslint": "^8.79.0"
     }
 }
