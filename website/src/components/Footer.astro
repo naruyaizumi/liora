@@ -1,0 +1,129 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <div class="footer-brand">
+            <span class="footer-logo">Liora</span>
+            <p class="footer-tagline">Where Automation Evolves.</p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Footer navigation">
+            <div class="footer-column">
+                <h3>Project</h3>
+                <ul>
+                    <li><a href="/engineering">Engineering</a></li>
+                    <li><a href="/development">Development</a></li>
+                    <li><a href="/operations">Operations</a></li>
+                    <li><a href="/governance">Governance</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Resources</h3>
+                <ul>
+                    <li><a href="https://github.com/naruyaizumi/liora" rel="noopener noreferrer" target="_blank">GitHub</a></li>
+                    <li><a href="https://github.com/naruyaizumi/liora/blob/main/README.md" rel="noopener noreferrer" target="_blank">Documentation</a></li>
+                    <li><a href="https://github.com/naruyaizumi/liora/blob/main/PROJECT.md" rel="noopener noreferrer" target="_blank">Project Charter</a></li>
+                    <li><a href="https://github.com/naruyaizumi/liora/issues" rel="noopener noreferrer" target="_blank">Issues</a></li>
+                </ul>
+            </div>
+        </nav>
+    </div>
+
+    <div class="container footer-bottom">
+        <p class="footer-copy">
+            &copy; {year} Naruya Izumi. Open source under the Apache License 2.0.
+        </p>
+        <p class="footer-note">
+            Liora is an unofficial WhatsApp client integration, not affiliated with WhatsApp or Meta.
+        </p>
+    </div>
+</footer>
+
+<style>
+    .site-footer {
+        border-top: 1px solid var(--color-border);
+        background: var(--color-bg-elevated);
+        margin-top: var(--space-12);
+    }
+
+    .footer-inner {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: var(--space-8);
+        padding-top: var(--space-8);
+        padding-bottom: var(--space-8);
+    }
+
+    .footer-logo {
+        font-size: var(--text-xl);
+        font-weight: 700;
+        color: var(--color-text);
+    }
+
+    .footer-tagline {
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+        margin-top: var(--space-1);
+    }
+
+    .footer-nav {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-6);
+    }
+
+    .footer-column h3 {
+        font-size: var(--text-sm);
+        font-weight: 600;
+        color: var(--color-text);
+        margin-bottom: var(--space-3);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .footer-column ul {
+        list-style: none;
+    }
+
+    .footer-column li {
+        margin-bottom: var(--space-2);
+    }
+
+    .footer-column a {
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+    }
+
+    .footer-column a:hover {
+        color: var(--color-accent);
+    }
+
+    .footer-bottom {
+        padding-top: var(--space-4);
+        padding-bottom: var(--space-4);
+        border-top: 1px solid var(--color-border-subtle);
+    }
+
+    .footer-copy,
+    .footer-note {
+        font-size: var(--text-xs);
+        color: var(--color-text-subtle);
+    }
+
+    .footer-note {
+        margin-top: var(--space-1);
+    }
+
+    @media (max-width: 768px) {
+        .footer-inner {
+            grid-template-columns: 1fr;
+            gap: var(--space-6);
+        }
+
+        .footer-nav {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

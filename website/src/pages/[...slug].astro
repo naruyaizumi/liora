@@ -1,0 +1,64 @@
+---
+import DocsLayout from "../layouts/DocsLayout.astro";
+import SidebarNav from "../components/SidebarNav.astro";
+import { renderBlocks, extractHeadings } from "../lib/notion/blocks.js";
+import type { NotionPageNode } from "../lib/notion/types.js";
+
+export async function getStaticPaths() {
+    // In a real deployment, this would fetch from Notion at build time.
+    // For now, return empty — pages are generated when NOTION_API_KEY is configured.
+    const apiKey = import.meta.env.NOTION_API_KEY;
+    const rootPageId = import.meta.env.NOTION_ROOT_PAGE_ID;
+
+    if (!apiKey || !rootPageId) {
+        return [];
+    }
+
+    try {
+        const { NotionClient } = await import("../lib/notion/client.js");
+        const { ingestNotionContent, flattenPages } = await import("../lib/notion/ingest.js");
+
+        const client = new NotionClient({ apiKey, rootPageId });
+        const nodes = await ingestNotionContent(client);
+        const pages = flattenPages(nodes);
+
+        return pages.map((node: NotionPageNode) => ({
+            params: { slug: node.path },
+            props: { node },
+        }));
+    } catch (err) {
+        console.warn("Notion ingestion failed during build:", err);
+        return [];
+    }
+}
+
+const { node } = Astro.props as { node: NotionPageNode };
+
+const headings = extractHeadings(node.blocks);
+const contentHtml = renderBlocks(node.blocks);
+
+const breadcrumbs = [
+    { label: node.title },
+];
+
+// Build breadcrumb trail from path
+if (node.path.includes("/")) {
+    const parts = node.path.split("/");
+    breadcrumbs.unshift(
+        ...parts.slice(0, -1).map((part, i) => ({
+            label: part.charAt(0).toUpperCase() + part.slice(1).replace(/-/g, " "),
+            href: `/${parts.slice(0, i + 1).join("/")}`,
+        })),
+    );
+}
+---
+
+<DocsLayout
+    title={node.title}
+    description={`Liora documentation: ${node.title}`}
+    breadcrumbs={breadcrumbs}
+    headings={headings}
+>
+    <SidebarNav slot="sidebar" />
+    <Fragment set:html={contentHtml} />
+</DocsLayout>

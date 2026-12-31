@@ -1,0 +1,401 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<BaseLayout title="Liora — Knowledge & Operations Hub" description="Liora is an open-source, plugin-based WhatsApp automation framework built with Node.js and Baileys. Where Automation Evolves.">
+    <Header />
+
+    <main>
+        <!-- Hero -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <p class="hero-eyebrow">Open Source · WhatsApp Automation</p>
+                    <h1 class="hero-title">
+                        Where <span class="accent">Automation</span> Evolves.
+                    </h1>
+                    <p class="hero-description">
+                        Liora is a plugin-based WhatsApp automation framework built with Node.js
+                        and Baileys. Reliable, maintainable, and designed for long-term development.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="/engineering" class="btn btn-primary">Explore Engineering</a>
+                        <a
+                            href="https://github.com/naruyaizumi/liora"
+                            class="btn btn-secondary"
+                            rel="noopener noreferrer"
+                            target="_blank"
+                        >
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                            </svg>
+                            View on GitHub
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Philosophy -->
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <p class="section-eyebrow">Philosophy</p>
+                    <h2>Built for clarity, not complexity</h2>
+                </div>
+                <div class="bento-grid">
+                    <div class="bento-item bento-large">
+                        <h3>Reliable by design</h3>
+                        <p>
+                            Liora prioritizes predictable behavior, graceful error handling, and
+                            bounded resource usage. Software one maintainer can understand and operate.
+                        </p>
+                    </div>
+                    <div class="bento-item">
+                        <h3>Plugin architecture</h3>
+                        <p>
+                            Commands load recursively from <code>src/plugins/</code> using ESM modules
+                            with cleanup and reload support.
+                        </p>
+                    </div>
+                    <div class="bento-item">
+                        <h3>Security conscious</h3>
+                        <p>
+                            Owner and admin identity checks use server-provided identities. No secrets
+                            in source, no sandboxed assumptions.
+                        </p>
+                    </div>
+                    <div class="bento-item">
+                        <h3>Human guided</h3>
+                        <p>
+                            Humans define direction. AI agents execute assigned work through
+                            reviewable changes. Autonomy never overrides permissions.
+                        </p>
+                    </div>
+                    <div class="bento-item bento-wide">
+                        <h3>Open source, Apache 2.0</h3>
+                        <p>
+                            Fully open source. Inspect the code, contribute improvements, or fork for
+                            your own needs. The project charter (<code>PROJECT.md</code>) documents
+                            engineering standards and decision boundaries.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sections -->
+        <section class="section section-alt">
+            <div class="container">
+                <div class="section-header">
+                    <p class="section-eyebrow">Explore</p>
+                    <h2>Knowledge & Operations Hub</h2>
+                </div>
+                <div class="section-grid">
+                    <a href="/engineering" class="section-card card card-hover">
+                        <div class="section-card-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                            </svg>
+                        </div>
+                        <h3>Engineering</h3>
+                        <p>Architecture, technology stack, engineering standards, security, and testing practices.</p>
+                        <span class="section-card-link">Read more →</span>
+                    </a>
+
+                    <a href="/development" class="section-card card card-hover">
+                        <div class="section-card-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="16 18 22 12 16 6"/>
+                                <polyline points="8 6 2 12 8 18"/>
+                            </svg>
+                        </div>
+                        <h3>Development</h3>
+                        <p>Contribution guidelines, development setup, coding conventions, and pull request workflows.</p>
+                        <span class="section-card-link">Read more →</span>
+                    </a>
+
+                    <a href="/operations" class="section-card card card-hover">
+                        <div class="section-card-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M12 1v4m0 14v4M4.22 4.22l2.83 2.83m9.9 9.9l2.83 2.83M1 12h4m14 0h4M4.22 19.78l2.83-2.83m9.9-9.9l2.83-2.83"/>
+                            </svg>
+                        </div>
+                        <h3>Operations</h3>
+                        <p>Release information, dependency management, and public operational documentation.</p>
+                        <span class="section-card-link">Read more →</span>
+                    </a>
+
+                    <a href="/governance" class="section-card card card-hover">
+                        <div class="section-card-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            </svg>
+                        </div>
+                        <h3>Governance</h3>
+                        <p>Project ownership, AI autonomy boundaries, permissions, and decision-making principles.</p>
+                        <span class="section-card-link">Read more →</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tech stack -->
+        <section class="section">
+            <div class="container">
+                <div class="section-header">
+                    <p class="section-eyebrow">Technology</p>
+                    <h2>Built with proven tools</h2>
+                </div>
+                <div class="tech-list">
+                    <div class="tech-item">
+                        <span class="tech-name">Node.js</span>
+                        <span class="tech-desc">ES modules, >=22.24.0</span>
+                    </div>
+                    <div class="tech-item">
+                        <span class="tech-name">Baileys</span>
+                        <span class="tech-desc">WhatsApp Web protocol</span>
+                    </div>
+                    <div class="tech-item">
+                        <span class="tech-name">SQLite</span>
+                        <span class="tech-desc">Separate auth & message stores</span>
+                    </div>
+                    <div class="tech-item">
+                        <span class="tech-name">pnpm</span>
+                        <span class="tech-desc">Monorepo package management</span>
+                    </div>
+                </div>
+                <p class="tech-note">
+                    Liora is an unofficial WhatsApp client integration. It is not affiliated with
+                    WhatsApp or Meta, and does not use the official WhatsApp Business Platform API.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <Footer />
+</BaseLayout>
+
+<style>
+    .hero {
+        padding: var(--space-12) 0;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .hero-content {
+        max-width: 720px;
+    }
+
+    .hero-eyebrow {
+        font-size: var(--text-sm);
+        font-weight: 500;
+        color: var(--color-accent);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: var(--space-4);
+    }
+
+    .hero-title {
+        font-size: var(--text-5xl);
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+        margin-bottom: var(--space-5);
+    }
+
+    .hero-title .accent {
+        color: var(--color-accent);
+    }
+
+    .hero-description {
+        font-size: var(--text-lg);
+        color: var(--color-text-muted);
+        line-height: 1.6;
+        margin-bottom: var(--space-6);
+        max-width: 560px;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: var(--space-3);
+        flex-wrap: wrap;
+    }
+
+    .section {
+        padding: var(--space-12) 0;
+    }
+
+    .section-alt {
+        background: var(--color-bg-elevated);
+        border-top: 1px solid var(--color-border);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .section-header {
+        margin-bottom: var(--space-8);
+    }
+
+    .section-eyebrow {
+        font-size: var(--text-sm);
+        font-weight: 500;
+        color: var(--color-accent);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: var(--space-2);
+    }
+
+    .section-header h2 {
+        font-size: var(--text-3xl);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+    }
+
+    .bento-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--space-4);
+    }
+
+    .bento-item {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-5);
+    }
+
+    .bento-item h3 {
+        font-size: var(--text-lg);
+        font-weight: 600;
+        margin-bottom: var(--space-2);
+    }
+
+    .bento-item p {
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+        line-height: 1.6;
+    }
+
+    .bento-large {
+        grid-column: span 2;
+    }
+
+    .bento-wide {
+        grid-column: span 4;
+    }
+
+    .section-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-4);
+    }
+
+    .section-card {
+        display: block;
+        text-decoration: none;
+    }
+
+    .section-card-icon {
+        color: var(--color-accent);
+        margin-bottom: var(--space-3);
+    }
+
+    .section-card h3 {
+        font-size: var(--text-xl);
+        font-weight: 600;
+        color: var(--color-text);
+        margin-bottom: var(--space-2);
+    }
+
+    .section-card p {
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+        line-height: 1.6;
+        margin-bottom: var(--space-3);
+    }
+
+    .section-card-link {
+        font-size: var(--text-sm);
+        font-weight: 500;
+        color: var(--color-accent);
+    }
+
+    .tech-list {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--space-4);
+        margin-bottom: var(--space-6);
+    }
+
+    .tech-item {
+        padding: var(--space-4);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        text-align: center;
+    }
+
+    .tech-name {
+        display: block;
+        font-weight: 600;
+        color: var(--color-text);
+        margin-bottom: var(--space-1);
+    }
+
+    .tech-desc {
+        font-size: var(--text-xs);
+        color: var(--color-text-subtle);
+    }
+
+    .tech-note {
+        font-size: var(--text-sm);
+        color: var(--color-text-subtle);
+        text-align: center;
+        max-width: 560px;
+        margin: 0 auto;
+    }
+
+    @media (max-width: 968px) {
+        .bento-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .bento-large {
+            grid-column: span 2;
+        }
+        .bento-wide {
+            grid-column: span 2;
+        }
+        .tech-list {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .hero {
+            padding: var(--space-8) 0;
+        }
+        .hero-title {
+            font-size: var(--text-3xl);
+        }
+        .section {
+            padding: var(--space-8) 0;
+        }
+        .bento-grid,
+        .section-grid,
+        .tech-list {
+            grid-template-columns: 1fr;
+        }
+        .bento-large,
+        .bento-wide {
+            grid-column: span 1;
+        }
+        .hero-actions {
+            flex-direction: column;
+        }
+        .hero-actions .btn {
+            justify-content: center;
+        }
+    }
+</style>

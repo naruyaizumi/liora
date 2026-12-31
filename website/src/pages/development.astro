@@ -1,0 +1,90 @@
+---
+import DocsLayout from "../layouts/DocsLayout.astro";
+import SidebarNav from "../components/SidebarNav.astro";
+
+const breadcrumbs = [{ label: "Development" }];
+
+const headings = [
+    { id: "setup", level: 2, text: "Development Setup" },
+    { id: "conventions", level: 2, text: "Coding Conventions" },
+    { id: "testing", level: 2, text: "Testing Procedures" },
+    { id: "contributing", level: 2, text: "Contributing" },
+    { id: "pull-requests", level: 2, text: "Pull Requests" },
+];
+---
+
+<DocsLayout title="Development" description="Development setup, coding conventions, testing procedures, and contribution guidelines for Liora." breadcrumbs={breadcrumbs} headings={headings}>
+    <SidebarNav slot="sidebar" />
+
+    <h2 id="setup">Development Setup</h2>
+    <p>
+        Liora requires Node.js <code>&gt;=22.24.0 &lt;27</code> and pnpm <code>12.31.0</code>.
+        FFmpeg is required for media conversion.
+    </p>
+    <pre><code class="language-bash">git clone https://github.com/naruyaizumi/liora.git
+cd liora
+pnpm install --frozen-lockfile
+cp .env.example .env
+# Edit .env with your configuration
+pnpm start</code></pre>
+
+    <h2 id="conventions">Coding Conventions</h2>
+    <ul>
+        <li>ES modules (<code>type: "module"</code>) — the project is ESM-only</li>
+        <li><code>async</code>/<code>await</code> for asynchronous code</li>
+        <li>Four-space indentation</li>
+        <li>Double quotes for strings</li>
+        <li>Semicolons required</li>
+        <li>Core modules use concise lowercase names; plugins use <code>&lt;category&gt;-&lt;name&gt;.js</code></li>
+    </ul>
+    <p>
+        Import aliases are defined in <code>package.json</code>:
+        <code>#core/*</code> maps to <code>src/lib/core/*</code>, and
+        <code>#lib/*</code> maps to <code>src/lib/*</code>.
+    </p>
+
+    <h2 id="testing">Testing Procedures</h2>
+    <p>Run the checks appropriate to your change:</p>
+    <pre><code class="language-bash">pnpm check     # Syntax check
+pnpm lint      # ESLint
+pnpm format:check  # Prettier check
+pnpm test      # All tests (Vitest)
+pnpm test:unit # Unit tests only
+pnpm coverage  # Coverage report</code></pre>
+    <p>
+        Tests use temporary directories and databases with stubbed WhatsApp interactions.
+        Results are labeled as simulated or live — never present a simulation as a live-account test.
+    </p>
+
+    <h2 id="contributing">Contributing</h2>
+    <p>
+        Contributions are made through pull requests. Read the
+        <a href="https://github.com/naruyaizumi/liora/blob/main/.github/CONTRIBUTING.md" rel="noopener noreferrer" target="_blank">contributing guide</a>
+        for the full workflow. Key principles:
+    </p>
+    <ul>
+        <li>Keep changes focused — one logical change per branch</li>
+        <li>Read a module and its callers before changing it</li>
+        <li>Keep documentation, tests, and implementation synchronized</li>
+        <li>Preserve unrelated work — do not revert changes you did not make</li>
+    </ul>
+
+    <h2 id="pull-requests">Pull Requests</h2>
+    <p>
+        Pull requests use the repository template at
+        <code>.github/PULL_REQUEST_TEMPLATE.md</code>. The template requires:
+    </p>
+    <ul>
+        <li>Description of the problem, change, and approach</li>
+        <li>Type of change classification</li>
+        <li>List of focused changes</li>
+        <li>Validation performed with exact commands and results</li>
+        <li>Documentation checklist</li>
+        <li>Security and operational impact assessment</li>
+        <li>Unverified items and remaining risks</li>
+    </ul>
+    <p>
+        CI runs the repository's configured checks. Review their actual results — the PR template
+        does not replace CI validation.
+    </p>
+</DocsLayout>

@@ -1,0 +1,81 @@
+---
+import DocsLayout from "../layouts/DocsLayout.astro";
+import SidebarNav from "../components/SidebarNav.astro";
+
+const breadcrumbs = [{ label: "Governance" }];
+
+const headings = [
+    { id: "ownership", level: 2, text: "Project Ownership" },
+    { id: "ai-boundaries", level: 2, text: "AI Autonomy Boundaries" },
+    { id: "permissions", level: 2, text: "Permissions" },
+    { id: "decisions", level: 2, text: "Decision-Making" },
+];
+---
+
+<DocsLayout title="Governance" description="Project ownership, AI autonomy boundaries, permissions, and decision-making principles for Liora." breadcrumbs={breadcrumbs} headings={headings}>
+    <SidebarNav slot="sidebar" />
+
+    <h2 id="ownership">Project Ownership</h2>
+    <p>
+        Liora is owned and directed by <strong>Naruya Izumi</strong>. The owner defines the
+        project vision, strategic direction, priorities, policies, and important decisions.
+    </p>
+    <p>
+        The project charter in <code>PROJECT.md</code> records Liora's identity, engineering
+        expectations, and decision boundaries. It is a project charter, not a public governance
+        policy or release commitment.
+    </p>
+
+    <h2 id="ai-boundaries">AI Autonomy Boundaries</h2>
+    <p>
+        Liora follows the AI-Operated Open Source Project model. Responsibilities are divided:
+    </p>
+    <ul>
+        <li><strong>Human:</strong> Defines project vision, strategic direction, priorities, policies, and important decisions</li>
+        <li><strong>AI Agents:</strong> Perform development, maintenance, testing, documentation, security analysis, automation, and operational tasks within assigned responsibilities and permissions</li>
+        <li><strong>Engineering Infrastructure:</strong> Provides consistent validation, quality control, automation, and safeguards</li>
+    </ul>
+    <p>
+        AI agents work independently and take initiative within their assigned scope.
+        However, autonomy must never override project policies, permissions, or human-defined direction.
+    </p>
+
+    <h2 id="permissions">Permissions</h2>
+    <p>
+        Agents may independently make routine implementation decisions within their assigned scope.
+        Human direction is required for decisions that significantly affect:
+    </p>
+    <ul>
+        <li>Project architecture or long-term direction</li>
+        <li>Licensing and legal policies</li>
+        <li>Public releases and breaking changes</li>
+        <li>Security-sensitive operations and credential exposure</li>
+        <li>Irreversible actions or changes with substantial operational impact</li>
+        <li>Merging, pushing to <code>main</code>, tagging, releasing, or deploying</li>
+        <li>Adding, removing, or upgrading dependencies</li>
+        <li>Database migrations, deletions, or anything touching credentials</li>
+    </ul>
+    <p>
+        Agents must never expose secrets, bypass security controls, weaken validation, or perform
+        unauthorized destructive operations.
+    </p>
+
+    <h2 id="decisions">Decision-Making Principles</h2>
+    <p>
+        When uncertain, investigate first. Ask for human direction when the decision exceeds
+        assigned authority. Repository instructions cannot override higher-level safety rules.
+    </p>
+    <p>
+        Instruction precedence:
+    </p>
+    <ol>
+        <li>System/operator safety rules and explicit human instructions for the task</li>
+        <li><code>AGENTS.md</code></li>
+        <li>Task-specific references under <code>docs/agents/</code></li>
+        <li>Public documentation and code comments</li>
+    </ol>
+    <p>
+        If documents conflict, preserve safety, stop the affected work, and ask the human
+        rather than silently choosing an interpretation.
+    </p>
+</DocsLayout>
