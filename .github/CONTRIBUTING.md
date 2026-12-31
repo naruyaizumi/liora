@@ -24,13 +24,12 @@ Report conduct concerns to [liora.bot.official@gmail.com](mailto:liora.bot.offic
 ### Prerequisites
 
 - Git.
-- Node.js `>=22.24.0 <27`, matching `package.json`.
-- pnpm `12.31.0`, matching the `packageManager` field.
+- Bun `>=1.4.0`, matching `engines` and the `packageManager` field in `package.json`.
 - FFmpeg for media conversion and related tests.
 - Native build tools if a dependency requires them.
 - JavaScript ES module and WhatsApp/Baileys basics.
 
-CI uses Ubuntu with a Node.js 22, 24, and 26 test matrix. Other platforms are not verified by that matrix.
+CI uses Ubuntu with Bun 1.4.0. Other platforms and Bun releases are not verified by that job.
 
 ### Fork and clone
 
@@ -57,10 +56,10 @@ AI agents working in the provided development environment should follow the bran
 ### Install dependencies
 
 ```bash
-pnpm install --frozen-lockfile
+bun install --frozen-lockfile
 ```
 
-The committed `pnpm-lock.yaml` is the canonical lockfile. Do not add an npm or Yarn lockfile or change dependency versions as part of an unrelated change.
+The committed `bun.lock` is the canonical lockfile. Do not add another package manager's lockfile or change dependency versions as part of an unrelated change.
 
 ### Configure and run
 
@@ -71,10 +70,10 @@ cp .env.example .env
 Edit `.env`, then start with the environment file loaded:
 
 ```bash
-node --env-file=.env src/main.js
+bun apps/bot/src/main.ts
 ```
 
-`pnpm start` runs `node src/main.js` and does not load `.env` by itself. Use `node --env-file=.env src/main.js`, export the variables, or configure a service manager to load them. See [INSTALLATION.md](../docs/INSTALLATION.md) for pairing and service operation.
+Run `bun apps/bot/src/main.ts` from the repository root — Bun loads `.env` from the working directory automatically. Alternatively, export the variables or configure a service manager to load them. See [INSTALLATION.md](../docs/INSTALLATION.md) for pairing and service operation.
 
 ### Project structure
 
@@ -110,11 +109,11 @@ Follow the surrounding source style: ES modules, `async`/`await`, four-space ind
 Use the repository's Prettier configuration for changed files:
 
 ```bash
-pnpm exec prettier --write <changed-files>
-pnpm exec prettier --check <changed-files>
+bun x prettier --write <changed-files>
+bun x prettier --check <changed-files>
 ```
 
-Avoid running a repository-wide formatter as part of a focused change because it can modify unrelated files. CI checks formatting for changed files using `scripts/ci/format.sh`.
+Avoid running a repository-wide formatter as part of a focused change because it can modify unrelated files. CI checks formatting for changed files using `apps/bot/scripts/ci/format.sh`.
 
 ## Commit guidelines
 
@@ -142,30 +141,30 @@ A maintainer reviews and merges the change. Do not claim that a maintainer revie
 
 Tests use Vitest and are organized as:
 
-- `tests/unit`
-- `tests/integration`
-- `tests/regression`
+- `apps/bot/tests/unit`
+- `apps/bot/tests/integration`
+- `apps/bot/tests/regression`
 
 Run the baseline checks:
 
 ```bash
-pnpm check
-pnpm lint
-pnpm test
+bun run check
+bun run lint
+bun run test
 ```
 
 Useful focused commands include:
 
 ```bash
-pnpm test:unit
-pnpm test:integration
-pnpm test:regression
-pnpm coverage
-pnpm knip
-pnpm deps:check
+bun run test:unit
+bun run test:integration
+bun run test:regression
+bun run coverage
+bun run knip
+bun run deps:check
 ```
 
-`pnpm check` validates JavaScript syntax only. Use temporary directories and databases with stubbed WhatsApp interactions. Do not test against live `src/database/` files. Live testing on a real account requires maintainer approval and should use a spare account.
+`bun run check` validates script syntax only. Use temporary directories and databases with stubbed WhatsApp interactions. Do not test against live `apps/bot/src/database/` files. Live testing on a real account requires maintainer approval and should use a spare account.
 
 For media changes, run the relevant real FFmpeg test when available and report whether it was executed. For network or upload changes, distinguish simulated tests from tests against third-party services.
 

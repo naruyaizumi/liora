@@ -1,5 +1,4 @@
-import { spawnSync } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -13,8 +12,14 @@ const walk = (dir) =>
     });
 
 const files = ["src", "scripts", "tests"].flatMap(walk);
-const failed = files.filter(
-    (file) => spawnSync(process.execPath, ["--check", file], { stdio: "inherit" }).status !== 0
-);
+const transpiler = new Bun.Transpiler({ loader: "js" });
+const failed = files.filter((file) => {
+    try {
+        transpiler.transformSync(readFileSync(file, "utf8"));
+        return false;
+    } catch {
+        return true;
+    }
+});
 console.log(`${files.length - failed.length}/${files.length} files passed the syntax check`);
 if (failed.length) process.exit(1);

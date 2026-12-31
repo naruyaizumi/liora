@@ -149,9 +149,9 @@ Call support is experimental and depends on `baileys-voip`. It is disabled at st
 Use the repository's tests and checks for changes to these interfaces:
 
 ```bash
-pnpm check
-pnpm lint
-pnpm test
+bun run check
+bun run lint
+bun run test
 ```
 
 For network, media, store, or lifecycle changes, add focused tests and state whether validation was simulated or performed against a live service. Do not infer live WhatsApp compatibility from the automated suite.

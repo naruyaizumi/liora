@@ -23,7 +23,7 @@ jobs:
                   persist-credentials: false
             - uses: ./.github/actions/setup
             - id: report
-              run: node apps/bot/scripts/ci/eslint.mjs
+              run: bun apps/bot/scripts/ci/eslint.mjs
     static:
         name: Static checks
         runs-on: ubuntu-latest
@@ -35,47 +35,44 @@ jobs:
                   persist-credentials: false
             - uses: ./.github/actions/setup
             - name: Syntax
-              run: pnpm check
+              run: bun run check
             - name: Type check
-              run: pnpm check:types
+              run: bun run check:types
             - name: Format of changed files
               env:
                   BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
               run: bash apps/bot/scripts/ci/format.sh "$BASE_SHA"
             - name: Unused files and dependencies
-              run: pnpm knip
+              run: bun run knip
             - name: Module boundaries
-              run: pnpm deps:check
+              run: bun run deps:check
     test:
-        name: Test (Node ${{ matrix.node }})
+        name: Test (Bun ${{ matrix.bun }})
         runs-on: ubuntu-latest
         timeout-minutes: 15
         strategy:
             fail-fast: false
             matrix:
-                node: [22, 24, 26]
+                bun: ["1.4.0"]
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
             - uses: ./.github/actions/setup
               with:
-                  node-version: ${{ matrix.node }}
+                  bun-version: ${{ matrix.bun }}
             - name: Install FFmpeg
               run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
             - name: Tests
-              if: matrix.node != 24
-              run: pnpm test
+              run: bun run test
             - name: Tests with coverage
-              if: matrix.node == 24
               run: |
-                  pnpm coverage
+                  bun run coverage
                   {
                       echo "### Coverage"
                       jq -r '.total | to_entries[] | select(.value.pct != null) | "- \(.key): \(.value.pct)%"' apps/bot/coverage/coverage-summary.json
                   } >> "$GITHUB_STEP_SUMMARY"
-            - if: matrix.node == 24
-              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: coverage
                   path: apps/bot/coverage/
@@ -131,7 +128,7 @@ jobs:
                   persist-credentials: false
             - uses: ./.github/actions/setup
             - id: audit
-              run: node apps/bot/scripts/ci/audit.mjs
+              run: bun apps/bot/scripts/ci/audit.mjs
     osv:
         name: OSV-Scanner
         runs-on: ubuntu-latest
@@ -142,7 +139,7 @@ jobs:
                   persist-credentials: false
             - uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
               with:
-                  scan-args: --lockfile=pnpm-lock.yaml
+                  scan-args: --lockfile=bun.lock
     gitleaks:
         name: Gitleaks
         runs-on: ubuntu-latest
@@ -189,7 +186,7 @@ jobs:
                   output: trivy-config-results.json
                   exit-code: "0"
             - id: report
-              run: node apps/bot/scripts/ci/trivy.mjs
+              run: bun apps/bot/scripts/ci/trivy.mjs
     codeql:
         name: CodeQL
         runs-on: ubuntu-latest
@@ -214,7 +211,7 @@ jobs:
               if: github.event_name == 'push'
               env:
                   GH_TOKEN: ${{ github.token }}
-              run: node apps/bot/scripts/ci/codeql.mjs
+              run: bun apps/bot/scripts/ci/codeql.mjs
     notify:
         needs:
             - eslint

@@ -20,18 +20,18 @@ Usage: bash install.sh [options]
   -y, --yes               Accept defaults and skip every confirmation
       --dir PATH          Install directory (default: ~/liora)
       --version REF       latest | main | <tag> | <commit sha>
-      --pm NAME           Force package manager: npm | yarn | pnpm | bun
-      --node PATH         Use a specific Node.js binary
+      --pm NAME           Force package manager: bun
+      --bun PATH         Use a specific Bun binary
       --backend NAME      systemd | systemd-user | launchd | native
       --tz NAME           Timezone, for example Asia/Jakarta
       --skip-deps         Do not install system packages
   -h, --help              Show this help
 
 Unattended example:
-  LIORA_PAIRING_NUMBER=628123456789 bash install.sh --yes --pm pnpm
+  LIORA_PAIRING_NUMBER=628123456789 bash install.sh --yes --pm bun
 
 Every option has an environment variable equivalent (LIORA_DIR, LIORA_VERSION,
-LIORA_PM, LIORA_NODE, LIORA_BACKEND, LIORA_TZ, LIORA_SKIP_DEPS, LIORA_YES, ...).
+LIORA_PM, LIORA_BUN, LIORA_BACKEND, LIORA_TZ, LIORA_SKIP_DEPS, LIORA_YES, ...).
 EOFUSAGE
 }
 
@@ -42,7 +42,7 @@ parse_args() {
             --dir) export LIORA_DIR="${2:?--dir needs a value}"; shift ;;
             --version) export LIORA_VERSION="${2:?--version needs a value}"; shift ;;
             --pm) export LIORA_PM="${2:?--pm needs a value}"; shift ;;
-            --node) export LIORA_NODE="${2:?--node needs a value}"; shift ;;
+            --bun) export LIORA_BUN="${2:?--bun needs a value}"; shift ;;
             --backend) export LIORA_BACKEND="${2:?--backend needs a value}"; shift ;;
             --tz) export LIORA_TZ="${2:?--tz needs a value}"; shift ;;
             --skip-deps) export LIORA_SKIP_DEPS=1 ;;
@@ -150,7 +150,7 @@ show_completion() {
     rule
     say "  ${WHITE}Platform${RESET}        : ${YELLOW}$(platform_label)${RESET}"
     say "  ${WHITE}Liora Version${RESET}   : ${MAGENTA}${current}${RESET}"
-    say "  ${WHITE}Node.js Runtime${RESET} : ${CYAN}${NODE_VERSION}${RESET} ${DIM}${NODE_BIN}${RESET}"
+    say "  ${WHITE}Bun Runtime${RESET} : ${CYAN}${BUN_VERSION}${RESET} ${DIM}${BUN_BIN}${RESET}"
     say "  ${WHITE}Package Manager${RESET} : ${CYAN}${pm_line}${RESET}"
     say "  ${WHITE}Service Backend${RESET} : ${CYAN}$(backend_label)${RESET}"
     say ""
@@ -225,7 +225,7 @@ main() {
 
     if [ "${LIORA_NO_SERVICE:-0}" = 1 ]; then
         detect_service_backend
-        if [ -z "$NODE_BIN" ]; then select_node || true; fi
+        if [ -z "$BUN_BIN" ]; then select_bun || true; fi
         detect_entry "$WORK_DIR" || true
         prepare_runtime
         write_state

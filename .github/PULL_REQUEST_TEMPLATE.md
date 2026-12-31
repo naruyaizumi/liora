@@ -32,9 +32,9 @@
 
 <!-- List exact commands and their actual results. Do not mark a check as passed if it was not run. -->
 
-- `pnpm check` — result:
-- `pnpm lint` — result:
-- `pnpm test` — result:
+- `bun run check` — result:
+- `bun run lint` — result:
+- `bun run test` — result:
 - Other commands — result:
 
 ### Test environment

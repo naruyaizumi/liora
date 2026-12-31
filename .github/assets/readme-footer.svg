@@ -14,7 +14,7 @@
   </defs>
   <rect width="1200" height="140" rx="24" fill="url(#background)"/>
   <text x="600" y="38" text-anchor="middle" fill="#F3F4F6" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="4">LIORA</text>
-  <text x="600" y="64" text-anchor="middle" fill="#8F9A9E" font-family="Arial, Helvetica, sans-serif" font-size="14" letter-spacing="1.5">Baileys · Node.js · SQLite</text>
+  <text x="600" y="64" text-anchor="middle" fill="#8F9A9E" font-family="Arial, Helvetica, sans-serif" font-size="14" letter-spacing="1.5">Baileys · Bun · SQLite</text>
   <path d="M0 104C150 72 300 136 450 104S750 72 900 104S1050 136 1200 104" stroke="url(#wave)" stroke-width="2"/>
 
 

@@ -1,16 +1,14 @@
 name: Setup
-description: Node.js and pnpm with dependencies installed from the lockfile
+description: Bun and dependencies installed from the lockfile
 inputs:
-    node-version:
-        description: Node.js version
-        default: "24"
+    bun-version:
+        description: Bun version
+        default: "1.4.0"
 runs:
     using: composite
     steps:
-        - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
           with:
-              node-version: ${{ inputs.node-version }}
-              cache: pnpm
-        - run: pnpm install --frozen-lockfile
+              bun-version: ${{ inputs.bun-version }}
+        - run: bun install --frozen-lockfile
           shell: bash

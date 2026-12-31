@@ -92,14 +92,14 @@ render_systemd_unit() {
         user_mode=1
         target="default.target"
     fi
-    exec_line="$(unit_quote "$NODE_BIN")"
-    for flag in $NODE_FLAGS; do exec_line="$exec_line $flag"; done
+    exec_line="$(unit_quote "$BUN_BIN")"
+    for flag in $BUN_FLAGS; do exec_line="$exec_line $flag"; done
     exec_line="$exec_line $(unit_quote "$ENTRY")"
 
     {
         printf '%s\n' "[Unit]" "Description=${SERVICE_DESC}" "Documentation=${REPO_URL%.git}"
         if [ "$user_mode" = 0 ]; then printf '%s\n' "Wants=network-online.target" "After=network-online.target"; fi
-        printf '%s\n' "AssertPathExists=${WORK_DIR}" "AssertPathExists=${NODE_BIN}" "AssertFileNotEmpty=${WORK_DIR}/.env"
+        printf '%s\n' "AssertPathExists=${WORK_DIR}" "AssertPathExists=${BUN_BIN}" "AssertFileNotEmpty=${WORK_DIR}/.env"
         if [ "$sv" -ge 230 ]; then printf '%s\n' "StartLimitIntervalSec=60" "StartLimitBurst=5"; fi
 
         printf '%s\n' "[Service]"
@@ -121,8 +121,8 @@ render_systemd_unit() {
         fi
 
         printf '%s\n' "EnvironmentFile=${WORK_DIR}/.env" "Environment=NODE_ENV=production" "Environment=TZ=${TZ_VALUE}"
-        printf '%s\n' "Environment=\"PATH=${NODE_BIN_DIR}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\""
-        printf '%s\n' "Environment=NODE_OPTIONS=--max-old-space-size=${HEAP_MB}" "Environment=UV_THREADPOOL_SIZE=8" "Environment=MALLOC_ARENA_MAX=2"
+        printf '%s\n' "Environment=\"PATH=${BUN_BIN_DIR}:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\""
+        printf '%s\n' "Environment=MALLOC_ARENA_MAX=2"
         printf '%s\n' "StandardOutput=journal" "StandardError=journal" "SyslogIdentifier=${SERVICE_NAME}-bot"
 
         printf '%s\n' "[Install]" "WantedBy=${target}"
@@ -181,12 +181,10 @@ fi
 EOFLOADER
         printf 'export NODE_ENV=production\n'
         printf 'export TZ=%q\n' "$TZ_VALUE"
-        printf 'export UV_THREADPOOL_SIZE=8\n'
         printf 'export MALLOC_ARENA_MAX=2\n'
-        printf 'export NODE_OPTIONS=%q\n' "--max-old-space-size=${HEAP_MB}"
-        printf 'export PATH=%q:"$PATH"\n' "$NODE_BIN_DIR"
-        printf 'exec %q' "$NODE_BIN"
-        for flag in $NODE_FLAGS; do printf ' %q' "$flag"; done
+        printf 'export PATH=%q:"$PATH"\n' "$BUN_BIN_DIR"
+        printf 'exec %q' "$BUN_BIN"
+        for flag in $BUN_FLAGS; do printf ' %q' "$flag"; done
         printf ' %q "$@"\n' "$ENTRY"
     } >"$RUN_SH"
     chmod 755 "$RUN_SH"
@@ -517,13 +515,13 @@ create_service() {
         die "The systemd backend needs root, sudo or doas."
     fi
 
-    if [ -z "$NODE_BIN" ]; then select_node || die "Node.js executable not found."; fi
+    if [ -z "$BUN_BIN" ]; then select_bun || die "Bun executable not found."; fi
     if ! detect_entry "$WORK_DIR"; then die "Could not find the bot entry file (apps/bot/src/main.ts or apps/bot/package.json main)."; fi
     prepare_runtime
 
-    log "Node.js: ${CYAN}${NODE_VERSION}${RESET} ${DIM}${NODE_BIN}${RESET}"
+    log "Bun: ${CYAN}${BUN_VERSION}${RESET} ${DIM}${BUN_BIN}${RESET}"
     log "Entry: ${CYAN}${ENTRY}${RESET}  Heap: ${CYAN}${HEAP_MB}MB${RESET}  Timezone: ${CYAN}${TZ_VALUE}${RESET}"
-    if [ -n "$NODE_FLAGS" ]; then log "Node flags: ${DIM}${NODE_FLAGS}${RESET}"; fi
+    if [ -n "$BUN_FLAGS" ]; then log "Bun flags: ${DIM}${BUN_FLAGS}${RESET}"; fi
 
     svc_install
     write_state

@@ -6,7 +6,7 @@
 
 <h1 align="center">Liora</h1>
 
-<p align="center"><strong>Plugin-based WhatsApp automation, engineered as an extensible Node.js ecosystem.</strong></p>
+<p align="center"><strong>Plugin-based WhatsApp automation, engineered as an extensible Bun ecosystem.</strong></p>
 
 <div align="center">
 
@@ -24,8 +24,7 @@
 [![Version](.github/assets/badge-version.svg)](https://github.com/naruyaizumi/liora/releases)
 [![License](.github/assets/badge-license.svg)](LICENSE)
 
-[![Node.js](.github/assets/badge-nodejs.svg)](https://nodejs.org)
-[![pnpm](.github/assets/badge-pnpm.svg)](https://pnpm.io)
+[![Bun](.github/assets/badge-bun.svg)](https://bun.sh)
 [![Baileys](.github/assets/badge-baileys.svg)](https://github.com/WhiskeySockets/Baileys)
 [![ESM](.github/assets/badge-esm.svg)](package.json)
 [![SQLite](.github/assets/badge-sqlite.svg)](https://nodejs.org/api/sqlite.html)
@@ -115,14 +114,13 @@ Important boundaries:
 
 | Component | Requirement |
 | --- | --- |
-| Node.js | `>=22.24.0 <27`, as declared in [`package.json`](package.json) |
-| pnpm | `12.31.0`, as declared by `packageManager` in `package.json` |
+| Bun | `>=1.4.0`, as declared by `engines` and `packageManager` in [`package.json`](package.json) |
 | Git | Required to clone or update the repository |
 | FFmpeg | Required for media conversion features |
 | Native build tools | May be required by dependencies with native binaries |
 | WhatsApp account | Required for live use; use an account you control |
 
-CI defines a Node.js 22, 24, and 26 test matrix on Ubuntu. That matrix is evidence of the configured checks, not a compatibility guarantee for every Node.js release or operating system. See [INSTALLATION.md](docs/INSTALLATION.md#requirements) for platform and dependency notes.
+CI runs a Bun 1.4.0 test job on Ubuntu. That job is evidence of the configured checks, not a compatibility guarantee for every Bun release or operating system. See [INSTALLATION.md](docs/INSTALLATION.md#requirements) for platform and dependency notes.
 
 <a id="quick-start"></a>
 
@@ -131,17 +129,17 @@ CI defines a Node.js 22, 24, and 26 test matrix on Ubuntu. That matrix is eviden
 ```bash
 git clone https://github.com/naruyaizumi/liora.git
 cd liora
-pnpm install --frozen-lockfile
+bun install --frozen-lockfile
 cp .env.example .env
 ```
 
 Edit `.env` before starting. At minimum, review `OWNERS`, `PAIRING_NUMBER`, and `PAIRING_CODE`; replace the example pairing code with your own value.
 
 ```bash
-node --env-file=.env apps/bot/src/main.ts
+bun apps/bot/src/main.ts
 ```
 
-`pnpm start` runs `node apps/bot/src/main.ts`; it does **not** load `.env` by itself. Use `node --env-file=.env apps/bot/src/main.ts`, export the variables in your environment, or configure a service manager to load the file.
+Run this from the repository root — Bun loads `.env` from the working directory automatically. Alternatively, export the variables in your environment or configure a service manager to load the file.
 
 On first connection, Liora displays a QR code or pairing code depending on the session and browser configuration. Open WhatsApp, go to **Linked devices**, and follow the displayed linking method. An existing session is reused; do not delete the authentication database unless you intentionally want to pair again.
 
@@ -210,10 +208,10 @@ The repository includes [`install.sh`](install.sh) and modules under [`apps/bot/
 
 ```bash
 bash install.sh --help
-bash install.sh --pm pnpm
+bash install.sh --pm bun
 ```
 
-The installer supports several package-manager and service-backend options. The committed `pnpm-lock.yaml` is the canonical dependency lockfile for manual and CI installation. See [INSTALLATION.md](docs/INSTALLATION.md#automated-installation) for options and operational responsibilities.
+The installer supports several package-manager and service-backend options. The committed `bun.lock` is the canonical dependency lockfile for manual and CI installation. See [INSTALLATION.md](docs/INSTALLATION.md#automated-installation) for options and operational responsibilities.
 
 <a id="dependencies"></a>
 
@@ -249,9 +247,9 @@ The badges below read versions from the repository's `package.json`; no API key 
 ## Development
 
 ```bash
-pnpm check
-pnpm lint
-pnpm test
+bun run check
+bun run lint
+bun run test
 ```
 
 Tests are organized under `tests/unit`, `tests/integration`, and `tests/regression`. See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for the contribution workflow and the checks appropriate to your change.
@@ -260,9 +258,9 @@ Tests are organized under `tests/unit`, `tests/integration`, and `tests/regressi
 
 | Component | Current evidence |
 | --- | --- |
-| Node.js | `>=22.24.0 <27` in `package.json`; CI matrix includes 22, 24, and 26 |
+| Bun | `>=1.4.0` in `package.json`; CI runs on Bun 1.4.0 |
 | Module system | ESM (`"type": "module"`) |
-| Package manager | pnpm 12.31.0 with `pnpm-lock.yaml` |
+| Package manager | bun 1.4.0 with `bun.lock` |
 | Baileys | `^7.3.1` in `package.json`; verify the installed version in the lockfile |
 | Storage | `node:sqlite`; separate auth and message-store databases |
 | Package version | `12.0.0-rc.2` (release candidate) |
@@ -350,7 +348,7 @@ Behavior can change between versions. Review release notes and test your configu
 | No pairing code appears | Check for an existing session and the configured browser/pairing method; review startup logs. |
 | Pairing fails | Confirm the phone-number format and request a new code through the displayed linking method. |
 | Media commands fail | Confirm `ffmpeg -version` works for the user running Liora. |
-| Startup fails after an update | Check the Node.js version, reinstall with `pnpm install --frozen-lockfile`, and review release notes. |
+| Startup fails after an update | Check the Bun version, reinstall with `bun install --frozen-lockfile`, and review release notes. |
 | Database is locked | Stop duplicate Liora instances using the same database; do not remove SQLite files while running. |
 | More diagnostic output is needed | Set `LOG_LEVEL=debug` or `BAILEYS_LOG_LEVEL=debug`, then remove private data before sharing logs. |
 

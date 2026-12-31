@@ -5,12 +5,12 @@ Tests use Vitest (`tests/unit`, `tests/integration`, and `tests/regression`). Li
 ## Baseline for code changes
 
 ```bash
-pnpm check
-pnpm lint
-pnpm test
+bun run check
+bun run lint
+bun run test
 ```
 
-`pnpm check` validates syntax only. Add a regression test for a fixed bug when the behavior can be tested safely, in the most appropriate suite.
+`bun run check` validates syntax only. Add a regression test for a fixed bug when the behavior can be tested safely, in the most appropriate suite.
 
 ## Required by change type
 

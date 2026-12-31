@@ -24,7 +24,7 @@ Do not report security vulnerabilities through public GitHub issues or pull requ
 Email [sexystyle088@gmail.com](mailto:sexystyle088@gmail.com?subject=Security%20Vulnerability%20Report) with:
 
 - The affected Liora version and commit, if known.
-- Node.js version and operating system.
+- Bun version and operating system.
 - Affected component and a clear description of the issue.
 - Reproduction steps and the expected versus actual behavior.
 - Potential impact and any preconditions.
@@ -52,7 +52,7 @@ Changes to authorization, owner identity matching, evaluation/shell/file access,
 
 Before deployment:
 
-- [ ] Use a compatible Node.js version and the committed lockfile.
+- [ ] Use a compatible Bun version and the committed lockfile.
 - [ ] Review `.env` and replace example credentials or pairing codes.
 - [ ] Limit `OWNERS` to trusted people.
 - [ ] Review every installed plugin and disable features you do not need.

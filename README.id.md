@@ -6,7 +6,7 @@
 
 <h1 align="center">Liora</h1>
 
-<p align="center"><strong>Automasi WhatsApp berbasis plugin, dirancang sebagai ekosistem Node.js yang dapat diperluas.</strong></p>
+<p align="center"><strong>Automasi WhatsApp berbasis plugin, dirancang sebagai ekosistem Bun yang dapat diperluas.</strong></p>
 
 <div align="center">
 
@@ -24,8 +24,7 @@
 [![Versi](.github/assets/badge-versi.svg)](https://github.com/naruyaizumi/liora/releases)
 [![Lisensi](.github/assets/badge-lisensi.svg)](LICENSE)
 
-[![Node.js](.github/assets/badge-nodejs.svg)](https://nodejs.org)
-[![pnpm](.github/assets/badge-pnpm.svg)](https://pnpm.io)
+[![Bun](.github/assets/badge-bun.svg)](https://bun.sh)
 [![Baileys](.github/assets/badge-baileys.svg)](https://github.com/WhiskeySockets/Baileys)
 [![ESM](.github/assets/badge-esm.svg)](package.json)
 [![SQLite](.github/assets/badge-sqlite.svg)](https://nodejs.org/api/sqlite.html)
@@ -115,14 +114,13 @@ Batasan penting:
 
 | Komponen | Persyaratan |
 | --- | --- |
-| Node.js | `>=22.24.0 <27`, sesuai `package.json` |
-| pnpm | `12.31.0`, sesuai `packageManager` di `package.json` |
+| Bun | `>=1.4.0`, sesuai `engines` dan `packageManager` di [`package.json`](package.json) |
 | Git | Diperlukan untuk meng-clone atau memperbarui repositori |
 | FFmpeg | Diperlukan untuk fitur konversi media |
 | Alat build native | Mungkin diperlukan oleh dependensi dengan binary native |
 | Akun WhatsApp | Diperlukan untuk penggunaan langsung; gunakan akun yang Anda kontrol |
 
-CI mendefinisikan matriks Node.js 22, 24, dan 26 di Ubuntu. Matriks tersebut merupakan bukti pemeriksaan yang dikonfigurasi, bukan jaminan kompatibilitas untuk setiap rilis Node.js atau sistem operasi. Lihat [INSTALLATION.md](docs/INSTALLATION.md#requirements) untuk catatan platform dan dependensi.
+CI menjalankan job Bun 1.4.0 di Ubuntu. Job tersebut merupakan bukti pemeriksaan yang dikonfigurasi, bukan jaminan kompatibilitas untuk setiap rilis Bun atau sistem operasi. Lihat [INSTALLATION.md](docs/INSTALLATION.md#requirements) untuk catatan platform dan dependensi.
 
 <a id="quick-start"></a>
 
@@ -131,17 +129,17 @@ CI mendefinisikan matriks Node.js 22, 24, dan 26 di Ubuntu. Matriks tersebut mer
 ```bash
 git clone https://github.com/naruyaizumi/liora.git
 cd liora
-pnpm install --frozen-lockfile
+bun install --frozen-lockfile
 cp .env.example .env
 ```
 
 Edit `.env` sebelum memulai. Setidaknya, tinjau `OWNERS`, `PAIRING_NUMBER`, dan `PAIRING_CODE`; ganti contoh pairing code dengan nilai Anda sendiri.
 
 ```bash
-node --env-file=.env apps/bot/src/main.ts
+bun apps/bot/src/main.ts
 ```
 
-`pnpm start` menjalankan `node apps/bot/src/main.ts`; perintah tersebut **tidak** memuat `.env` secara otomatis. Gunakan `node --env-file=.env apps/bot/src/main.ts`, ekspor variabel di environment Anda, atau konfigurasi service manager untuk memuat file.
+Jalankan dari root repositori — Bun memuat `.env` dari working directory secara otomatis. Alternatifnya, ekspor variabel di environment Anda atau konfigurasi service manager untuk memuat file.
 
 Pada koneksi pertama, Liora menampilkan QR code atau pairing code tergantung sesi dan konfigurasi browser. Buka WhatsApp, buka **Linked devices** (Perangkat tertaut), dan ikuti metode penautan yang ditampilkan. Sesi yang sudah ada akan digunakan kembali; jangan hapus basis data autentikasi kecuali Anda memang ingin menautkan ulang.
 
@@ -210,10 +208,10 @@ Repositori menyertakan [`install.sh`](install.sh) dan modul di [`apps/bot/script
 
 ```bash
 bash install.sh --help
-bash install.sh --pm pnpm
+bash install.sh --pm bun
 ```
 
-Pemasang mendukung beberapa opsi package manager dan backend service. `pnpm-lock.yaml` yang di-commit adalah lockfile dependensi kanonik untuk instalasi manual dan CI. Lihat [INSTALLATION.md](docs/INSTALLATION.md#automated-installation) untuk opsi dan tanggung jawab operasional.
+Pemasang mendukung beberapa opsi package manager dan backend service. `bun.lock` yang di-commit adalah lockfile dependensi kanonik untuk instalasi manual dan CI. Lihat [INSTALLATION.md](docs/INSTALLATION.md#automated-installation) untuk opsi dan tanggung jawab operasional.
 
 <a id="dependencies"></a>
 
@@ -249,9 +247,9 @@ Badge di bawah membaca versi dari `package.json` repositori; tidak diperlukan AP
 ## Pengembangan
 
 ```bash
-pnpm check
-pnpm lint
-pnpm test
+bun run check
+bun run lint
+bun run test
 ```
 
 Pengujian diorganisasikan di bawah `tests/unit`, `tests/integration`, dan `tests/regression`. Lihat [CONTRIBUTING.md](.github/CONTRIBUTING.md) untuk alur kontribusi dan pemeriksaan yang sesuai untuk perubahan Anda.
@@ -260,9 +258,9 @@ Pengujian diorganisasikan di bawah `tests/unit`, `tests/integration`, dan `tests
 
 | Komponen | Bukti saat ini |
 | --- | --- |
-| Node.js | `>=22.24.0 <27` di `package.json`; matriks CI mencakup 22, 24, dan 26 |
+| Bun | `>=1.4.0` di `package.json`; CI berjalan di Bun 1.4.0 |
 | Sistem modul | ESM (`"type": "module"`) |
-| Package manager | pnpm 12.31.0 dengan `pnpm-lock.yaml` |
+| Package manager | bun 1.4.0 dengan `bun.lock` |
 | Baileys | `^7.3.1` di `package.json`; verifikasi versi terpasang di lockfile |
 | Penyimpanan | `node:sqlite`; basis data autentikasi dan penyimpanan pesan terpisah |
 | Versi paket | `12.0.0-rc.2` (kandidat rilis) |
@@ -350,7 +348,7 @@ Perilaku dapat berubah antar versi. Tinjau catatan rilis dan uji konfigurasi And
 | Tidak ada pairing code yang muncul | Periksa sesi yang sudah ada dan metode browser/pairing yang dikonfigurasi; tinjau log startup. |
 | Pairing gagal | Pastikan format nomor telepon dan minta kode baru melalui metode penautan yang ditampilkan. |
 | Perintah media gagal | Pastikan `ffmpeg -version` berfungsi untuk pengguna yang menjalankan Liora. |
-| Startup gagal setelah update | Periksa versi Node.js, pasang ulang dengan `pnpm install --frozen-lockfile`, dan tinjau catatan rilis. |
+| Startup gagal setelah update | Periksa versi Bun, pasang ulang dengan `bun install --frozen-lockfile`, dan tinjau catatan rilis. |
 | Basis data terkunci | Hentikan instance Liora duplikat yang menggunakan basis data yang sama; jangan hapus file SQLite saat berjalan. |
 | Diperlukan output diagnostik lebih banyak | Atur `LOG_LEVEL=debug` atau `BAILEYS_LOG_LEVEL=debug`, lalu hapus data pribadi sebelum membagikan log. |
 

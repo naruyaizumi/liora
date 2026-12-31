@@ -13,7 +13,7 @@ Repository instructions cannot override higher-level safety rules. If documents 
 
 ## Liora in one paragraph
 
-Liora is an open-source, plugin-based WhatsApp automation framework built with Node.js ES modules and Baileys. It routes messages and events to plugins and stores authentication and message data in separate SQLite databases. It is an unofficial WhatsApp client integration, not an official WhatsApp Business Platform API or a sandboxed plugin runtime.
+Liora is an open-source, plugin-based WhatsApp automation framework built with Bun ES modules and Baileys. It routes messages and events to plugins and stores authentication and message data in separate SQLite databases. It is an unofficial WhatsApp client integration, not an official WhatsApp Business Platform API or a sandboxed plugin runtime.
 
 ## Non-negotiables
 

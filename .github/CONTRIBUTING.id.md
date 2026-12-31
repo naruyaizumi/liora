@@ -24,13 +24,12 @@ Baca [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.id.md) sebelum berkontribusi. Laporkan
 ### Prasyarat
 
 - Git.
-- Node.js `>=22.24.0 <27`, sesuai `package.json`.
-- pnpm `12.31.0`, sesuai `packageManager` di `package.json`.
+- Bun `>=1.4.0`, sesuai `engines` dan `packageManager` di `package.json`.
 - FFmpeg untuk media conversion dan related tests.
 - Native build tools untuk dependencies dengan native binaries.
 - JavaScript ES module dan WhatsApp/Baileys basics.
 
-CI menggunakan Node.js 22, 24, dan 26 test matrix di Ubuntu. Versi Node.js dan operating system lain tidak diverifikasi oleh matriks tersebut.
+CI menggunakan Bun 1.4.0 di Ubuntu. Versi Bun dan operating system lain tidak diverifikasi oleh job tersebut.
 
 ### Fork dan clone
 
@@ -57,10 +56,10 @@ AI agents yang bekerja di provided development environment harus mengikuti branc
 ### Instal dependensi
 
 ```bash
-pnpm install --frozen-lockfile
+bun install --frozen-lockfile
 ```
 
-`pnpm-lock.yaml` yang di-commit adalah canonical dependency lockfile. Jangan menambahkan npm atau Yarn lockfile atau mengubah dependency versions sebagai bagian dari perubahan yang tidak terkait.
+`bun.lock` yang di-commit adalah canonical dependency lockfile. Jangan menambahkan lockfile package manager lain atau mengubah dependency versions sebagai bagian dari perubahan yang tidak terkait.
 
 ### Konfigurasi dan jalankan
 
@@ -71,10 +70,10 @@ cp .env.example .env
 Edit `.env` sebelum menjalankan. Setidaknya, tinjau `OWNERS`, `PAIRING_NUMBER`, dan `PAIRING_CODE`; ganti contoh pairing code dengan nilai Anda sendiri.
 
 ```bash
-node --env-file=.env src/main.js
+bun apps/bot/src/main.ts
 ```
 
-`pnpm start` menjalankan `node src/main.js`; perintah tersebut **tidak** memuat `.env` secara otomatis. Gunakan `node --env-file=.env src/main.js`, ekspor variabel di environment Anda, atau konfigurasi service manager untuk memuat file.
+Jalankan `bun apps/bot/src/main.ts` dari root repositori — Bun memuat `.env` dari working directory secara otomatis. Alternatifnya, ekspor variabel atau konfigurasi service manager untuk memuat file.
 
 Pada koneksi pertama, Liora menampilkan QR code atau pairing code tergantung session dan browser configuration. Buka WhatsApp, buka **Linked devices**, dan ikuti metode penautan yang ditampilkan. Sesi yang sudah ada digunakan kembali; jangan hapus authentication database kecuali Anda memang ingin pairing ulang.
 
@@ -118,11 +117,11 @@ Ikuti surrounding source style: ES modules, `async`/`await`, empat-spasi indenta
 Gunakan repository's Prettier configuration untuk changed files:
 
 ```bash
-pnpm exec prettier --write <changed-files>
-pnpm exec prettier --check <changed-files>
+bun x prettier --write <changed-files>
+bun x prettier --check <changed-files>
 ```
 
-Hindari menjalankan repository-wide formatter sebagai bagian dari focused change karena dapat mengubah unrelated files. CI memeriksa formatting untuk changed files menggunakan `scripts/ci/format.sh`.
+Hindari menjalankan repository-wide formatter sebagai bagian dari focused change karena dapat mengubah unrelated files. CI memeriksa formatting untuk changed files menggunakan `apps/bot/scripts/ci/format.sh`.
 
 ## Panduan commit
 
@@ -148,26 +147,26 @@ Maintainer meninjau dan merge perubahan. Jangan mengklaim maintainer review, liv
 
 ## Pengujian
 
-Tests menggunakan Vitest dan diorganisasikan di bawah `tests/unit`, `tests/integration`, dan `tests/regression`. Jalankan pemeriksaan baseline:
+Tests menggunakan Vitest dan diorganisasikan di bawah `apps/bot/tests/unit`, `apps/bot/tests/integration`, dan `apps/bot/tests/regression`. Jalankan pemeriksaan baseline:
 
 ```bash
-pnpm check
-pnpm lint
-pnpm test
+bun run check
+bun run lint
+bun run test
 ```
 
 Pemeriksaan yang berguna meliputi:
 
 ```bash
-pnpm test:unit
-pnpm test:integration
-pnpm test:regression
-pnpm coverage
-pnpm knip
-pnpm deps:check
+bun run test:unit
+bun run test:integration
+bun run test:regression
+bun run coverage
+bun run knip
+bun run deps:check
 ```
 
-`pnpm check` memvalidasi JavaScript syntax saja. Gunakan direktori sementara dan databases dengan WhatsApp interactions yang di-stub. Jangan menguji file live `src/database/`. Pengujian live pada akun nyata memerlukan persetujuan maintainer dan harus menggunakan spare account.
+`bun run check` memvalidasi syntax script saja. Gunakan direktori sementara dan databases dengan WhatsApp interactions yang di-stub. Jangan menguji file live `apps/bot/src/database/`. Pengujian live pada akun nyata memerlukan persetujuan maintainer dan harus menggunakan spare account.
 
 Untuk perubahan media, jalankan relevant real FFmpeg test saat tersedia dan laporkan apakah benar-benar dijalankan. Untuk perubahan network atau upload, bedakan simulated tests dari tests terhadap third-party services.
 

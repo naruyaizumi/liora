@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { report, tally } from "./output.mjs";
 
-const run = spawnSync("pnpm", ["audit", "--json"], {
+const run = spawnSync("bun", ["audit", "--json"], {
     encoding: "utf8",
     maxBuffer: 32 * 1024 * 1024,
 });
