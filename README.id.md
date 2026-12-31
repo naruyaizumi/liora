@@ -1,3 +1,5 @@
+<a id="top"></a>
+
 <p align="center">
   <img src=".github/assets/logo.png" alt="Logo Liora" width="88">
 </p>
@@ -38,6 +40,7 @@
 [![Konfigurasi](https://img.shields.io/badge/Konfigurasi-555555)](#configuration)
 [![Arsitektur](https://img.shields.io/badge/Arsitektur-555555)](#architecture)
 [![Dependensi](https://img.shields.io/badge/Dependensi-555555?logo=nodedotjs&logoColor=white)](#dependencies)
+[![Aktivitas](https://img.shields.io/badge/Aktivitas-555555?logo=github&logoColor=white)](#activity)
 [![Keamanan](https://img.shields.io/badge/Keamanan-555555)](#security)
 [![Kontribusi](https://img.shields.io/badge/Kontribusi-555555?logo=github&logoColor=white)](#contributing)
 
@@ -57,12 +60,48 @@ Liora bukan produk resmi WhatsApp atau Meta. Liora menggunakan pustaka klien tid
 
 Repositori menyertakan plugin untuk:
 
+<table>
+  <tr>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-commands.svg" alt="Perintah dan menu" width="72" height="72"></a><br>
+      <sub>Perintah dan menu</sub>
+    </td>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-media.svg" alt="Media dan pengunduh" width="72" height="72"></a><br>
+      <sub>Media dan pengunduh</sub>
+    </td>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-groups.svg" alt="Grup dan komunitas" width="72" height="72"></a><br>
+      <sub>Grup dan komunitas</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-owner.svg" alt="Alat pemilik" width="72" height="72"></a><br>
+      <sub>Alat pemilik</sub>
+    </td>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-calls.svg" alt="Panggilan eksperimental" width="72" height="72"></a><br>
+      <sub>Panggilan eksperimental</sub>
+    </td>
+    <td align="center">
+      <a href=".github/SECURITY.md"><img src=".github/assets/icon-security.svg" alt="Keamanan dan keselamatan" width="72" height="72"></a><br>
+      <sub>Keamanan dan keselamatan</sub>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>Detail kemampuan</strong></summary>
+
 - Informasi dan menu perintah.
 - Pengunduh pihak ketiga yang didukung dan konversi media.
 - Stiker dan alat media lainnya.
 - Administratif grup dan komunitas.
 - Alat file, evaluasi, shell, chat, story, dan panggilan khusus pemilik.
 - Engine panggilan suara/video eksperimental, nonaktif secara default.
+
+</details>
 
 Batasan penting:
 
@@ -252,6 +291,41 @@ Perilaku dapat berubah antar versi. Tinjau catatan rilis dan uji konfigurasi And
   </a>
 </p>
 
+<a id="activity"></a>
+
+## Aktivitas proyek
+
+<p align="center">
+  <a href="https://github.com/naruyaizumi/liora/issues">
+    <img src=".github/assets/icon-chat.svg" alt="Masalah GitHub dan komunitas" width="64" height="64">
+  </a>
+</p>
+
+<div align="center">
+
+[![Bintang](https://img.shields.io/github/stars/naruyaizumi/liora?label=Bintang&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/stargazers)
+[![Fork](https://img.shields.io/github/forks/naruyaizumi/liora?label=Fork&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/network/members)
+[![Pemantau](https://img.shields.io/github/watchers/naruyaizumi/liora?label=Pemantau&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/watchers)
+[![Issue](https://img.shields.io/github/issues/naruyaizumi/liora?label=Issue&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/issues)
+[![PR](https://img.shields.io/github/issues-pr/naruyaizumi/liora?label=PR&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/pulls)
+[![Kontributor](https://img.shields.io/github/contributors/naruyaizumi/liora?label=Kontributor&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/graphs/contributors)
+
+</div>
+
+<p align="center">
+  <a href="https://star-history.com/#naruyaizumi/liora&amp;Date">
+    <img src=".github/assets/readme-star-history.svg" alt="Bagan riwayat bintang GitHub untuk naruyaizumi/liora" width="100%">
+  </a>
+</p>
+
+<p align="center"><sub>Snapshot statis yang dibuat 2026-12-31 dari data stargazers GitHub.</sub></p>
+
+<p align="center">
+  <a href="https://star-history.com/#naruyaizumi/liora&amp;Date">
+    <img src="https://img.shields.io/badge/Bagan%20interaktif-Star%20History-555555?logo=github&logoColor=white" alt="Buka bagan interaktif">
+  </a>
+</p>
+
 <a id="security"></a>
 
 ## Keamanan dan tanggung jawab operator
@@ -303,6 +377,9 @@ Penggunaan klien dan automasi tidak resmi dapat melanggar ketentuan WhatsApp dan
 Perangkat lunak disediakan "apa adanya", tanpa jaminan, sebagaimana dijelaskan dalam lisensi.
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Dibuat%20dengan-Baileys-555555?logo=whatsapp&logoColor=white" alt="Dibuat dengan Baileys">
-  <img src="https://img.shields.io/badge/Didukung%20oleh-Node.js-555555?logo=nodedotjs&logoColor=white" alt="Didukung oleh Node.js">
+  <a href="#top"><img src="https://img.shields.io/badge/Kembali%20ke%20atas-555555?logo=github&amp;logoColor=white" alt="Kembali ke atas"></a>
+  <a href="README.en.md"><img src="https://img.shields.io/badge/EN-English-555555" alt="English"></a>
+  <a href="README.id.md"><img src="https://img.shields.io/badge/ID-Bahasa%20Indonesia-555555" alt="Bahasa Indonesia"></a>
 </p>
+
+<img src=".github/assets/readme-footer.svg" alt="Footer Liora yang animasi" width="100%">
