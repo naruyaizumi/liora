@@ -11,14 +11,14 @@
 
 <img src="../.github/assets/readme-signal.svg" alt="" width="100%">
 
-Liora memuat JavaScript ES modules secara rekursif dari `src/plugins/`. Setiap plugin berkontribusi default-exported handler dan metadata opsional, lifecycle hooks, serta event hooks.
+Liora memuat JavaScript ES modules secara rekursif dari `apps/bot/src/plugins/`. Setiap plugin berkontribusi default-exported handler dan metadata opsional, lifecycle hooks, serta event hooks.
 
 ## Struktur
 
 Kategori saat ini adalah:
 
 ```text
-src/plugins/
+apps/bot/src/plugins/
 ├── downloader/
 ├── group/
 ├── info/
@@ -27,7 +27,7 @@ src/plugins/
 └── tool/
 ```
 
-Loader menyertakan setiap file `.js` di bawah direktori tersebut. Key yang disimpan di `global.plugins` adalah path relatif terhadap `src/plugins/`, menggunakan separator `/`. Saat ini tidak ada kategori `ai` atau namespace plugin `#lib/api` di tree.
+Loader menyertakan setiap file `.ts` di bawah direktori tersebut. Key yang disimpan di `global.plugins` adalah path relatif terhadap `apps/bot/src/plugins/`, menggunakan separator `/`. Saat ini tidak ada kategori `ai` atau namespace plugin `#lib/api` di tree.
 
 ## Kontrak handler
 
@@ -58,7 +58,7 @@ Field context penting meliputi:
 | `isOwner`, `isRAdmin`, `isAdmin`, `isBotAdmin` | Status permission yang dihitung. |
 | `chatUpdate`, `__dirname`, `__filename` | Context event dan plugin path. |
 
-Message object diserialisasi oleh Liora dan mencakup helper seperti `m.reply`, `m.download`, `m.saveTo`, `m.quoted`, `m.chat`, `m.sender`, serta message-action methods. Gunakan metode aktual yang disediakan oleh `src/lib/core/message/` daripada mengasumsikan bentuk raw message Baileys.
+Message object diserialisasi oleh Liora dan mencakup helper seperti `m.reply`, `m.download`, `m.saveTo`, `m.quoted`, `m.chat`, `m.sender`, serta message-action methods. Gunakan metode aktual yang disediakan oleh `apps/bot/src/lib/core/message/` daripada mengasumsikan bentuk raw message Baileys.
 
 ### Metadata dan izin
 
@@ -95,7 +95,7 @@ handler.events = {
 };
 ```
 
-Daftar event yang didukung didefinisikan di `src/lib/core/socket/events.js`. Core event processing dan persistent store berjalan terpisah; plugin hooks diteruskan setelah core handling. Jaga pekerjaan hook tetap terbatas dan bersihkan sumber daya yang Anda buat.
+Daftar event yang didukung didefinisikan di `apps/bot/src/lib/core/socket/events.ts`. Core event processing dan persistent store berjalan terpisah; plugin hooks diteruskan setelah core handling. Jaga pekerjaan hook tetap terbatas dan bersihkan sumber daya yang Anda buat.
 
 ### Siklus hidup
 
@@ -215,7 +215,7 @@ Lihat [API.md](API.md) untuk antarmuka helper aktual dan [INSTALLATION.md](INSTA
 
 ## Pengujian plugin
 
-Gunakan Vitest dengan stubbed socket dan temporary database helpers repositori. Jangan gunakan akun langsung atau file live `src/database/` untuk pengujian rutin. Pengujian live pada nomor nyata memerlukan persetujuan maintainer dan harus menggunakan spare account.
+Gunakan Vitest dengan stubbed socket dan temporary database helpers repositori. Jangan gunakan akun langsung atau file live `apps/bot/src/database/` untuk pengujian rutin. Pengujian live pada nomor nyata memerlukan persetujuan maintainer dan harus menggunakan spare account.
 
 ```bash
 pnpm check

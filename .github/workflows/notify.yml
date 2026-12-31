@@ -32,4 +32,4 @@ jobs:
                   KEY: ${{ secrets.VPS_SSH_KEY }}
                   HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
                   HOST: ${{ secrets.VPS_HOST }}
-              run: bash scripts/ci/notify.sh
+              run: bash apps/bot/scripts/ci/notify.sh

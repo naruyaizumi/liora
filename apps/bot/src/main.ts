@@ -12,6 +12,7 @@ import { serialize } from "#core/message/prototype";
 import { fetchLatestBaileysVersion, useSqliteAuthState, DisconnectReason } from "baileys";
 import type { BaileysEventMap } from "baileys";
 import { mkdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
@@ -29,8 +30,14 @@ const pairCode = global.config.pairingCode;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const AUTH_DB = join(__dirname, "database", "session.db");
-const STORE_DB = join(__dirname, "database", "store.db");
+const databaseDir = (() => {
+    const current = join(__dirname, "database");
+    const legacy = join(__dirname, "..", "..", "..", "src", "database");
+    return !existsSync(current) && existsSync(legacy) ? legacy : current;
+})();
+
+const AUTH_DB = join(databaseDir, "session.db");
+const STORE_DB = join(databaseDir, "store.db");
 
 const EXIT_TERMINAL = 78;
 const TERMINAL_CODES = new Set([

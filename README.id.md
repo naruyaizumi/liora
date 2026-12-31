@@ -50,7 +50,7 @@
 
 ## Gambaran umum
 
-Liora terhubung ke WhatsApp melalui Baileys, merutekan pesan dan peristiwa ke plugin, serta menyimpan autentikasi dan data pesan di basis data SQLite terpisah. Perintah diorganisasikan berdasarkan kategori di bawah `src/plugins/`.
+Liora terhubung ke WhatsApp melalui Baileys, merutekan pesan dan peristiwa ke plugin, serta menyimpan autentikasi dan data pesan di basis data SQLite terpisah. Perintah diorganisasikan berdasarkan kategori di bawah `apps/bot/src/plugins/`.
 
 Paket saat ini adalah `12.0.0-rc.2`, kandidat rilis. Lihat [CHANGELOG.md](CHANGELOG.md) untuk catatan rilis historis dan [PROJECT.md](PROJECT.md) untuk arah rekayasa proyek.
 
@@ -138,10 +138,10 @@ cp .env.example .env
 Edit `.env` sebelum memulai. Setidaknya, tinjau `OWNERS`, `PAIRING_NUMBER`, dan `PAIRING_CODE`; ganti contoh pairing code dengan nilai Anda sendiri.
 
 ```bash
-node --env-file=.env src/main.js
+node --env-file=.env apps/bot/src/main.ts
 ```
 
-`pnpm start` menjalankan `node src/main.js`; perintah tersebut **tidak** memuat `.env` secara otomatis. Gunakan `node --env-file=.env src/main.js`, ekspor variabel di environment Anda, atau konfigurasi service manager untuk memuat file.
+`pnpm start` menjalankan `node apps/bot/src/main.ts`; perintah tersebut **tidak** memuat `.env` secara otomatis. Gunakan `node --env-file=.env apps/bot/src/main.ts`, ekspor variabel di environment Anda, atau konfigurasi service manager untuk memuat file.
 
 Pada koneksi pertama, Liora menampilkan QR code atau pairing code tergantung sesi dan konfigurasi browser. Buka WhatsApp, buka **Linked devices** (Perangkat tertaut), dan ikuti metode penautan yang ditampilkan. Sesi yang sudah ada akan digunakan kembali; jangan hapus basis data autentikasi kecuali Anda memang ingin menautkan ulang.
 
@@ -190,23 +190,23 @@ Perintah yang tersedia bergantung pada plugin dan konfigurasi yang terpasang. Li
 flowchart LR
     WA[WhatsApp] <--> B[Baileys socket]
     B --> H[Penangan pesan]
-    H --> P[Plugin di src/plugins]
+    H --> P[Plugin di apps/bot/src/plugins]
     M[Startup dan lifecycle] --> B
     M --> A[(Status autentikasi SQLite)]
     M --> D[(Penyimpanan pesan SQLite)]
 ```
 
-- `src/main.js` menginisialisasi konfigurasi, status autentikasi SQLite, penyimpanan pesan, socket, plugin, dan penanganan shutdown.
-- `src/handler.js` mem-parse perintah, memeriksa izin, dan memanggil plugin.
-- `src/lib/core/` berisi modul socket, pesan, pemuatan plugin, dan store.
-- `src/lib/` berisi helper media, unduhan, fetch, unggahan, owner, subcommand, dan panggilan.
-- `src/database/` dibuat saat runtime untuk `session.db` dan `store.db`; direktori tersebut bukan source code yang di-track.
+- `apps/bot/src/main.ts` menginisialisasi konfigurasi, status autentikasi SQLite, penyimpanan pesan, socket, plugin, dan penanganan shutdown.
+- `apps/bot/src/handler.ts` mem-parse perintah, memeriksa izin, dan memanggil plugin.
+- `apps/bot/src/lib/core/` berisi modul socket, pesan, pemuatan plugin, dan store.
+- `apps/bot/src/lib/` berisi helper media, unduhan, fetch, unggahan, owner, subcommand, dan panggilan.
+- `apps/bot/src/database/` dibuat saat runtime untuk `session.db` dan `store.db`; direktori tersebut bukan source code yang di-track.
 
 Lihat [API.md](docs/API.md) untuk antarmuka utilitas internal dan [referensi arsitektur agent](docs/agents/engineering/architecture.md) untuk detail implementasi.
 
 ## Pemasang otomatis
 
-Repositori menyertakan [`install.sh`](install.sh) dan modul di [`scripts/shell/`](scripts/shell/). Tinjau sebelum menjalankan pemasang. Pemasang dapat menginstal paket sistem, meng-clone dan memeriksa revisi, memasang dependensi, menulis `.env`, serta membuat service dan CLI `bot`; beberapa langkah mungkin memerlukan hak istimewa yang ditinggikan.
+Repositori menyertakan [`install.sh`](install.sh) dan modul di [`apps/bot/scripts/shell/`](apps/bot/scripts/shell/). Tinjau sebelum menjalankan pemasang. Pemasang dapat menginstal paket sistem, meng-clone dan memeriksa revisi, memasang dependensi, menulis `.env`, serta membuat service dan CLI `bot`; beberapa langkah mungkin memerlukan hak istimewa yang ditinggikan.
 
 ```bash
 bash install.sh --help
@@ -330,7 +330,7 @@ Perilaku dapat berubah antar versi. Tinjau catatan rilis dan uji konfigurasi And
 
 ## Keamanan dan tanggung jawab operator
 
-- Jangan pernah melakukan commit `.env`, `src/database/`, basis data autentikasi, file sesi, atau rahasia lainnya.
+- Jangan pernah melakukan commit `.env`, `apps/bot/src/database/`, basis data autentikasi, file sesi, atau rahasia lainnya.
 - Siapa pun dengan data autentikasi Anda mungkin dapat mengakses sesi WhatsApp yang tertaut. Jika bocor, hapus perangkat tertaut di WhatsApp lalu tautkan ulang.
 - Perintah pemilik memberikan kendali signifikan atas host. Batasi `OWNERS` kepada orang yang Anda percaya.
 - Tinjau setiap plugin sebelum memasangnya. Plugin tidak terisolasi dari proses bot.

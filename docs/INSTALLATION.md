@@ -69,12 +69,12 @@ Keep `.env` private. It is git-ignored and may contain account configuration.
 ### 4. Start Liora
 
 ```bash
-node --env-file=.env src/main.js
+node --env-file=.env apps/bot/src/main.ts
 ```
 
-The `start` script in `package.json` is only `node src/main.js`. Therefore, `pnpm start` does not read `.env` automatically. Use one of these approaches instead:
+The `start` script in `apps/bot/package.json` is only `node src/main.ts`. Therefore, `pnpm start` does not read `.env` automatically. Use one of these approaches instead:
 
-- `node --env-file=.env src/main.js` for a foreground process.
+- `node --env-file=.env apps/bot/src/main.ts` for a foreground process.
 - Export the variables into the process environment before `pnpm start`.
 - Configure a service manager to load `.env`, as shown below.
 
@@ -84,7 +84,7 @@ The complete commented template is [`.env.example`](../.env.example). The applic
 
 ### Environment loading
 
-- Foreground: `node --env-file=.env src/main.js`.
+- Foreground: `node --env-file=.env apps/bot/src/main.ts`.
 - systemd: use `EnvironmentFile=/absolute/path/to/.env` in the unit.
 - The installer's generated run script and service unit load the installation's `.env` file.
 - A panel or container must pass the variables explicitly or mount and load the file; simply placing `.env` in the working directory is not enough for `pnpm start`.
@@ -126,7 +126,7 @@ Boolean settings use lowercase `true` or `false` where the implementation expect
 
 ## Automated installation
 
-Review [`install.sh`](../install.sh) and the modules in [`scripts/shell/`](../scripts/shell/) before running the installer. It can install system packages, clone and check out a revision, install dependencies, write `.env`, and create a service and CLI. Some steps can modify the host and may require elevated privileges.
+Review [`install.sh`](../install.sh) and the modules in [`apps/bot/scripts/shell/`](../apps/bot/scripts/shell/) before running the installer. It can install system packages, clone and check out a revision, install dependencies, write `.env`, and create a service and CLI. Some steps can modify the host and may require elevated privileges.
 
 ```bash
 bash install.sh --help
@@ -169,7 +169,7 @@ Type=simple
 User=youruser
 WorkingDirectory=/path/to/liora
 EnvironmentFile=/path/to/liora/.env
-ExecStart=/usr/bin/node /path/to/liora/src/main.js
+ExecStart=/usr/bin/node /path/to/liora/apps/bot/src/main.ts
 Restart=on-failure
 RestartSec=10
 
@@ -192,12 +192,14 @@ The repository does not include a maintained Docker, PM2, or Pterodactyl configu
 
 ## Pairing and first run
 
-When no registered session exists, `src/main.js` chooses the linking method:
+When no registered session exists, `apps/bot/src/main.ts` chooses the linking method:
 
 - With `PAIRING_NUMBER` and a non-Desktop browser identity, it requests a pairing code.
 - Otherwise, it displays a QR code.
 
-Open WhatsApp on your phone, go to **Linked devices**, and follow the displayed method. An existing session is reused. Do not delete `src/database/session.db` unless you intentionally want to unlink and pair again.
+Open WhatsApp on your phone, go to **Linked devices**, and follow the displayed method. An existing session is reused. Do not delete `apps/bot/src/database/session.db` unless you intentionally want to unlink and pair again.
+
+Installations upgraded from the pre-monorepo layout may still keep their databases in `src/database/`; the bot automatically falls back to that location when `apps/bot/src/database/` does not exist. Back up and migrate the files at your convenience.
 
 After linking, try `.menu` or `.help` and `.ping`. Command availability depends on the installed plugins and configuration.
 
@@ -207,7 +209,7 @@ After linking, try `.menu` or `.help` and `.ping`. Command availability depends 
 | --- | --- |
 | `node: command not found` | Install a compatible Node.js version and ensure its executable is on `PATH`. |
 | `pnpm: command not found` | Install or activate pnpm 12.31.0, or use the installer's package-manager detection. |
-| `.env` changes have no effect | Use `node --env-file=.env src/main.js` or configure the service/environment to load the file. |
+| `.env` changes have no effect | Use `node --env-file=.env apps/bot/src/main.ts` or configure the service/environment to load the file. |
 | No QR or pairing code | Check for an existing session, `PAIRING_NUMBER`, browser identity, and startup logs. |
 | Media commands fail | Run `ffmpeg -version` as the same user that runs Liora. |
 | Native module installation fails | Install the required platform build tools and retry `pnpm install --frozen-lockfile`. |
@@ -217,7 +219,7 @@ After linking, try `.menu` or `.help` and `.ping`. Command availability depends 
 
 ## Operational responsibilities
 
-You remain responsible for protecting `.env` and `src/database/`, reviewing plugins, keeping one instance per database, making backups, applying updates, and verifying the service after changes. Automation can install and restart components, but it does not transfer those responsibilities to the project or to an AI agent.
+You remain responsible for protecting `.env` and `apps/bot/src/database/`, reviewing plugins, keeping one instance per database, making backups, applying updates, and verifying the service after changes. Automation can install and restart components, but it does not transfer those responsibilities to the project or to an AI agent.
 
 <p align="center">
   <a href="#top"><img src="../.github/assets/badge-back-to-top.svg" alt="Back to top"></a>

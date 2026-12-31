@@ -16,6 +16,6 @@ while IFS= read -r -d '' file; do
         continue
     fi
     "$prettier" --check --ignore-unknown -- "$file" || failed=1
-done < <(git diff -z --name-only --diff-filter=AMR "$base" -- '*.js' '*.mjs' '*.cjs' '*.json' '*.yml')
+done < <(git diff -z --name-only --diff-filter=AMR "$base" -- '*.js' '*.mjs' '*.cjs' '*.ts' '*.json' '*.yml')
 
 exit "$failed"

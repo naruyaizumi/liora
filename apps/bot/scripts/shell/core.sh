@@ -602,19 +602,20 @@ prepare_runtime() {
 }
 
 detect_entry() {
-    local d="${1:-$WORK_DIR}" e="${LIORA_ENTRY:-}"
-    if [ -z "$e" ] && [ -f "$d/src/main.js" ]; then e="src/main.js"; fi
-    if [ -z "$e" ] && [ -f "$d/package.json" ] && [ -n "$NODE_BIN" ]; then
-        e="$(cd "$d" && "$NODE_BIN" -e 'try{process.stdout.write(require("./package.json").main||"")}catch(e){}' 2>/dev/null || true)"
+    local d="${1:-$WORK_DIR}" e="${LIORA_ENTRY:-}" main=""
+    if [ -z "$e" ] && [ -f "$d/apps/bot/src/main.ts" ]; then e="apps/bot/src/main.ts"; fi
+    if [ -z "$e" ] && [ -f "$d/apps/bot/package.json" ] && [ -n "$NODE_BIN" ]; then
+        main="$(cd "$d/apps/bot" && "$NODE_BIN" -e 'try{process.stdout.write(require("./package.json").main||"")}catch(e){}' 2>/dev/null || true)"
+        if [ -n "$main" ]; then e="apps/bot/$main"; fi
     fi
-    if [ -z "$e" ] && [ -f "$d/index.js" ]; then e="index.js"; fi
+    if [ -z "$e" ] && [ -f "$d/apps/bot/index.js" ]; then e="apps/bot/index.js"; fi
     if [ -z "$e" ]; then return 1; fi
     ENTRY="$e"
 }
 
 check_engines() {
     local d="${1:-$WORK_DIR}" req
-    req="$(cd "$d" && "$NODE_BIN" -e 'try{const e=require("./package.json").engines;process.stdout.write((e&&e.node)||"")}catch(e){}' 2>/dev/null || true)"
+    req="$(cd "$d/apps/bot" && "$NODE_BIN" -e 'try{const e=require("./package.json").engines;process.stdout.write((e&&e.node)||"")}catch(e){}' 2>/dev/null || true)"
     if [ -z "$req" ]; then return 0; fi
     if "$NODE_BIN" -e '
         const m = (process.argv[1] || "").match(/(?:>=|\^|~|>)\s*v?(\d+)/);

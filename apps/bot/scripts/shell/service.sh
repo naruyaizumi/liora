@@ -518,7 +518,7 @@ create_service() {
     fi
 
     if [ -z "$NODE_BIN" ]; then select_node || die "Node.js executable not found."; fi
-    if ! detect_entry "$WORK_DIR"; then die "Could not find the bot entry file (src/main.js or package.json main)."; fi
+    if ! detect_entry "$WORK_DIR"; then die "Could not find the bot entry file (apps/bot/src/main.ts or apps/bot/package.json main)."; fi
     prepare_runtime
 
     log "Node.js: ${CYAN}${NODE_VERSION}${RESET} ${DIM}${NODE_BIN}${RESET}"

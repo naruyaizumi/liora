@@ -5,8 +5,7 @@
  * @author Naruya Izumi
  */
 
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { DisconnectReason } from "baileys";
 import type { LioraSocket } from "../../../types/index.ts";
 
@@ -109,7 +108,7 @@ export class EventManager {
     async createReloadHandler(
         saveCreds?: SaveCreds
     ): Promise<(restartSock?: boolean) => Promise<boolean>> {
-        const handlerPath = join(process.cwd(), "src", "handler.ts");
+        const handlerPath = fileURLToPath(new URL("../../../handler.ts", import.meta.url));
 
         return async (restartSock = false): Promise<boolean> => {
             let handler = this.currentHandler;

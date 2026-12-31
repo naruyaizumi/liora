@@ -3,7 +3,7 @@ on:
     push:
         branches: [main]
         paths:
-            - "src/**"
+            - "apps/bot/src/**"
     workflow_dispatch:
 permissions:
     contents: read
@@ -22,7 +22,7 @@ jobs:
               with:
                   persist-credentials: false
             - uses: ./.github/actions/setup
-            - run: node scripts/badge/tokens.mjs
+            - run: node apps/bot/scripts/badge/tokens.mjs
             - name: Publish to the badges branch
               env:
                   GH_TOKEN: ${{ github.token }}
