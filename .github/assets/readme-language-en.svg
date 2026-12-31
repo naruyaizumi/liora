@@ -12,10 +12,8 @@
   <text x="32" y="102" fill="#F3F4F6" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="700">EN</text>
   <text x="32" y="134" fill="#A7B0B4" font-family="Arial, Helvetica, sans-serif" font-size="18">English guide</text>
   <path d="M392 72h40m-14-14 14 14-14 14" stroke="#25D366" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-    <animate attributeName="opacity" values="1;0.35;1" dur="2.4s" repeatCount="indefinite"/>
+
   </path>
   <path d="M32 154H448" stroke="#2E383C" stroke-width="2"/>
-  <circle r="4" fill="#25D366">
-    <animateMotion dur="5s" repeatCount="indefinite" path="M32 154H448"/>
-  </circle>
+
 </svg>

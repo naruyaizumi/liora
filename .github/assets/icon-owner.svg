@@ -1,9 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none" role="img" aria-labelledby="title">
   <title id="title">Owner tools</title>
   <rect x="1" y="1" width="94" height="94" rx="20" fill="#151B1E" stroke="#3A4548" stroke-width="2"/>
-  <circle cx="48" cy="48" r="37" stroke="#25D366" stroke-width="2" stroke-dasharray="4 8">
-    <animateTransform attributeName="transform" type="rotate" from="0 48 48" to="360 48 48" dur="9s" repeatCount="indefinite"/>
-  </circle>
+
   <path d="M48 20l22 9v18c0 14-10 23-22 29-12-6-22-15-22-29V29l22-9z" stroke="#D1D5DB" stroke-width="3" stroke-linejoin="round"/>
   <circle cx="48" cy="43" r="5" fill="#25D366"/>
   <path d="M48 48v12" stroke="#25D366" stroke-width="3" stroke-linecap="round"/>
