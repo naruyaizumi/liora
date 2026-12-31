@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="139" height="30" viewBox="0 0 139 30" fill="none" role="img" aria-labelledby="title desc">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#F2F2F7" stop-opacity="0.55"/>
+    </linearGradient>
+    <filter id="emboss" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#000000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <title id="title">CI: passing</title>
+  <desc id="desc">Custom Liora SVG badge snapshot generated 2026-12-31.</desc>
+  <rect x="0.75" y="0.75" width="137.5" height="28.5" rx="7" fill="url(#glass)" stroke="#C7C7CC" stroke-width="1" filter="url(#emboss)"/>
+  <path d="M8 1.5H131" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1" stroke-linecap="round"/>
+  <path d="M7 0H10V30H7A7 7 0 0 1 0 23V7A7 7 0 0 1 7 0Z" fill="#8E8E93"/>
+  <polygon points="16,10 21,15 16,20 11,15" fill="#8E8E93">
+
+  </polygon>
+  <image x="26" y="6" width="18" height="18" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAAsTAAALEwEAmpwYAAADKklEQVR4nO2aS0gVURzGfz3oFpRomD2hB7Ro06YiCFoVSVQkLUwzatcmInHjpkWLNmZBhRQtIqhdUFApZZsWQVgEQYGZ2aLsQaEGRZRanTjwCcPcO86dmXPvDOIH38Z7zn/+38x5fP9zhGlMXVQBdUA70AX0ASPAqDikv3UCp9W2gowgBzQB3cAfwETkuPruV6yyYx7QAnyMkXwQbaxj5RS0ExhwKMDPt8D2UgqYC1wsoQAv/+lZzr/OYuBZmUQYDx8DS1yJWAW8SUGEEV8DK1x8iTRFGPFq0jmRxnAyPr7SHmUxI46QSxkQMQSsVT77tJFGXmLTFvEb2Kp8NgI/teluLlZEThMsbSGHlM8yYNA31OywD0VLBkScUi7zgecFfm8u5mu4tB1xeEOTeiZwO6DNp7DNsillEU/k4yzOhrRtnExId4oi3nl28SNFtH8QJKIqphV3we/AeuVhDeNYEX1sm8pCQupSEmFf3i7lsA74FqGv3VvycCYlIcf1/OoY5UFbISGdKYiwVh2tQI9i9L9XSEh/mUXYhWW2ltprMWP0FRIyHGNs1wNXYiTQ65moJxK8jJFCQkYjBrmpfvaNXojQ7wuwWn3rVQ3GFTLqQohlh3Zgi9Yi2v8Ctqj9BhnBpMYy8dCa4HWNdYujwN+AdvbNH1S75cCHhCIM8DVfRjLHe8vjfQ7rvMrf5qR+XwC8cCDCyAnnoSth0IdK0mKPhpHfCM4C7jgSYRQrD+0OAvcACxVvG/BDJyET9cN5hyJM0Ia411Hwl8BSxdwE1Hjmj3HM3YWEVDo0jfa0cI0ndm3AvEnCsckOwe87fNBnOdqoRtAUSWupAnHA8cOGVWeYErBhMiE5R+t7qTkIzCEEzRlI1ITQXj+EIidXaTLK/iin9LUZSNgE2JzIdycdGUjc+HiOGLCf72kGkjce1xA6wYNQnZH5MqArjsQXPeUug42H1pWvxBFqUhpmPcAiHCMn95qkNI3Cy6W+qt5R4qHWV+rraS9yOljz3lsk5fty/8OAX1Cjqss4Nn1cLrYhydLqGhUqce09313V00O+f6rpVXnapqJoojSexpTDf1h2IxsI60DTAAAAAElFTkSuQmCC"/>
+  <path d="M55 7V23" stroke="#C7C7CC" stroke-width="1"/>
+  <text x="62" y="20" fill="#1C1C1E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700">passing</text>
+
+</svg>

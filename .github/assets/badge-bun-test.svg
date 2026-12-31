@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="149" height="30" viewBox="0 0 149 30" fill="none" role="img" aria-labelledby="title desc">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#F2F2F7" stop-opacity="0.55"/>
+    </linearGradient>
+    <filter id="emboss" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#000000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <title id="title">tests: bun:test</title>
+  <desc id="desc">Custom Liora SVG badge snapshot generated 2026-12-31.</desc>
+  <rect x="0.75" y="0.75" width="147.5" height="28.5" rx="7" fill="url(#glass)" stroke="#C7C7CC" stroke-width="1" filter="url(#emboss)"/>
+  <path d="M8 1.5H141" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1" stroke-linecap="round"/>
+  <path d="M7 0H10V30H7A7 7 0 0 1 0 23V7A7 7 0 0 1 7 0Z" fill="#8E8E93"/>
+  <polygon points="16,10 21,15 16,20 11,15" fill="#8E8E93">
+
+  </polygon>
+  <image x="26" y="6" width="18" height="18" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAAsTAAALEwEAmpwYAAACoUlEQVR4nO2Yy2oUQRSGPxdesjDeNl5mQASNKxVFBM0TKIIgBsSl+AC6MC5ciARRIoLiOwgyZCOJG914QTeCiIa4MRAviCg4oxGTqCUHjtA03dNV01V9UX/4F1Pdfep81ec0NQXFqAm0gI56DBigZmoCnwATs4w1qJFamvi4Ji6e0LGb1EgdTboRe0sy1qZG+tgFRK7VRjc06QkFEN/WMblWGT1MaGRXP6ACMp5cuv6DUDGQ+x4g7pUN8VfKOJZIZUrqnwFpZux4awHStNjx1gKkZbHjrQVIx2LHW3uQzwn3V0aLYomNddnxStlVFmRIk5rW3wNdmn2z3jOtY/upiJYBrzSpk5HxhjZ2W92KQIhO6TMvgSVUQOc0oUlgqeMCTOqzZylZO4B54Cewr4fn9wA/gAVgFyVpMfBEV3Q0R5zLGuNpWSV2PlLjfTni9GkMiSUxC9XOSEkNeog3qLHmNXYhkoZ+pit4yWPcK5GPhnwIguuCx7+3aR4pqqRCgywAu0OW1PMCIEzoEhspEMKE+optAb6XADIHbPW5s71rMeFpYL16WMd8wNzxBXLMYjJJPK5hj2/maF6IfuCdxUTrEp5d6xHkPbAyD8io5URSTnFt8NwvF3uFkES+WU6SVFpnUu6dAQ4Dy9WHgCmLOWZTFixTVx1Wa05hsppdIFYnzLVKr5kMyzbGSSsiBwg+LW8iTUcsnm9r31rrRAAIo6WUJknQJsZxF5DxEkCkCmxi3HIBeRsIRBo76yTGZPiNC8hsIJApbey41gCvLWNIbtb6c7oRwjPa2P3qIQcIA7xwAbkeECSvr7mAbAK+ViBpE/MXYCOOOljS1t2kWHI5QI/aDjyuAMQjYFuvEFHJKaIcpAnUB+BXwKQltswhycuce20y/A2LzoSsWZyqVQAAAABJRU5ErkJggg=="/>
+  <path d="M72 7V23" stroke="#C7C7CC" stroke-width="1"/>
+  <text x="79" y="20" fill="#1C1C1E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700">bun:test</text>
+
+</svg>

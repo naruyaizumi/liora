@@ -4,11 +4,12 @@
 
 <div align="center">
 
-[![EN](https://flagcdn.com/w40/gb.png)](PROJECT.md)
-[![ID](https://flagcdn.com/w40/id.png)](PROJECT.id.md)
+[![EN](.github/assets/badge-lang-en.svg)](PROJECT.md)
+[![ID](.github/assets/badge-lang-id.svg)](PROJECT.id.md)
 
 </div>
 
+<img src=".github/assets/readme-signal.svg" alt="" width="100%">
 
 ## Tujuan
 
@@ -68,7 +69,7 @@ Pemilik proyek, Naruya Izumi, mengarahkan proyek ini. Kontributor dan AI agent m
 ## Pengujian dan validasi
 
 - Jalankan pemeriksaan yang sesuai dengan perubahan: `bun run check`, `bun run lint`, dan `bun run test` adalah baseline; gunakan pemeriksaan konfigurasi lain saat area yang terpengaruh membutuhkannya.
-- `bun run check` adalah pemeriksaan sintaks, bukan pengganti behavioral tests. Gunakan Vitest unit, integration, dan regression tests sesuai kebutuhan.
+- `bun run check` adalah pemeriksaan sintaks, bukan pengganti behavioral tests. Gunakan `bun:test` unit, integration, dan regression tests sesuai kebutuhan.
 - Gunakan direktori sementara dan basis data dengan interaksi WhatsApp yang di-stub. Label hasil sebagai simulasi atau live; jangan pernah menyajikan simulasi sebagai pengujian akun langsung.
 - Tambahkan regression test untuk bug yang diperbaiki saat perilaku dapat diuji dengan aman. Untuk permissions, tutup kasus yang diizinkan dan ditolak.
 - Jangan mengklaim kesiapan produksi, kompatibilitas WhatsApp langsung, keamanan, atau performa tanpa bukti pendukung.
@@ -106,8 +107,9 @@ Instruksi spesifik agent dan referensi modular berada di [AGENTS.md](AGENTS.md) 
 Perubahan dokumentasi harus menggambarkan perilaku yang dapat diverifikasi, mempertahankan sejarah yang berguna, dan menghindari duplikasi piagam, panduan kontributor, atau referensi agent.
 
 <p align="center">
-  <a href="#top">Kembali ke atas</a>
-  <a href="PROJECT.md"><img src="https://flagcdn.com/w40/gb.png" alt="English"></a>
-  <a href="PROJECT.id.md"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></a>
+  <a href="#top"><img src=".github/assets/badge-kembali-ke-atas.svg" alt="Kembali ke atas"></a>
+  <a href="PROJECT.md"><img src=".github/assets/badge-lang-en.svg" alt="English"></a>
+  <a href="PROJECT.id.md"><img src=".github/assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
 </p>
 
+<img src=".github/assets/readme-footer.svg" alt="Footer Liora yang animasi" width="100%">

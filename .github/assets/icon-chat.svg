@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none" role="img" aria-labelledby="title">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#F2F2F7" stop-opacity="0.55"/>
+    </linearGradient>
+    <filter id="emboss" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#000000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <title id="title">Community and GitHub issues</title>
+  <rect x="1" y="1" width="94" height="94" rx="20" filter="url(#emboss)" fill="url(#glass)" stroke="#C7C7CC" stroke-width="2"/>
+  <rect x="18" y="22" width="60" height="44" rx="12" stroke="#8E8E93" stroke-width="3"/>
+  <path d="M34 66l-8 12 20-12" stroke="#8E8E93" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="36" cy="44" r="4" fill="#8E8E93">
+
+  </circle>
+  <circle cx="48" cy="44" r="4" fill="#8E8E93">
+
+  </circle>
+  <circle cx="60" cy="44" r="4" fill="#8E8E93">
+
+  </circle>
+</svg>
