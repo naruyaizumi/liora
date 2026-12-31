@@ -11,7 +11,7 @@ export default [
         languageOptions: {
             ecmaVersion: "latest",
             sourceType: "module",
-            globals: { ...globals.node },
+            globals: { ...globals.node, Bun: "readonly" },
         },
         rules: { "no-control-regex": "off" },
     },

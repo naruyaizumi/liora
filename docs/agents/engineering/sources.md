@@ -13,8 +13,7 @@
 | Topic | Source |
 | --- | --- |
 | Baileys | Installed `node_modules/baileys` and the official repository/documentation for the installed version |
-| Node.js | [nodejs.org/docs](https://nodejs.org/docs/latest/api/) |
-| pnpm | [pnpm.io/docs](https://pnpm.io/docs) |
+| bun | [bun.sh/docs](https://bun.sh/docs) |
 | GitHub | [docs.github.com](https://docs.github.com) |
 | Security | [OWASP Cheat Sheets](https://cheatsheetseries.owasp.org/) |
 | SQLite | [sqlite.org/docs.html](https://www.sqlite.org/docs.html) |

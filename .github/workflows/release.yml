@@ -22,7 +22,7 @@ jobs:
                   fetch-depth: 0
                   persist-credentials: false
             - id: check
-              run: node apps/bot/scripts/release/version.mjs
+              run: bun apps/bot/scripts/release/version.mjs
     verify:
         name: Verify
         needs: check-version
@@ -35,7 +35,7 @@ jobs:
                   persist-credentials: false
             - uses: ./.github/actions/setup
             - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-            - run: pnpm check && pnpm lint && pnpm test
+            - run: bun run check && bun run lint && bun run test
     create-release:
         name: Create GitHub release
         needs: [check-version, verify]
@@ -49,7 +49,7 @@ jobs:
                   fetch-depth: 0
                   persist-credentials: false
             - name: Release notes
-              run: node apps/bot/scripts/release/version.mjs --notes
+              run: bun apps/bot/scripts/release/version.mjs --notes
             - name: Software bill of materials
               uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
               with:

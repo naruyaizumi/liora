@@ -17,39 +17,38 @@ This guide describes the installation paths implemented by the current repositor
 
 | Component | Requirement |
 | --- | --- |
-| Node.js | `>=22.24.0 <27` from `package.json` |
-| pnpm | `12.31.0` from the `packageManager` field |
+| Bun | `>=1.4.0`, from `engines` and `packageManager` in `package.json` |
 | Git | Required for cloning and installer updates |
 | FFmpeg | Required for media conversion features |
 | Native build tools | May be needed by dependencies with native binaries |
 | WhatsApp account | Required for live use; use an account you control |
 
-CI runs on Ubuntu with a Node.js 22, 24, and 26 test matrix. Other operating systems and Node.js releases are not verified by that matrix. Native modules can require Python, a C/C++ toolchain, or platform-specific packages; check the dependency installation output rather than assuming a host is ready.
+CI runs on Ubuntu with Bun 1.4.0. Other operating systems and Bun releases are not verified by that job. Native modules can require Python, a C/C++ toolchain, or platform-specific packages; check the dependency installation output rather than assuming a host is ready.
 
 ## Manual installation
 
 ### 1. Install the runtime and package manager
 
-Install a Node.js version satisfying `engines.node`, then make pnpm 12.31.0 available. Corepack can be used when it is provided by your Node.js installation:
+Install a Bun version satisfying `engines.node`, then make bun 1.4.0 available. Corepack can be used when it is provided by your Bun installation:
 
 ```bash
 node --version
 corepack enable
-corepack prepare pnpm@12.31.0 --activate
-pnpm --version
+corepack prepare bun@1.4.0 --activate
+bun --version
 ```
 
-If you install pnpm directly, use the version recorded in `package.json` rather than an unrelated latest release.
+If you install bun directly, use the version recorded in `package.json` rather than an unrelated latest release.
 
 ### 2. Clone and install dependencies
 
 ```bash
 git clone https://github.com/naruyaizumi/liora.git
 cd liora
-pnpm install --frozen-lockfile
+bun install --frozen-lockfile
 ```
 
-`pnpm-lock.yaml` is the committed dependency lockfile. Do not replace it with an npm or Yarn lockfile as part of routine installation.
+`bun.lock` is the committed dependency lockfile. Do not replace it with an npm or Yarn lockfile as part of routine installation.
 
 ### 3. Create the environment file
 
@@ -69,25 +68,21 @@ Keep `.env` private. It is git-ignored and may contain account configuration.
 ### 4. Start Liora
 
 ```bash
-node --env-file=.env apps/bot/src/main.ts
+bun apps/bot/src/main.ts
 ```
 
-The `start` script in `apps/bot/package.json` is only `node src/main.ts`. Therefore, `pnpm start` does not read `.env` automatically. Use one of these approaches instead:
-
-- `node --env-file=.env apps/bot/src/main.ts` for a foreground process.
-- Export the variables into the process environment before `pnpm start`.
-- Configure a service manager to load `.env`, as shown below.
+The `start` script in `apps/bot/package.json` runs `bun src/main.ts`. Bun loads `.env` automatically from the working directory, so run the command above from the repository root to pick up the root `.env`. Alternatively, export the variables into the process environment or configure a service manager to load `.env`.
 
 ## Configuration
 
-The complete commented template is [`.env.example`](../.env.example). The application reads environment variables; it does not open that file on its own. Restart the process after changing configuration.
+The complete commented template is [`.env.example`](../.env.example). Bun loads `.env` from the process working directory automatically; the service manager can also provide the variables. Restart the process after changing configuration.
 
 ### Environment loading
 
-- Foreground: `node --env-file=.env apps/bot/src/main.ts`.
+- Foreground: `bun apps/bot/src/main.ts` from the repository root — Bun loads the root `.env` automatically.
 - systemd: use `EnvironmentFile=/absolute/path/to/.env` in the unit.
 - The installer's generated run script and service unit load the installation's `.env` file.
-- A panel or container must pass the variables explicitly or mount and load the file; simply placing `.env` in the working directory is not enough for `pnpm start`.
+- A panel or container must pass the variables explicitly, mount the file, or set the working directory so Bun can load `.env`.
 
 ### Variable reference
 
@@ -130,10 +125,10 @@ Review [`install.sh`](../install.sh) and the modules in [`apps/bot/scripts/shell
 
 ```bash
 bash install.sh --help
-bash install.sh --pm pnpm
+bash install.sh --pm bun
 ```
 
-Options include `--dir`, `--version`, `--pm`, `--node`, `--backend`, `--tz`, and `--skip-deps`. The installer can select npm, Yarn, pnpm, or Bun, but the repository's reproducible development and CI reference is pnpm with `pnpm-lock.yaml`. Use `--pm pnpm` when you want to require that choice.
+Options include `--dir`, `--version`, `--pm`, `--node`, `--backend`, `--tz`, and `--skip-deps`. The installer can select npm, Yarn, bun, or Bun, but the repository's reproducible development and CI reference is bun with `bun.lock`. Use `--pm bun` when you want to require that choice.
 
 The installer supports systemd, systemd-user, launchd, and a native supervisor where detection permits. A native supervisor is not equivalent to a boot-integrated systemd or launchd service; verify restart and login behavior for your host.
 
@@ -156,7 +151,7 @@ The CLI is generated by the installer; it is not a package script available afte
 
 ## Service operation
 
-A minimal hand-written systemd unit can be used as a starting point, but the installer generates a more heavily configured unit. Adjust the user, paths, and Node.js executable for your host:
+A minimal hand-written systemd unit can be used as a starting point, but the installer generates a more heavily configured unit. Adjust the user, paths, and Bun executable for your host:
 
 ```ini
 [Unit]
@@ -207,12 +202,12 @@ After linking, try `.menu` or `.help` and `.ping`. Command availability depends 
 
 | Problem | Check |
 | --- | --- |
-| `node: command not found` | Install a compatible Node.js version and ensure its executable is on `PATH`. |
-| `pnpm: command not found` | Install or activate pnpm 12.31.0, or use the installer's package-manager detection. |
+| `node: command not found` | Install a compatible Bun version and ensure its executable is on `PATH`. |
+| `bun: command not found` | Install or activate bun 1.4.0, or use the installer's package-manager detection. |
 | `.env` changes have no effect | Use `node --env-file=.env apps/bot/src/main.ts` or configure the service/environment to load the file. |
 | No QR or pairing code | Check for an existing session, `PAIRING_NUMBER`, browser identity, and startup logs. |
 | Media commands fail | Run `ffmpeg -version` as the same user that runs Liora. |
-| Native module installation fails | Install the required platform build tools and retry `pnpm install --frozen-lockfile`. |
+| Native module installation fails | Install the required platform build tools and retry `bun install --frozen-lockfile`. |
 | Database is locked | Stop duplicate instances using the same database. Do not delete WAL/SHM files while Liora is running. |
 | Authentication fails | Review the linking method and logs. Deleting the auth database requires pairing again. |
 | More logs are needed | Set `LOG_LEVEL=debug` or `BAILEYS_LOG_LEVEL=debug`; redact private data before sharing output. |

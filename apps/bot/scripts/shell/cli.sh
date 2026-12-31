@@ -54,19 +54,19 @@ augment_path
 svc_paths
 
 require_runtime() {
-    if [ -n "$NODE_BIN" ] && [ -x "$NODE_BIN" ] && "$NODE_BIN" -e 0 >/dev/null 2>&1; then
-        NODE_VERSION="$("$NODE_BIN" --version 2>/dev/null || echo unknown)"
-        NODE_BIN_DIR="${NODE_BIN%/*}"
-        PATH="$NODE_BIN_DIR:$PATH"
+    if [ -n "$BUN_BIN" ] && [ -x "$BUN_BIN" ] && "$BUN_BIN" -e 0 >/dev/null 2>&1; then
+        BUN_VERSION="$("$BUN_BIN" --version 2>/dev/null || echo unknown)"
+        BUN_BIN_DIR="${BUN_BIN%/*}"
+        PATH="$BUN_BIN_DIR:$PATH"
         export PATH
         return 0
     fi
-    warn "Stored Node.js path is no longer valid; searching again..."
-    if ! select_node; then
-        error "Node.js is not installed or not available."
+    warn "Stored Bun path is no longer valid; searching again..."
+    if ! select_bun; then
+        error "Bun is not installed or not available."
         return 1
     fi
-    log "Using Node.js ${NODE_VERSION} at ${NODE_BIN}"
+    log "Using Bun ${BUN_VERSION} at ${BUN_BIN}"
     refresh_service
 }
 
@@ -365,11 +365,11 @@ do_health() {
     elif grep -q '"dependencies"' "$WORK_DIR/apps/bot/package.json" 2>/dev/null; then
         say "[FAIL] node_modules missing (run: ${CLI_NAME} deps)"
     fi
-    if [ -n "$NODE_BIN" ] && [ -x "$NODE_BIN" ] && "$NODE_BIN" -e 0 >/dev/null 2>&1; then
-        say "[OK] Node.js: $("$NODE_BIN" --version) ($NODE_BIN)"
+    if [ -n "$BUN_BIN" ] && [ -x "$BUN_BIN" ] && "$BUN_BIN" -e 0 >/dev/null 2>&1; then
+        say "[OK] Bun: $("$BUN_BIN" --version) ($BUN_BIN)"
         ok=1
     else
-        say "[FAIL] Node.js unavailable (run: ${CLI_NAME} repair)"
+        say "[FAIL] Bun unavailable (run: ${CLI_NAME} repair)"
     fi
     if [ "$ok" = 1 ] && resolve_pm "$WORK_DIR" >/dev/null 2>&1; then
         say "[OK] Package manager: ${PM_NAME} ${PM_VERSION}"
@@ -381,15 +381,15 @@ do_health() {
 
 do_doctor() {
     local t nv="unavailable"
-    if [ -n "$NODE_BIN" ] && [ -x "$NODE_BIN" ]; then nv="$("$NODE_BIN" --version 2>/dev/null || echo unavailable)"; fi
+    if [ -n "$BUN_BIN" ] && [ -x "$BUN_BIN" ]; then nv="$("$BUN_BIN" --version 2>/dev/null || echo unavailable)"; fi
     echo ""
     say "Environment"
     say "==========="
     say "Platform        : $(platform_label)"
     say "Service backend : $(backend_label)"
     say "Service file    : ${SERVICE_FILE:-$SUP_SH}"
-    say "Node.js         : ${NODE_BIN:-none} (${nv})"
-    say "Node flags      : ${NODE_FLAGS:-none}"
+    say "Bun         : ${BUN_BIN:-none} (${nv})"
+    say "Bun flags       : ${BUN_FLAGS:-none}"
     say "Entry           : ${ENTRY:-unknown}"
     say "Heap limit      : ${HEAP_MB:-unknown}MB"
     say "Timezone        : ${TZ_VALUE:-unknown}"
@@ -397,7 +397,7 @@ do_doctor() {
     say "Backups         : $BACKUP_DIR"
     say "State           : $STATE_DIR"
     say "Package manager : ${PM_FORCE:-auto}"
-    for t in git curl wget unzip ffmpeg npm yarn pnpm bun; do
+    for t in git curl wget unzip ffmpeg bun; do
         if has_cmd "$t"; then say "  [x] $t"; else say "  [ ] $t"; fi
     done
     do_health
@@ -405,13 +405,13 @@ do_doctor() {
 
 do_repair() {
     info "Re-detecting runtime and regenerating the service..."
-    NODE_BIN=""
-    select_node || {
-        error "Node.js not found."
+    BUN_BIN=""
+    select_bun || {
+        error "Bun not found."
         return 1
     }
     refresh_service
-    log "Service regenerated with Node.js ${NODE_VERSION} (${NODE_BIN})."
+    log "Service regenerated with Bun ${BUN_VERSION} (${BUN_BIN})."
     if svc_is_active; then
         info "Restarting to apply changes..."
         svc_restart
@@ -491,8 +491,8 @@ CONFIGURATION
 MAINTENANCE
   update [ref]   Update; ref = latest | main | <version> | <sha>
   version        Show current and latest version
-  deps           Reinstall Node.js packages
-  repair         Re-detect Node.js and regenerate the service
+  deps           Reinstall Bun packages
+  repair         Re-detect Bun and regenerate the service
   backup         Create backup of bot data
   restore        Restore from backup
   clean          Clean old log files
@@ -502,7 +502,7 @@ EXAMPLES
   ${CLI_NAME} start
   ${CLI_NAME} tail 100
   ${CLI_NAME} update latest
-  LIORA_PM=pnpm ${CLI_NAME} deps
+  LIORA_PM=bun ${CLI_NAME} deps
 
 For more information: ${REPO_URL%.git}
 
@@ -561,7 +561,7 @@ case "${1:-help}" in
     version)
         say "Current: $(cat "$WORK_DIR/.current_version" 2>/dev/null || echo unknown)"
         say "Latest:  $(get_latest || true)"
-        say "Node.js: ${NODE_BIN:-none}"
+        say "Bun: ${BUN_BIN:-none}"
         ;;
     deps) do_deps ;;
     repair) do_repair ;;

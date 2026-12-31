@@ -2,7 +2,7 @@
 
 ## Layout
 
-Liora is a pnpm monorepo. The root holds only workspace configuration, documentation, and repo-wide tooling; each application lives under `apps/`.
+Liora is a bun monorepo. The root holds only workspace configuration, documentation, and repo-wide tooling; each application lives under `apps/`.
 
 ```text
 apps/

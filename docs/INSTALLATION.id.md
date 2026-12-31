@@ -17,39 +17,38 @@ Panduan ini menjelaskan jalur instalasi yang diimplementasikan oleh repositori s
 
 | Komponen | Persyaratan |
 | --- | --- |
-| Node.js | `>=22.24.0 <27` dari `package.json` |
-| pnpm | `12.31.0` dari field `packageManager` |
+| Bun | `>=1.4.0`, dari `engines` dan `packageManager` di `package.json` |
 | Git | Diperlukan untuk cloning dan pembaruan pemasang |
 | FFmpeg | Diperlukan untuk fitur konversi media |
 | Alat build native | Mungkin diperlukan oleh dependensi dengan binary native |
 | Akun WhatsApp | Diperlukan untuk penggunaan langsung; gunakan akun yang Anda kontrol |
 
-CI berjalan di Ubuntu dengan matriks Node.js 22, 24, dan 26. Sistem operasi dan rilis Node.js lain tidak diverifikasi oleh matriks tersebut. Modul native dapat memerlukan Python, toolchain C/C++, atau paket platform spesifik; periksa output instalasi dependensi daripada mengasumsikan host sudah siap.
+CI berjalan di Ubuntu dengan Bun 1.4.0. Sistem operasi dan rilis Bun lain tidak diverifikasi oleh job tersebut. Modul native dapat memerlukan Python, toolchain C/C++, atau paket platform spesifik; periksa output instalasi dependensi daripada mengasumsikan host sudah siap.
 
 ## Instalasi manual
 
 ### 1. Instal runtime dan package manager
 
-Instal versi Node.js yang memenuhi `engines.node`, lalu pastikan pnpm 12.31.0 tersedia. Corepack dapat digunakan saat disediakan oleh instalasi Node.js Anda:
+Instal versi Bun yang memenuhi `engines.node`, lalu pastikan bun 1.4.0 tersedia. Corepack dapat digunakan saat disediakan oleh instalasi Bun Anda:
 
 ```bash
 node --version
 corepack enable
-corepack prepare pnpm@12.31.0 --activate
-pnpm --version
+corepack prepare bun@1.4.0 --activate
+bun --version
 ```
 
-Jika Anda menginstal pnpm secara langsung, gunakan versi yang tercatat di `package.json`, bukan rilis latest yang tidak terkait.
+Jika Anda menginstal bun secara langsung, gunakan versi yang tercatat di `package.json`, bukan rilis latest yang tidak terkait.
 
 ### 2. Clone dan instal dependensi
 
 ```bash
 git clone https://github.com/naruyaizumi/liora.git
 cd liora
-pnpm install --frozen-lockfile
+bun install --frozen-lockfile
 ```
 
-`pnpm-lock.yaml` adalah lockfile dependensi yang di-commit. Jangan menggantinya dengan lockfile npm atau Yarn sebagai bagian dari instalasi rutin.
+`bun.lock` adalah lockfile dependensi yang di-commit. Jangan menggantinya dengan lockfile npm atau Yarn sebagai bagian dari instalasi rutin.
 
 ### 3. Buat file environment
 
@@ -69,25 +68,21 @@ Jaga `.env` tetap privat. File tersebut di-git-ignore dan mungkin berisi konfigu
 ### 4. Mulai Liora
 
 ```bash
-node --env-file=.env apps/bot/src/main.ts
+bun apps/bot/src/main.ts
 ```
 
-Script `start` di `apps/bot/package.json` hanya `node src/main.ts`. Oleh karena itu, `pnpm start` tidak membaca `.env` secara otomatis. Gunakan salah satu pendekatan berikut:
-
-- `node --env-file=.env apps/bot/src/main.ts` untuk proses foreground.
-- Ekspor variabel ke process environment sebelum `pnpm start`.
-- Konfigurasi service manager untuk memuat `.env`, seperti ditunjukkan di bawah.
+Script `start` di `apps/bot/package.json` menjalankan `bun src/main.ts`. Bun memuat `.env` secara otomatis dari working directory, jadi jalankan perintah di atas dari root repositori untuk memuat `.env` root. Alternatifnya, ekspor variabel ke process environment atau konfigurasi service manager untuk memuat `.env`.
 
 ## Konfigurasi
 
-Template berkomentar lengkap tersedia di [`.env.example`](../.env.example). Aplikasi membaca variabel environment; aplikasi tidak membuka file tersebut secara otomatis. Restart proses setelah mengubah konfigurasi.
+Template berkomentar lengkap tersedia di [`.env.example`](../.env.example). Bun memuat `.env` dari working directory proses secara otomatis; service manager juga dapat menyediakan variabel. Restart proses setelah mengubah konfigurasi.
 
 ### Pemuatan environment
 
-- Foreground: `node --env-file=.env apps/bot/src/main.ts`.
+- Foreground: `bun apps/bot/src/main.ts` dari root repositori — Bun memuat `.env` root secara otomatis.
 - systemd: gunakan `EnvironmentFile=/absolute/path/to/.env` di unit.
 - Script run dan service unit yang dibuat pemasang memuat file `.env` instalasi.
-- Panel atau container harus meneruskan variabel secara eksplisit atau mount dan memuat file; hanya meletakkan `.env` di working directory tidak cukup untuk `pnpm start`.
+- Panel atau container harus meneruskan variabel secara eksplisit, mount file, atau mengatur working directory agar Bun dapat memuat `.env`.
 
 ### Referensi variabel
 
@@ -130,10 +125,10 @@ Tinjau [`install.sh`](../install.sh) dan modul di [`apps/bot/scripts/shell/`](..
 
 ```bash
 bash install.sh --help
-bash install.sh --pm pnpm
+bash install.sh --pm bun
 ```
 
-Opsi meliputi `--dir`, `--version`, `--pm`, `--node`, `--backend`, `--tz`, dan `--skip-deps`. Pemasang dapat memilih npm, Yarn, pnpm, atau Bun, tetapi referensi pengembangan dan CI yang dapat direproduksi repositori adalah pnpm dengan `pnpm-lock.yaml`. Gunakan `--pm pnpm` saat Anda ingin mewajibkan pilihan tersebut.
+Opsi meliputi `--dir`, `--version`, `--pm`, `--node`, `--backend`, `--tz`, dan `--skip-deps`. Pemasang dapat memilih npm, Yarn, bun, atau Bun, tetapi referensi pengembangan dan CI yang dapat direproduksi repositori adalah bun dengan `bun.lock`. Gunakan `--pm bun` saat Anda ingin mewajibkan pilihan tersebut.
 
 Pemasang mendukung systemd, systemd-user, launchd, dan native supervisor saat detection mengizinkan. Native supervisor tidak setara dengan sistem systemd atau launchd service yang terintegrasi dengan boot; verifikasi perilaku restart dan login untuk host Anda.
 
@@ -156,7 +151,7 @@ CLI dibuat oleh pemasang; CLI bukan package script yang tersedia setelah setiap 
 
 ## Operasi service
 
-Unit systemd minimal yang ditulis manual dapat digunakan sebagai titik awal, tetapi pemasang membuat unit yang lebih terkonfigurasi. Sesuaikan user, paths, dan Node.js executable untuk host Anda:
+Unit systemd minimal yang ditulis manual dapat digunakan sebagai titik awal, tetapi pemasang membuat unit yang lebih terkonfigurasi. Sesuaikan user, paths, dan Bun executable untuk host Anda:
 
 ```ini
 [Unit]
@@ -207,12 +202,12 @@ Setelah penautan, coba `.menu` atau `.help` dan `.ping`. Ketersediaan command be
 
 | Masalah | Yang perlu diperiksa |
 | --- | --- |
-| `node: command not found` | Instal versi Node.js yang kompatibel dan pastikan executable-nya ada di `PATH`. |
-| `pnpm: command not found` | Instal atau aktifkan pnpm 12.31.0, atau gunakan deteksi package manager pemasang. |
+| `node: command not found` | Instal versi Bun yang kompatibel dan pastikan executable-nya ada di `PATH`. |
+| `bun: command not found` | Instal atau aktifkan bun 1.4.0, atau gunakan deteksi package manager pemasang. |
 | Perubahan `.env` tidak berpengaruh | Gunakan `node --env-file=.env apps/bot/src/main.ts` atau konfigurasi service/environment untuk memuat file. |
 | Tidak ada QR atau pairing code | Periksa sesi yang sudah ada, `PAIRING_NUMBER`, identitas browser, dan log startup. |
 | Command media gagal | Jalankan `ffmpeg -version` sebagai user yang sama yang menjalankan Liora. |
-| Instalasi modul native gagal | Instal platform build tools yang diperlukan dan coba `pnpm install --frozen-lockfile` lagi. |
+| Instalasi modul native gagal | Instal platform build tools yang diperlukan dan coba `bun install --frozen-lockfile` lagi. |
 | Basis data terkunci | Hentikan instance duplikat menggunakan basis data yang sama. Jangan hapus file WAL/SHM saat Liora berjalan. |
 | Autentikasi gagal | Tinjau metode penautan dan log. Menghapus basis data autentikasi mengharuskan pairing ulang. |
 | Diperlukan log lebih banyak | Atur `LOG_LEVEL=debug` atau `BAILEYS_LOG_LEVEL=debug`; redact data privat sebelum membagikan output. |

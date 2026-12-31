@@ -2,23 +2,29 @@
     "name": "liora-workspace",
     "private": true,
     "type": "module",
-    "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0",
+    "packageManager": "bun@1.4.0",
     "scripts": {
-        "start": "pnpm --filter liora start",
-        "check": "pnpm --filter liora check",
-        "check:types": "pnpm --filter liora check:types",
-        "lint": "pnpm --filter liora lint",
-        "format": "prettier --write .",
-        "format:check": "prettier --check .",
-        "test": "pnpm --filter liora test",
-        "test:unit": "pnpm --filter liora test:unit",
-        "test:integration": "pnpm --filter liora test:integration",
-        "test:regression": "pnpm --filter liora test:regression",
-        "coverage": "pnpm --filter liora coverage",
-        "knip": "pnpm --filter liora knip",
-        "deps:check": "pnpm --filter liora deps:check"
+        "start": "bun run --filter liora start",
+        "check": "bun run --filter liora check",
+        "check:types": "bun run --filter liora check:types",
+        "lint": "bun run --filter liora lint",
+        "format": "bun node_modules/prettier/bin/prettier.cjs --write .",
+        "format:check": "bun node_modules/prettier/bin/prettier.cjs --check .",
+        "test": "bun run --filter liora test",
+        "test:unit": "bun run --filter liora test:unit",
+        "test:integration": "bun run --filter liora test:integration",
+        "test:regression": "bun run --filter liora test:regression",
+        "coverage": "bun run --filter liora coverage",
+        "knip": "bun run --filter liora knip",
+        "deps:check": "bun run --filter liora deps:check"
     },
     "devDependencies": {
         "prettier": "^3.10.2"
+    },
+    "workspaces": [
+        "apps/*"
+    ],
+    "overrides": {
+        "ws": "^8.23.2"
     }
 }

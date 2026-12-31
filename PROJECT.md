@@ -17,7 +17,7 @@ This document records Liora's identity, engineering expectations, and decision b
 
 ## Identity and direction
 
-Liora is an open-source, plugin-based WhatsApp automation framework written in JavaScript ES modules. It uses Node.js and Baileys, organizes commands under `src/plugins/`, and keeps authentication and message data in separate SQLite databases.
+Liora is an open-source, plugin-based WhatsApp automation framework written in JavaScript ES modules. It uses Bun and Baileys, organizes commands under `apps/bot/src/plugins/`, and keeps authentication and message data in separate SQLite databases.
 
 The project favors software that one maintainer can understand and operate: reliable behavior, clear module boundaries, bounded resource use, security-conscious defaults, and incremental change. It is not an official WhatsApp product and does not use the official WhatsApp Business Platform API.
 
@@ -60,16 +60,16 @@ The owner, Naruya Izumi, directs the project. Contributors and AI agents perform
 
 ## Dependency and runtime management
 
-- Use the Node.js range in `package.json` and the pnpm version and lockfile recorded there. Manual and CI installation uses `pnpm install --frozen-lockfile`.
+- Use the Bun range in `package.json` and the bun version and lockfile recorded there. Manual and CI installation uses `bun install --frozen-lockfile`.
 - The project is ESM-only. Verify Baileys and other library APIs against the installed package and its type declarations before using them.
 - FFmpeg is required for media conversion. Native dependencies may require platform build tools; document that requirement instead of assuming every host can install them.
 - Adding, removing, or upgrading a dependency requires human approval. Do not change versions or lockfiles as part of an unrelated task.
-- The installer can select other package managers, but the committed pnpm lockfile remains the reproducible development and CI reference.
+- The installer uses Bun; the committed bun lockfile remains the reproducible development and CI reference.
 
 ## Testing and validation
 
-- Run the checks appropriate to the change: `pnpm check`, `pnpm lint`, and `pnpm test` are the baseline; use the other configured checks when the affected area warrants them.
-- `pnpm check` is a syntax check, not a substitute for behavioral tests. Use Vitest unit, integration, and regression tests as appropriate.
+- Run the checks appropriate to the change: `bun run check`, `bun run lint`, and `bun run test` are the baseline; use the other configured checks when the affected area warrants them.
+- `bun run check` is a syntax check, not a substitute for behavioral tests. Use Vitest unit, integration, and regression tests as appropriate.
 - Use temporary directories and databases with stubbed WhatsApp interactions. Label results as simulated or live; never present a simulation as a live-account test.
 - Add a regression test for a fixed bug when the behavior can be tested safely. For permissions, cover allowed and denied cases.
 - Do not claim production readiness, live WhatsApp compatibility, security, or performance without supporting evidence.
@@ -79,7 +79,7 @@ The owner, Naruya Izumi, directs the project. Contributors and AI agents perform
 - Preserve backward compatibility where practical and document breaking changes, migration steps, and rollback implications.
 - Keep the socket and event listeners stable across reconnects and plugin reloads. Shutdown should drain work and clean up resources.
 - Preserve the separation and permissions of the authentication and message-store databases. Do not perform migrations or destructive database operations without approval.
-- CI's Node.js 22, 24, and 26 matrix describes configured validation, not a guarantee for every runtime or platform.
+- CI's Bun 1.4.0 job describes configured validation, not a guarantee for every runtime or platform.
 - The current package version is a release candidate. Release suffixes and workflow behavior must be read from the actual configuration rather than assumed.
 
 ## Release and maintenance principles

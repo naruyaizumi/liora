@@ -156,11 +156,11 @@ clone_and_install() {
     log "Repository ready."
     echo ""
 
-    check_engines "$WORK_DIR" || die "Node.js version requirement not met."
+    check_engines "$WORK_DIR" || die "Bun version requirement not met."
 
-    info "Installing Node.js packages..."
+    info "Installing Bun packages..."
     rule
-    pm_install_deps "$WORK_DIR" || die "Failed to install Node.js packages."
-    log "Node.js packages installed successfully."
+    pm_install_deps "$WORK_DIR" || die "Failed to install Bun packages."
+    log "Bun packages installed successfully."
     echo ""
 }

@@ -149,9 +149,9 @@ Dukungan panggilan bersifat eksperimental dan bergantung pada `baileys-voip`. Fi
 Gunakan tests dan checks repositori untuk perubahan pada interfaces ini:
 
 ```bash
-pnpm check
-pnpm lint
-pnpm test
+bun run check
+bun run lint
+bun run test
 ```
 
 Untuk perubahan network, media, store, atau lifecycle, tambahkan focused tests dan nyatakan apakah validasi disimulasikan atau dilakukan terhadap live service. Jangan menyimpulkan kompatibilitas WhatsApp langsung dari automated suite.

@@ -6,7 +6,7 @@
 | Type | Open-source, plugin-based WhatsApp automation framework |
 | Owner | Naruya Izumi ([@naruyaizumi](https://github.com/naruyaizumi)) |
 | License | Apache-2.0 |
-| Runtime | Node.js, ES modules |
+| Runtime | Bun, ES modules |
 | WhatsApp integration | Baileys unofficial client library; not the official Business Platform API |
 | Deployment | Long-running service; installer supports systemd, launchd, or a native supervisor where detected |
 | Automated tests | Simulated WhatsApp interactions and temporary databases; no live account is required |

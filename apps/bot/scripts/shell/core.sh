@@ -15,12 +15,12 @@ HELPER_FILE=""
 CLI_PATH=""
 BASH_BIN=""
 SERVICE_BACKEND=""
-NODE_BIN=""
-NODE_PREV=""
-NODE_BIN_DIR=""
-NODE_VERSION=""
-NODE_MAJOR=0
-NODE_FLAGS=""
+BUN_BIN=""
+BUN_PREV=""
+BUN_BIN_DIR=""
+BUN_VERSION=""
+BUN_MAJOR=0
+BUN_FLAGS=""
 ENTRY=""
 HEAP_MB=""
 MEM_HIGH_MB=""
@@ -351,17 +351,7 @@ detect_pkg_manager() {
 }
 
 pkg_names() {
-    case "$1" in
-        node)
-            case "$PKG_MANAGER" in
-                termux | xbps) printf '%s' "nodejs" ;;
-                brew) printf '%s' "node" ;;
-                freebsd) printf '%s' "node npm" ;;
-                *) printf '%s' "nodejs npm" ;;
-            esac
-            ;;
-        *) printf '%s' "$1" ;;
-    esac
+    printf '%s' "$1"
 }
 
 pkg_refresh() {
@@ -401,7 +391,7 @@ pkg_install() {
 
 augment_path() {
     local d
-    for d in "${USER_HOME:-${HOME:-}}/.local/bin" "${USER_HOME:-${HOME:-}}/.bun/bin" "${USER_HOME:-${HOME:-}}/.volta/bin" "${PNPM_HOME:-${HOME:-}/.local/share/pnpm}" /opt/homebrew/bin /usr/local/bin; do
+    for d in "${USER_HOME:-${HOME:-}}/.local/bin" "${USER_HOME:-${HOME:-}}/.bun/bin" /opt/homebrew/bin /usr/local/bin; do
         if [ -d "$d" ]; then
             case ":$PATH:" in
                 *":$d:"*) ;;
@@ -523,89 +513,69 @@ detect_timezone() {
     printf '%s' "$tz"
 }
 
-node_candidates() {
+bun_candidates() {
     local home="${USER_HOME:-${HOME:-}}" p
-    if [ -n "${LIORA_NODE:-}" ]; then printf '%s\n' "$LIORA_NODE"; fi
-    if [ -n "$NODE_PREV" ]; then printf '%s\n' "$NODE_PREV"; fi
-    command -v node 2>/dev/null || true
-
-    local -a globs=(
-        "${NVM_DIR:-$home/.nvm}/versions/node/*/bin/node"
-        "${NVM_DIR:-$home/.nvm}/v*/bin/node"
-        "${FNM_DIR:-$home/.local/share/fnm}/node-versions/*/installation/bin/node"
-        "$home/.fnm/node-versions/*/installation/bin/node"
-        "$home/Library/Application Support/fnm/node-versions/*/installation/bin/node"
-        "${ASDF_DATA_DIR:-$home/.asdf}/installs/nodejs/*/bin/node"
-        "${MISE_DATA_DIR:-$home/.local/share/mise}/installs/node/*/bin/node"
-        "$home/.nodenv/versions/*/bin/node"
-        "${N_PREFIX:-/usr/local}/n/versions/node/*/bin/node"
-    )
-    for p in "${globs[@]}"; do
-        compgen -G "$p" 2>/dev/null | sort_by_version_desc || true
-    done
+    if [ -n "${LIORA_BUN:-}" ]; then printf '%s\n' "$LIORA_BUN"; fi
+    if [ -n "$BUN_PREV" ]; then printf '%s\n' "$BUN_PREV"; fi
+    command -v bun 2>/dev/null || true
 
     local -a fixed=(
-        "$home/.volta/bin/node"
-        "${VOLTA_HOME:-/nonexistent}/bin/node"
-        "${PREFIX:-/nonexistent}/bin/node"
-        "/opt/homebrew/bin/node"
-        "/usr/local/bin/node"
-        "/home/linuxbrew/.linuxbrew/bin/node"
-        "/usr/bin/node"
-        "/usr/bin/nodejs"
-        "/c/Program Files/nodejs/node.exe"
+        "$home/.bun/bin/bun"
+        "$home/.bun/bin/bun.exe"
+        "${PREFIX:-/nonexistent}/bin/bun"
+        "/opt/homebrew/bin/bun"
+        "/usr/local/bin/bun"
+        "/home/linuxbrew/.linuxbrew/bin/bun"
+        "/usr/bin/bun"
+        "$home/AppData/Local/bun/bin/bun.exe"
     )
     for p in "${fixed[@]}"; do printf '%s\n' "$p"; done
 }
 
-select_node() {
-    NODE_PREV="${NODE_BIN:-}"
-    NODE_BIN=""
+select_bun() {
+    BUN_PREV="${BUN_BIN:-}"
+    BUN_BIN=""
     local c real
     while IFS= read -r c; do
         if [ -z "$c" ] || [ ! -x "$c" ]; then continue; fi
         if "$c" -e 0 >/dev/null 2>&1; then
-            NODE_BIN="$c"
+            BUN_BIN="$c"
             break
         fi
-    done < <(node_candidates)
+    done < <(bun_candidates)
 
-    if [ -z "$NODE_BIN" ]; then return 1; fi
+    if [ -z "$BUN_BIN" ]; then return 1; fi
 
-    case "$NODE_BIN" in
-        */shims/* | */.volta/bin/* | */mise/shims/*)
-            real="$("$NODE_BIN" -p 'process.execPath' 2>/dev/null || true)"
+    case "$BUN_BIN" in
+        */shims/*)
+            real="$("$BUN_BIN" -e 'process.stdout.write(process.execPath)' 2>/dev/null || true)"
             if [ -n "$real" ] && has_cmd cygpath && [[ "$real" =~ ^[A-Za-z]: ]]; then real="$(cygpath -u "$real")"; fi
-            if [ -n "$real" ] && [ -x "$real" ]; then NODE_BIN="$real"; fi
+            if [ -n "$real" ] && [ -x "$real" ]; then BUN_BIN="$real"; fi
             ;;
     esac
 
-    NODE_VERSION="$("$NODE_BIN" --version 2>/dev/null || echo unknown)"
-    NODE_MAJOR="${NODE_VERSION#v}"
-    NODE_MAJOR="${NODE_MAJOR%%.*}"
-    if ! [[ "$NODE_MAJOR" =~ ^[0-9]+$ ]]; then NODE_MAJOR=0; fi
-    NODE_BIN_DIR="${NODE_BIN%/*}"
-    PATH="$NODE_BIN_DIR:$PATH"
+    BUN_VERSION="$("$BUN_BIN" --version 2>/dev/null || echo unknown)"
+    BUN_MAJOR="${BUN_VERSION#v}"
+    BUN_MAJOR="${BUN_MAJOR%%.*}"
+    if ! [[ "$BUN_MAJOR" =~ ^[0-9]+$ ]]; then BUN_MAJOR=0; fi
+    BUN_BIN_DIR="${BUN_BIN%/*}"
+    PATH="$BUN_BIN_DIR:$PATH"
     export PATH
 }
 
-node_supports() { "$NODE_BIN" "$@" -e 0 >/dev/null 2>&1; }
+bun_supports() { "$BUN_BIN" "$@" -e 0 >/dev/null 2>&1; }
 
 prepare_runtime() {
     calc_limits
-    local f flags=""
-    for f in --expose-gc --heapsnapshot-signal=SIGUSR2 --enable-source-maps; do
-        if node_supports "$f"; then flags="${flags:+$flags }$f"; fi
-    done
-    NODE_FLAGS="$flags"
+    BUN_FLAGS=""
     if [ -z "$TZ_VALUE" ]; then TZ_VALUE="$(detect_timezone)"; fi
 }
 
 detect_entry() {
     local d="${1:-$WORK_DIR}" e="${LIORA_ENTRY:-}" main=""
     if [ -z "$e" ] && [ -f "$d/apps/bot/src/main.ts" ]; then e="apps/bot/src/main.ts"; fi
-    if [ -z "$e" ] && [ -f "$d/apps/bot/package.json" ] && [ -n "$NODE_BIN" ]; then
-        main="$(cd "$d/apps/bot" && "$NODE_BIN" -e 'try{process.stdout.write(require("./package.json").main||"")}catch(e){}' 2>/dev/null || true)"
+    if [ -z "$e" ] && [ -f "$d/apps/bot/package.json" ] && [ -n "$BUN_BIN" ]; then
+        main="$(cd "$d/apps/bot" && "$BUN_BIN" -e 'try{process.stdout.write(require("./package.json").main||"")}catch(e){}' 2>/dev/null || true)"
         if [ -n "$main" ]; then e="apps/bot/$main"; fi
     fi
     if [ -z "$e" ] && [ -f "$d/apps/bot/index.js" ]; then e="apps/bot/index.js"; fi
@@ -615,16 +585,16 @@ detect_entry() {
 
 check_engines() {
     local d="${1:-$WORK_DIR}" req
-    req="$(cd "$d/apps/bot" && "$NODE_BIN" -e 'try{const e=require("./package.json").engines;process.stdout.write((e&&e.node)||"")}catch(e){}' 2>/dev/null || true)"
+    req="$(cd "$d/apps/bot" && "$BUN_BIN" -e 'try{const e=require("./package.json").engines;process.stdout.write((e&&e.bun)||"")}catch(e){}' 2>/dev/null || true)"
     if [ -z "$req" ]; then return 0; fi
-    if "$NODE_BIN" -e '
+    if "$BUN_BIN" -e '
         const m = (process.argv[1] || "").match(/(?:>=|\^|~|>)\s*v?(\d+)/);
         if (!m) process.exit(0);
-        process.exit(parseInt(process.versions.node, 10) >= parseInt(m[1], 10) ? 0 : 1);
+        process.exit(parseInt(Bun.version.split(".")[0], 10) >= parseInt(m[1], 10) ? 0 : 1);
     ' "$req"; then
         return 0
     fi
-    warn "package.json asks for Node.js '${req}' but this system runs ${NODE_VERSION}."
+    warn "package.json asks for Bun '${req}' but this system runs ${BUN_VERSION}."
     if [ "${LIORA_STRICT_ENGINES:-0}" = 1 ]; then return 1; fi
     warn "Continuing anyway. Set LIORA_STRICT_ENGINES=1 to make this fatal."
     return 0
@@ -640,13 +610,7 @@ pm_from_field() {
 
 pm_has_lock() {
     local d="$2"
-    case "$1" in
-        yarn) [ -f "$d/yarn.lock" ] ;;
-        pnpm) [ -f "$d/pnpm-lock.yaml" ] ;;
-        bun) [ -f "$d/bun.lock" ] || [ -f "$d/bun.lockb" ] ;;
-        npm) [ -f "$d/package-lock.json" ] || [ -f "$d/npm-shrinkwrap.json" ] ;;
-        *) return 1 ;;
-    esac
+    [ -f "$d/bun.lock" ] || [ -f "$d/bun.lockb" ]
 }
 
 pm_ok() {
@@ -656,45 +620,13 @@ pm_ok() {
 ensure_pm() {
     local pm="$1"
     if pm_ok "$pm"; then return 0; fi
-    if [ "$pm" = npm ]; then
-        info "npm is missing; trying to install it..."
-        pkg_refresh || true
-        pkg_install npm >/dev/null 2>&1 || true
-        hash -r
-        pm_ok npm
-        return
-    fi
-
-    export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-    if [ "$pm" != bun ] && has_cmd corepack; then
-        info "Trying to activate ${pm} through corepack..."
-        corepack enable >/dev/null 2>&1 || true
-        if [ "$pm" = yarn ] || [ "$pm" = pnpm ]; then
-            corepack prepare "${pm}@latest" --activate >/dev/null 2>&1 || true
-        fi
-        hash -r
-        if pm_ok "$pm"; then return 0; fi
-    fi
-
-    if has_cmd npm; then
-        info "Installing ${pm} with npm..."
-        if npm install -g --fetch-retries=1 --fetch-timeout=30000 "$pm" >/dev/null 2>&1; then
-            hash -r
-            if pm_ok "$pm"; then return 0; fi
-        fi
-        if npm install -g --fetch-retries=1 --fetch-timeout=30000 --prefix "$USER_HOME/.local" "$pm" >/dev/null 2>&1; then
-            PATH="$USER_HOME/.local/bin:$PATH"
-            export PATH
-            hash -r
-            if pm_ok "$pm"; then return 0; fi
-        fi
-    fi
+    info "${pm} is missing; install it with: curl -fsSL https://bun.sh/install | bash"
     return 1
 }
 
 resolve_pm() {
-    local dir="${1:-$WORK_DIR}" want="" src="" p
-    PM_NAME="" PM_BIN="" PM_VERSION="" PM_FROZEN=0 PM_BERRY=0
+    local dir="${1:-$WORK_DIR}" want="" src=""
+    PM_NAME="" PM_BIN="" PM_VERSION="" PM_FROZEN=0
 
     if [ -n "$PM_FORCE" ]; then
         want="$PM_FORCE"
@@ -702,62 +634,34 @@ resolve_pm() {
     else
         want="$(pm_from_field "$dir")"
         if [ -n "$want" ]; then src="packageManager field"; fi
-        if [ -z "$want" ]; then
-            for p in pnpm yarn bun npm; do
-                if pm_has_lock "$p" "$dir"; then
-                    want="$p"
-                    src="lockfile"
-                    break
-                fi
-            done
+        if [ -z "$want" ] && pm_has_lock bun "$dir"; then
+            want="bun"
+            src="lockfile"
         fi
     fi
 
     case "$want" in
-        npm | yarn | pnpm | bun) ;;
-        "") ;;
+        bun | "") ;;
         *)
-            warn "Unsupported package manager '${want}'; falling back to auto-detection."
-            want=""
+            warn "Unsupported package manager '${want}'; Liora requires Bun."
             ;;
     esac
+    want="bun"
 
-    if [ -z "$want" ]; then
-        for p in npm pnpm yarn bun; do
-            if pm_ok "$p"; then
-                want="$p"
-                src="installed"
-                break
-            fi
-        done
-    fi
-
-    if [ -z "$want" ]; then
-        error "No package manager found (npm, pnpm, yarn or bun)."
-        return 1
-    fi
-
-    if ! pm_ok "$want"; then
-        if ! ensure_pm "$want"; then
-            warn "Could not provide ${want}; falling back to npm."
-            if ! ensure_pm npm; then
-                error "No usable package manager is available."
-                return 1
-            fi
-            want="npm"
-            src="fallback"
+    if ! pm_ok bun; then
+        if ! ensure_pm bun; then
+            error "Bun is not available. Install it with: curl -fsSL https://bun.sh/install | bash"
+            return 1
         fi
     fi
 
-    PM_NAME="$want"
-    PM_BIN="$(command -v "$want")"
+    PM_NAME="bun"
+    PM_BIN="$(command -v bun)"
     PM_VERSION="$("$PM_BIN" --version 2>/dev/null | head -n 1 || true)"
 
-    if pm_has_lock "$PM_NAME" "$dir" && [ "${LIORA_FROZEN:-1}" != 0 ]; then PM_FROZEN=1; fi
-    if [ "$PM_NAME" = yarn ] && [ -f "$dir/yarn.lock" ] && grep -q '^__metadata:' "$dir/yarn.lock" 2>/dev/null; then PM_BERRY=1; fi
-    if [ "$PM_NAME" = yarn ] && [ -f "$dir/.yarnrc.yml" ]; then PM_BERRY=1; fi
+    if pm_has_lock bun "$dir" && [ "${LIORA_FROZEN:-1}" != 0 ]; then PM_FROZEN=1; fi
 
-    info "Package manager: ${CYAN}${PM_NAME}${RESET} ${DIM}${PM_VERSION} (${src})${RESET}"
+    info "Package manager: ${CYAN}bun${RESET} ${DIM}${PM_VERSION}${RESET} (${src})"
 }
 
 pm_install_deps() {
@@ -770,32 +674,15 @@ pm_install_deps() {
     resolve_pm "$dir" || return 1
 
     local -a cmd=("$PM_BIN" install)
-    case "$PM_NAME" in
-        npm)
-            if [ "$PM_FROZEN" = 1 ]; then cmd=("$PM_BIN" ci); fi
-            cmd+=(--no-audit --no-fund)
-            if [ "$PM_FROZEN" = 0 ]; then cmd+=(--no-package-lock); fi
-            ;;
-        yarn)
-            if [ "$PM_BERRY" = 1 ]; then
-                if [ "$PM_FROZEN" = 1 ]; then cmd+=(--immutable); fi
-            else
-                if [ "$PM_FROZEN" = 1 ]; then cmd+=(--frozen-lockfile); fi
-                cmd+=(--non-interactive)
-            fi
-            ;;
-        pnpm | bun)
-            if [ "$PM_FROZEN" = 1 ]; then cmd+=(--frozen-lockfile); fi
-            ;;
-    esac
+    if [ "$PM_FROZEN" = 1 ]; then cmd+=(--frozen-lockfile); fi
 
     if [ "$PM_FROZEN" = 1 ]; then
         info "Installing dependencies from the lockfile..."
     else
-        warn "No matching lockfile for ${PM_NAME}; installing without a frozen lockfile."
+        warn "No bun.lock found; installing without a frozen lockfile."
     fi
 
-    if ! (cd "$dir" && CI=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0 "${cmd[@]}"); then
+    if ! (cd "$dir" && CI=1 "${cmd[@]}"); then
         error "Dependency installation failed."
         warn "If the lockfile is out of date, retry with LIORA_FROZEN=0."
         warn "Native modules may need build tools (python3, make, g++/clang)."
@@ -850,7 +737,7 @@ write_state() {
     mkdir -p "$STATE_DIR"
     local tmp="$STATE_DIR/install.conf.tmp" k
     : >"$tmp"
-    for k in SERVICE_NAME CLI_NAME WORK_DIR BACKUP_DIR REPO_URL STATE_DIR SERVICE_BACKEND NODE_BIN NODE_FLAGS ENTRY HEAP_MB TZ_VALUE PM_FORCE CLI_PATH BASH_BIN; do
+    for k in SERVICE_NAME CLI_NAME WORK_DIR BACKUP_DIR REPO_URL STATE_DIR SERVICE_BACKEND BUN_BIN BUN_FLAGS ENTRY HEAP_MB TZ_VALUE PM_FORCE CLI_PATH BASH_BIN; do
         printf '%s=%q\n' "$k" "${!k:-}" >>"$tmp"
     done
     chmod 600 "$tmp" 2>/dev/null || true

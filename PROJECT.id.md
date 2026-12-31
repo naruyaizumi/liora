@@ -17,7 +17,7 @@ Dokumen ini mencatat identitas Liora, harapan rekayasa, dan batasan pengambilan 
 
 ## Identitas dan arah
 
-Liora adalah framework automasi WhatsApp open-source berbasis plugin yang ditulis dengan JavaScript ES modules. Liora menggunakan Node.js dan Baileys, mengorganisasikan perintah di bawah `src/plugins/`, serta menyimpan autentikasi dan data pesan di basis data SQLite terpisah.
+Liora adalah framework automasi WhatsApp open-source berbasis plugin yang ditulis dengan JavaScript ES modules. Liora menggunakan Bun dan Baileys, mengorganisasikan perintah di bawah `apps/bot/src/plugins/`, serta menyimpan autentikasi dan data pesan di basis data SQLite terpisah.
 
 Proyek ini mengutamakan perangkat lunak yang dapat dipahami dan dioperasikan oleh satu maintainer: perilaku yang andal, batas modul yang jelas, penggunaan sumber daya yang terbatas, default yang sadar keamanan, dan perubahan bertahap. Liora bukan produk resmi WhatsApp dan tidak menggunakan API resmi WhatsApp Business Platform.
 
@@ -27,7 +27,7 @@ Pemilik proyek, Naruya Izumi, mengarahkan proyek ini. Kontributor dan AI agent m
 
 - Pertahankan entry point dan tanggung jawab `src/main.js`, `src/handler.js`, serta modul di bawah `src/lib/core/`.
 - Jaga socket, pesan, pemuatan plugin, dan store tetap terpisah. Jangan menggabungkannya menjadi satu lapisan framework tanpa kebutuhan yang terbukti.
-- Muat plugin secara rekursif dari `src/plugins/` menggunakan kontrak ESM yang sudah ada. Pertahankan perilaku cleanup dan reload agar listener dan timer tidak menumpuk.
+- Muat plugin secara rekursif dari `apps/bot/src/plugins/` menggunakan kontrak ESM yang sudah ada. Pertahankan perilaku cleanup dan reload agar listener dan timer tidak menumpuk.
 - Jaga basis data autentikasi Baileys tetap terpisah dari message store. File runtime berada di bawah `src/database/` dan tidak boleh di-commit.
 - Hormati alias import di `package.json`: `#core/*` dipetakan ke `src/lib/core/*`, dan `#lib/*` dipetakan ke `src/lib/*`.
 - Jaga `src` tetap independen dari tests dan tooling. Ikuti batas dependency-cruiser yang sudah ada.
@@ -60,16 +60,16 @@ Pemilik proyek, Naruya Izumi, mengarahkan proyek ini. Kontributor dan AI agent m
 
 ## Manajemen dependensi dan runtime
 
-- Gunakan rentang Node.js di `package.json` serta versi pnpm dan lockfile yang tercatat di sana. Instalasi manual dan CI menggunakan `pnpm install --frozen-lockfile`.
+- Gunakan rentang Bun di `package.json` serta versi bun dan lockfile yang tercatat di sana. Instalasi manual dan CI menggunakan `bun install --frozen-lockfile`.
 - Proyek ini hanya menggunakan ESM. Verifikasi API Baileys dan pustaka lain terhadap paket serta type declaration yang terpasang sebelum menggunakannya.
 - FFmpeg diperlukan untuk konversi media. Dependensi native mungkin memerlukan platform build tools; dokumentasikan persyaratan tersebut daripada mengasumsikan setiap host dapat menginstalnya.
 - Menambah, menghapus, atau meng-upgrade dependensi memerlukan persetujuan manusia. Jangan mengubah versi atau lockfile sebagai bagian dari tugas yang tidak terkait.
-- Pemasang dapat memilih package manager lain, tetapi lockfile pnpm yang di-commit tetap menjadi referensi pengembangan dan CI yang dapat direproduksi.
+- Pemasang menggunakan Bun; lockfile bun yang di-commit tetap menjadi referensi pengembangan dan CI yang dapat direproduksi.
 
 ## Pengujian dan validasi
 
-- Jalankan pemeriksaan yang sesuai dengan perubahan: `pnpm check`, `pnpm lint`, dan `pnpm test` adalah baseline; gunakan pemeriksaan konfigurasi lain saat area yang terpengaruh membutuhkannya.
-- `pnpm check` adalah pemeriksaan sintaks, bukan pengganti behavioral tests. Gunakan Vitest unit, integration, dan regression tests sesuai kebutuhan.
+- Jalankan pemeriksaan yang sesuai dengan perubahan: `bun run check`, `bun run lint`, dan `bun run test` adalah baseline; gunakan pemeriksaan konfigurasi lain saat area yang terpengaruh membutuhkannya.
+- `bun run check` adalah pemeriksaan sintaks, bukan pengganti behavioral tests. Gunakan Vitest unit, integration, dan regression tests sesuai kebutuhan.
 - Gunakan direktori sementara dan basis data dengan interaksi WhatsApp yang di-stub. Label hasil sebagai simulasi atau live; jangan pernah menyajikan simulasi sebagai pengujian akun langsung.
 - Tambahkan regression test untuk bug yang diperbaiki saat perilaku dapat diuji dengan aman. Untuk permissions, tutup kasus yang diizinkan dan ditolak.
 - Jangan mengklaim kesiapan produksi, kompatibilitas WhatsApp langsung, keamanan, atau performa tanpa bukti pendukung.
@@ -79,7 +79,7 @@ Pemilik proyek, Naruya Izumi, mengarahkan proyek ini. Kontributor dan AI agent m
 - Pertahankan backward compatibility jika memungkinkan dan dokumentasikan breaking changes, langkah migrasi, serta dampak rollback.
 - Jaga socket dan event listener tetap stabil across reconnects dan plugin reloads. Shutdown harus menguras pekerjaan dan membersihkan sumber daya.
 - Pertahankan pemisahan dan permissions basis data autentikasi dan message store. Jangan melakukan migrasi atau operasi basis data destruktif tanpa persetujuan.
-- Matriks Node.js 22, 24, dan 26 di CI mendeskripsikan validasi yang dikonfigurasi, bukan jaminan untuk setiap runtime atau platform.
+- Job Bun 1.4.0 di CI mendeskripsikan validasi yang dikonfigurasi, bukan jaminan untuk setiap runtime atau platform.
 - Versi paket saat ini adalah release candidate. Suffix rilis dan perilaku workflow harus dibaca dari konfigurasi aktual, bukan diasumsikan.
 
 ## Prinsip rilis dan pemeliharaan
