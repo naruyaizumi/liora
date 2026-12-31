@@ -72,7 +72,7 @@ Setelah deployment:
 
 - Liora menggunakan pustaka klien WhatsApp tidak resmi, bukan official WhatsApp Business Platform API. Account restriction tetap mungkin terjadi.
 - Plugin tidak diisolasi dari host. Owner commands dapat memiliki full process privileges.
-- `node:sqlite` databases adalah file lokal; repositori tidak mengklaim encryption at rest atau backup retention policy tertentu.
+- `bun:sqlite` databases adalah file lokal; repositori tidak mengklaim encryption at rest atau backup retention policy tertentu.
 - Provider upload dan downloader eksternal memiliki kebijakan privasi, ketersediaan, dan retensi masing-masing.
 - `safeFetch` mengurangi risiko SSRF tertentu tetapi tidak membuat setiap third-party response atau destination dapat dipercaya.
 - Pengujian otomatis menggunakan simulated WhatsApp interactions; pengujian tersebut tidak membuktikan live-account compatibility.

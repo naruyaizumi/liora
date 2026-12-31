@@ -9,7 +9,7 @@
  */
 
 import { chmodSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
+import { Database } from "bun:sqlite";
 import {
     isJidGroup,
     isJidNewsletter,
@@ -115,7 +115,7 @@ export function openStore(
         maxMessages = 100_000,
     }: { retentionDays?: number; maxMessages?: number } = {}
 ): MessageStore {
-    const db = new DatabaseSync(path);
+    const db = new Database(path);
     if (path !== ":memory:") chmodSync(path, 0o600);
 
     db.exec("PRAGMA journal_mode = WAL");
@@ -124,7 +124,7 @@ export function openStore(
     db.exec(SCHEMA);
 
     for (const [table, column, type] of COLUMNS) {
-        const known = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+        const known = db.query(`PRAGMA table_info(${table})`).all() as { name: string }[];
         if (!known.some((c) => c.name === column)) {
             db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
         }
@@ -135,58 +135,56 @@ export function openStore(
     const removalListeners = new Set<(chats: string[], id: string) => void>();
 
     const sql = {
-        putMessage: db.prepare(`
+        putMessage: db.query(`
             INSERT INTO messages (chat, id, from_me, alt, ts, data, participant)
             VALUES (?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT (chat, id, from_me) DO UPDATE SET
                 data = excluded.data,
                 alt = COALESCE(excluded.alt, alt),
                 participant = COALESCE(excluded.participant, participant)`),
-        recentMessages: db.prepare(`
+        recentMessages: db.query(`
             SELECT chat, id, from_me, participant, ts, data FROM messages
             WHERE chat = ? OR alt = ? ORDER BY ts DESC LIMIT ?`),
-        findById: db.prepare(`
+        findById: db.query(`
             SELECT chat, id, from_me, participant, ts, data FROM messages
             WHERE id = ? AND (chat = ? OR alt = ?) LIMIT 1`),
-        findMessage: db.prepare(`
+        findMessage: db.query(`
             SELECT chat, participant, data FROM messages
             WHERE id = ? AND from_me = ? AND (chat = ? OR alt = ?) LIMIT 1`),
-        setData: db.prepare(
-            "UPDATE messages SET data = ? WHERE chat = ? AND id = ? AND from_me = ?"
-        ),
-        setStarred: db.prepare(
+        setData: db.query("UPDATE messages SET data = ? WHERE chat = ? AND id = ? AND from_me = ?"),
+        setStarred: db.query(
             "UPDATE messages SET starred = ? WHERE id = ? AND from_me = ? AND (chat = ? OR alt = ?)"
         ),
-        chatsOfId: db.prepare("SELECT chat, alt FROM messages WHERE id = ?"),
-        deleteById: db.prepare("DELETE FROM messages WHERE id = ?"),
-        chatIds: db.prepare("SELECT id FROM messages WHERE chat = ? OR alt = ?"),
-        deleteChatMessages: db.prepare("DELETE FROM messages WHERE chat = ? OR alt = ?"),
-        pruneAge: db.prepare("DELETE FROM messages WHERE ts < ? AND starred = 0"),
-        pruneRows: db.prepare(
+        chatsOfId: db.query("SELECT chat, alt FROM messages WHERE id = ?"),
+        deleteById: db.query("DELETE FROM messages WHERE id = ?"),
+        chatIds: db.query("SELECT id FROM messages WHERE chat = ? OR alt = ?"),
+        deleteChatMessages: db.query("DELETE FROM messages WHERE chat = ? OR alt = ?"),
+        pruneAge: db.query("DELETE FROM messages WHERE ts < ? AND starred = 0"),
+        pruneRows: db.query(
             "DELETE FROM messages WHERE rowid IN (SELECT rowid FROM messages ORDER BY ts DESC LIMIT -1 OFFSET ?)"
         ),
-        putContact: db.prepare(`
+        putContact: db.query(`
             INSERT INTO contacts (jid, lid, pn, name, notify) VALUES (?, ?, ?, ?, ?)
             ON CONFLICT (jid) DO UPDATE SET
                 lid = COALESCE(excluded.lid, lid),
                 pn = COALESCE(excluded.pn, pn),
                 name = COALESCE(excluded.name, name),
                 notify = COALESCE(excluded.notify, notify)`),
-        setUsername: db.prepare("UPDATE contacts SET username = ? WHERE jid = ? OR lid = ?"),
-        findContact: db.prepare(`
+        setUsername: db.query("UPDATE contacts SET username = ? WHERE jid = ? OR lid = ?"),
+        findContact: db.query(`
             SELECT jid, lid, pn, name, notify, username FROM contacts
             WHERE jid = ? OR lid = ? OR pn = ?
             ORDER BY name IS NULL LIMIT 1`),
-        statusJids: db.prepare(
+        statusJids: db.query(
             "SELECT DISTINCT COALESCE(pn, jid) AS jid FROM contacts WHERE name IS NOT NULL LIMIT ?"
         ),
-        linkLid: db.prepare("UPDATE contacts SET lid = ? WHERE pn = ? AND lid IS NULL"),
-        linkPn: db.prepare("UPDATE contacts SET pn = ? WHERE lid = ? AND pn IS NULL"),
-        getChat: db.prepare("SELECT * FROM chats WHERE jid = ?"),
-        putChat: db.prepare(`
+        linkLid: db.query("UPDATE contacts SET lid = ? WHERE pn = ? AND lid IS NULL"),
+        linkPn: db.query("UPDATE contacts SET pn = ? WHERE lid = ? AND pn IS NULL"),
+        getChat: db.query("SELECT * FROM chats WHERE jid = ?"),
+        putChat: db.query(`
             INSERT OR REPLACE INTO chats (jid, name, archived, pinned, mute_until, unread, locked)
             VALUES (?, ?, ?, ?, ?, ?, ?)`),
-        deleteChat: db.prepare("DELETE FROM chats WHERE jid = ?"),
+        deleteChat: db.query("DELETE FROM chats WHERE jid = ?"),
     };
 
     const transaction = (task: () => void): void => {
@@ -208,8 +206,12 @@ export function openStore(
     };
 
     const find = (key: MessageKeyLike, jid: string): MessageRow | undefined =>
-        sql.findMessage.get(key.id as string, key.fromMe ? 1 : 0, jid, jid) as
-            MessageRow | undefined;
+        (sql.findMessage.get(
+            key.id as string,
+            key.fromMe ? 1 : 0,
+            jid,
+            jid
+        ) as MessageRow | null) ?? undefined;
 
     const remove = (
         id: string | null | undefined,
@@ -371,7 +373,7 @@ export function openStore(
         const jid = norm(chat?.id);
         if (!jid) return;
 
-        const prev = (sql.getChat.get(jid) as ChatRow | undefined) ?? ({} as ChatRow);
+        const prev = (sql.getChat.get(jid) as ChatRow | null) ?? ({} as ChatRow);
         const pick = (field: keyof ChatInput, column: keyof ChatRow): unknown =>
             Object.hasOwn(chat, field) ? num(chat[field]) : (prev[column] ?? null);
 
@@ -583,13 +585,13 @@ export function openStore(
             if (closed || !id) return undefined;
             const jid = norm(chat);
             if (!jid) return undefined;
-            const row = sql.findById.get(id, jid, jid) as MessageRow | undefined;
+            const row = (sql.findById.get(id, jid, jid) as MessageRow | null) ?? undefined;
             return row && toMessage(row);
         },
 
         contact(jid) {
             if (closed || !jid) return undefined;
-            return sql.findContact.get(jid, jid, jid) as ContactRow | undefined;
+            return (sql.findContact.get(jid, jid, jid) as ContactRow | null) ?? undefined;
         },
 
         nameOf(jid) {
@@ -607,7 +609,7 @@ export function openStore(
             if (closed) return undefined;
             const normalized = norm(jid);
             if (!normalized) return undefined;
-            return sql.getChat.get(normalized) as ChatRow | undefined;
+            return (sql.getChat.get(normalized) as ChatRow | null) ?? undefined;
         },
 
         recent(chat, limit = 100) {

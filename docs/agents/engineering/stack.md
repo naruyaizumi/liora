@@ -6,12 +6,13 @@
 
 | Area | Current choice |
 | --- | --- |
-| Runtime | Bun `>=1.4.0`, ESM only |
-| CI job | Bun 1.4.0 on Ubuntu; this is configured validation, not a universal compatibility claim |
-| Package manager | bun 1.4.0 with committed `bun.lock` |
+| Runtime | Bun `>=1.5.0`, ESM only |
+| CI job | Bun 1.5.0 on Ubuntu; this is configured validation, not a universal compatibility claim |
+| Package manager | bun 1.5.0 with committed `bun.lock` |
+| Script runtime | `bunfig.toml` sets `[run] bun = true`; package scripts execute under Bun |
 | WhatsApp | npm dependency `baileys` `^7.3.1`; verify the installed version and APIs |
 | Calls | Experimental `baileys-voip` and `node-datachannel`, loaded only when needed |
-| Storage | `node:sqlite`, with separate auth and message-store databases |
+| Storage | `bun:sqlite`, with separate auth and message-store databases |
 | Media | FFmpeg, `sharp`, `node-webpmux`, and `file-type` |
 | Service | Installer-generated systemd, launchd, or native supervisor where supported |
 

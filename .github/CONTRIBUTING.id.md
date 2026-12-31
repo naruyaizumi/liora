@@ -24,12 +24,12 @@ Baca [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.id.md) sebelum berkontribusi. Laporkan
 ### Prasyarat
 
 - Git.
-- Bun `>=1.4.0`, sesuai `engines` dan `packageManager` di `package.json`.
+- Bun `>=1.5.0`, sesuai `engines` dan `packageManager` di `package.json`.
 - FFmpeg untuk media conversion dan related tests.
 - Native build tools untuk dependencies dengan native binaries.
 - JavaScript ES module dan WhatsApp/Baileys basics.
 
-CI menggunakan Bun 1.4.0 di Ubuntu. Versi Bun dan operating system lain tidak diverifikasi oleh job tersebut.
+CI menggunakan Bun 1.5.0 di Ubuntu. Versi Bun dan operating system lain tidak diverifikasi oleh job tersebut.
 
 ### Fork dan clone
 

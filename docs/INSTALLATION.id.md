@@ -17,24 +17,21 @@ Panduan ini menjelaskan jalur instalasi yang diimplementasikan oleh repositori s
 
 | Komponen | Persyaratan |
 | --- | --- |
-| Bun | `>=1.4.0`, dari `engines` dan `packageManager` di `package.json` |
+| Bun | `>=1.5.0`, dari `engines` dan `packageManager` di `package.json` |
 | Git | Diperlukan untuk cloning dan pembaruan pemasang |
 | FFmpeg | Diperlukan untuk fitur konversi media |
 | Alat build native | Mungkin diperlukan oleh dependensi dengan binary native |
 | Akun WhatsApp | Diperlukan untuk penggunaan langsung; gunakan akun yang Anda kontrol |
 
-CI berjalan di Ubuntu dengan Bun 1.4.0. Sistem operasi dan rilis Bun lain tidak diverifikasi oleh job tersebut. Modul native dapat memerlukan Python, toolchain C/C++, atau paket platform spesifik; periksa output instalasi dependensi daripada mengasumsikan host sudah siap.
+CI berjalan di Ubuntu dengan Bun 1.5.0. Sistem operasi dan rilis Bun lain tidak diverifikasi oleh job tersebut. Modul native dapat memerlukan Python, toolchain C/C++, atau paket platform spesifik; periksa output instalasi dependensi daripada mengasumsikan host sudah siap.
 
 ## Instalasi manual
 
 ### 1. Instal runtime dan package manager
 
-Instal versi Bun yang memenuhi `engines.node`, lalu pastikan bun 1.4.0 tersedia. Corepack dapat digunakan saat disediakan oleh instalasi Bun Anda:
+Instal versi Bun yang memenuhi `engines.bun` dan field `packageManager` di `package.json` (Bun 1.5.0), lalu verifikasi runtime yang aktif:
 
 ```bash
-node --version
-corepack enable
-corepack prepare bun@1.4.0 --activate
 bun --version
 ```
 
@@ -203,7 +200,7 @@ Setelah penautan, coba `.menu` atau `.help` dan `.ping`. Ketersediaan command be
 | Masalah | Yang perlu diperiksa |
 | --- | --- |
 | `node: command not found` | Instal versi Bun yang kompatibel dan pastikan executable-nya ada di `PATH`. |
-| `bun: command not found` | Instal atau aktifkan bun 1.4.0, atau gunakan deteksi package manager pemasang. |
+| `bun: command not found` | Instal atau aktifkan bun 1.5.0, atau gunakan deteksi package manager pemasang. |
 | Perubahan `.env` tidak berpengaruh | Gunakan `node --env-file=.env apps/bot/src/main.ts` atau konfigurasi service/environment untuk memuat file. |
 | Tidak ada QR atau pairing code | Periksa sesi yang sudah ada, `PAIRING_NUMBER`, identitas browser, dan log startup. |
 | Command media gagal | Jalankan `ffmpeg -version` sebagai user yang sama yang menjalankan Liora. |

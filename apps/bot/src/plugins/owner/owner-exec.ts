@@ -5,11 +5,30 @@
  * @author Naruya Izumi
  */
 
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import type { PluginHandler } from "../../types/index.ts";
 
-const execFileAsync = promisify(execFile);
+const MAX_OUTPUT = 50 * 1024 * 1024;
+
+const readCapped = async (
+    stream: ReadableStream<Uint8Array>,
+    onOverflow: () => void
+): Promise<string> => {
+    const reader = stream.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value) continue;
+        total += value.byteLength;
+        if (total > MAX_OUTPUT) {
+            onOverflow();
+            break;
+        }
+        chunks.push(value);
+    }
+    return Buffer.concat(chunks).toString();
+};
 
 const blocked = [
     "rm -rf /",
@@ -85,19 +104,26 @@ const handler: PluginHandler = async (m, { sock, isOwner }) => {
     let out: string;
 
     try {
-        const result = await execFileAsync("bash", ["-lc", cmd], {
+        const proc = Bun.spawn(["bash", "-lc", cmd], {
             cwd: flags.cwd || undefined,
-            env: {
-                ...process.env,
-                ...flags.env,
-            },
-            timeout: flags.timeout || 0,
-            encoding: "buffer",
-            maxBuffer: 50 * 1024 * 1024,
+            env: { ...process.env, ...flags.env },
+            stdout: "pipe",
+            stderr: "pipe",
         });
 
-        const stdout = result.stdout?.toString() || "";
-        const stderr = result.stderr?.toString() || "";
+        let killed = false;
+        const kill = (): void => {
+            killed = true;
+            proc.kill("SIGKILL");
+        };
+        const timer = flags.timeout ? setTimeout(kill, flags.timeout) : undefined;
+
+        const [stdout, stderr, code] = await Promise.all([
+            readCapped(proc.stdout, kill),
+            readCapped(proc.stderr, kill),
+            proc.exited,
+        ]);
+        if (timer) clearTimeout(timer);
 
         if (!flags.quiet) {
             if (stdout) process.stdout.write(stdout);
@@ -105,63 +131,18 @@ const handler: PluginHandler = async (m, { sock, isOwner }) => {
         }
 
         const output = [stdout, stderr].filter(Boolean).join("\n");
+        const exit = killed ? 124 : code;
 
-        const parts = [cmd, "─".repeat(30)];
-
-        parts.push(output.trim() || "(no output)");
-
+        const parts = [cmd, "─".repeat(30), output.trim() || "(no output)"];
         const foot: string[] = [];
 
-        if (flags.cwd) {
-            foot.push(`📁 ${flags.cwd}`);
-        }
-
-        if (foot.length > 0) {
-            parts.push("", foot.join(" • "));
-        }
+        if (exit !== 0) foot.push(`Exit: ${exit}`);
+        if (flags.cwd) foot.push(`📁 ${flags.cwd}`);
+        if (foot.length > 0) parts.push("", foot.join(" • "));
 
         out = parts.join("\n");
     } catch (e) {
-        const err = e as {
-            stdout?: Buffer | string;
-            stderr?: Buffer | string;
-            code?: number | string;
-            killed?: boolean;
-            message?: string;
-        };
-        const stdout = err.stdout?.toString() || "";
-        const stderr = err.stderr?.toString() || "";
-
-        if (err.stdout !== undefined || err.stderr !== undefined) {
-            if (!flags.quiet) {
-                if (stdout) process.stdout.write(stdout);
-                if (stderr) process.stderr.write(stderr);
-            }
-
-            const exit = typeof err.code === "number" ? err.code : err.killed ? 124 : 1;
-
-            const output = [stdout, stderr].filter(Boolean).join("\n");
-
-            const parts = [cmd, "─".repeat(30), output.trim() || "(no output)"];
-
-            const foot: string[] = [];
-
-            if (exit !== 0) {
-                foot.push(`Exit: ${exit}`);
-            }
-
-            if (flags.cwd) {
-                foot.push(`📁 ${flags.cwd}`);
-            }
-
-            if (foot.length > 0) {
-                parts.push("", foot.join(" • "));
-            }
-
-            out = parts.join("\n");
-        } else {
-            out = [cmd, "─".repeat(30), `Error: ${err.message || String(e)}`].join("\n");
-        }
+        out = [cmd, "─".repeat(30), `Error: ${(e as Error).message || String(e)}`].join("\n");
     }
 
     await sock.sendMessage(m.chat, { text: out });

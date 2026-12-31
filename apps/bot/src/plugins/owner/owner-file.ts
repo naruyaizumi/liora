@@ -20,14 +20,53 @@ import {
 import { join, resolve, extname, basename, dirname, relative, sep } from "node:path";
 
 import { createHash } from "node:crypto";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { builtinModules } from "node:module";
 import type { PluginHandler } from "../../types/index.ts";
 import type { MediaHit } from "#lib/converter";
 
-const run = promisify(execFile);
+class RunError extends Error {
+    stdout: string;
+    stderr: string;
+
+    constructor(message: string, stdout: string, stderr: string) {
+        super(message);
+        this.stdout = stdout;
+        this.stderr = stderr;
+    }
+}
+
+const run = async (
+    cmd: string,
+    args: string[],
+    opts: { cwd?: string; timeout?: number } = {}
+): Promise<{ stdout: string; stderr: string }> => {
+    const proc = Bun.spawn([cmd, ...args], {
+        cwd: opts.cwd,
+        stdout: "pipe",
+        stderr: "pipe",
+    });
+
+    let killed = false;
+    const timer = opts.timeout
+        ? setTimeout(() => {
+              killed = true;
+              proc.kill("SIGKILL");
+          }, opts.timeout)
+        : undefined;
+
+    const [stdout, stderr, code] = await Promise.all([
+        new Response(proc.stdout).text(),
+        new Response(proc.stderr).text(),
+        proc.exited,
+    ]);
+    if (timer) clearTimeout(timer);
+
+    if (code !== 0 || killed) {
+        throw new RunError(`Command failed with exit code ${killed ? 124 : code}`, stdout, stderr);
+    }
+    return { stdout, stderr };
+};
 
 const RICH = { TEXT: 2, TABLE: 4, CODE: 5 };
 const HL = { DEFAULT: 0, KEYWORD: 1, METHOD: 2, STRING: 3, NUMBER: 4, COMMENT: 5 };
@@ -619,11 +658,14 @@ const trimError = (text: string): string =>
         .join("\n");
 
 const checkJavaScript = async (fp: string): Promise<string | null> => {
+    const ext = extname(fp).toLowerCase();
+    const loader = ext === ".ts" || ext === ".mts" || ext === ".cts" ? "ts" : "js";
     try {
-        await run(process.execPath, ["--check", fp], { timeout: 10_000 });
+        const source = await readFile(fp, "utf8");
+        new Bun.Transpiler({ loader }).transformSync(source);
     } catch (e) {
-        const err = e as { stderr?: string; message?: string };
-        return trimError(err.stderr || err.message || "Syntax check failed");
+        const err = e as { message?: string };
+        return trimError(err.message || "Syntax check failed");
     }
 
     const pluginDir = fileURLToPath(new URL("..", import.meta.url));
@@ -632,11 +674,7 @@ const checkJavaScript = async (fp: string): Promise<string | null> => {
     try {
         await run(
             process.execPath,
-            [
-                "--input-type=module",
-                "-e",
-                `await import(${JSON.stringify(pathToFileURL(fp).href)})`,
-            ],
+            ["-e", `await import(${JSON.stringify(pathToFileURL(fp).href)})`],
             { cwd: process.cwd(), timeout: 15_000 }
         );
         return null;
@@ -671,13 +709,18 @@ const saveChecked = async (
         else await rm(fp, { force: true });
     };
 
-    if (extname(fp).toLowerCase() !== ".js") return { reloaded: false };
+    const ext = extname(fp).toLowerCase();
+    if (ext !== ".ts" && ext !== ".js" && ext !== ".mts" && ext !== ".cts") {
+        return { reloaded: false };
+    }
 
     const problem = await checkJavaScript(fp);
     if (problem) {
         await rollback();
-        throw new Error(`Invalid JavaScript, save rolled back:\n${problem}`);
+        throw new Error(`Invalid JavaScript/TypeScript, save rolled back:\n${problem}`);
     }
+
+    if (ext !== ".ts") return { reloaded: false };
 
     const pluginDir = fileURLToPath(new URL("..", import.meta.url));
     const reloadSingle = global.reloadSinglePlugin;
@@ -708,10 +751,10 @@ const handler: PluginHandler = async (m, { sock, args, usedPrefix, command }) =>
 │ • ${usedPrefix + command} r - Reload plugins
 
 *Examples:*
-│ • ${usedPrefix + command} s src lib\n│ • ${usedPrefix + command} s src plugins tool tool-vo (reply to code, .js added)
-│ • ${usedPrefix + command} d src lib core.js
-│ • ${usedPrefix + command} g src plugins info info-ping.js
-│ • ${usedPrefix + command} g src main.js:10-60`);
+│ • ${usedPrefix + command} s src lib\n│ • ${usedPrefix + command} s src plugins tool tool-vo (reply to code, .ts added)
+│ • ${usedPrefix + command} d src lib core.ts
+│ • ${usedPrefix + command} g src plugins info info-ping.ts
+│ • ${usedPrefix + command} g src main.ts:10-60`);
         return;
     }
 
@@ -772,7 +815,7 @@ ${list}`);
                         );
                         return;
                     }
-                    if (!extname(t)) t += ".js";
+                    if (!extname(t)) t += ".ts";
 
                     const { reloaded } = await saveChecked(t, (tmp) =>
                         writeFile(tmp, code.endsWith("\n") ? code : `${code}\n`)
@@ -809,7 +852,7 @@ Ex: ${usedPrefix + command} d plugins owner file`);
 
                 let t = join(...args.slice(1));
 
-                if (!extname(t)) t += ".js";
+                if (!extname(t)) t += ".ts";
 
                 const fp = resolve(process.cwd(), t);
 
@@ -834,7 +877,7 @@ Ex: ${usedPrefix + command} ${mode} plugins owner file`);
 
                 let t = join(...segs);
 
-                if (!extname(t)) t += ".js";
+                if (!extname(t)) t += ".ts";
 
                 const fp = resolve(process.cwd(), t);
                 const rel = relative(process.cwd(), fp).split(sep).join("/");

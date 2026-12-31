@@ -34,7 +34,7 @@ const headings = [
     <ul>
         <li><strong>Runtime:</strong> Node.js ES modules (<code>&gt;=22.24.0 &lt;27</code>)</li>
         <li><strong>WhatsApp protocol:</strong> Baileys (<code>^7.3.1</code>)</li>
-        <li><strong>Storage:</strong> SQLite via <code>node:sqlite</code> — separate auth and message databases</li>
+        <li><strong>Storage:</strong> SQLite via <code>bun:sqlite</code> — separate auth and message databases</li>
         <li><strong>Package management:</strong> pnpm <code>12.31.0</code></li>
         <li><strong>Testing:</strong> Vitest</li>
         <li><strong>Linting:</strong> ESLint, Prettier</li>
@@ -81,7 +81,7 @@ const headings = [
     <h2 id="performance">Performance</h2>
     <p>
         Memory, queues, downloads, temporary files, and background work are bounded. Large media
-        is streamed to disk instead of buffered. <code>node:sqlite</code> is synchronous — batch
+        is streamed to disk instead of buffered. <code>bun:sqlite</code> is synchronous — batch
         related writes in transactions and avoid unbounded queries.
     </p>
 

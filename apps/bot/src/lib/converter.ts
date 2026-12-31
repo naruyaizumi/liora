@@ -7,8 +7,6 @@
  * @author Naruya Izumi
  */
 
-import { spawn } from "node:child_process";
-import type { ChildProcessByStdio } from "node:child_process";
 import { createWriteStream } from "node:fs";
 import { mkdtemp, open, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -97,7 +95,7 @@ export function createLimiter(
     };
 }
 
-type FfmpegProcess = ChildProcessByStdio<null, null, Readable>;
+type FfmpegProcess = ReturnType<typeof Bun.spawn<"ignore", "ignore", "pipe">>;
 
 const jobSlot = createLimiter(1, MAX_PENDING_JOBS);
 const ffmpegSlot = createLimiter(1);
@@ -202,85 +200,82 @@ interface FfmpegError extends Error {
     code?: string;
 }
 
-const runFfmpeg = (
+const runFfmpeg = async (
     input: string,
     output: string,
     args: string[],
     timeoutMs = FFMPEG_TIMEOUT_MS
 ): Promise<void> =>
-    ffmpegSlot(
-        () =>
-            new Promise<void>((resolve, reject) => {
-                const proc = spawn(
+    ffmpegSlot(async () => {
+        let proc: FfmpegProcess;
+        try {
+            proc = Bun.spawn(
+                [
                     "ffmpeg",
-                    [
-                        "-nostdin",
-                        "-y",
-                        "-hide_banner",
-                        "-loglevel",
-                        "error",
-                        "-filter_threads",
-                        "1",
-                        "-threads",
-                        "1",
-                        "-protocol_whitelist",
-                        "file",
-                        "-i",
-                        input,
-                        ...args,
-                        output,
-                    ],
-                    { stdio: ["ignore", "ignore", "pipe"] }
-                );
+                    "-nostdin",
+                    "-y",
+                    "-hide_banner",
+                    "-loglevel",
+                    "error",
+                    "-filter_threads",
+                    "1",
+                    "-threads",
+                    "1",
+                    "-protocol_whitelist",
+                    "file",
+                    "-i",
+                    input,
+                    ...args,
+                    output,
+                ],
+                { stdin: "ignore", stdout: "ignore", stderr: "pipe" }
+            );
+        } catch (e) {
+            const err = e as Error & { code?: string };
+            const message =
+                err.code === "ENOENT"
+                    ? "FFmpeg is not installed"
+                    : `Failed to start FFmpeg: ${err.message}`;
+            throw Object.assign(new Error(message), { stderr: "" }) as FfmpegError;
+        }
 
-                running.add(proc);
+        running.add(proc);
 
-                let stderr = Buffer.alloc(0);
-                let spawnError: (Error & { code?: string }) | undefined;
-                let timedOut = false;
+        let timedOut = false;
+        const timer = setTimeout(() => {
+            timedOut = true;
+            proc.kill("SIGKILL");
+        }, timeoutMs);
 
-                const timer = setTimeout(() => {
-                    timedOut = true;
-                    proc.kill("SIGKILL");
-                }, timeoutMs);
+        let stderr = Buffer.alloc(0);
+        const reader = proc.stderr.getReader();
+        for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (!value) continue;
+            stderr = Buffer.concat([stderr, value]).subarray(-MAX_STDERR_BYTES);
+        }
 
-                proc.stderr.on("data", (chunk: Buffer) => {
-                    stderr = Buffer.concat([stderr, chunk]).subarray(-MAX_STDERR_BYTES);
-                });
+        const code = await proc.exited;
+        clearTimeout(timer);
+        running.delete(proc);
 
-                proc.on("error", (error: Error & { code?: string }) => {
-                    spawnError = error;
-                });
+        const log = stderr.toString().trim();
+        const tail = log.slice(-200);
 
-                proc.on("close", (code, signal) => {
-                    clearTimeout(timer);
-                    running.delete(proc);
+        if (code === 0) return;
 
-                    const log = stderr.toString().trim();
-                    const tail = log.slice(-200);
-                    let message: string;
+        let message: string;
+        if (timedOut) {
+            message = `FFmpeg timed out after ${Math.round(timeoutMs / 1000)}s ${tail}`;
+        } else if (proc.signalCode) {
+            message = `FFmpeg was killed by ${proc.signalCode} (out of memory?) ${tail}`;
+        } else {
+            message = `FFmpeg failed: ${tail}`;
+        }
 
-                    if (spawnError) {
-                        message =
-                            spawnError.code === "ENOENT"
-                                ? "FFmpeg is not installed"
-                                : `Failed to start FFmpeg: ${spawnError.message}`;
-                    } else if (code === 0) {
-                        return resolve();
-                    } else if (timedOut) {
-                        message = `FFmpeg timed out after ${Math.round(timeoutMs / 1000)}s ${tail}`;
-                    } else if (signal) {
-                        message = `FFmpeg was killed by ${signal} (out of memory?) ${tail}`;
-                    } else {
-                        message = `FFmpeg failed: ${tail}`;
-                    }
-
-                    const err = new Error(message.trim()) as FfmpegError;
-                    err.stderr = log;
-                    reject(err);
-                });
-            })
-    );
+        throw Object.assign(new Error(message.trim()), { stderr: log }) as FfmpegError;
+    });
 
 interface TranscodeOptions {
     output?: string;

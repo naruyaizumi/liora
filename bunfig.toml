@@ -1,0 +1,4 @@
+[run]
+# Alias node to bun for all scripts and shebangs invoked by bun run,
+# so Node-shebanged tools (vitest, eslint, tsc) execute on Bun's runtime.
+bun = true

@@ -114,13 +114,13 @@ Batasan penting:
 
 | Komponen | Persyaratan |
 | --- | --- |
-| Bun | `>=1.4.0`, sesuai `engines` dan `packageManager` di [`package.json`](package.json) |
+| Bun | `>=1.5.0`, sesuai `engines` dan `packageManager` di [`package.json`](package.json) |
 | Git | Diperlukan untuk meng-clone atau memperbarui repositori |
 | FFmpeg | Diperlukan untuk fitur konversi media |
 | Alat build native | Mungkin diperlukan oleh dependensi dengan binary native |
 | Akun WhatsApp | Diperlukan untuk penggunaan langsung; gunakan akun yang Anda kontrol |
 
-CI menjalankan job Bun 1.4.0 di Ubuntu. Job tersebut merupakan bukti pemeriksaan yang dikonfigurasi, bukan jaminan kompatibilitas untuk setiap rilis Bun atau sistem operasi. Lihat [INSTALLATION.md](docs/INSTALLATION.md#requirements) untuk catatan platform dan dependensi.
+CI menjalankan job Bun 1.5.0 di Ubuntu. Job tersebut merupakan bukti pemeriksaan yang dikonfigurasi, bukan jaminan kompatibilitas untuk setiap rilis Bun atau sistem operasi. Lihat [INSTALLATION.md](docs/INSTALLATION.md#requirements) untuk catatan platform dan dependensi.
 
 <a id="quick-start"></a>
 
@@ -258,11 +258,11 @@ Pengujian diorganisasikan di bawah `tests/unit`, `tests/integration`, dan `tests
 
 | Komponen | Bukti saat ini |
 | --- | --- |
-| Bun | `>=1.4.0` di `package.json`; CI berjalan di Bun 1.4.0 |
+| Bun | `>=1.5.0` di `package.json`; CI berjalan di Bun 1.5.0 |
 | Sistem modul | ESM (`"type": "module"`) |
-| Package manager | bun 1.4.0 dengan `bun.lock` |
+| Package manager | bun 1.5.0 dengan `bun.lock` |
 | Baileys | `^7.3.1` di `package.json`; verifikasi versi terpasang di lockfile |
-| Penyimpanan | `node:sqlite`; basis data autentikasi dan penyimpanan pesan terpisah |
+| Penyimpanan | `bun:sqlite`; basis data autentikasi dan penyimpanan pesan terpisah |
 | Versi paket | `12.0.0-rc.2` (kandidat rilis) |
 
 Perilaku dapat berubah antar versi. Tinjau catatan rilis dan uji konfigurasi Anda sebelum melakukan upgrade.

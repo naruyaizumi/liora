@@ -54,7 +54,7 @@ The owner, Naruya Izumi, directs the project. Contributors and AI agents perform
 
 - Bound memory, queues, downloads, temporary files, and background work. Stream large media to disk instead of buffering it.
 - Use the existing workspace and job helpers for media work, including `runJob`, `withWorkspace`, and `saveTo` where appropriate.
-- Remember that `node:sqlite` is synchronous. Batch related writes in transactions and avoid unbounded queries.
+- Remember that `bun:sqlite` is synchronous. Batch related writes in transactions and avoid unbounded queries.
 - Load optional heavy modules on demand and clean up timers, listeners, processes, and temporary directories.
 - Measure before optimizing. Report the command, environment, and result; do not invent benchmarks.
 
@@ -79,7 +79,7 @@ The owner, Naruya Izumi, directs the project. Contributors and AI agents perform
 - Preserve backward compatibility where practical and document breaking changes, migration steps, and rollback implications.
 - Keep the socket and event listeners stable across reconnects and plugin reloads. Shutdown should drain work and clean up resources.
 - Preserve the separation and permissions of the authentication and message-store databases. Do not perform migrations or destructive database operations without approval.
-- CI's Bun 1.4.0 job describes configured validation, not a guarantee for every runtime or platform.
+- CI's Bun 1.5.0 job describes configured validation, not a guarantee for every runtime or platform.
 - The current package version is a release candidate. Release suffixes and workflow behavior must be read from the actual configuration rather than assumed.
 
 ## Release and maintenance principles

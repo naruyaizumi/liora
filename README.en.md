@@ -114,13 +114,13 @@ Important boundaries:
 
 | Component | Requirement |
 | --- | --- |
-| Bun | `>=1.4.0`, as declared by `engines` and `packageManager` in [`package.json`](package.json) |
+| Bun | `>=1.5.0`, as declared by `engines` and `packageManager` in [`package.json`](package.json) |
 | Git | Required to clone or update the repository |
 | FFmpeg | Required for media conversion features |
 | Native build tools | May be required by dependencies with native binaries |
 | WhatsApp account | Required for live use; use an account you control |
 
-CI runs a Bun 1.4.0 test job on Ubuntu. That job is evidence of the configured checks, not a compatibility guarantee for every Bun release or operating system. See [INSTALLATION.md](docs/INSTALLATION.md#requirements) for platform and dependency notes.
+CI runs a Bun 1.5.0 test job on Ubuntu. That job is evidence of the configured checks, not a compatibility guarantee for every Bun release or operating system. See [INSTALLATION.md](docs/INSTALLATION.md#requirements) for platform and dependency notes.
 
 <a id="quick-start"></a>
 
@@ -258,11 +258,11 @@ Tests are organized under `tests/unit`, `tests/integration`, and `tests/regressi
 
 | Component | Current evidence |
 | --- | --- |
-| Bun | `>=1.4.0` in `package.json`; CI runs on Bun 1.4.0 |
+| Bun | `>=1.5.0` in `package.json`; CI runs on Bun 1.5.0 |
 | Module system | ESM (`"type": "module"`) |
-| Package manager | bun 1.4.0 with `bun.lock` |
+| Package manager | bun 1.5.0 with `bun.lock` |
 | Baileys | `^7.3.1` in `package.json`; verify the installed version in the lockfile |
-| Storage | `node:sqlite`; separate auth and message-store databases |
+| Storage | `bun:sqlite`; separate auth and message-store databases |
 | Package version | `12.0.0-rc.2` (release candidate) |
 
 Behavior can change between versions. Review release notes and test your configuration before upgrading.

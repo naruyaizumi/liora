@@ -17,24 +17,21 @@ This guide describes the installation paths implemented by the current repositor
 
 | Component | Requirement |
 | --- | --- |
-| Bun | `>=1.4.0`, from `engines` and `packageManager` in `package.json` |
+| Bun | `>=1.5.0`, from `engines` and `packageManager` in `package.json` |
 | Git | Required for cloning and installer updates |
 | FFmpeg | Required for media conversion features |
 | Native build tools | May be needed by dependencies with native binaries |
 | WhatsApp account | Required for live use; use an account you control |
 
-CI runs on Ubuntu with Bun 1.4.0. Other operating systems and Bun releases are not verified by that job. Native modules can require Python, a C/C++ toolchain, or platform-specific packages; check the dependency installation output rather than assuming a host is ready.
+CI runs on Ubuntu with Bun 1.5.0. Other operating systems and Bun releases are not verified by that job. Native modules can require Python, a C/C++ toolchain, or platform-specific packages; check the dependency installation output rather than assuming a host is ready.
 
 ## Manual installation
 
 ### 1. Install the runtime and package manager
 
-Install a Bun version satisfying `engines.node`, then make bun 1.4.0 available. Corepack can be used when it is provided by your Bun installation:
+Install a Bun version satisfying `engines.bun` and the `packageManager` field in `package.json` (Bun 1.5.0), then verify the active runtime:
 
 ```bash
-node --version
-corepack enable
-corepack prepare bun@1.4.0 --activate
 bun --version
 ```
 
@@ -203,7 +200,7 @@ After linking, try `.menu` or `.help` and `.ping`. Command availability depends 
 | Problem | Check |
 | --- | --- |
 | `node: command not found` | Install a compatible Bun version and ensure its executable is on `PATH`. |
-| `bun: command not found` | Install or activate bun 1.4.0, or use the installer's package-manager detection. |
+| `bun: command not found` | Install or activate bun 1.5.0, or use the installer's package-manager detection. |
 | `.env` changes have no effect | Use `node --env-file=.env apps/bot/src/main.ts` or configure the service/environment to load the file. |
 | No QR or pairing code | Check for an existing session, `PAIRING_NUMBER`, browser identity, and startup logs. |
 | Media commands fail | Run `ffmpeg -version` as the same user that runs Liora. |
