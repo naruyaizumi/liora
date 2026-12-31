@@ -1,8 +1,8 @@
 # Testing and Validation
 
-Tests use Vitest (`tests/unit`, `tests/integration`, `tests/regression`). Lint uses ESLint.
+Tests use Vitest (`tests/unit`, `tests/integration`, and `tests/regression`). Lint uses ESLint.
 
-## Required for Every Change
+## Baseline for code changes
 
 ```bash
 pnpm check
@@ -10,22 +10,24 @@ pnpm lint
 pnpm test
 ```
 
-`pnpm check` validates syntax only. Every fixed bug gets a test in `tests/regression`.
+`pnpm check` validates syntax only. Add a regression test for a fixed bug when the behavior can be tested safely, in the most appropriate suite.
 
-## Required by Change Type
+## Required by change type
 
 | Change | Evidence |
 | --- | --- |
-| Bug fix | A reproduction that fails before and passes after |
-| Store or schema | Upgrade from an old database without data loss |
-| Events, handler, lifecycle | No duplicate listeners after reload; clean `SIGTERM` |
-| Permissions | Both allowed and denied cases |
-| Media or upload | Real FFmpeg run and size-limit case |
-| Dependency | Clean install and boot |
+| Bug fix | A reproduction that fails before and passes after, when feasible. |
+| Store or schema | Upgrade from an old database without data loss. |
+| Events, handler, or lifecycle | No duplicate listeners after reload; clean `SIGTERM`. |
+| Permissions | Both allowed and denied cases. |
+| Media or upload | Relevant real FFmpeg or third-party test when feasible, clearly labeled. |
+| Dependency | Clean install and boot when authorized. |
+| Documentation | Link, command, environment-variable, and example checks described in the task. |
 
 ## Rules
 
-- Use a throwaway directory and database. Never test against the live `src/database/`.
-- Simulate WhatsApp with a stubbed socket, and keep Baileys itself real.
+- Use a throwaway directory and database. Never test against live `src/database/` files.
+- Simulate WhatsApp with a stubbed socket while keeping the real Baileys package where the tests require it.
 - Label every result as simulated or live.
 - Live tests on a real number need human approval. Use a spare number.
+- Do not claim a check passed unless you executed it and observed its result.

@@ -2,53 +2,62 @@
 
 ## Layout
 
-```
+```text
 src/
-  main.js            startup, shutdown, signals, login
+  main.js            startup, shutdown, signals, login, database initialization
   handler.js         command routing and permissions
   config.js          environment and global configuration
   lib/
     core/
-      plugins.js     plugin load, reload, cleanup
+      plugins.js     plugin discovery, load, reload, cleanup
       socket/        client, options, lifecycle, events, groups, send
       message/       wrap, prototype, quoted, actions, filter, shared
       store/         database, records
-    calls.js converter.js downloader.js fetch.js
-    owner.js subcommand.js uploader.js
+    calls.js         experimental call engine
+    converter.js     media workspaces and conversion
+    downloader.js    third-party downloader helpers
+    fetch.js         SSRF-safe HTTP(S) download helper
+    owner.js         owner identity matching
+    subcommand.js    subcommand routing and permission helpers
+    uploader.js      external file upload providers
   plugins/<category>/<category>-<name>.js
-  database/          session.db and store.db (never committed)
-scripts/             CI, release, badge and installer (shell/) scripts
-tests/               unit, integration and regression tests
+  database/          runtime session.db and store.db; never committed
+scripts/             CI, release, badge, and installer scripts
+tests/               unit, integration, and regression tests
 ```
 
-Import aliases: `#core/*` is `src/lib/core/*`, `#lib/*` is `src/lib/*`.
+Import aliases: `#core/*` maps to `src/lib/core/*`, and `#lib/*` maps to `src/lib/*`.
 
-## Message Flow
+## Message flow
 
-1. Baileys emits an event.
-2. The store persists it (`store/database.js`).
-3. `socket/events.js` applies core effects, then calls plugin event hooks.
-4. For `messages.upsert`, `handler.js` wraps the message, drops duplicates and stale ones, applies read receipts and moderation, then runs the matching plugin.
+1. `src/main.js` initializes configuration, Baileys auth state, the persistent store, the socket, and plugin loading.
+2. The store binds to Baileys events for persistence; the event engine applies core effects and forwards supported events to plugins.
+3. `EventManager` registers the message handler. For `messages.upsert`, `src/handler.js` wraps messages, filters duplicates and stale events, applies read/moderation behavior, and invokes the matching plugin.
+4. Shutdown drains registered work, cleans up plugins and calls, disconnects the socket, and closes the store and auth state.
 
-## Invariants
+## Invariants to preserve
 
-- Each Baileys listener is registered once. Plugin reloads must not add listeners.
-- A command runs at most once per message, including after a restart.
-- A deleted message is tombstoned and must never be resent.
-- `session.db` and `store.db` stay separate.
-- The socket object survives reconnects. Do not create a second one.
+- Register each socket listener deliberately and remove or replace it during reloads; do not accumulate listeners.
+- Keep authentication and message-store databases separate and protect both as sensitive data.
+- Preserve deleted-message tombstoning and retry-cache cleanup.
+- Keep the socket alive across reconnects; do not create a second socket for the same session.
+- Serialize plugin reloads and release plugin timers, listeners, processes, and temporary resources in `cleanup`.
 
-## Plugin Contract
+## Plugin contract
 
-A plugin's default export is an async function `(m, ctx)`.
+A normal plugin default-exports an async function `(m, ctx)`. The handler is invoked with the socket as `this`.
 
 | Property | Purpose |
 | --- | --- |
-| `command`, `customPrefix` | matching |
-| `help`, `tags` | listing |
-| `owner`, `group`, `admin`, `botAdmin` | permissions |
-| `all` | runs for every message |
-| `events` | hooks for Baileys events |
-| `init`, `cleanup` | lifecycle. Release timers and listeners in `cleanup` |
+| `command`, `customPrefix` | Command and prefix matching; strings, regexes, and arrays are supported by the handler. |
+| `help`, `tags` | Menu listing metadata. |
+| `owner`, `group`, `admin`, `botAdmin` | Permission requirements. |
+| `disabled` | Skips the plugin when true. |
+| `fail` | Optional custom permission-failure handler. |
+| `all` | Optional function called for messages before command matching. |
+| `events` | Object of event-name to async hook functions; hooks receive `(payload, { sock })`. |
+| `init`, `cleanup` | Lifecycle hooks. The loader recognizes a default or named `init`; cleanup releases resources. |
 
-`ctx` provides `sock`, `args`, `text`, `usedPrefix`, `command`, `participants`, `groupMetadata`, `isOwner`, `isAdmin` and `isBotAdmin`. For subcommands, use `subcommandPlugin` from `#lib/subcommand.js`.
+`ctx` includes `sock`, `args`, `text`, `noPrefix`, `usedPrefix`, `command`, `match`, `participants`, `groupMetadata`, `user`, `bot`, `isOwner`, `isRAdmin`, `isAdmin`, `isBotAdmin`, `chatUpdate`, `__dirname`, and `__filename`.
+
+For subcommands, use `subcommandPlugin` from `#lib/subcommand.js`. See [the plugin guide](../../PLUGINS.md) for examples and owner-only management commands.

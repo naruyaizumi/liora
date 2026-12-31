@@ -1,0 +1,209 @@
+# Installation and operation
+
+This guide describes the installation paths implemented by the current repository. It does not assert support for platforms or deployment tools that are not configured here.
+
+## Requirements
+
+| Component | Requirement |
+| --- | --- |
+| Node.js | `>=22.24.0 <27` from `package.json` |
+| pnpm | `12.31.0` from the `packageManager` field |
+| Git | Required for cloning and installer updates |
+| FFmpeg | Required for media conversion features |
+| Native build tools | May be needed by dependencies with native binaries |
+| WhatsApp account | Required for live use; use an account you control |
+
+CI runs on Ubuntu with a Node.js 22, 24, and 26 test matrix. Other operating systems and Node.js releases are not verified by that matrix. Native modules can require Python, a C/C++ toolchain, or platform-specific packages; check the dependency installation output rather than assuming a host is ready.
+
+## Manual installation
+
+### 1. Install the runtime and package manager
+
+Install a Node.js version satisfying `engines.node`, then make pnpm 12.31.0 available. Corepack can be used when it is provided by your Node.js installation:
+
+```bash
+node --version
+corepack enable
+corepack prepare pnpm@12.31.0 --activate
+pnpm --version
+```
+
+If you install pnpm directly, use the version recorded in `package.json` rather than an unrelated latest release.
+
+### 2. Clone and install dependencies
+
+```bash
+git clone https://github.com/naruyaizumi/liora.git
+cd liora
+pnpm install --frozen-lockfile
+```
+
+`pnpm-lock.yaml` is the committed dependency lockfile. Do not replace it with an npm or Yarn lockfile as part of routine installation.
+
+### 3. Create the environment file
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and review at least:
+
+- `OWNERS`: people allowed to use owner commands.
+- `PAIRING_NUMBER`: the WhatsApp number to link when pairing with a code.
+- `PAIRING_CODE`: replace the example value with your own 8-character code, or leave it empty to generate one.
+- `SELF`: choose whether only owners may use commands.
+
+Keep `.env` private. It is git-ignored and may contain account configuration.
+
+### 4. Start Liora
+
+```bash
+node --env-file=.env src/main.js
+```
+
+The `start` script in `package.json` is only `node src/main.js`. Therefore, `pnpm start` does not read `.env` automatically. Use one of these approaches instead:
+
+- `node --env-file=.env src/main.js` for a foreground process.
+- Export the variables into the process environment before `pnpm start`.
+- Configure a service manager to load `.env`, as shown below.
+
+## Configuration
+
+The complete commented template is [`.env.example`](../.env.example). The application reads environment variables; it does not open that file on its own. Restart the process after changing configuration.
+
+### Environment loading
+
+- Foreground: `node --env-file=.env src/main.js`.
+- systemd: use `EnvironmentFile=/absolute/path/to/.env` in the unit.
+- The installer's generated run script and service unit load the installation's `.env` file.
+- A panel or container must pass the variables explicitly or mount and load the file; simply placing `.env` in the working directory is not enough for `pnpm start`.
+
+### Variable reference
+
+Boolean settings use lowercase `true` or `false` where the implementation expects them.
+
+| Variable | Default or example | Behavior |
+| --- | --- | --- |
+| `OWNERS` | Empty | JSON array, comma-separated values, or one owner. Phone numbers should include the country code; WhatsApp JIDs are normalized. Empty disables owner commands. |
+| `PAIRING_NUMBER` | Empty | Phone number without `+` or spaces, used for code-based pairing when applicable. |
+| `PAIRING_CODE` | Example: `CUMICUMI` | Exactly 8 letters/digits. Empty or invalid values generate a random code. Replace the example value. |
+| `SELF` | `false` | `true` restricts commands to owners; owner/admin restrictions still apply in public mode. |
+| `WATERMARK` | `Liora` | Text used in notice metadata. |
+| `AUTHOR` | `Naruya Izumi` | Author value stored in global configuration. |
+| `STICKPACK` | `Liora` | Default sticker pack name. |
+| `STICKAUTH` | `© Naruya Izumi` | Default sticker author name. |
+| `THUMBNAIL_URL` | Example HTTPS URL | HTTPS thumbnail URL used by notices; invalid or non-HTTPS values fall back. |
+| `AUTO_READ` | `true` | Marks incoming messages as read when enabled. |
+| `AUTO_READ_STATUS` | `false` | Controls status read handling; works with the message filtering configuration. |
+| `AUTO_TYPING` | `true` | Shows a typing indicator while a command runs. |
+| `MARK_ONLINE` | `false` | Passed to the Baileys socket as `markOnlineOnConnect`. |
+| `BROWSER` | `safari` | `safari`, `chrome`, `macos`, or `windows`; selects the Baileys browser identity. Desktop identities lead to QR linking when no session exists. |
+| `SYNC_FULL_HISTORY` | `false` | Requests full history synchronization when enabled. |
+| `IGNORE_NEWSLETTERS` | `false` | Ignores newsletter/channel JIDs in the socket configuration. |
+| `GROUP_HISTORY_IMPORT` | `false` | Enables automatic group history import in the socket configuration. |
+| `STORE_RETENTION_DAYS` | `14` | Age used by message-store pruning; the store also has a row limit. |
+| `CALLS_ENABLED` | `false` | Loads the experimental call engine at startup when `true`. |
+| `CALL_INCOMING` | `ignore` | `ignore`, `reject`, `owner`, or `accept`; call handling is experimental. |
+| `LOG_LEVEL` | `info` | `fatal`, `error`, `warn`, `info`, `debug`, `trace`, or `silent`. |
+| `LOG_PRETTY` | `true` | `true` for readable logs; `false` for JSON-style output. |
+| `BAILEYS_LOG_LEVEL` | `silent` | Baileys library log level. |
+| `COUNTRY_CODE` | Empty | Two-letter country code passed to Baileys when present; otherwise the library default is used. |
+| `CATBOX_USERHASH` | Empty | Optional Catbox account hash for uploads; empty uses anonymous upload behavior. |
+| `LIORA_TMP` | Empty | Temporary root for media workspaces; the system temp directory is used when empty. The directory must exist and be writable. |
+
+`LOG_COLORIZE`, `LOG_TIME_FORMAT`, and `LOG_IGNORE` appear in the example file but are not read by the current implementation. They have no effect.
+
+## Automated installation
+
+Review [`install.sh`](../install.sh) and the modules in [`scripts/shell/`](../scripts/shell/) before running the installer. It can install system packages, clone and check out a revision, install dependencies, write `.env`, and create a service and CLI. Some steps can modify the host and may require elevated privileges.
+
+```bash
+bash install.sh --help
+bash install.sh --pm pnpm
+```
+
+Options include `--dir`, `--version`, `--pm`, `--node`, `--backend`, `--tz`, and `--skip-deps`. The installer can select npm, Yarn, pnpm, or Bun, but the repository's reproducible development and CI reference is pnpm with `pnpm-lock.yaml`. Use `--pm pnpm` when you want to require that choice.
+
+The installer supports systemd, systemd-user, launchd, and a native supervisor where detection permits. A native supervisor is not equivalent to a boot-integrated systemd or launchd service; verify restart and login behavior for your host.
+
+### `bot` CLI
+
+When the installer creates the CLI, common commands are:
+
+| Command | Purpose |
+| --- | --- |
+| `bot start`, `bot stop`, `bot restart` | Control the installed service. |
+| `bot status` | Show service status. |
+| `bot log` or `bot tail 100` | Follow or inspect logs. |
+| `bot run` | Run in the foreground for pairing and debugging. |
+| `bot config` | Edit the installation's `.env` with an available editor. |
+| `bot doctor` or `bot health` | Inspect the detected environment and installation health. |
+| `bot update [ref]` | Update to a release, branch, or commit using the installer's update path. |
+| `bot backup` / `bot restore` | Create or restore an installation backup. |
+
+The CLI is generated by the installer; it is not a package script available after every manual clone.
+
+## Service operation
+
+A minimal hand-written systemd unit can be used as a starting point, but the installer generates a more heavily configured unit. Adjust the user, paths, and Node.js executable for your host:
+
+```ini
+[Unit]
+Description=Liora WhatsApp Bot
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=youruser
+WorkingDirectory=/path/to/liora
+EnvironmentFile=/path/to/liora/.env
+ExecStart=/usr/bin/node /path/to/liora/src/main.js
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Then reload systemd and start the unit:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now liora
+sudo systemctl status liora
+sudo journalctl -u liora -f
+```
+
+Do not run a second Liora process against the same authentication or store database while the service is running.
+
+The repository does not include a maintained Docker, PM2, or Pterodactyl configuration. If you use one of those systems, you must provide and verify the configuration yourself; the examples are not supplied by this repository.
+
+## Pairing and first run
+
+When no registered session exists, `src/main.js` chooses the linking method:
+
+- With `PAIRING_NUMBER` and a non-Desktop browser identity, it requests a pairing code.
+- Otherwise, it displays a QR code.
+
+Open WhatsApp on your phone, go to **Linked devices**, and follow the displayed method. An existing session is reused. Do not delete `src/database/session.db` unless you intentionally want to unlink and pair again.
+
+After linking, try `.menu` or `.help` and `.ping`. Command availability depends on the installed plugins and configuration.
+
+## Troubleshooting
+
+| Problem | Check |
+| --- | --- |
+| `node: command not found` | Install a compatible Node.js version and ensure its executable is on `PATH`. |
+| `pnpm: command not found` | Install or activate pnpm 12.31.0, or use the installer's package-manager detection. |
+| `.env` changes have no effect | Use `node --env-file=.env src/main.js` or configure the service/environment to load the file. |
+| No QR or pairing code | Check for an existing session, `PAIRING_NUMBER`, browser identity, and startup logs. |
+| Media commands fail | Run `ffmpeg -version` as the same user that runs Liora. |
+| Native module installation fails | Install the required platform build tools and retry `pnpm install --frozen-lockfile`. |
+| Database is locked | Stop duplicate instances using the same database. Do not delete WAL/SHM files while Liora is running. |
+| Authentication fails | Review the linking method and logs. Deleting the auth database requires pairing again. |
+| More logs are needed | Set `LOG_LEVEL=debug` or `BAILEYS_LOG_LEVEL=debug`; redact private data before sharing output. |
+
+## Operational responsibilities
+
+You remain responsible for protecting `.env` and `src/database/`, reviewing plugins, keeping one instance per database, making backups, applying updates, and verifying the service after changes. Automation can install and restart components, but it does not transfer those responsibilities to the project or to an AI agent.
