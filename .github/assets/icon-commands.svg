@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none" role="img" aria-labelledby="title">
   <defs>
     <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#F2F2F7"/>
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#F2F2F7" stop-opacity="0.55"/>
     </linearGradient>
     <filter id="emboss" x="-20%" y="-20%" width="140%" height="140%">
       <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#000000" flood-opacity="0.12"/>
@@ -12,8 +12,8 @@
   <title id="title">Commands and menus</title>
   <rect x="1" y="1" width="94" height="94" rx="20" filter="url(#emboss)" fill="url(#glass)" stroke="#C7C7CC" stroke-width="2"/>
   <rect x="20" y="24" width="56" height="46" rx="8" stroke="#8E8E93" stroke-width="3"/>
-  <path d="M32 40l8 8-8 8M48 56h14" stroke="#34C759" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="66" y="50" width="4" height="10" rx="1" fill="#34C759">
+  <path d="M32 40l8 8-8 8M48 56h14" stroke="#8E8E93" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="66" y="50" width="4" height="10" rx="1" fill="#8E8E93">
 
   </rect>
 </svg>

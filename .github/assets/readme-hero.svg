@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" fill="none" role="img" aria-labelledby="title desc">
   <defs>
     <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#F2F2F7"/>
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#F2F2F7" stop-opacity="0.55"/>
     </linearGradient>
     <filter id="emboss" x="-20%" y="-20%" width="140%" height="140%">
       <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#000000" flood-opacity="0.12"/>
@@ -18,7 +18,7 @@
     </linearGradient>
     <linearGradient id="flow" x1="244" y1="232" x2="1136" y2="232" gradientUnits="userSpaceOnUse">
       <stop stop-color="#8E8E93"/>
-      <stop offset="1" stop-color="#34C759"/>
+      <stop offset="1" stop-color="#8E8E93"/>
     </linearGradient>
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
       <path d="M40 0H0V40" stroke="#FFFFFF" stroke-opacity="0.04"/>
@@ -32,8 +32,8 @@
   <text x="64" y="82" fill="#1C1C1E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="44" font-weight="700" letter-spacing="5">LIORA</text>
   <text x="64" y="116" fill="#8E8E93" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="18">Plugin-based WhatsApp automation</text>
 
-  <rect x="64" y="140" width="210" height="34" rx="17" fill="#E5E5EA" stroke="#D9F2E3"/>
-  <circle cx="84" cy="157" r="5" fill="#34C759">
+  <rect x="64" y="140" width="210" height="34" rx="17" fill="#E5E5EA" stroke="#E5E5EA"/>
+  <circle cx="84" cy="157" r="5" fill="#8E8E93">
 
   </circle>
   <text x="100" y="162" fill="#B7C0C4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="12" letter-spacing="1.4">PLUGIN ECOSYSTEM</text>
@@ -49,24 +49,24 @@
   </path>
 
   <rect x="64" y="196" width="180" height="72" rx="16" fill="#F2F2F7" stroke="#C7C7CC"/>
-  <circle cx="100" cy="232" r="17" fill="#34C759" fill-opacity="0.14" stroke="#34C759"/>
-  <text x="100" y="237" text-anchor="middle" fill="#34C759" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700">WA</text>
+  <circle cx="100" cy="232" r="17" fill="#8E8E93" fill-opacity="0.14" stroke="#8E8E93"/>
+  <text x="100" y="237" text-anchor="middle" fill="#8E8E93" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700">WA</text>
   <text x="128" y="228" fill="#1C1C1E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="600">WhatsApp</text>
   <text x="128" y="250" fill="#6E6E73" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="12">Baileys socket</text>
 
-  <rect x="460" y="196" width="220" height="72" rx="16" fill="#E5E5EA" stroke="#34C759" stroke-opacity="0.65"/>
+  <rect x="460" y="196" width="220" height="72" rx="16" fill="#E5E5EA" stroke="#8E8E93" stroke-opacity="0.65"/>
 
-  <circle cx="500" cy="232" r="25" stroke="#34C759" stroke-width="2">
+  <circle cx="500" cy="232" r="25" stroke="#8E8E93" stroke-width="2">
 
 
   </circle>
-  <circle cx="500" cy="232" r="17" fill="#34C759" fill-opacity="0.16"/>
-  <text x="500" y="237" text-anchor="middle" fill="#34C759" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700">L</text>
+  <circle cx="500" cy="232" r="17" fill="#8E8E93" fill-opacity="0.16"/>
+  <text x="500" y="237" text-anchor="middle" fill="#8E8E93" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="700">L</text>
   <text x="532" y="228" fill="#1C1C1E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="16" font-weight="600">Liora core</text>
   <text x="532" y="250" fill="#6E6E73" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="12">handler + lifecycle</text>
 
   <rect x="920" y="136" width="216" height="72" rx="16" fill="#F2F2F7" stroke="#C7C7CC"/>
-  <circle cx="1120" cy="152" r="4" fill="#34C759">
+  <circle cx="1120" cy="152" r="4" fill="#8E8E93">
 
   </circle>
   <circle cx="956" cy="172" r="17" fill="#1C1C1E" fill-opacity="0.08" stroke="#8E8E93"/>
@@ -75,7 +75,7 @@
   <text x="984" y="190" fill="#6E6E73" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="12">commands + tools</text>
 
   <rect x="920" y="252" width="216" height="72" rx="16" fill="#F2F2F7" stroke="#C7C7CC"/>
-  <circle cx="1120" cy="268" r="4" fill="#34C759">
+  <circle cx="1120" cy="268" r="4" fill="#8E8E93">
 
   </circle>
   <ellipse cx="956" cy="276" rx="17" ry="7" fill="#1C1C1E" fill-opacity="0.08" stroke="#8E8E93"/>
@@ -87,4 +87,13 @@
 
 
 
+  <circle r="4" fill="#8E8E93">
+    <animateMotion dur="3s" repeatCount="indefinite" path="M244 232H460"/>
+  </circle>
+  <circle r="4" fill="#8E8E93">
+    <animateMotion dur="2.4s" repeatCount="indefinite" path="M680 232H800V172H920"/>
+  </circle>
+  <circle r="4" fill="#8E8E93">
+    <animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M680 232H800V288H920"/>
+  </circle>
 </svg>

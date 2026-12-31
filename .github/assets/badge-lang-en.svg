@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="139" height="30" viewBox="0 0 139 30" fill="none" role="img" aria-labelledby="title desc">
   <defs>
     <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#F2F2F7"/>
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#F2F2F7" stop-opacity="0.55"/>
     </linearGradient>
     <filter id="emboss" x="-20%" y="-20%" width="140%" height="140%">
       <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#000000" flood-opacity="0.12"/>
@@ -12,11 +12,12 @@
   <title id="title">EN: English</title>
   <desc id="desc">Custom Liora SVG badge snapshot generated 2026-12-31.</desc>
   <rect x="0.75" y="0.75" width="137.5" height="28.5" rx="7" fill="url(#glass)" stroke="#C7C7CC" stroke-width="1" filter="url(#emboss)"/>
-  <path d="M7 0H10V30H7A7 7 0 0 1 0 23V7A7 7 0 0 1 7 0Z" fill="#34C759"/>
-  <polygon points="16,10 21,15 16,20 11,15" fill="#34C759">
+  <path d="M8 1.5H131" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="1" stroke-linecap="round"/>
+  <path d="M7 0H10V30H7A7 7 0 0 1 0 23V7A7 7 0 0 1 7 0Z" fill="#8E8E93"/>
+  <polygon points="16,10 21,15 16,20 11,15" fill="#8E8E93">
 
   </polygon>
-  <text x="28" y="20" fill="#6E6E73" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="600">EN</text>
+  <image x="26" y="6" width="18" height="18" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAAsTAAALEwEAmpwYAAADYklEQVR4nO2aS2wOURTHf5UuUBJFxIaSItWIWEiIVtt4BItaE0GsbIRQ8Uqk2NiQINqKsCEe0VWFIBULC7YlUVWReIT4SD4RhL58cpMzyWTMzHfvPO58of/kZDp37jnf/c+999xzzhRG8e9iDrAV6AC6gVdAHhgSyUtbt/RRfaspEcwCjgC9QCGiPANagaosCCwEOoHhGAS8ombtBrDABoEpwIWECXhlGDgPVKZFYh3wIUUCXnkPrEmaxC5gxCKJgshv2YNlcQkoA+cyIFDwSHtcMh0lQKIgcjYqiZYSGHzBI2qJG6E+Zc8Ux0Uv0yUxHnipafgOMBW4a5FMHzBOh0irgVHHPa61PDOHipGYDHzVNPYJKBe9crm3ReRLsQNzn4GxNo9uu+VZaQkiUWawN5Q0iN56uTZYJtIXFgjqGnkLjAEqgBwwQV7Ea8tk5vsR2Wtg4ITobJR7dUXabRLZ40fkuoGBxaJzU+7VFWk3HYw6F+oiErnqR+SppnK/9FdeY0DaBlxepN9wMA6iEOnxI/JZU/ko4ThmkUjObwC/NJVrixCpDVlCpqgrMhY15r/gLJMweSJ9p/vEYsPSjvTz6qr4zRTLoxDJaxA5KH13BjxX7Ui/KEvluOhviLO0/N6iV5zyzeOA56od6RdkYyQgslaR7WzR74qz2Ts1FJuARklB/Z6r9pXSL8xGtcRL7nZV1EDI6KYQV7JMpFbI721yvZCcVGgULhnY2o0PFlki0is5j+OqB4FVcl8fMtvaIUqUwyyqXJbYrMzlzaYZxmrPCcF+S0QKUuZxoALQh0nEWQ7UOv1mgcRtYKbnt5sNkrOiiZVpqmsiyu3eEq/mYImUnFRmqqDy/zOyb3TOs1BUSPk/aSLuk71SQn7Hzb7xEFxaZG+MRRNNKZSDVgM1kiJ/D+jTJZ6oMeD5kJA0wgELe8VUdhABpjl82nKaGHAywKylLW4RuydjAiNSooqFKsNwIWl55wpdYuFkRgSG5GyZlASJeZoZY9IErmmk0kYwqa7/lE/MUQmo6s1hYAYJY7vBIB4Ac0VPxU5bJMS4L647LwfroPz9ArgnX582p/ltvQb4oUEgJ4OO/ZEyLTzSqFqccgV5JYuPAQTULF3M6t8soqBZIt8B8ePqZN8GTIxkbRT/Mf4ArWSdPZLSjMwAAAAASUVORK5CYII="/>
   <path d="M55 7V23" stroke="#C7C7CC" stroke-width="1"/>
   <text x="62" y="20" fill="#1C1C1E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="12" font-weight="700">English</text>
 
