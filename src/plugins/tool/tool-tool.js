@@ -152,6 +152,13 @@ const actions = {
     },
 
     async vo({ m }) {
+        const quoted = m.quoted ?? m;
+        if (!quoted.media && quoted.text) {
+            if (isViewOnce(quoted))
+                throw new Error("That text is already view once, use rvo to read it");
+            const mentions = quoted.mentionedJid?.length ? { mentions: quoted.mentionedJid } : {};
+            return { text: quoted.text, viewOnce: true, ...mentions };
+        }
         const q = mediaMessage(m);
         if (isViewOnce(q)) throw new Error("That media is already view once, use rvo to read it");
         const { buffer, kind, mimetype, ptt } = await original(m, ["image", "video", "audio"]);
@@ -161,6 +168,19 @@ const actions = {
     },
 
     async rvo({ m, sock }) {
+        const quoted = m.quoted ?? m;
+        if (!quoted.media && isViewOnce(quoted)) {
+            const stored = m.quoted ? sock.store?.find(m.chat, quoted.id) : null;
+            const inner =
+                stored?.message?.viewOnceMessage?.message ??
+                stored?.message?.viewOnceMessageV2?.message ??
+                stored?.message?.viewOnceMessageV2Extension?.message;
+            const text =
+                quoted.text || inner?.conversation || inner?.extendedTextMessage?.text || "";
+            if (!text) throw new Error("Reply to a view once message first");
+            const mentions = quoted.mentionedJid?.length ? { mentions: quoted.mentionedJid } : {};
+            return { text, ...mentions };
+        }
         const q = mediaMessage(m);
         if (!isViewOnce(q)) throw new Error("Reply to a view once message first");
         const { kind, mimetype, ptt } = originalKind(m, ["image", "video", "audio"]);
@@ -204,11 +224,11 @@ const usage = (prefix, command) =>
     `│ • ${prefix + command} mp3 - Audio/video to MP3\n` +
     `│ • ${prefix + command} ptv - Video to video note\n` +
     `│ • ${prefix + command} gif - Video to GIF\n` +
-    `│ • ${prefix + command} vo - Image/video/audio to view once\n` +
-    `│ • ${prefix + command} rvo - Reply to view once media to read it as regular media\n` +
+    `│ • ${prefix + command} vo - Image/video/audio/text to view once\n` +
+    `│ • ${prefix + command} rvo - Reply to view once media/text to read it as regular media/text\n` +
     `│ • ${prefix + command} media - Document to regular media\n` +
     `│ • ${prefix + command} get <link> - Download & resend any media\n\n` +
-    `*Note:* Reply to the media (get also works on a reply to a link)`;
+    `*Note:* Reply to the media/text (get also works on a reply to a link)`;
 
 let handler = async (m, { sock, args, usedPrefix, command }) => {
     const name = (args[0] || "").toLowerCase();
