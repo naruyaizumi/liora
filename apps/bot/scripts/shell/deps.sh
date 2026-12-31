@@ -61,44 +61,43 @@ install_system_packages() {
     hash -r
 }
 
-ensure_node() {
-    info "Looking for Node.js..."
-    if select_node; then
-        log "Node.js: ${CYAN}${NODE_VERSION}${RESET} ${DIM}${NODE_BIN}${RESET}"
+ensure_bun() {
+    info "Looking for Bun..."
+    if select_bun; then
+        log "Bun: ${CYAN}${BUN_VERSION}${RESET} ${DIM}${BUN_BIN}${RESET}"
         return 0
     fi
 
-    warn "Node.js was not found (PATH, nvm, fnm, volta, asdf, mise, n, Homebrew, Termux)."
+    warn "Bun was not found (PATH, ~/.bun/bin, Homebrew)."
 
     if [ "$PKG_MANAGER" != none ] && { [ "$IS_ROOT" = 1 ] || [ -n "$SUDO_CMD" ] || [ "$IS_TERMUX" = 1 ] || [ "$PKG_MANAGER" = brew ]; }; then
-        if confirm "Install Node.js with ${PKG_MANAGER}?" Y LIORA_INSTALL_NODE; then
+        if confirm "Install Bun with ${PKG_MANAGER}?" Y LIORA_INSTALL_BUN; then
             pkg_refresh || true
-            if pkg_install node; then
+            if pkg_install bun; then
                 hash -r
-                if select_node; then
-                    log "Node.js: ${CYAN}${NODE_VERSION}${RESET} ${DIM}${NODE_BIN}${RESET}"
+                if select_bun; then
+                    log "Bun: ${CYAN}${BUN_VERSION}${RESET} ${DIM}${BUN_BIN}${RESET}"
                     return 0
                 fi
             fi
-            error "Node.js installation failed."
+            error "Bun installation failed."
         fi
     fi
 
-    error "Node.js is required. Install any version, then run the installer again:"
-    say "  ${DIM}Termux${RESET}   pkg install nodejs"
-    say "  ${DIM}Debian${RESET}   apt install nodejs npm   ${DIM}or nvm / fnm / volta${RESET}"
-    say "  ${DIM}macOS${RESET}    brew install node"
-    say "  ${DIM}Windows${RESET}  winget install OpenJS.NodeJS   ${DIM}(then use Git Bash or WSL)${RESET}"
-    say "  ${DIM}Custom${RESET}   LIORA_NODE=/path/to/node bash install.sh"
+    error "Bun is required. Install it, then run the installer again:"
+    say "  ${DIM}Any${RESET}     curl -fsSL https://bun.sh/install | bash"
+    say "  ${DIM}macOS${RESET}    brew install bun"
+    say "  ${DIM}Windows${RESET}  winget install OvenBun.Bun   ${DIM}(then use Git Bash or WSL)${RESET}"
+    say "  ${DIM}Custom${RESET}   LIORA_BUN=/path/to/bun bash install.sh"
     exit 1
 }
 
 install_dependencies() {
-    header "System Dependencies" "Detect the platform, install missing tools and locate Node.js."
+    header "System Dependencies" "Detect the platform, install missing tools and locate Bun."
     show_platform
     echo ""
     install_system_packages
     echo ""
-    ensure_node
+    ensure_bun
     echo ""
 }

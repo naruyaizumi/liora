@@ -218,9 +218,9 @@ Lihat [API.md](API.md) untuk antarmuka helper aktual dan [INSTALLATION.md](INSTA
 Gunakan Vitest dengan stubbed socket dan temporary database helpers repositori. Jangan gunakan akun langsung atau file live `apps/bot/src/database/` untuk pengujian rutin. Pengujian live pada nomor nyata memerlukan persetujuan maintainer dan harus menggunakan spare account.
 
 ```bash
-pnpm check
-pnpm lint
-pnpm test
+bun run check
+bun run lint
+bun run test
 ```
 
 Label setiap validasi manual atau live tambahan secara eksplisit di pull request.

@@ -85,7 +85,7 @@ body:
     - type: input
       id: node-version
       attributes:
-          label: Node.js Version
+          label: Bun Version
           description: Output of `node --version`
           placeholder: e.g., v24.0.0
       validations:

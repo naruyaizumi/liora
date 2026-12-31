@@ -218,9 +218,9 @@ See [API.md](API.md) for the actual helper interfaces and [INSTALLATION.md](INST
 Use Vitest with the repository's stubbed socket and temporary database helpers. Do not use a live account or live `apps/bot/src/database/` files for routine tests. Live testing on a real number requires maintainer approval and should use a spare account.
 
 ```bash
-pnpm check
-pnpm lint
-pnpm test
+bun run check
+bun run lint
+bun run test
 ```
 
 Label any additional manual or live validation explicitly in the pull request.

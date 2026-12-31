@@ -6,7 +6,7 @@
 
 ## Introduction
 
-Liora is a plugin-based WhatsApp automation framework built with Node.js, JavaScript ES modules, and [Baileys](https://github.com/WhiskeySockets/Baileys).
+Liora is a plugin-based WhatsApp automation framework built with Bun, JavaScript ES modules, and [Baileys](https://github.com/WhiskeySockets/Baileys).
 
 ## Choose a language
 

@@ -49,7 +49,6 @@ logs/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.pnpm-debug.log*
 *.pid
 *.pid.lock
 
@@ -123,30 +122,8 @@ docker-compose.override.yml
 *.box
 
 # ============================================
-# PACKAGE MANAGER LOCKFILES
-# ============================================
-package-lock.json
-npm-shrinkwrap.json
-yarn.lock
-bun.lock
-bun.lockb
-
-# ============================================
-# PACKAGE MANAGER CONFIGURATION & DATA
-# ============================================
-.npm/
-.yarn/
-.pnp.*
-.yarnrc.yml
-.pnpm-store/
-
-# ============================================
 # PACKAGE MANAGER CACHE
 # ============================================
-.npm-cache/
-.yarn-cache/
-.pnpm-cache/
-.pnpm-debug.log*
 .bun-cache/coverage/
 release-notes.md
 badges-out/

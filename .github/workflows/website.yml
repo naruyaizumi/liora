@@ -5,15 +5,15 @@ on:
         branches: [main]
         paths:
             - "apps/website/**"
-            - "pnpm-workspace.yaml"
-            - "pnpm-lock.yaml"
+            - "package.json"
+            - "bun.lock"
             - ".github/workflows/website.yml"
     pull_request:
         branches: [main]
         paths:
             - "apps/website/**"
-            - "pnpm-workspace.yaml"
-            - "pnpm-lock.yaml"
+            - "package.json"
+            - "bun.lock"
             - ".github/workflows/website.yml"
     workflow_dispatch:
     schedule:
@@ -37,11 +37,11 @@ jobs:
                   persist-credentials: false
             - uses: ./.github/actions/setup
             - name: Type check
-              run: pnpm --filter @liora/website check
+              run: bun run --filter @liora/website check
             - name: Test
-              run: pnpm --filter @liora/website test
+              run: bun run --filter @liora/website test
             - name: Build
-              run: pnpm --filter @liora/website build
+              run: bun run --filter @liora/website build
               env:
                   NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
                   NOTION_ROOT_PAGE_ID: ${{ secrets.NOTION_ROOT_PAGE_ID }}

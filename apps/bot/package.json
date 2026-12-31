@@ -9,11 +9,11 @@
         "url": "https://github.com/naruyaizumi"
     },
     "engines": {
-        "node": ">=22.24.0 <27"
+        "bun": ">=1.4.0"
     },
     "scripts": {
-        "start": "node src/main.ts",
-        "check": "node scripts/ci/syntax.mjs",
+        "start": "bun src/main.ts",
+        "check": "bun scripts/ci/syntax.mjs",
         "check:types": "tsc --noEmit",
         "lint": "eslint .",
         "test": "vitest run",

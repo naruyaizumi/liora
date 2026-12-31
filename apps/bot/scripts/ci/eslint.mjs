@@ -5,10 +5,14 @@ import { report } from "./output.mjs";
 
 process.chdir(join(dirname(fileURLToPath(import.meta.url)), "..", ".."));
 
-const run = spawnSync("node_modules/.bin/eslint", [".", "--format", "json"], {
-    encoding: "utf8",
-    maxBuffer: 32 * 1024 * 1024,
-});
+const run = spawnSync(
+    process.execPath,
+    ["node_modules/eslint/bin/eslint.js", ".", "--format", "json"],
+    {
+        encoding: "utf8",
+        maxBuffer: 32 * 1024 * 1024,
+    }
+);
 if (run.status > 1 || !run.stdout) {
     console.error(run.stderr);
     process.exit(2);

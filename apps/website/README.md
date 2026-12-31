@@ -11,7 +11,7 @@ Notion serves as the content management system for public documentation.
 - **Content:** Notion API (build-time ingestion only)
 - **Search:** Pagefind (static, client-side)
 - **Hosting:** Cloudflare Pages
-- **Package:** `@liora/website` in the pnpm monorepo
+- **Package:** `@liora/website` in the bun monorepo
 
 ## Project Structure
 
@@ -37,20 +37,20 @@ website/
 
 ```bash
 # From the repository root
-pnpm install
+bun install
 
 # Copy environment variables
 cp website/.env.example website/.env
 # Edit website/.env with your Notion credentials
 
 # Start dev server
-pnpm --filter @liora/website dev
+bun run --filter @liora/website dev
 
 # Build for production
-pnpm --filter @liora/website build
+bun run --filter @liora/website build
 
 # Preview production build
-pnpm --filter @liora/website preview
+bun run --filter @liora/website preview
 ```
 
 ## Environment Variables
@@ -73,7 +73,7 @@ browser-side JavaScript, and the generated static site makes no Notion API reque
 1. Create a Notion integration at https://www.notion.so/my-integrations
 2. Share a Notion page with your integration (this is the root page)
 3. Copy the integration token and root page ID to `website/.env`
-4. Run `pnpm --filter @liora/website build` to ingest content
+4. Run `bun run --filter @liora/website build` to ingest content
 
 ### How it works
 
@@ -118,7 +118,7 @@ used as permanent public asset references.
 | Setting | Value |
 |---------|-------|
 | Framework preset | Astro |
-| Build command | `pnpm --filter @liora/website build` |
+| Build command | `bun run --filter @liora/website build` |
 | Build output directory | `website/dist` |
 | Root directory | (leave empty — repo root) |
 | Production branch | `main` |
@@ -150,7 +150,7 @@ URL (e.g., `https://liora.pages.dev`). Update `PUBLIC_SITE_URL` and `robots.txt`
 
 The website has an isolated workflow at `.github/workflows/website.yml`:
 
-- Triggers on changes to `website/**`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`
+- Triggers on changes to `website/**`, `bun-workspace.yaml`, `bun.lock`
 - Also supports manual dispatch and scheduled rebuilds
 - Uses least-privilege permissions (`contents: read`)
 - Does not interfere with runtime CI, releases, or WhatsApp services
@@ -160,13 +160,13 @@ The website has an isolated workflow at `.github/workflows/website.yml`:
 
 ```bash
 # Run website tests
-pnpm --filter @liora/website test
+bun run --filter @liora/website test
 
 # Type check
-pnpm --filter @liora/website check
+bun run --filter @liora/website check
 
 # Build
-pnpm --filter @liora/website build
+bun run --filter @liora/website build
 ```
 
 Tests use mock Notion responses and do not require production API credentials.

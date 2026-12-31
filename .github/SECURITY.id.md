@@ -24,7 +24,7 @@ Jangan melaporkan security vulnerabilities melalui public GitHub issues atau pul
 Email [sexystyle088@gmail.com](mailto:sexystyle088@gmail.com?subject=Security%20Vulnerability%20Report) dengan:
 
 - Versi Liora dan commit yang terpengaruh, jika diketahui.
-- Versi Node.js dan sistem operasi.
+- Versi Bun dan sistem operasi.
 - Komponen yang terpengaruh dan deskripsi masalah yang jelas.
 - Langkah reproduksi serta perilaku yang diharapkan versus aktual.
 - Potensi dampak dan preconditions apa pun.
@@ -52,7 +52,7 @@ Perubahan pada authorization, owner identity matching, evaluasi/shell/file acces
 
 Sebelum deployment:
 
-- [ ] Gunakan versi Node.js yang kompatibel dan committed lockfile.
+- [ ] Gunakan versi Bun yang kompatibel dan committed lockfile.
 - [ ] Tinjau `.env` dan ganti example credentials atau pairing codes.
 - [ ] Batasi `OWNERS` kepada orang tepercaya.
 - [ ] Tinjau setiap plugin yang terpasang dan nonaktifkan fitur yang tidak diperlukan.
