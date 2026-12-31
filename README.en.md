@@ -1,3 +1,5 @@
+<a id="top"></a>
+
 <p align="center">
   <img src=".github/assets/logo.png" alt="Liora logo" width="88">
 </p>
@@ -38,6 +40,7 @@
 [![Configuration](https://img.shields.io/badge/Configuration-555555)](#configuration)
 [![Architecture](https://img.shields.io/badge/Architecture-555555)](#architecture)
 [![Dependencies](https://img.shields.io/badge/Dependencies-555555?logo=nodedotjs&logoColor=white)](#dependencies)
+[![Activity](https://img.shields.io/badge/Activity-555555?logo=github&logoColor=white)](#activity)
 [![Security](https://img.shields.io/badge/Security-555555)](#security)
 [![Contributing](https://img.shields.io/badge/Contributing-555555?logo=github&logoColor=white)](#contributing)
 
@@ -57,12 +60,48 @@ Liora is not an official WhatsApp or Meta product. It uses an unofficial client 
 
 The repository includes plugins for:
 
+<table>
+  <tr>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-commands.svg" alt="Commands and menus" width="72" height="72"></a><br>
+      <sub>Commands and menus</sub>
+    </td>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-media.svg" alt="Media and downloaders" width="72" height="72"></a><br>
+      <sub>Media and downloaders</sub>
+    </td>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-groups.svg" alt="Groups and communities" width="72" height="72"></a><br>
+      <sub>Groups and communities</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-owner.svg" alt="Owner tools" width="72" height="72"></a><br>
+      <sub>Owner tools</sub>
+    </td>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-calls.svg" alt="Experimental calls" width="72" height="72"></a><br>
+      <sub>Experimental calls</sub>
+    </td>
+    <td align="center">
+      <a href=".github/SECURITY.md"><img src=".github/assets/icon-security.svg" alt="Security and safety" width="72" height="72"></a><br>
+      <sub>Security and safety</sub>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>Capability details</strong></summary>
+
 - Information and command menus.
 - Supported third-party downloaders and media conversion.
 - Stickers and other media tools.
 - Group and community administration.
 - Owner-only file, evaluation, shell, chat, story, and call tools.
 - An experimental voice/video call engine, disabled by default.
+
+</details>
 
 Important boundaries:
 
@@ -252,6 +291,41 @@ Behavior can change between versions. Review release notes and test your configu
   </a>
 </p>
 
+<a id="activity"></a>
+
+## Project activity
+
+<p align="center">
+  <a href="https://github.com/naruyaizumi/liora/issues">
+    <img src=".github/assets/icon-chat.svg" alt="GitHub issues and community" width="64" height="64">
+  </a>
+</p>
+
+<div align="center">
+
+[![Stars](https://img.shields.io/github/stars/naruyaizumi/liora?label=Stars&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/stargazers)
+[![Forks](https://img.shields.io/github/forks/naruyaizumi/liora?label=Forks&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/network/members)
+[![Watchers](https://img.shields.io/github/watchers/naruyaizumi/liora?label=Watchers&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/watchers)
+[![Issues](https://img.shields.io/github/issues/naruyaizumi/liora?label=Issues&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/issues)
+[![Pull requests](https://img.shields.io/github/issues-pr/naruyaizumi/liora?label=PRs&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/pulls)
+[![Contributors](https://img.shields.io/github/contributors/naruyaizumi/liora?label=Contributors&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/graphs/contributors)
+
+</div>
+
+<p align="center">
+  <a href="https://star-history.com/#naruyaizumi/liora&amp;Date">
+    <img src=".github/assets/readme-star-history.svg" alt="GitHub star history chart for naruyaizumi/liora" width="100%">
+  </a>
+</p>
+
+<p align="center"><sub>Static snapshot generated 2026-12-31 from GitHub stargazers data.</sub></p>
+
+<p align="center">
+  <a href="https://star-history.com/#naruyaizumi/liora&amp;Date">
+    <img src="https://img.shields.io/badge/Interactive%20chart-Star%20History-555555?logo=github&logoColor=white" alt="Open interactive star chart">
+  </a>
+</p>
+
 <a id="security"></a>
 
 ## Security and operator responsibilities
@@ -303,6 +377,9 @@ Using unofficial clients and automation may violate WhatsApp's terms and can res
 The software is provided "as is", without warranty, as described in the license.
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Built%20with-Baileys-555555?logo=whatsapp&logoColor=white" alt="Built with Baileys">
-  <img src="https://img.shields.io/badge/Powered%20by-Node.js-555555?logo=nodedotjs&logoColor=white" alt="Powered by Node.js">
+  <a href="#top"><img src="https://img.shields.io/badge/Back%20to%20top-555555?logo=github&amp;logoColor=white" alt="Back to top"></a>
+  <a href="README.en.md"><img src="https://img.shields.io/badge/EN-English-555555" alt="English"></a>
+  <a href="README.id.md"><img src="https://img.shields.io/badge/ID-Bahasa%20Indonesia-555555" alt="Bahasa Indonesia"></a>
 </p>
+
+<img src=".github/assets/readme-footer.svg" alt="Animated Liora footer" width="100%">

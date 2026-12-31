@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Commands and menus</title>
+  <rect x="1" y="1" width="94" height="94" rx="20" fill="#151B1E" stroke="#3A4548" stroke-width="2"/>
+  <rect x="20" y="24" width="56" height="46" rx="8" stroke="#D1D5DB" stroke-width="3"/>
+  <path d="M32 40l8 8-8 8M48 56h14" stroke="#25D366" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="66" y="50" width="4" height="10" rx="1" fill="#25D366">
+    <animate attributeName="opacity" values="1;0;1" dur="1.2s" repeatCount="indefinite"/>
+  </rect>
+</svg>
