@@ -4,12 +4,11 @@
 
 <div align="center">
 
-[![EN](../.github/assets/badge-lang-en.svg)](README.md)
-[![ID](../.github/assets/badge-lang-id.svg)](README.id.md)
+[![EN](https://flagcdn.com/w40/gb.png)](README.md)
+[![ID](https://flagcdn.com/w40/id.png)](README.id.md)
 
 </div>
 
-<img src="../.github/assets/readme-signal.svg" alt="" width="100%">
 
 Indeks ini menjelaskan dokumentasi yang dimiliki Liora dan cara menemukannya. Implementasi dan konfigurasi saat ini adalah sumber kebenaran; dokumen historis tidak mengesampingkannya.
 
@@ -68,9 +67,8 @@ File komunitas yang dikenali GitHub tetap berada di `.github/`:
 Saat perilaku berubah, perbarui panduan yang relevan dalam perubahan yang sama. Saat file dipindahkan, perbarui setiap referensi dan jalankan pemeriksaan tautan dokumentasi yang dijelaskan di [CONTRIBUTING.md](../.github/CONTRIBUTING.md#documentation).
 
 <p align="center">
-  <a href="#top"><img src="../.github/assets/badge-kembali-ke-atas.svg" alt="Kembali ke atas"></a>
-  <a href="README.md"><img src="../.github/assets/badge-lang-en.svg" alt="English"></a>
-  <a href="README.id.md"><img src="../.github/assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
+  <a href="#top">Kembali ke atas</a>
+  <a href="README.md"><img src="https://flagcdn.com/w40/gb.png" alt="English"></a>
+  <a href="README.id.md"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></a>
 </p>
 
-<img src="../.github/assets/readme-footer.svg" alt="Footer Liora yang animasi" width="100%">

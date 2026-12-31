@@ -4,12 +4,11 @@
 
 <div align="center">
 
-[![EN](assets/badge-lang-en.svg)](CODE_OF_CONDUCT.md)
-[![ID](assets/badge-lang-id.svg)](CODE_OF_CONDUCT.id.md)
+[![EN](https://flagcdn.com/w40/gb.png)](CODE_OF_CONDUCT.md)
+[![ID](https://flagcdn.com/w40/id.png)](CODE_OF_CONDUCT.id.md)
 
 </div>
 
-<img src="assets/readme-signal.svg" alt="" width="100%">
 
 ## Our Commitment
 
@@ -297,9 +296,8 @@ Changes take effect immediately upon posting.
 By participating in this project, you agree to abide by this Code of Conduct. We appreciate your cooperation in making this a welcoming and productive community.
 
 <p align="center">
-  <a href="#top"><img src="assets/badge-back-to-top.svg" alt="Back to top"></a>
-  <a href="CODE_OF_CONDUCT.md"><img src="assets/badge-lang-en.svg" alt="English"></a>
-  <a href="CODE_OF_CONDUCT.id.md"><img src="assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
+  <a href="#top">Back to top</a>
+  <a href="CODE_OF_CONDUCT.md"><img src="https://flagcdn.com/w40/gb.png" alt="English"></a>
+  <a href="CODE_OF_CONDUCT.id.md"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></a>
 </p>
 
-<img src="assets/readme-footer.svg" alt="Animated Liora footer" width="100%">

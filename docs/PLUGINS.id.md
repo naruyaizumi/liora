@@ -4,12 +4,11 @@
 
 <div align="center">
 
-[![EN](../.github/assets/badge-lang-en.svg)](PLUGINS.md)
-[![ID](../.github/assets/badge-lang-id.svg)](PLUGINS.id.md)
+[![EN](https://flagcdn.com/w40/gb.png)](PLUGINS.md)
+[![ID](https://flagcdn.com/w40/id.png)](PLUGINS.id.md)
 
 </div>
 
-<img src="../.github/assets/readme-signal.svg" alt="" width="100%">
 
 Liora memuat JavaScript ES modules secara rekursif dari `apps/bot/src/plugins/`. Setiap plugin berkontribusi default-exported handler dan metadata opsional, lifecycle hooks, serta event hooks.
 
@@ -215,7 +214,7 @@ Lihat [API.md](API.md) untuk antarmuka helper aktual dan [INSTALLATION.md](INSTA
 
 ## Pengujian plugin
 
-Gunakan Bun test runner (`bun:test`) dengan stubbed socket dan temporary database helpers repositori. Jangan gunakan akun langsung atau file live `apps/bot/src/database/` untuk pengujian rutin. Pengujian live pada nomor nyata memerlukan persetujuan maintainer dan harus menggunakan spare account.
+Gunakan Vitest dengan stubbed socket dan temporary database helpers repositori. Jangan gunakan akun langsung atau file live `apps/bot/src/database/` untuk pengujian rutin. Pengujian live pada nomor nyata memerlukan persetujuan maintainer dan harus menggunakan spare account.
 
 ```bash
 bun run check
@@ -226,9 +225,8 @@ bun run test
 Label setiap validasi manual atau live tambahan secara eksplisit di pull request.
 
 <p align="center">
-  <a href="#top"><img src="../.github/assets/badge-kembali-ke-atas.svg" alt="Kembali ke atas"></a>
-  <a href="PLUGINS.md"><img src="../.github/assets/badge-lang-en.svg" alt="English"></a>
-  <a href="PLUGINS.id.md"><img src="../.github/assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
+  <a href="#top">Kembali ke atas</a>
+  <a href="PLUGINS.md"><img src="https://flagcdn.com/w40/gb.png" alt="English"></a>
+  <a href="PLUGINS.id.md"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></a>
 </p>
 
-<img src="../.github/assets/readme-footer.svg" alt="Footer Liora yang animasi" width="100%">

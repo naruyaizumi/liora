@@ -4,12 +4,11 @@
 
 <div align="center">
 
-[![EN](../.github/assets/badge-lang-en.svg)](API.md)
-[![ID](../.github/assets/badge-lang-id.svg)](API.id.md)
+[![EN](https://flagcdn.com/w40/gb.png)](API.md)
+[![ID](https://flagcdn.com/w40/id.png)](API.id.md)
 
 </div>
 
-<img src="../.github/assets/readme-signal.svg" alt="" width="100%">
 
 Liora does not expose a public HTTP API or a stable plugin SDK. This document records the internal JavaScript interfaces that are present in the current source tree. Treat these modules as implementation details: verify signatures against the source and installed dependencies before changing or extending them.
 
@@ -157,9 +156,8 @@ bun run test
 For network, media, store, or lifecycle changes, add focused tests and state whether validation was simulated or performed against a live service. Do not infer live WhatsApp compatibility from the automated suite.
 
 <p align="center">
-  <a href="#top"><img src="../.github/assets/badge-back-to-top.svg" alt="Back to top"></a>
-  <a href="API.md"><img src="../.github/assets/badge-lang-en.svg" alt="English"></a>
-  <a href="API.id.md"><img src="../.github/assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
+  <a href="#top">Back to top</a>
+  <a href="API.md"><img src="https://flagcdn.com/w40/gb.png" alt="English"></a>
+  <a href="API.id.md"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></a>
 </p>
 
-<img src="../.github/assets/readme-footer.svg" alt="Animated Liora footer" width="100%">
