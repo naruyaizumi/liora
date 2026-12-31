@@ -5,9 +5,11 @@
  * @author Naruya Izumi
  */
 
+import { generateWAMessageFromContent } from "baileys";
+import { randomBytes } from "node:crypto";
+import { join } from "node:path";
 import { runJob, sniff, toGif, toMp3, toMp4, toOpus } from "#lib/converter.js";
 import { safeFetch } from "#lib/fetch.js";
-import { join } from "node:path";
 
 const TEXT_TYPES = new Set(["conversation", "extendedTextMessage"]);
 const OPUS_MIME = "audio/ogg; codecs=opus";
@@ -119,6 +121,11 @@ const isViewOnce = (q) =>
     hasViewOnce(q?.message) ||
     hasViewOnce(q?.vM?.message);
 
+const viewOnceInner = (message) =>
+    message?.viewOnceMessage?.message ??
+    message?.viewOnceMessageV2?.message ??
+    message?.viewOnceMessageV2Extension?.message;
+
 const actions = {
     async ptt({ m, sock, dir }) {
         const { file } = await source(sock, m, dir, ["audio", "video"]);
@@ -151,13 +158,36 @@ const actions = {
         return actions.vo({ m, sock });
     },
 
-    async vo({ m }) {
+    async vo({ m, sock }) {
         const quoted = m.quoted ?? m;
-        if (!quoted.media && quoted.text) {
+        if (!quoted.media && (quoted.text || isViewOnce(quoted))) {
             if (isViewOnce(quoted))
                 throw new Error("That text is already view once, use rvo to read it");
-            const mentions = quoted.mentionedJid?.length ? { mentions: quoted.mentionedJid } : {};
-            return { text: quoted.text, viewOnce: true, ...mentions };
+            const mentionedJid = quoted.mentionedJid?.length ? quoted.mentionedJid : null;
+            // Baileys { text, viewOnce: true } wraps in viewOnceMessage (V1) without
+            // the inline flag or stanza meta, so clients unwrap it as plain text.
+            // View once text needs the V2 extension wrapper plus the meta node.
+            const full = generateWAMessageFromContent(
+                m.chat,
+                {
+                    viewOnceMessageV2Extension: {
+                        message: {
+                            extendedTextMessage: {
+                                text: quoted.text,
+                                viewOnce: true,
+                                ...(mentionedJid ? { contextInfo: { mentionedJid } } : {}),
+                            },
+                        },
+                    },
+                    messageContextInfo: { messageSecret: randomBytes(32) },
+                },
+                { userJid: sock.user.id, quoted: m }
+            );
+            await sock.relayMessage(m.chat, full.message, {
+                messageId: full.key.id,
+                additionalNodes: [{ tag: "meta", attrs: { view_once: "true" } }],
+            });
+            return null;
         }
         const q = mediaMessage(m);
         if (isViewOnce(q)) throw new Error("That media is already view once, use rvo to read it");
@@ -172,13 +202,16 @@ const actions = {
         if (!quoted.media && isViewOnce(quoted)) {
             const stored = m.quoted ? sock.store?.find(m.chat, quoted.id) : null;
             const inner =
-                stored?.message?.viewOnceMessage?.message ??
-                stored?.message?.viewOnceMessageV2?.message ??
-                stored?.message?.viewOnceMessageV2Extension?.message;
+                viewOnceInner(stored?.message) ??
+                viewOnceInner(quoted.vM?.message) ??
+                viewOnceInner(quoted.message);
             const text =
                 quoted.text || inner?.conversation || inner?.extendedTextMessage?.text || "";
             if (!text) throw new Error("Reply to a view once message first");
-            const mentions = quoted.mentionedJid?.length ? { mentions: quoted.mentionedJid } : {};
+            const mentionedJid = quoted.mentionedJid?.length
+                ? quoted.mentionedJid
+                : inner?.extendedTextMessage?.contextInfo?.mentionedJid;
+            const mentions = mentionedJid?.length ? { mentions: mentionedJid } : {};
             return { text, ...mentions };
         }
         const q = mediaMessage(m);
@@ -238,7 +271,7 @@ let handler = async (m, { sock, args, usedPrefix, command }) => {
         await global.loading(m, sock);
         await runJob(async (dir) => {
             const content = await actions[name]({ m, sock, dir, rest: args.slice(1) });
-            await sock.sendMessage(m.chat, content, { quoted: m });
+            if (content) await sock.sendMessage(m.chat, content, { quoted: m });
         });
     } catch (e) {
         global.logger.error({ error: e?.message, stack: e?.stack }, "tools failed");
