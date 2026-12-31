@@ -1,0 +1,55 @@
+name: Website
+
+on:
+    push:
+        branches: [main]
+        paths:
+            - "website/**"
+            - "pnpm-workspace.yaml"
+            - "pnpm-lock.yaml"
+            - ".github/workflows/website.yml"
+    pull_request:
+        branches: [main]
+        paths:
+            - "website/**"
+            - "pnpm-workspace.yaml"
+            - "pnpm-lock.yaml"
+            - ".github/workflows/website.yml"
+    workflow_dispatch:
+    schedule:
+        - cron: "0 3 * * *"
+
+permissions:
+    contents: read
+
+concurrency:
+    group: website-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    build:
+        name: Build Website
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: ./.github/actions/setup
+            - name: Type check
+              run: pnpm --filter @liora/website check
+            - name: Test
+              run: pnpm --filter @liora/website test
+            - name: Build
+              run: pnpm --filter @liora/website build
+              env:
+                  NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+                  NOTION_ROOT_PAGE_ID: ${{ secrets.NOTION_ROOT_PAGE_ID }}
+                  PUBLIC_SITE_URL: https://liora.pages.dev
+            - name: Upload build artifact
+              if: github.event_name != 'pull_request'
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: website-dist
+                  path: website/dist/
+                  retention-days: 7

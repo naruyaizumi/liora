@@ -1,0 +1,57 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<BaseLayout title="Page Not Found — Liora" description="The page you are looking for could not be found.">
+    <Header />
+    <main class="not-found">
+        <div class="container-narrow">
+            <p class="not-found-code">404</p>
+            <h1>Page not found</h1>
+            <p class="not-found-message">
+                The page you are looking for does not exist or may have been moved.
+            </p>
+            <div class="not-found-actions">
+                <a href="/" class="btn btn-primary">Go Home</a>
+                <a href="/engineering" class="btn btn-secondary">Browse Documentation</a>
+            </div>
+        </div>
+    </main>
+    <Footer />
+</BaseLayout>
+
+<style>
+    .not-found {
+        padding: var(--space-12) 0;
+        text-align: center;
+    }
+
+    .not-found-code {
+        font-size: 6rem;
+        font-weight: 700;
+        color: var(--color-accent);
+        line-height: 1;
+        margin-bottom: var(--space-4);
+        opacity: 0.3;
+    }
+
+    .not-found h1 {
+        font-size: var(--text-3xl);
+        margin-bottom: var(--space-4);
+    }
+
+    .not-found-message {
+        color: var(--color-text-muted);
+        font-size: var(--text-lg);
+        margin-bottom: var(--space-6);
+    }
+
+    .not-found-actions {
+        display: flex;
+        gap: var(--space-3);
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+</style>

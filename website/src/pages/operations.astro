@@ -1,0 +1,81 @@
+---
+import DocsLayout from "../layouts/DocsLayout.astro";
+import SidebarNav from "../components/SidebarNav.astro";
+
+const breadcrumbs = [{ label: "Operations" }];
+
+const headings = [
+    { id: "releases", level: 2, text: "Releases" },
+    { id: "dependencies", level: 2, text: "Dependencies" },
+    { id: "ci-cd", level: 2, text: "CI/CD" },
+    { id: "versioning", level: 2, text: "Versioning" },
+];
+---
+
+<DocsLayout title="Operations" description="Release information, dependency management, CI/CD workflows, and operational documentation for Liora." breadcrumbs={breadcrumbs} headings={headings}>
+    <SidebarNav slot="sidebar" />
+
+    <h2 id="releases">Releases</h2>
+    <p>
+        Releases are created by GitHub Actions when changes are pushed to <code>main</code>.
+        The release workflow checks the version, runs verification (<code>pnpm check && pnpm lint && pnpm test</code>),
+        and creates a GitHub release with release notes and an SBOM.
+    </p>
+    <p>
+        Human approval is required for merges, pushes to <code>main</code>, tags, releases,
+        version changes, and deployments.
+    </p>
+    <p>
+        Current version: <code>12.0.0-rc.2</code> (release candidate).
+        See the <a href="https://github.com/naruyaizumi/liora/blob/main/CHANGELOG.md" rel="noopener noreferrer" target="_blank">changelog</a>
+        for historical release records.
+    </p>
+
+    <h2 id="dependencies">Dependencies</h2>
+    <p>
+        Dependencies are managed with pnpm and locked in <code>pnpm-lock.yaml</code>.
+        Installation uses <code>pnpm install --frozen-lockfile</code> for reproducibility.
+    </p>
+    <h3>Runtime dependencies</h3>
+    <ul>
+        <li><code>baileys</code> — WhatsApp Web protocol</li>
+        <li><code>baileys-voip</code> — VoIP support</li>
+        <li><code>sharp</code> — image processing</li>
+        <li><code>node-datachannel</code> — WebRTC data channels</li>
+        <li><code>qrcode</code> — QR code generation</li>
+        <li><code>link-preview-js</code> — link previews</li>
+        <li><code>file-type</code> — file type detection</li>
+        <li><code>audio-decode</code> — audio decoding</li>
+        <li><code>node-webpmux</code> — WebP muxing</li>
+    </ul>
+    <p>
+        Adding, removing, or upgrading a dependency requires human approval.
+        Do not change versions or lockfiles as part of an unrelated task.
+    </p>
+
+    <h2 id="ci-cd">CI/CD</h2>
+    <p>
+        The repository uses GitHub Actions for continuous integration and release automation.
+        All actions are pinned to full commit SHAs for supply chain security.
+    </p>
+    <h3>Workflows</h3>
+    <ul>
+        <li><strong>CI</strong> — ESLint, static checks, tests (Node 22/24/26 matrix), ShellCheck, workflow lint, dependency review, OSV-Scanner, Gitleaks, Trivy, CodeQL</li>
+        <li><strong>Release</strong> — version check, verification, GitHub release with SBOM</li>
+        <li><strong>Badges</strong> — token count badge updates</li>
+        <li><strong>Scorecard</strong> — OpenSSF Scorecard analysis (scheduled)</li>
+        <li><strong>Notify</strong> — WhatsApp notifications for CI/release events</li>
+    </ul>
+
+    <h2 id="versioning">Versioning</h2>
+    <p>
+        The project uses semantic versioning with release candidate suffixes.
+        The current version is read from <code>package.json</code>:
+        <code>12.0.0-rc.2</code>. Release suffixes and workflow behavior must be read from
+        the actual configuration rather than assumed.
+    </p>
+    <p>
+        The version check script at <code>scripts/release/version.mjs</code> determines
+        whether a release should be created based on changes since the last release.
+    </p>
+</DocsLayout>

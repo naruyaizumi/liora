@@ -1,7 +1,10 @@
+packages:
+  - website
 allowBuilds:
   baileys: false
   node-datachannel: true
   sharp: true
   protobufjs: false
+  esbuild: true
 overrides:
   ws: ^8.23.2
