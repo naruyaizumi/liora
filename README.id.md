@@ -1,7 +1,7 @@
 <a id="top"></a>
 
 <p align="center">
-  <img src=".github/assets/logo.png" alt="Logo Liora" width="88">
+  <img src=".github/assets/banner.png" alt="Banner Liora" width="100%">
 </p>
 
 <h1 align="center">Liora</h1>
@@ -10,38 +10,42 @@
 
 <div align="center">
 
-[![EN](https://flagcdn.com/w40/gb.png)](README.en.md)
-[![ID](https://flagcdn.com/w40/id.png)](README.id.md)
+[![EN](.github/assets/badge-lang-en.svg)](README.en.md)
+[![ID](.github/assets/badge-lang-id.svg)](README.id.md)
 
 </div>
 
+<img src=".github/assets/readme-hero.svg" alt="Alur pesan Liora yang animasi dari WhatsApp melalui plugin dan SQLite" width="100%">
 
 <div align="center">
 
-[![CI](https://img.shields.io/github/actions/workflow/status/naruyaizumi/liora/ci.yml?label=CI)](https://github.com/naruyaizumi/liora/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://img.shields.io/github/actions/workflow/status/naruyaizumi/liora/scorecard.yml?label=OpenSSF%20Scorecard)](https://github.com/naruyaizumi/liora/actions/workflows/scorecard.yml)
-[![Versi](https://img.shields.io/github/v/release/naruyaizumi/liora)](https://github.com/naruyaizumi/liora/releases)
-[![Lisensi](https://img.shields.io/github/license/naruyaizumi/liora)](LICENSE)
+[![CI](.github/assets/badge-ci.svg)](https://github.com/naruyaizumi/liora/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](.github/assets/badge-scorecard.svg)](https://github.com/naruyaizumi/liora/actions/workflows/scorecard.yml)
+[![Versi](.github/assets/badge-versi.svg)](https://github.com/naruyaizumi/liora/releases)
+[![Lisensi](.github/assets/badge-lisensi.svg)](LICENSE)
 
-[![Bun](https://img.shields.io/badge/Bun-1.5.0-000000?logo=bun&logoColor=white)](https://bun.sh)
-[![Baileys](https://img.shields.io/badge/Baileys-7.3.1-4A90D9)](https://github.com/WhiskeySockets/Baileys)
-[![ESM](https://img.shields.io/badge/ESM-only-2E7D32)](package.json)
-[![SQLite](https://img.shields.io/badge/SQLite-bun:sqlite-003B57)](https://bun.com/docs/runtime/sqlite)
-[![FFmpeg](https://img.shields.io/badge/FFmpeg-007808?logo=ffmpeg)](https://ffmpeg.org)
-[![bun:test](https://img.shields.io/badge/tests-bun:test-000000?logo=bun&logoColor=white)](https://bun.com/docs/cli/test)
+[![Bun](.github/assets/badge-bun.svg)](https://bun.sh)
+[![Baileys](.github/assets/badge-baileys.svg)](https://github.com/WhiskeySockets/Baileys)
+[![ESM](.github/assets/badge-esm.svg)](package.json)
+[![SQLite](.github/assets/badge-sqlite.svg)](https://bun.com/docs/runtime/sqlite)
+[![FFmpeg](.github/assets/badge-ffmpeg.svg)](https://ffmpeg.org)
+[![bun:test](.github/assets/badge-bun-test.svg)](https://bun.com/docs/cli/test)
 
 </div>
 
-<p align="center">
-  <a href="#quick-start">Mulai cepat</a> ·
-  <a href="#configuration">Konfigurasi</a> ·
-  <a href="#architecture">Arsitektur</a> ·
-  <a href="#dependencies">Dependensi</a> ·
-  <a href="#activity">Aktivitas</a> ·
-  <a href="#security">Keamanan</a> ·
-  <a href="#contributing">Kontribusi</a>
-</p>
+<div align="center">
 
+[![Mulai cepat](.github/assets/badge-nav-mulai-cepat.svg)](#quick-start)
+[![Konfigurasi](.github/assets/badge-nav-konfigurasi.svg)](#configuration)
+[![Arsitektur](.github/assets/badge-nav-arsitektur.svg)](#architecture)
+[![Dependensi](.github/assets/badge-nav-dependensi.svg)](#dependencies)
+[![Aktivitas](.github/assets/badge-nav-aktivitas.svg)](#activity)
+[![Keamanan](.github/assets/badge-nav-keamanan.svg)](#security)
+[![Kontribusi](.github/assets/badge-nav-kontribusi.svg)](#contributing)
+
+</div>
+
+<img src=".github/assets/readme-signal.svg" alt="" width="100%">
 
 ## Gambaran umum
 
@@ -55,12 +59,36 @@ Liora bukan produk resmi WhatsApp atau Meta. Liora menggunakan pustaka klien tid
 
 Repositori menyertakan plugin untuk:
 
-- [Perintah dan menu](docs/PLUGINS.md)
-- [Media dan pengunduh](docs/PLUGINS.md)
-- [Grup dan komunitas](docs/PLUGINS.md)
-- [Alat pemilik](docs/PLUGINS.md)
-- [Panggilan eksperimental](docs/PLUGINS.md)
-- [Keamanan dan keselamatan](.github/SECURITY.md)
+<table>
+  <tr>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-commands.svg" alt="Perintah dan menu" width="72" height="72"></a><br>
+      <sub>Perintah dan menu</sub>
+    </td>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-media.svg" alt="Media dan pengunduh" width="72" height="72"></a><br>
+      <sub>Media dan pengunduh</sub>
+    </td>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-groups.svg" alt="Grup dan komunitas" width="72" height="72"></a><br>
+      <sub>Grup dan komunitas</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-owner.svg" alt="Alat pemilik" width="72" height="72"></a><br>
+      <sub>Alat pemilik</sub>
+    </td>
+    <td align="center">
+      <a href="docs/PLUGINS.md"><img src=".github/assets/icon-calls.svg" alt="Panggilan eksperimental" width="72" height="72"></a><br>
+      <sub>Panggilan eksperimental</sub>
+    </td>
+    <td align="center">
+      <a href=".github/SECURITY.md"><img src=".github/assets/icon-security.svg" alt="Keamanan dan keselamatan" width="72" height="72"></a><br>
+      <sub>Keamanan dan keselamatan</sub>
+    </td>
+  </tr>
+</table>
 
 <details>
 <summary><strong>Detail kemampuan</strong></summary>
@@ -179,6 +207,13 @@ Lihat [API.md](docs/API.md) untuk antarmuka utilitas internal dan [referensi ars
 Repositori menyertakan [`install.sh`](install.sh) dan modul di [`apps/bot/scripts/shell/`](apps/bot/scripts/shell/). Tinjau sebelum menjalankan pemasang. Pemasang dapat menginstal paket sistem, meng-clone dan memeriksa revisi, memasang dependensi, menulis `.env`, serta membuat service dan CLI `bot`; beberapa langkah mungkin memerlukan hak istimewa yang ditinggikan.
 
 ```bash
+# Satu baris dari jarak jauh
+curl -fsSL https://raw.githubusercontent.com/naruyaizumi/liora/main/install.sh | bash
+```
+
+Atau clone repositori dan jalankan secara lokal:
+
+```bash
 bash install.sh --help
 bash install.sh --pm bun
 ```
@@ -189,31 +224,31 @@ Pemasang mendukung beberapa opsi package manager dan backend service. `bun.lock`
 
 ## Teknologi dan dependensi
 
-Versi badge dibaca dari registry npm; tidak diperlukan API key.
+Badge di bawah membaca versi dari `package.json` repositori; tidak diperlukan API key.
 
 **WhatsApp, panggilan, dan runtime inti**
 
-[![baileys](https://img.shields.io/npm/v/baileys)](package.json)
-[![baileys-voip](https://img.shields.io/npm/v/baileys-voip)](package.json)
-[![node-datachannel](https://img.shields.io/npm/v/node-datachannel)](package.json)
+[![baileys](.github/assets/badge-dep-baileys.svg)](package.json)
+[![baileys-voip](.github/assets/badge-dep-baileys-voip.svg)](package.json)
+[![node-datachannel](.github/assets/badge-dep-node-datachannel.svg)](package.json)
 
 **Media dan konten**
 
-[![audio-decode](https://img.shields.io/npm/v/audio-decode)](package.json)
-[![file-type](https://img.shields.io/npm/v/file-type)](package.json)
-[![link-preview-js](https://img.shields.io/npm/v/link-preview-js)](package.json)
-[![node-webpmux](https://img.shields.io/npm/v/node-webpmux)](package.json)
-[![qrcode](https://img.shields.io/npm/v/qrcode)](package.json)
-[![sharp](https://img.shields.io/npm/v/sharp)](package.json)
+[![audio-decode](.github/assets/badge-dep-audio-decode.svg)](package.json)
+[![file-type](.github/assets/badge-dep-file-type.svg)](package.json)
+[![link-preview-js](.github/assets/badge-dep-link-preview-js.svg)](package.json)
+[![node-webpmux](.github/assets/badge-dep-node-webpmux.svg)](package.json)
+[![qrcode](.github/assets/badge-dep-qrcode.svg)](package.json)
+[![sharp](.github/assets/badge-dep-sharp.svg)](package.json)
 
 **Pengembangan dan kualitas**
 
-[![dependency-cruiser](https://img.shields.io/npm/v/dependency-cruiser)](package.json)
-[![eslint](https://img.shields.io/npm/v/eslint)](package.json)
-[![globals](https://img.shields.io/npm/v/globals)](package.json)
-[![gpt-tokenizer](https://img.shields.io/npm/v/gpt-tokenizer)](package.json)
-[![knip](https://img.shields.io/npm/v/knip)](package.json)
-[![prettier](https://img.shields.io/npm/v/prettier)](package.json)
+[![dependency-cruiser](.github/assets/badge-dep-dependency-cruiser.svg)](package.json)
+[![eslint](.github/assets/badge-dep-eslint.svg)](package.json)
+[![globals](.github/assets/badge-dep-globals.svg)](package.json)
+[![gpt-tokenizer](.github/assets/badge-dep-gpt-tokenizer.svg)](package.json)
+[![knip](.github/assets/badge-dep-knip.svg)](package.json)
+[![prettier](.github/assets/badge-dep-prettier.svg)](package.json)
 
 ## Pengembangan
 
@@ -223,7 +258,7 @@ bun run lint
 bun run test
 ```
 
-Pengujian diorganisasikan di bawah `tests/unit`, `tests/integration`, dan `tests/regression`. Lihat [CONTRIBUTING.md](.github/CONTRIBUTING.md) untuk alur kontribusi dan pemeriksaan yang sesuai untuk perubahan Anda.
+Pengujian diorganisasikan di bawah `apps/bot/tests/unit`, `apps/bot/tests/integration`, dan `apps/bot/tests/regression`. Lihat [CONTRIBUTING.md](.github/CONTRIBUTING.md) untuk alur kontribusi dan pemeriksaan yang sesuai untuk perubahan Anda.
 
 ## Kompatibilitas
 
@@ -242,6 +277,7 @@ Perilaku dapat berubah antar versi. Tinjau catatan rilis dan uji konfigurasi And
 
 ## Kontributor
 
+<img src=".github/assets/readme-signal.svg" alt="" width="100%">
 
 <p align="center">
   <a href="https://github.com/naruyaizumi"><img src="https://github.com/naruyaizumi.png?size=96" alt="naruyaizumi" width="64" height="64"></a>
@@ -255,7 +291,7 @@ Perilaku dapat berubah antar versi. Tinjau catatan rilis dan uji konfigurasi And
 
 <p align="center">
   <a href="https://github.com/naruyaizumi/liora/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=naruyaizumi/liora" alt="Lihat semua kontributor">
+    <img src=".github/assets/badge-semua-kontributor.svg" alt="Lihat semua kontributor">
   </a>
 </p>
 
@@ -264,23 +300,33 @@ Perilaku dapat berubah antar versi. Tinjau catatan rilis dan uji konfigurasi And
 ## Aktivitas proyek
 
 <p align="center">
-  <a href="https://github.com/naruyaizumi/liora/issues">Masalah GitHub dan komunitas</a>
+  <a href="https://github.com/naruyaizumi/liora/issues">
+    <img src=".github/assets/icon-chat.svg" alt="Masalah GitHub dan komunitas" width="64" height="64">
+  </a>
 </p>
 
 <div align="center">
 
-[![Bintang](https://img.shields.io/github/stars/naruyaizumi/liora)](https://github.com/naruyaizumi/liora/stargazers)
-[![Fork](https://img.shields.io/github/forks/naruyaizumi/liora)](https://github.com/naruyaizumi/liora/network/members)
-[![Pemantau](https://img.shields.io/github/watchers/naruyaizumi/liora)](https://github.com/naruyaizumi/liora/watchers)
-[![Issue](https://img.shields.io/github/issues/naruyaizumi/liora)](https://github.com/naruyaizumi/liora/issues)
-[![PR](https://img.shields.io/github/issues-pr/naruyaizumi/liora)](https://github.com/naruyaizumi/liora/pulls)
-[![Kontributor](https://img.shields.io/github/contributors/naruyaizumi/liora)](https://github.com/naruyaizumi/liora/graphs/contributors)
+[![Bintang](.github/assets/badge-bintang.svg)](https://github.com/naruyaizumi/liora/stargazers)
+[![Fork](.github/assets/badge-fork.svg)](https://github.com/naruyaizumi/liora/network/members)
+[![Pemantau](.github/assets/badge-pemantau.svg)](https://github.com/naruyaizumi/liora/watchers)
+[![Issue](.github/assets/badge-issue.svg)](https://github.com/naruyaizumi/liora/issues)
+[![PR](.github/assets/badge-pr.svg)](https://github.com/naruyaizumi/liora/pulls)
+[![Kontributor](.github/assets/badge-kontributor.svg)](https://github.com/naruyaizumi/liora/graphs/contributors)
 
 </div>
 
 <p align="center">
   <a href="https://star-history.com/#naruyaizumi/liora&amp;Date">
-    <img src="https://api.star-history.com/svg?repos=naruyaizumi/liora&type=Date" alt="Bagan riwayat bintang GitHub untuk naruyaizumi/liora" width="100%">
+    <img src=".github/assets/readme-star-history.svg" alt="Bagan riwayat bintang GitHub untuk naruyaizumi/liora" width="100%">
+  </a>
+</p>
+
+<p align="center"><sub>Snapshot statis yang dibuat 2026-12-31 dari data stargazers GitHub.</sub></p>
+
+<p align="center">
+  <a href="https://star-history.com/#naruyaizumi/liora&amp;Date">
+    <img src=".github/assets/badge-bagan-interaktif.svg" alt="Buka bagan interaktif">
   </a>
 </p>
 
@@ -335,8 +381,9 @@ Penggunaan klien dan automasi tidak resmi dapat melanggar ketentuan WhatsApp dan
 Perangkat lunak disediakan "apa adanya", tanpa jaminan, sebagaimana dijelaskan dalam lisensi.
 
 <p align="center">
-  <a href="#top">Kembali ke atas</a>
-  <a href="README.en.md"><img src="https://flagcdn.com/w40/gb.png" alt="English"></a>
-  <a href="README.id.md"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></a>
+  <a href="#top"><img src=".github/assets/badge-kembali-ke-atas.svg" alt="Kembali ke atas"></a>
+  <a href="README.en.md"><img src=".github/assets/badge-lang-en.svg" alt="English"></a>
+  <a href="README.id.md"><img src=".github/assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
 </p>
 
+<img src=".github/assets/readme-footer.svg" alt="Footer Liora yang animasi" width="100%">

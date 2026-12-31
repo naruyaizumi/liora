@@ -4,11 +4,12 @@
 
 <div align="center">
 
-[![EN](https://flagcdn.com/w40/gb.png)](CONTRIBUTING.md)
-[![ID](https://flagcdn.com/w40/id.png)](CONTRIBUTING.id.md)
+[![EN](assets/badge-lang-en.svg)](CONTRIBUTING.md)
+[![ID](assets/badge-lang-id.svg)](CONTRIBUTING.id.md)
 
 </div>
 
+<img src="assets/readme-signal.svg" alt="" width="100%">
 
 Thank you for contributing. This guide covers the repository's development and pull-request workflow. Project direction is in [PROJECT.md](../PROJECT.md); technical installation, plugin, and internal API references are in [the documentation index](../docs/README.md).
 
@@ -138,7 +139,7 @@ A maintainer reviews and merges the change. Do not claim that a maintainer revie
 
 ## Testing
 
-Tests use Vitest and are organized as:
+Tests use Bun's built-in test runner and are organized as:
 
 - `apps/bot/tests/unit`
 - `apps/bot/tests/integration`
@@ -189,8 +190,9 @@ Report vulnerabilities privately through [SECURITY.md](SECURITY.md). Do not incl
 By contributing, you agree that your contributions will be licensed under the [Apache License 2.0](../LICENSE). You retain copyright to your contributions.
 
 <p align="center">
-  <a href="#top">Back to top</a>
-  <a href="CONTRIBUTING.md"><img src="https://flagcdn.com/w40/gb.png" alt="English"></a>
-  <a href="CONTRIBUTING.id.md"><img src="https://flagcdn.com/w40/id.png" alt="Bahasa Indonesia"></a>
+  <a href="#top"><img src="assets/badge-back-to-top.svg" alt="Back to top"></a>
+  <a href="CONTRIBUTING.md"><img src="assets/badge-lang-en.svg" alt="English"></a>
+  <a href="CONTRIBUTING.id.md"><img src="assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
 </p>
 
+<img src="assets/readme-footer.svg" alt="Animated Liora footer" width="100%">
