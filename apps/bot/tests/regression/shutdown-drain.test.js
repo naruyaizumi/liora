@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { EventManager } from "#core/socket/lifecycle";
 
 describe("shutdown", () => {

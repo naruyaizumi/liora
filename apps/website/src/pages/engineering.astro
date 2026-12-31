@@ -21,7 +21,7 @@ const headings = [
     <h2 id="architecture">Architecture</h2>
     <p>
         Liora is an open-source, plugin-based WhatsApp automation framework written in JavaScript
-        ES modules. It uses Node.js and Baileys, organizes commands under <code>src/plugins/</code>,
+        ES modules. It runs on Bun and Baileys, organizes commands under <code>src/plugins/</code>,
         and keeps authentication and message data in separate SQLite databases.
     </p>
     <p>
@@ -32,11 +32,11 @@ const headings = [
 
     <h2 id="stack">Technology Stack</h2>
     <ul>
-        <li><strong>Runtime:</strong> Node.js ES modules (<code>&gt;=22.24.0 &lt;27</code>)</li>
+        <li><strong>Runtime:</strong> Bun <code>&gt;=1.5.0</code>, ESM only</li>
         <li><strong>WhatsApp protocol:</strong> Baileys (<code>^7.3.1</code>)</li>
         <li><strong>Storage:</strong> SQLite via <code>bun:sqlite</code> — separate auth and message databases</li>
-        <li><strong>Package management:</strong> pnpm <code>12.31.0</code></li>
-        <li><strong>Testing:</strong> Vitest</li>
+        <li><strong>Package management:</strong> bun <code>1.5.0</code></li>
+        <li><strong>Testing:</strong> bun:test</li>
         <li><strong>Linting:</strong> ESLint, Prettier</li>
     </ul>
 
@@ -67,15 +67,15 @@ const headings = [
 
     <h2 id="testing">Testing</h2>
     <p>
-        The baseline checks are <code>pnpm check</code> (syntax), <code>pnpm lint</code> (ESLint),
-        and <code>pnpm test</code> (Vitest). Additional checks include formatting, dependency
+        The baseline checks are <code>bun run check</code> (syntax), <code>bun run lint</code> (ESLint),
+        and <code>bun run test</code> (bun:test). Additional checks include formatting, dependency
         analysis, and security scanning.
     </p>
     <ul>
-        <li><code>pnpm test:unit</code> — unit tests</li>
-        <li><code>pnpm test:integration</code> — integration tests</li>
-        <li><code>pnpm test:regression</code> — regression tests</li>
-        <li><code>pnpm coverage</code> — coverage report</li>
+        <li><code>bun run test:unit</code> — unit tests</li>
+        <li><code>bun run test:integration</code> — integration tests</li>
+        <li><code>bun run test:regression</code> — regression tests</li>
+        <li><code>bun run coverage</code> — coverage report</li>
     </ul>
 
     <h2 id="performance">Performance</h2>

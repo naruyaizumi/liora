@@ -6,7 +6,7 @@
   <text x="100" y="280" font-family="system-ui, sans-serif" font-size="72" font-weight="700" fill="#e8e8ea">Where Automation</text>
   <text x="100" y="370" font-family="system-ui, sans-serif" font-size="72" font-weight="700" fill="#5b9dd9">Evolves.</text>
   <text x="100" y="460" font-family="system-ui, sans-serif" font-size="28" fill="#9a9aa0">Open-source WhatsApp automation framework</text>
-  <text x="100" y="500" font-family="system-ui, sans-serif" font-size="28" fill="#9a9aa0">Built with Node.js and Baileys</text>
+  <text x="100" y="500" font-family="system-ui, sans-serif" font-size="28" fill="#9a9aa0">Built with Bun and Baileys</text>
   <line x1="100" y1="540" x2="1100" y2="540" stroke="#2a2a2e" stroke-width="1"/>
   <text x="100" y="580" font-family="system-ui, sans-serif" font-size="20" fill="#6a6a70">github.com/naruyaizumi/liora</text>
 </svg>

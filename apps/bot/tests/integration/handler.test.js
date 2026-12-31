@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { createBot, dm, inGroup } from "../helpers/bot.js";
 
 const ADMIN = inGroup("111@lid", "628111");
