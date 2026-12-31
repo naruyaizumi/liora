@@ -22,7 +22,7 @@ import { join, resolve, extname, basename, dirname, relative, sep } from "node:p
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { builtinModules } from "node:module";
 import type { PluginHandler } from "../../types/index.ts";
 import type { MediaHit } from "#lib/converter";
@@ -626,7 +626,7 @@ const checkJavaScript = async (fp: string): Promise<string | null> => {
         return trimError(err.stderr || err.message || "Syntax check failed");
     }
 
-    const pluginDir = resolve(process.cwd(), "src", "plugins");
+    const pluginDir = fileURLToPath(new URL("..", import.meta.url));
     if (!fp.startsWith(pluginDir + sep)) return null;
 
     try {
@@ -679,7 +679,7 @@ const saveChecked = async (
         throw new Error(`Invalid JavaScript, save rolled back:\n${problem}`);
     }
 
-    const pluginDir = resolve(process.cwd(), "src", "plugins");
+    const pluginDir = fileURLToPath(new URL("..", import.meta.url));
     const reloadSingle = global.reloadSinglePlugin;
     if (!fp.startsWith(pluginDir + sep) || !reloadSingle) {
         return { reloaded: false };

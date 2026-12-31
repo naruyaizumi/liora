@@ -359,10 +359,10 @@ do_health() {
     say "============"
     if svc_is_active; then say "[OK] Bot is running"; else say "[FAIL] Bot is stopped"; fi
     if [ -f "$WORK_DIR/.env" ]; then say "[OK] Config exists"; else say "[FAIL] Config missing"; fi
-    if [ -f "$WORK_DIR/package.json" ]; then say "[OK] package.json exists"; else say "[FAIL] package.json missing"; fi
-    if [ -d "$WORK_DIR/node_modules" ]; then
+    if [ -f "$WORK_DIR/apps/bot/package.json" ]; then say "[OK] package.json exists"; else say "[FAIL] package.json missing"; fi
+    if [ -d "$WORK_DIR/apps/bot/node_modules" ]; then
         say "[OK] node_modules installed"
-    elif grep -q '"dependencies"' "$WORK_DIR/package.json" 2>/dev/null; then
+    elif grep -q '"dependencies"' "$WORK_DIR/apps/bot/package.json" 2>/dev/null; then
         say "[FAIL] node_modules missing (run: ${CLI_NAME} deps)"
     fi
     if [ -n "$NODE_BIN" ] && [ -x "$NODE_BIN" ] && "$NODE_BIN" -e 0 >/dev/null 2>&1; then

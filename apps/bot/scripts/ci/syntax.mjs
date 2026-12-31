@@ -1,6 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { readdirSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+process.chdir(join(dirname(fileURLToPath(import.meta.url)), "..", ".."));
 
 const walk = (dir) =>
     readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

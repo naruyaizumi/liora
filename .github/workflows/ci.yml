@@ -23,7 +23,7 @@ jobs:
                   persist-credentials: false
             - uses: ./.github/actions/setup
             - id: report
-              run: node scripts/ci/eslint.mjs
+              run: node apps/bot/scripts/ci/eslint.mjs
     static:
         name: Static checks
         runs-on: ubuntu-latest
@@ -41,7 +41,7 @@ jobs:
             - name: Format of changed files
               env:
                   BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-              run: bash scripts/ci/format.sh "$BASE_SHA"
+              run: bash apps/bot/scripts/ci/format.sh "$BASE_SHA"
             - name: Unused files and dependencies
               run: pnpm knip
             - name: Module boundaries
@@ -72,13 +72,13 @@ jobs:
                   pnpm coverage
                   {
                       echo "### Coverage"
-                      jq -r '.total | to_entries[] | select(.value.pct != null) | "- \(.key): \(.value.pct)%"' coverage/coverage-summary.json
+                      jq -r '.total | to_entries[] | select(.value.pct != null) | "- \(.key): \(.value.pct)%"' apps/bot/coverage/coverage-summary.json
                   } >> "$GITHUB_STEP_SUMMARY"
             - if: matrix.node == 24
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: coverage
-                  path: coverage/
+                  path: apps/bot/coverage/
                   retention-days: 14
     shell:
         name: ShellCheck
@@ -88,7 +88,7 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
-            - run: shellcheck --severity=error install.sh scripts/shell/*.sh scripts/ci/*.sh
+            - run: shellcheck --severity=error install.sh apps/bot/scripts/shell/*.sh apps/bot/scripts/ci/*.sh
     workflows:
         name: Workflow lint
         runs-on: ubuntu-latest
@@ -131,7 +131,7 @@ jobs:
                   persist-credentials: false
             - uses: ./.github/actions/setup
             - id: audit
-              run: node scripts/ci/audit.mjs
+              run: node apps/bot/scripts/ci/audit.mjs
     osv:
         name: OSV-Scanner
         runs-on: ubuntu-latest
@@ -189,7 +189,7 @@ jobs:
                   output: trivy-config-results.json
                   exit-code: "0"
             - id: report
-              run: node scripts/ci/trivy.mjs
+              run: node apps/bot/scripts/ci/trivy.mjs
     codeql:
         name: CodeQL
         runs-on: ubuntu-latest
@@ -214,7 +214,7 @@ jobs:
               if: github.event_name == 'push'
               env:
                   GH_TOKEN: ${{ github.token }}
-              run: node scripts/ci/codeql.mjs
+              run: node apps/bot/scripts/ci/codeql.mjs
     notify:
         needs:
             - eslint

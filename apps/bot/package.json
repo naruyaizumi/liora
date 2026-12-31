@@ -1,0 +1,55 @@
+{
+    "name": "liora",
+    "version": "12.0.0-rc.2",
+    "description": "Liora - WhatsApp Bot",
+    "type": "module",
+    "license": "Apache-2.0",
+    "author": {
+        "name": "Naruya Izumi",
+        "url": "https://github.com/naruyaizumi"
+    },
+    "engines": {
+        "node": ">=22.24.0 <27"
+    },
+    "scripts": {
+        "start": "node src/main.ts",
+        "check": "node scripts/ci/syntax.mjs",
+        "check:types": "tsc --noEmit",
+        "lint": "eslint .",
+        "test": "vitest run",
+        "test:unit": "vitest run tests/unit",
+        "test:integration": "vitest run tests/integration",
+        "test:regression": "vitest run tests/regression",
+        "coverage": "vitest run --coverage",
+        "knip": "knip",
+        "deps:check": "depcruise src scripts --config .dependency-cruiser.cjs"
+    },
+    "dependencies": {
+        "audio-decode": "^3.12.0",
+        "baileys": "^7.3.1",
+        "baileys-voip": "^0.1.3",
+        "file-type": "^22.3.0",
+        "link-preview-js": "^6.0.2",
+        "node-datachannel": "^0.33.7",
+        "node-webpmux": "^3.2.1",
+        "qrcode": "1.5.4",
+        "sharp": "^0.35.6"
+    },
+    "imports": {
+        "#core/*": "./src/lib/core/*.ts",
+        "#lib/*": "./src/lib/*.ts"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@types/node": "^26.6.12",
+        "@vitest/coverage-v8": "^5.1.2",
+        "dependency-cruiser": "^18.9.1",
+        "eslint": "^10.17.0",
+        "globals": "^17.15.0",
+        "gpt-tokenizer": "^4.1.2",
+        "knip": "6.56.0",
+        "typescript": "^5.9.3",
+        "typescript-eslint": "^8.79.0",
+        "vitest": "^5.1.2"
+    }
+}

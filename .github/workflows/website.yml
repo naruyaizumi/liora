@@ -4,14 +4,14 @@ on:
     push:
         branches: [main]
         paths:
-            - "website/**"
+            - "apps/website/**"
             - "pnpm-workspace.yaml"
             - "pnpm-lock.yaml"
             - ".github/workflows/website.yml"
     pull_request:
         branches: [main]
         paths:
-            - "website/**"
+            - "apps/website/**"
             - "pnpm-workspace.yaml"
             - "pnpm-lock.yaml"
             - ".github/workflows/website.yml"

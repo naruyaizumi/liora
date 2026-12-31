@@ -15,12 +15,12 @@ Liora does not expose a public HTTP API or a stable plugin SDK. This document re
 
 There is no `#lib/api/*` namespace in the current repository. Import aliases are declared in `package.json`:
 
-- `#core/*` maps to `src/lib/core/*`.
-- `#lib/*` maps to `src/lib/*`.
+- `#core/*` maps to `apps/bot/src/lib/core/*`.
+- `#lib/*` maps to `apps/bot/src/lib/*`.
 
 ## Network and upload helpers
 
-### `src/lib/fetch.js`
+### `apps/bot/src/lib/fetch.ts`
 
 ```javascript
 import { isBlockedAddress, safeFetch } from "#lib/fetch.js";
@@ -56,7 +56,7 @@ if (result.buffer) {
 
 Do not replace this helper with an unrestricted `fetch` when handling untrusted URLs.
 
-### `src/lib/uploader.js`
+### `apps/bot/src/lib/uploader.ts`
 
 ```javascript
 import { providers, upload, uploader } from "#lib/uploader.js";
@@ -80,7 +80,7 @@ if (!result.success) {
 
 ## Media and workspace helpers
 
-### `src/lib/converter.js`
+### `apps/bot/src/lib/converter.ts`
 
 | Export | Purpose |
 | --- | --- |
@@ -96,7 +96,7 @@ FFmpeg must be installed and available to the process. Conversion functions use 
 
 ## Downloader helpers
 
-### `src/lib/downloader.js`
+### `apps/bot/src/lib/downloader.ts`
 
 `ext(text)` recognizes supported URL patterns and returns `{ type, url }` or `null`. The current type keys are `tt`, `ig`, `pin`, `fb`, `tw`, `vd`, `th`, `mg`, `sc`, `sp`, `yt`, `sf`, and `mf`.
 
@@ -106,7 +106,7 @@ The module also exports platform helpers including `tt`, `ig`, `pin`, `fb`, `tw`
 
 ## Identity and subcommand helpers
 
-### `src/lib/owner.js`
+### `apps/bot/src/lib/owner.ts`
 
 | Export | Purpose |
 | --- | --- |
@@ -116,13 +116,13 @@ The module also exports platform helpers including `tt`, `ig`, `pin`, `fb`, `tw`
 
 Never treat message text, contact names, or quoted content as proof of ownership.
 
-### `src/lib/subcommand.js`
+### `apps/bot/src/lib/subcommand.ts`
 
 This module provides `subcommandPlugin`, `createRouter`, `permitted`, target parsing, and group/member helpers. See [PLUGINS.md](PLUGINS.md#subcommand-plugins) for the plugin-facing contract and permission values.
 
 ## Store and plugin lifecycle
 
-### `src/lib/core/store/database.js`
+### `apps/bot/src/lib/core/store/database.ts`
 
 ```javascript
 import { openStore } from "#core/store/database.js";
@@ -130,15 +130,15 @@ import { openStore } from "#core/store/database.js";
 const store = openStore(path, { retentionDays: 14, maxMessages: 100_000 });
 ```
 
-`openStore` uses `node:sqlite` and returns the persistent message/contact/chat store API, including `getMessage`, `find`, `contact`, `nameOf`, `recent`, `remember`, `prune`, and `close`. The authentication database is separate and is managed by Baileys in `src/main.js`.
+`openStore` uses `node:sqlite` and returns the persistent message/contact/chat store API, including `getMessage`, `find`, `contact`, `nameOf`, `recent`, `remember`, `prune`, and `close`. The authentication database is separate and is managed by Baileys in `apps/bot/src/main.ts`.
 
-### `src/lib/core/plugins.js`
+### `apps/bot/src/lib/core/plugins.ts`
 
 The loader exports `getAllPlugins`, `loadPlugins`, `reloadSinglePlugin`, `reloadAllPlugins`, and `cleanupPlugins`. These are internal lifecycle functions, not a public plugin registry API. See [PLUGINS.md](PLUGINS.md#lifecycle) for the contract and cleanup expectations.
 
 ## Experimental calls
 
-### `src/lib/calls.js`
+### `apps/bot/src/lib/calls.ts`
 
 The call module exports `getCalls`, `setIncomingPolicy`, `getIncomingPolicy`, `callsLoaded`, session helpers, media playback/recording helpers, and `destroyCalls`.
 

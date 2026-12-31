@@ -26,7 +26,7 @@ known_hosts
 # WEBHOOK & API TEMPORARY DATA
 # ============================================
 payload.json
-src/lib/webhook.js
+apps/bot/src/lib/webhook.*
 
 # ============================================
 # DATABASE & PERSISTENT STORAGE
@@ -39,7 +39,7 @@ storage/
 session.db
 temp.db
 test.db
-src/database/store.db*
+apps/bot/src/database/store.db*
 
 # ============================================
 # LOGS & PROCESS RUNTIME FILES

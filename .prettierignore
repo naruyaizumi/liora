@@ -3,5 +3,5 @@ coverage
 pnpm-lock.yaml
 CHANGELOG.md
 *.md
-website/.astro/
-website/dist/
+apps/website/.astro/
+apps/website/dist/

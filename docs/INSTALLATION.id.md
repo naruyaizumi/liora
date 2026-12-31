@@ -69,12 +69,12 @@ Jaga `.env` tetap privat. File tersebut di-git-ignore dan mungkin berisi konfigu
 ### 4. Mulai Liora
 
 ```bash
-node --env-file=.env src/main.js
+node --env-file=.env apps/bot/src/main.ts
 ```
 
-Script `start` di `package.json` hanya `node src/main.js`. Oleh karena itu, `pnpm start` tidak membaca `.env` secara otomatis. Gunakan salah satu pendekatan berikut:
+Script `start` di `apps/bot/package.json` hanya `node src/main.ts`. Oleh karena itu, `pnpm start` tidak membaca `.env` secara otomatis. Gunakan salah satu pendekatan berikut:
 
-- `node --env-file=.env src/main.js` untuk proses foreground.
+- `node --env-file=.env apps/bot/src/main.ts` untuk proses foreground.
 - Ekspor variabel ke process environment sebelum `pnpm start`.
 - Konfigurasi service manager untuk memuat `.env`, seperti ditunjukkan di bawah.
 
@@ -84,7 +84,7 @@ Template berkomentar lengkap tersedia di [`.env.example`](../.env.example). Apli
 
 ### Pemuatan environment
 
-- Foreground: `node --env-file=.env src/main.js`.
+- Foreground: `node --env-file=.env apps/bot/src/main.ts`.
 - systemd: gunakan `EnvironmentFile=/absolute/path/to/.env` di unit.
 - Script run dan service unit yang dibuat pemasang memuat file `.env` instalasi.
 - Panel atau container harus meneruskan variabel secara eksplisit atau mount dan memuat file; hanya meletakkan `.env` di working directory tidak cukup untuk `pnpm start`.
@@ -126,7 +126,7 @@ Pengaturan boolean menggunakan lowercase `true` atau `false` saat diharapkan ole
 
 ## Instalasi otomatis
 
-Tinjau [`install.sh`](../install.sh) dan modul di [`scripts/shell/`](../scripts/shell/) sebelum menjalankan pemasang. Pemasang dapat menginstal paket sistem, clone dan memeriksa revisi, memasang dependensi, menulis `.env`, serta membuat service dan CLI. Beberapa langkah dapat mengubah host dan mungkin memerlukan hak istimewa yang ditinggikan.
+Tinjau [`install.sh`](../install.sh) dan modul di [`apps/bot/scripts/shell/`](../apps/bot/scripts/shell/) sebelum menjalankan pemasang. Pemasang dapat menginstal paket sistem, clone dan memeriksa revisi, memasang dependensi, menulis `.env`, serta membuat service dan CLI. Beberapa langkah dapat mengubah host dan mungkin memerlukan hak istimewa yang ditinggikan.
 
 ```bash
 bash install.sh --help
@@ -169,7 +169,7 @@ Type=simple
 User=youruser
 WorkingDirectory=/path/to/liora
 EnvironmentFile=/path/to/liora/.env
-ExecStart=/usr/bin/node /path/to/liora/src/main.js
+ExecStart=/usr/bin/node /path/to/liora/apps/bot/src/main.ts
 Restart=on-failure
 RestartSec=10
 
@@ -192,12 +192,14 @@ Repositori tidak menyediakan konfigurasi Docker, PM2, atau Pterodactyl yang dipe
 
 ## Pairing dan penggunaan pertama
 
-Saat tidak ada sesi terdaftar, `src/main.js` memilih metode penautan:
+Saat tidak ada sesi terdaftar, `apps/bot/src/main.ts` memilih metode penautan:
 
 - Dengan `PAIRING_NUMBER` dan identitas browser non-Desktop, permintaan pairing code dibuat.
 - Jika tidak, QR code ditampilkan.
 
-Buka WhatsApp di ponsel Anda, buka **Linked devices**, dan ikuti metode yang ditampilkan. Sesi yang sudah ada digunakan kembali. Jangan hapus `src/database/session.db` kecuali Anda memang ingin unlink dan pairing ulang.
+Buka WhatsApp di ponsel Anda, buka **Linked devices**, dan ikuti metode yang ditampilkan. Sesi yang sudah ada digunakan kembali. Jangan hapus `apps/bot/src/database/session.db` kecuali Anda memang ingin unlink dan pairing ulang.
+
+Instalasi yang di-upgrade dari layout pra-monorepo mungkin masih menyimpan basis data di `src/database/`; bot otomatis kembali ke lokasi tersebut jika `apps/bot/src/database/` tidak ada. Cadangkan dan pindahkan file tersebut sesuai kenyamanan Anda.
 
 Setelah penautan, coba `.menu` atau `.help` dan `.ping`. Ketersediaan command bergantung pada plugin dan konfigurasi yang terpasang.
 
@@ -207,7 +209,7 @@ Setelah penautan, coba `.menu` atau `.help` dan `.ping`. Ketersediaan command be
 | --- | --- |
 | `node: command not found` | Instal versi Node.js yang kompatibel dan pastikan executable-nya ada di `PATH`. |
 | `pnpm: command not found` | Instal atau aktifkan pnpm 12.31.0, atau gunakan deteksi package manager pemasang. |
-| Perubahan `.env` tidak berpengaruh | Gunakan `node --env-file=.env src/main.js` atau konfigurasi service/environment untuk memuat file. |
+| Perubahan `.env` tidak berpengaruh | Gunakan `node --env-file=.env apps/bot/src/main.ts` atau konfigurasi service/environment untuk memuat file. |
 | Tidak ada QR atau pairing code | Periksa sesi yang sudah ada, `PAIRING_NUMBER`, identitas browser, dan log startup. |
 | Command media gagal | Jalankan `ffmpeg -version` sebagai user yang sama yang menjalankan Liora. |
 | Instalasi modul native gagal | Instal platform build tools yang diperlukan dan coba `pnpm install --frozen-lockfile` lagi. |
@@ -217,7 +219,7 @@ Setelah penautan, coba `.menu` atau `.help` dan `.ping`. Ketersediaan command be
 
 ## Tanggung jawab operasional
 
-Anda tetap bertanggung jawab melindungi `.env` dan `src/database/`, meninjau plugin, menjaga satu instance per basis data, membuat backup, menerapkan update, dan memverifikasi service setelah perubahan. Automasi dapat menginstal dan merestart komponen, tetapi tidak mengalihkan tanggung jawab tersebut ke proyek atau AI agent.
+Anda tetap bertanggung jawab melindungi `.env` dan `apps/bot/src/database/`, meninjau plugin, menjaga satu instance per basis data, membuat backup, menerapkan update, dan memverifikasi service setelah perubahan. Automasi dapat menginstal dan merestart komponen, tetapi tidak mengalihkan tanggung jawab tersebut ke proyek atau AI agent.
 
 <p align="center">
   <a href="#top"><img src="../.github/assets/badge-kembali-ke-atas.svg" alt="Kembali ke atas"></a>

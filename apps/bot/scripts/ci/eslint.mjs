@@ -1,6 +1,9 @@
 import { spawnSync } from "node:child_process";
-import { relative } from "node:path";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { report } from "./output.mjs";
+
+process.chdir(join(dirname(fileURLToPath(import.meta.url)), "..", ".."));
 
 const run = spawnSync("node_modules/.bin/eslint", [".", "--format", "json"], {
     encoding: "utf8",

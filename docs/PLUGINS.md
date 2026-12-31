@@ -11,14 +11,14 @@
 
 <img src="../.github/assets/readme-signal.svg" alt="" width="100%">
 
-Liora loads JavaScript ES modules recursively from `src/plugins/`. Each plugin contributes a default-exported handler and optional metadata, lifecycle hooks, and event hooks.
+Liora loads JavaScript ES modules recursively from `apps/bot/src/plugins/`. Each plugin contributes a default-exported handler and optional metadata, lifecycle hooks, and event hooks.
 
 ## Layout
 
 Current categories are:
 
 ```text
-src/plugins/
+apps/bot/src/plugins/
 ├── downloader/
 ├── group/
 ├── info/
@@ -27,7 +27,7 @@ src/plugins/
 └── tool/
 ```
 
-The loader includes every `.js` file below these directories. The key stored in `global.plugins` is the path relative to `src/plugins/`, using `/` separators. There is no `ai` category or `#lib/api` plugin namespace in the current tree.
+The loader includes every `.ts` file below these directories. The key stored in `global.plugins` is the path relative to `apps/bot/src/plugins/`, using `/` separators. There is no `ai` category or `#lib/api` plugin namespace in the current tree.
 
 ## Handler contract
 
@@ -58,7 +58,7 @@ Important context fields include:
 | `isOwner`, `isRAdmin`, `isAdmin`, `isBotAdmin` | Computed permission states. |
 | `chatUpdate`, `__dirname`, `__filename` | Event and plugin-path context. |
 
-The message object is serialized by Liora and includes helpers such as `m.reply`, `m.download`, `m.saveTo`, `m.quoted`, `m.chat`, `m.sender`, and message-action methods. Use the actual methods provided by `src/lib/core/message/` rather than assuming Baileys' raw message shape.
+The message object is serialized by Liora and includes helpers such as `m.reply`, `m.download`, `m.saveTo`, `m.quoted`, `m.chat`, `m.sender`, and message-action methods. Use the actual methods provided by `apps/bot/src/lib/core/message/` rather than assuming Baileys' raw message shape.
 
 ### Metadata and permissions
 
@@ -95,7 +95,7 @@ handler.events = {
 };
 ```
 
-The supported event list is defined in `src/lib/core/socket/events.js`. Core event processing and the persistent store run separately; plugin hooks are forwarded after core handling. Keep hook work bounded and clean up any resources you create.
+The supported event list is defined in `apps/bot/src/lib/core/socket/events.ts`. Core event processing and the persistent store run separately; plugin hooks are forwarded after core handling. Keep hook work bounded and clean up any resources you create.
 
 ### Lifecycle
 
@@ -215,7 +215,7 @@ See [API.md](API.md) for the actual helper interfaces and [INSTALLATION.md](INST
 
 ## Testing plugins
 
-Use Vitest with the repository's stubbed socket and temporary database helpers. Do not use a live account or live `src/database/` files for routine tests. Live testing on a real number requires maintainer approval and should use a spare account.
+Use Vitest with the repository's stubbed socket and temporary database helpers. Do not use a live account or live `apps/bot/src/database/` files for routine tests. Live testing on a real number requires maintainer approval and should use a spare account.
 
 ```bash
 pnpm check

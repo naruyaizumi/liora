@@ -2,7 +2,9 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { setOutput } from "../ci/output.mjs";
 
-const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+const { version } = JSON.parse(
+    readFileSync(new URL("../../package.json", import.meta.url), "utf8")
+);
 if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(version)) {
     console.error(`Invalid version: ${version}`);
     process.exit(1);

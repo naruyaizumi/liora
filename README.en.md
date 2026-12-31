@@ -50,7 +50,7 @@
 
 ## Overview
 
-Liora connects to WhatsApp through Baileys, routes messages and events to plugins, and keeps authentication and message data in separate SQLite databases. Commands are organized by category under `src/plugins/`.
+Liora connects to WhatsApp through Baileys, routes messages and events to plugins, and keeps authentication and message data in separate SQLite databases. Commands are organized by category under `apps/bot/src/plugins/`.
 
 The current package is `12.0.0-rc.2`, a release candidate. See [CHANGELOG.md](CHANGELOG.md) for historical release records and [PROJECT.md](PROJECT.md) for the project's engineering direction.
 
@@ -138,10 +138,10 @@ cp .env.example .env
 Edit `.env` before starting. At minimum, review `OWNERS`, `PAIRING_NUMBER`, and `PAIRING_CODE`; replace the example pairing code with your own value.
 
 ```bash
-node --env-file=.env src/main.js
+node --env-file=.env apps/bot/src/main.ts
 ```
 
-`pnpm start` runs `node src/main.js`; it does **not** load `.env` by itself. Use `node --env-file=.env src/main.js`, export the variables in your environment, or configure a service manager to load the file.
+`pnpm start` runs `node apps/bot/src/main.ts`; it does **not** load `.env` by itself. Use `node --env-file=.env apps/bot/src/main.ts`, export the variables in your environment, or configure a service manager to load the file.
 
 On first connection, Liora displays a QR code or pairing code depending on the session and browser configuration. Open WhatsApp, go to **Linked devices**, and follow the displayed linking method. An existing session is reused; do not delete the authentication database unless you intentionally want to pair again.
 
@@ -190,23 +190,23 @@ The available commands depend on the installed plugins and configuration. See [P
 flowchart LR
     WA[WhatsApp] <--> B[Baileys socket]
     B --> H[Message handler]
-    H --> P[Plugins in src/plugins]
+    H --> P[Plugins in apps/bot/src/plugins]
     M[Startup and lifecycle] --> B
     M --> A[(SQLite auth state)]
     M --> D[(SQLite message store)]
 ```
 
-- `src/main.js` initializes configuration, SQLite auth state, the message store, the socket, plugins, and shutdown handling.
-- `src/handler.js` parses commands, checks permissions, and invokes plugins.
-- `src/lib/core/` contains socket, message, plugin-loading, and store modules.
-- `src/lib/` contains media, download, fetch, upload, owner, subcommand, and call helpers.
-- `src/database/` is created at runtime for `session.db` and `store.db`; it is not tracked source code.
+- `apps/bot/src/main.ts` initializes configuration, SQLite auth state, the message store, the socket, plugins, and shutdown handling.
+- `apps/bot/src/handler.ts` parses commands, checks permissions, and invokes plugins.
+- `apps/bot/src/lib/core/` contains socket, message, plugin-loading, and store modules.
+- `apps/bot/src/lib/` contains media, download, fetch, upload, owner, subcommand, and call helpers.
+- `apps/bot/src/database/` is created at runtime for `session.db` and `store.db`; it is not tracked source code.
 
 See [API.md](docs/API.md) for internal utility interfaces and [the agent architecture reference](docs/agents/engineering/architecture.md) for implementation details.
 
 ## Automated installer
 
-The repository includes [`install.sh`](install.sh) and modules under [`scripts/shell/`](scripts/shell/). Review them before running the installer. It can install system packages, clone and check out a revision, install dependencies, write `.env`, and create a service and `bot` CLI; some steps may require elevated privileges.
+The repository includes [`install.sh`](install.sh) and modules under [`apps/bot/scripts/shell/`](apps/bot/scripts/shell/). Review them before running the installer. It can install system packages, clone and check out a revision, install dependencies, write `.env`, and create a service and `bot` CLI; some steps may require elevated privileges.
 
 ```bash
 bash install.sh --help
@@ -330,7 +330,7 @@ Behavior can change between versions. Review release notes and test your configu
 
 ## Security and operator responsibilities
 
-- Never commit `.env`, `src/database/`, authentication databases, session files, or other secrets.
+- Never commit `.env`, `apps/bot/src/database/`, authentication databases, session files, or other secrets.
 - Anyone with your authentication data may be able to access the linked WhatsApp session. If it leaks, remove the linked device in WhatsApp and pair again.
 - Owner commands grant substantial control over the host. Keep `OWNERS` limited to people you trust.
 - Review every plugin before installing it. Plugins are not isolated from the bot process.

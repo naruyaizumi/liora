@@ -7,7 +7,7 @@ export default defineConfig({
         hookTimeout: 30_000,
         coverage: {
             provider: "v8",
-            include: ["src/**/*.js"],
+            include: ["src/**/*.ts"],
             reporter: ["text-summary", "json-summary", "lcov"],
         },
     },

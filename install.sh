@@ -2,13 +2,13 @@
 
 set -Eeuo pipefail
 
-GITHUB_RAW="${LIORA_RAW_URL:-https://raw.githubusercontent.com/naruyaizumi/liora/main/scripts/shell}"
+GITHUB_RAW="${LIORA_RAW_URL:-https://raw.githubusercontent.com/naruyaizumi/liora/main/apps/bot/scripts/shell}"
 MODULES=(core.sh deps.sh version.sh config.sh service.sh cli.sh)
 LOCAL_DIR="${LIORA_LOCAL_SHELL_DIR:-}"
 
 if [ -z "$LOCAL_DIR" ] && [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
     candidate="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || true)"
-    if [ -n "$candidate" ] && [ -f "$candidate/core.sh" ] && [ -f "$candidate/service.sh" ]; then LOCAL_DIR="$candidate"; fi
+    if [ -n "$candidate" ] && [ -f "$candidate/apps/bot/scripts/shell/core.sh" ] && [ -f "$candidate/apps/bot/scripts/shell/service.sh" ]; then LOCAL_DIR="$candidate/apps/bot/scripts/shell"; fi
 fi
 
 usage() {

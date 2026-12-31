@@ -15,12 +15,12 @@ Liora tidak mengekspos public HTTP API atau stable plugin SDK. Dokumen ini menca
 
 Saat ini tidak ada namespace `#lib/api/*` di repositori. Import aliases dideklarasikan di `package.json`:
 
-- `#core/*` dipetakan ke `src/lib/core/*`.
-- `#lib/*` dipetakan ke `src/lib/*`.
+- `#core/*` dipetakan ke `apps/bot/src/lib/core/*`.
+- `#lib/*` dipetakan ke `apps/bot/src/lib/*`.
 
 ## Helper network dan upload
 
-### `src/lib/fetch.js`
+### `apps/bot/src/lib/fetch.ts`
 
 ```javascript
 import { isBlockedAddress, safeFetch } from "#lib/fetch.js";
@@ -56,7 +56,7 @@ if (result.buffer) {
 
 Jangan mengganti helper ini dengan unrestricted `fetch` saat menangani untrusted URLs.
 
-### `src/lib/uploader.js`
+### `apps/bot/src/lib/uploader.ts`
 
 ```javascript
 import { providers, upload, uploader } from "#lib/uploader.js";
@@ -80,7 +80,7 @@ if (!result.success) {
 
 ## Helper media dan workspace
 
-### `src/lib/converter.js`
+### `apps/bot/src/lib/converter.ts`
 
 | Export | Tujuan |
 | --- | --- |
@@ -96,7 +96,7 @@ FFmpeg harus terinstal dan tersedia untuk proses. Fungsi konversi menggunakan te
 
 ## Helper downloader
 
-### `src/lib/downloader.js`
+### `apps/bot/src/lib/downloader.ts`
 
 `ext(text)` mengenali supported URL patterns dan mengembalikan `{ type, url }` atau `null`. Type keys saat ini adalah `tt`, `ig`, `pin`, `fb`, `tw`, `vd`, `th`, `mg`, `sc`, `sp`, `yt`, `sf`, dan `mf`.
 
@@ -106,7 +106,7 @@ Modul juga mengekspor platform helpers termasuk `tt`, `ig`, `pin`, `fb`, `tw`, `
 
 ## Helper identity dan subcommand
 
-### `src/lib/owner.js`
+### `apps/bot/src/lib/owner.ts`
 
 | Export | Tujuan |
 | --- | --- |
@@ -116,13 +116,13 @@ Modul juga mengekspor platform helpers termasuk `tt`, `ig`, `pin`, `fb`, `tw`, `
 
 Jangan pernah menganggap message text, contact names, atau quoted content sebagai bukti kepemilikan.
 
-### `src/lib/subcommand.js`
+### `apps/bot/src/lib/subcommand.ts`
 
 Modul ini menyediakan `subcommandPlugin`, `createRouter`, `permitted`, target parsing, dan group/member helpers. Lihat [PLUGINS.md](PLUGINS.md#subcommand-plugins) untuk plugin-facing contract dan permission values.
 
 ## Store dan lifecycle plugin
 
-### `src/lib/core/store/database.js`
+### `apps/bot/src/lib/core/store/database.ts`
 
 ```javascript
 import { openStore } from "#core/store/database.js";
@@ -130,15 +130,15 @@ import { openStore } from "#core/store/database.js";
 const store = openStore(path, { retentionDays: 14, maxMessages: 100_000 });
 ```
 
-`openStore` menggunakan `node:sqlite` dan mengembalikan persistent message/contact/chat store API, termasuk `getMessage`, `find`, `contact`, `nameOf`, `recent`, `remember`, `prune`, dan `close`. Authentication database terpisah dan dikelola oleh Baileys di `src/main.js`.
+`openStore` menggunakan `node:sqlite` dan mengembalikan persistent message/contact/chat store API, termasuk `getMessage`, `find`, `contact`, `nameOf`, `recent`, `remember`, `prune`, dan `close`. Authentication database terpisah dan dikelola oleh Baileys di `apps/bot/src/main.ts`.
 
-### `src/lib/core/plugins.js`
+### `apps/bot/src/lib/core/plugins.ts`
 
 Loader mengekspor `getAllPlugins`, `loadPlugins`, `reloadSinglePlugin`, `reloadAllPlugins`, dan `cleanupPlugins`. Fungsi lifecycle internal ini bukan public plugin registry API. Lihat [PLUGINS.md](PLUGINS.md#lifecycle) untuk contract dan cleanup expectations.
 
 ## Panggilan eksperimental
 
-### `src/lib/calls.js`
+### `apps/bot/src/lib/calls.ts`
 
 Call module mengekspor `getCalls`, `setIncomingPolicy`, `getIncomingPolicy`, `callsLoaded`, session helpers, media playback/recording helpers, dan `destroyCalls`.
 
