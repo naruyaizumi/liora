@@ -9,7 +9,7 @@
         "url": "https://github.com/naruyaizumi"
     },
     "engines": {
-        "bun": ">=1.4.0"
+        "bun": ">=1.5.0"
     },
     "scripts": {
         "start": "bun src/main.ts",
@@ -41,6 +41,7 @@
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
+        "@types/bun": "^1.5.0",
         "@types/node": "^26.6.12",
         "@vitest/coverage-v8": "^5.1.2",
         "dependency-cruiser": "^18.9.1",
@@ -48,7 +49,7 @@
         "globals": "^17.15.0",
         "gpt-tokenizer": "^4.1.2",
         "knip": "6.56.0",
-        "typescript": "^5.9.3",
+        "typescript": "^6.0.3",
         "typescript-eslint": "^8.79.0",
         "vitest": "^5.1.2"
     }

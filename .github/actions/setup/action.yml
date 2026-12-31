@@ -3,7 +3,7 @@ description: Bun and dependencies installed from the lockfile
 inputs:
     bun-version:
         description: Bun version
-        default: "1.4.0"
+        default: "1.5.0"
 runs:
     using: composite
     steps:

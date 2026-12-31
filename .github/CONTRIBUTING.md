@@ -24,12 +24,12 @@ Report conduct concerns to [liora.bot.official@gmail.com](mailto:liora.bot.offic
 ### Prerequisites
 
 - Git.
-- Bun `>=1.4.0`, matching `engines` and the `packageManager` field in `package.json`.
+- Bun `>=1.5.0`, matching `engines` and the `packageManager` field in `package.json`.
 - FFmpeg for media conversion and related tests.
 - Native build tools if a dependency requires them.
 - JavaScript ES module and WhatsApp/Baileys basics.
 
-CI uses Ubuntu with Bun 1.4.0. Other platforms and Bun releases are not verified by that job.
+CI uses Ubuntu with Bun 1.5.0. Other platforms and Bun releases are not verified by that job.
 
 ### Fork and clone
 

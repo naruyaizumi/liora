@@ -5,6 +5,11 @@ export default defineConfig({
         setupFiles: ["tests/helpers/setup.js"],
         testTimeout: 30_000,
         hookTimeout: 30_000,
+        server: {
+            deps: {
+                external: [/^bun:/],
+            },
+        },
         coverage: {
             provider: "v8",
             include: ["src/**/*.ts"],

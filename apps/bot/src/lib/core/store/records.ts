@@ -6,7 +6,7 @@
  */
 
 import { BufferJSON } from "baileys";
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "bun:sqlite";
 import type { LabelRecord, StoreState, StateCache } from "../../../types/index.ts";
 
 const DAY_SEC = 86_400;
@@ -61,45 +61,43 @@ interface LabelLinkRef {
     messageId?: string;
 }
 
-export function openState(db: DatabaseSync, isClosed: () => boolean): StoreState {
+export function openState(db: Database, isClosed: () => boolean): StoreState {
     db.exec(SCHEMA);
 
     const sql = {
-        addDeleted: db.prepare("INSERT OR REPLACE INTO deleted (id, ts) VALUES (?, ?)"),
-        isDeleted: db.prepare("SELECT 1 FROM deleted WHERE id = ?"),
-        claim: db.prepare("INSERT OR IGNORE INTO processed (chat, id, ts) VALUES (?, ?, ?)"),
-        getSetting: db.prepare("SELECT value FROM settings WHERE scope = ? AND name = ?"),
-        putSetting: db.prepare(
+        addDeleted: db.query("INSERT OR REPLACE INTO deleted (id, ts) VALUES (?, ?)"),
+        isDeleted: db.query("SELECT 1 FROM deleted WHERE id = ?"),
+        claim: db.query("INSERT OR IGNORE INTO processed (chat, id, ts) VALUES (?, ?, ?)"),
+        getSetting: db.query("SELECT value FROM settings WHERE scope = ? AND name = ?"),
+        putSetting: db.query(
             "INSERT OR REPLACE INTO settings (scope, name, value) VALUES (?, ?, ?)"
         ),
-        delSetting: db.prepare("DELETE FROM settings WHERE scope = ? AND name = ?"),
-        putAddon: db.prepare(`
+        delSetting: db.query("DELETE FROM settings WHERE scope = ? AND name = ?"),
+        putAddon: db.query(`
             INSERT OR REPLACE INTO addons (chat, id, kind, actor, value, ts)
             VALUES (?, ?, ?, ?, ?, ?)`),
-        delAddon: db.prepare(
+        delAddon: db.query(
             "DELETE FROM addons WHERE chat = ? AND id = ? AND kind = ? AND actor = ?"
         ),
-        addonsOf: db.prepare("SELECT kind, actor, value, ts FROM addons WHERE chat = ? AND id = ?"),
-        delAddons: db.prepare("DELETE FROM addons WHERE id = ?"),
-        putLabel: db.prepare("INSERT OR REPLACE INTO labels (id, name, color) VALUES (?, ?, ?)"),
-        delLabel: db.prepare("DELETE FROM labels WHERE id = ?"),
-        delLabelLinks: db.prepare("DELETE FROM label_links WHERE label = ?"),
-        listLabels: db.prepare("SELECT id, name, color FROM labels ORDER BY name"),
-        link: db.prepare(
-            "INSERT OR IGNORE INTO label_links (label, chat, message) VALUES (?, ?, ?)"
-        ),
-        unlink: db.prepare("DELETE FROM label_links WHERE label = ? AND chat = ? AND message = ?"),
-        labelled: db.prepare("SELECT chat, message FROM label_links WHERE label = ?"),
-        getCache: db.prepare("SELECT value, expires FROM cache WHERE ns = ? AND key = ?"),
-        putCache: db.prepare(
+        addonsOf: db.query("SELECT kind, actor, value, ts FROM addons WHERE chat = ? AND id = ?"),
+        delAddons: db.query("DELETE FROM addons WHERE id = ?"),
+        putLabel: db.query("INSERT OR REPLACE INTO labels (id, name, color) VALUES (?, ?, ?)"),
+        delLabel: db.query("DELETE FROM labels WHERE id = ?"),
+        delLabelLinks: db.query("DELETE FROM label_links WHERE label = ?"),
+        listLabels: db.query("SELECT id, name, color FROM labels ORDER BY name"),
+        link: db.query("INSERT OR IGNORE INTO label_links (label, chat, message) VALUES (?, ?, ?)"),
+        unlink: db.query("DELETE FROM label_links WHERE label = ? AND chat = ? AND message = ?"),
+        labelled: db.query("SELECT chat, message FROM label_links WHERE label = ?"),
+        getCache: db.query("SELECT value, expires FROM cache WHERE ns = ? AND key = ?"),
+        putCache: db.query(
             "INSERT OR REPLACE INTO cache (ns, key, value, expires) VALUES (?, ?, ?, ?)"
         ),
-        delCache: db.prepare("DELETE FROM cache WHERE ns = ? AND key = ?"),
-        flushCache: db.prepare("DELETE FROM cache WHERE ns = ?"),
-        pruneDeleted: db.prepare("DELETE FROM deleted WHERE ts < ?"),
-        pruneProcessed: db.prepare("DELETE FROM processed WHERE ts < ?"),
-        pruneAddons: db.prepare("DELETE FROM addons WHERE ts < ?"),
-        pruneCache: db.prepare("DELETE FROM cache WHERE expires < ?"),
+        delCache: db.query("DELETE FROM cache WHERE ns = ? AND key = ?"),
+        flushCache: db.query("DELETE FROM cache WHERE ns = ?"),
+        pruneDeleted: db.query("DELETE FROM deleted WHERE ts < ?"),
+        pruneProcessed: db.query("DELETE FROM processed WHERE ts < ?"),
+        pruneAddons: db.query("DELETE FROM addons WHERE ts < ?"),
+        pruneCache: db.query("DELETE FROM cache WHERE expires < ?"),
     };
 
     const open = (): boolean => !isClosed();
@@ -117,7 +115,7 @@ export function openState(db: DatabaseSync, isClosed: () => boolean): StoreState
 
         getSetting: (scope, name) =>
             open()
-                ? (sql.getSetting.get(scope, name) as { value?: string } | undefined)?.value
+                ? (sql.getSetting.get(scope, name) as { value?: string } | null)?.value
                 : undefined,
 
         setSetting(scope, name, value) {
@@ -158,8 +156,10 @@ export function openState(db: DatabaseSync, isClosed: () => boolean): StoreState
             return {
                 async get(key) {
                     if (!open()) return undefined;
-                    const row = sql.getCache.get(ns, key) as
-                        { value: string; expires: number } | undefined;
+                    const row = sql.getCache.get(ns, key) as {
+                        value: string;
+                        expires: number;
+                    } | null;
                     if (!row) return undefined;
                     if (row.expires < now()) {
                         sql.delCache.run(ns, key);

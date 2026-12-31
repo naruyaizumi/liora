@@ -54,7 +54,7 @@ Pemilik proyek, Naruya Izumi, mengarahkan proyek ini. Kontributor dan AI agent m
 
 - Batasi memori, queue, unduhan, file sementara, dan pekerjaan latar belakang. Stream media besar ke disk daripada melakukan buffering.
 - Gunakan helper workspace dan job yang sudah ada untuk pekerjaan media, termasuk `runJob`, `withWorkspace`, dan `saveTo` jika sesuai.
-- Ingat bahwa `node:sqlite` bersifat synchronous. Batch penulisan terkait dalam transaksi dan hindari query tanpa batas.
+- Ingat bahwa `bun:sqlite` bersifat synchronous. Batch penulisan terkait dalam transaksi dan hindari query tanpa batas.
 - Muat modul berat opsional saat dibutuhkan dan bersihkan timer, listener, proses, serta direktori sementara.
 - Ukur sebelum mengoptimalkan. Laporkan command, environment, dan hasil; jangan membuat benchmark.
 
@@ -79,7 +79,7 @@ Pemilik proyek, Naruya Izumi, mengarahkan proyek ini. Kontributor dan AI agent m
 - Pertahankan backward compatibility jika memungkinkan dan dokumentasikan breaking changes, langkah migrasi, serta dampak rollback.
 - Jaga socket dan event listener tetap stabil across reconnects dan plugin reloads. Shutdown harus menguras pekerjaan dan membersihkan sumber daya.
 - Pertahankan pemisahan dan permissions basis data autentikasi dan message store. Jangan melakukan migrasi atau operasi basis data destruktif tanpa persetujuan.
-- Job Bun 1.4.0 di CI mendeskripsikan validasi yang dikonfigurasi, bukan jaminan untuk setiap runtime atau platform.
+- Job Bun 1.5.0 di CI mendeskripsikan validasi yang dikonfigurasi, bukan jaminan untuk setiap runtime atau platform.
 - Versi paket saat ini adalah release candidate. Suffix rilis dan perilaku workflow harus dibaca dari konfigurasi aktual, bukan diasumsikan.
 
 ## Prinsip rilis dan pemeliharaan

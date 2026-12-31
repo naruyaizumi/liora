@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { Database } from "bun:sqlite";
 import { proto } from "baileys";
 import { afterAll, describe, expect, it } from "vitest";
 import { openStore } from "#core/store/database";
@@ -13,11 +13,11 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 describe("message store", () => {
     it("upgrades an old database without losing data", async () => {
-        const old = new DatabaseSync(path);
+        const old = new Database(path);
         old.exec(
             "CREATE TABLE messages (chat TEXT NOT NULL, id TEXT NOT NULL, from_me INTEGER NOT NULL, alt TEXT, ts INTEGER NOT NULL, starred INTEGER NOT NULL DEFAULT 0, data BLOB NOT NULL, PRIMARY KEY (chat, id, from_me))"
         );
-        old.prepare("INSERT INTO messages (chat,id,from_me,ts,data) VALUES (?,?,?,?,?)").run(
+        old.query("INSERT INTO messages (chat,id,from_me,ts,data) VALUES (?,?,?,?,?)").run(
             key.remoteJid,
             key.id,
             0,

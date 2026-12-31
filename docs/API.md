@@ -130,7 +130,7 @@ import { openStore } from "#core/store/database.js";
 const store = openStore(path, { retentionDays: 14, maxMessages: 100_000 });
 ```
 
-`openStore` uses `node:sqlite` and returns the persistent message/contact/chat store API, including `getMessage`, `find`, `contact`, `nameOf`, `recent`, `remember`, `prune`, and `close`. The authentication database is separate and is managed by Baileys in `apps/bot/src/main.ts`.
+`openStore` uses `bun:sqlite` and returns the persistent message/contact/chat store API, including `getMessage`, `find`, `contact`, `nameOf`, `recent`, `remember`, `prune`, and `close`. The authentication database is separate and is managed by Baileys in `apps/bot/src/main.ts`.
 
 ### `apps/bot/src/lib/core/plugins.ts`
 
