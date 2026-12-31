@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { proto } from "baileys";
 import { afterAll, describe, expect, it } from "vitest";
-import { openStore } from "#core/store/database.js";
+import { openStore } from "#core/store/database";
 
 const dir = mkdtempSync(join(tmpdir(), "liora-store-"));
 const path = join(dir, "store.db");

@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { providers, uploader } from "#lib/uploader.js";
+import { providers, uploader } from "#lib/uploader";
 
 const dir = mkdtempSync(join(tmpdir(), "liora-upload-"));
 const file = join(dir, "a.jpg");

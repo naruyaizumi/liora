@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { socketConfig } from "#core/socket/options.js";
+import { socketConfig } from "#core/socket/options";
 
 const build = (env) =>
     socketConfig({

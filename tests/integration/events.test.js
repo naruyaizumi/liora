@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { EVENTS } from "#core/socket/events.js";
+import { EVENTS } from "#core/socket/events";
 import { createBot } from "../helpers/bot.js";
 
 const require = createRequire(import.meta.url);

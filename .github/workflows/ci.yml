@@ -36,6 +36,8 @@ jobs:
             - uses: ./.github/actions/setup
             - name: Syntax
               run: pnpm check
+            - name: Type check
+              run: pnpm check:types
             - name: Format of changed files
               env:
                   BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
