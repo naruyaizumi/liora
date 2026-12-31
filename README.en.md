@@ -10,8 +10,8 @@
 
 <div align="center">
 
-[![EN](https://img.shields.io/badge/EN-English-555555)](README.en.md)
-[![ID](https://img.shields.io/badge/ID-Bahasa%20Indonesia-555555)](README.id.md)
+[![EN](.github/assets/badge-lang-en.svg)](README.en.md)
+[![ID](.github/assets/badge-lang-id.svg)](README.id.md)
 
 </div>
 
@@ -19,30 +19,30 @@
 
 <div align="center">
 
-[![CI](https://img.shields.io/github/actions/workflow/status/naruyaizumi/liora/ci.yml?label=CI&color=555555&logo=githubactions&logoColor=white)](https://github.com/naruyaizumi/liora/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://img.shields.io/github/actions/workflow/status/naruyaizumi/liora/scorecard.yml?label=OpenSSF%20Scorecard&color=555555&logo=githubactions&logoColor=white)](https://github.com/naruyaizumi/liora/actions/workflows/scorecard.yml)
-[![Version](https://img.shields.io/github/v/release/naruyaizumi/liora?include_prereleases&label=Version&color=555555&logo=semanticrelease&logoColor=white)](https://github.com/naruyaizumi/liora/releases)
-[![License](https://img.shields.io/github/license/naruyaizumi/liora?label=License&color=555555)](LICENSE)
+[![CI](.github/assets/badge-ci.svg)](https://github.com/naruyaizumi/liora/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](.github/assets/badge-scorecard.svg)](https://github.com/naruyaizumi/liora/actions/workflows/scorecard.yml)
+[![Version](.github/assets/badge-version.svg)](https://github.com/naruyaizumi/liora/releases)
+[![License](.github/assets/badge-license.svg)](LICENSE)
 
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.24.0%20%3C27-555555?logo=nodedotjs&logoColor=white)](https://nodejs.org)
-[![pnpm](https://img.shields.io/badge/pnpm-12.31.0-555555?logo=pnpm&logoColor=white)](https://pnpm.io)
-[![Baileys](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/baileys?label=Baileys&color=555555&logo=whatsapp&logoColor=white)](https://github.com/WhiskeySockets/Baileys)
-[![ESM](https://img.shields.io/badge/module-ESM-555555?logo=javascript&logoColor=F7DF1E)](package.json)
-[![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-555555?logo=sqlite&logoColor=white)](https://nodejs.org/api/sqlite.html)
-[![FFmpeg](https://img.shields.io/badge/FFmpeg-media%20pipeline-555555?logo=ffmpeg&logoColor=white)](https://ffmpeg.org)
-[![Vitest](https://img.shields.io/badge/tests-Vitest-555555?logo=vitest&logoColor=white)](https://vitest.dev)
+[![Node.js](.github/assets/badge-nodejs.svg)](https://nodejs.org)
+[![pnpm](.github/assets/badge-pnpm.svg)](https://pnpm.io)
+[![Baileys](.github/assets/badge-baileys.svg)](https://github.com/WhiskeySockets/Baileys)
+[![ESM](.github/assets/badge-esm.svg)](package.json)
+[![SQLite](.github/assets/badge-sqlite.svg)](https://nodejs.org/api/sqlite.html)
+[![FFmpeg](.github/assets/badge-ffmpeg.svg)](https://ffmpeg.org)
+[![Vitest](.github/assets/badge-vitest.svg)](https://vitest.dev)
 
 </div>
 
 <div align="center">
 
-[![Quick start](https://img.shields.io/badge/Quick%20start-555555?logo=gnubash&logoColor=white)](#quick-start)
-[![Configuration](https://img.shields.io/badge/Configuration-555555)](#configuration)
-[![Architecture](https://img.shields.io/badge/Architecture-555555)](#architecture)
-[![Dependencies](https://img.shields.io/badge/Dependencies-555555?logo=nodedotjs&logoColor=white)](#dependencies)
-[![Activity](https://img.shields.io/badge/Activity-555555?logo=github&logoColor=white)](#activity)
-[![Security](https://img.shields.io/badge/Security-555555)](#security)
-[![Contributing](https://img.shields.io/badge/Contributing-555555?logo=github&logoColor=white)](#contributing)
+[![Quick start](.github/assets/badge-nav-quick-start.svg)](#quick-start)
+[![Configuration](.github/assets/badge-nav-configuration.svg)](#configuration)
+[![Architecture](.github/assets/badge-nav-architecture.svg)](#architecture)
+[![Dependencies](.github/assets/badge-nav-dependencies.svg)](#dependencies)
+[![Activity](.github/assets/badge-nav-activity.svg)](#activity)
+[![Security](.github/assets/badge-nav-security.svg)](#security)
+[![Contributing](.github/assets/badge-nav-contributing.svg)](#contributing)
 
 </div>
 
@@ -223,28 +223,28 @@ The badges below read versions from the repository's `package.json`; no API key 
 
 **WhatsApp, calls, and core runtime**
 
-[![baileys](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/baileys?label=baileys&color=555555&logo=whatsapp&logoColor=white)](package.json)
-[![baileys-voip](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/baileys-voip?label=baileys-voip&color=555555&logo=whatsapp&logoColor=white)](package.json)
-[![node-datachannel](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/node-datachannel?label=node-datachannel&color=555555)](package.json)
+[![baileys](.github/assets/badge-dep-baileys.svg)](package.json)
+[![baileys-voip](.github/assets/badge-dep-baileys-voip.svg)](package.json)
+[![node-datachannel](.github/assets/badge-dep-node-datachannel.svg)](package.json)
 
 **Media and content**
 
-[![audio-decode](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/audio-decode?label=audio-decode&color=555555)](package.json)
-[![file-type](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/file-type?label=file-type&color=555555)](package.json)
-[![link-preview-js](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/link-preview-js?label=link-preview-js&color=555555)](package.json)
-[![node-webpmux](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/node-webpmux?label=node-webpmux&color=555555)](package.json)
-[![qrcode](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/qrcode?label=qrcode&color=555555)](package.json)
-[![sharp](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/sharp?label=sharp&color=555555)](package.json)
+[![audio-decode](.github/assets/badge-dep-audio-decode.svg)](package.json)
+[![file-type](.github/assets/badge-dep-file-type.svg)](package.json)
+[![link-preview-js](.github/assets/badge-dep-link-preview-js.svg)](package.json)
+[![node-webpmux](.github/assets/badge-dep-node-webpmux.svg)](package.json)
+[![qrcode](.github/assets/badge-dep-qrcode.svg)](package.json)
+[![sharp](.github/assets/badge-dep-sharp.svg)](package.json)
 
 **Development and quality**
 
-[![dependency-cruiser](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/dependency-cruiser?label=dependency-cruiser&color=555555)](package.json)
-[![eslint](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/eslint?label=eslint&color=555555&logo=eslint&logoColor=white)](package.json)
-[![globals](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/globals?label=globals&color=555555)](package.json)
-[![gpt-tokenizer](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/gpt-tokenizer?label=gpt-tokenizer&color=555555)](package.json)
-[![knip](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/knip?label=knip&color=555555)](package.json)
-[![prettier](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/prettier?label=prettier&color=555555&logo=prettier&logoColor=white)](package.json)
-[![vitest](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/vitest?label=vitest&color=555555&logo=vitest&logoColor=white)](package.json)
+[![dependency-cruiser](.github/assets/badge-dep-dependency-cruiser.svg)](package.json)
+[![eslint](.github/assets/badge-dep-eslint.svg)](package.json)
+[![globals](.github/assets/badge-dep-globals.svg)](package.json)
+[![gpt-tokenizer](.github/assets/badge-dep-gpt-tokenizer.svg)](package.json)
+[![knip](.github/assets/badge-dep-knip.svg)](package.json)
+[![prettier](.github/assets/badge-dep-prettier.svg)](package.json)
+[![vitest](.github/assets/badge-dep-vitest.svg)](package.json)
 
 ## Development
 
@@ -287,7 +287,7 @@ Behavior can change between versions. Review release notes and test your configu
 
 <p align="center">
   <a href="https://github.com/naruyaizumi/liora/graphs/contributors">
-    <img src="https://img.shields.io/badge/All%20contributors-GitHub-555555?logo=github&logoColor=white" alt="View all contributors">
+    <img src=".github/assets/badge-all-contributors.svg" alt="View all contributors">
   </a>
 </p>
 
@@ -303,12 +303,12 @@ Behavior can change between versions. Review release notes and test your configu
 
 <div align="center">
 
-[![Stars](https://img.shields.io/github/stars/naruyaizumi/liora?label=Stars&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/stargazers)
-[![Forks](https://img.shields.io/github/forks/naruyaizumi/liora?label=Forks&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/network/members)
-[![Watchers](https://img.shields.io/github/watchers/naruyaizumi/liora?label=Watchers&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/watchers)
-[![Issues](https://img.shields.io/github/issues/naruyaizumi/liora?label=Issues&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/issues)
-[![Pull requests](https://img.shields.io/github/issues-pr/naruyaizumi/liora?label=PRs&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/pulls)
-[![Contributors](https://img.shields.io/github/contributors/naruyaizumi/liora?label=Contributors&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/graphs/contributors)
+[![Stars](.github/assets/badge-stars.svg)](https://github.com/naruyaizumi/liora/stargazers)
+[![Forks](.github/assets/badge-forks.svg)](https://github.com/naruyaizumi/liora/network/members)
+[![Watchers](.github/assets/badge-watchers.svg)](https://github.com/naruyaizumi/liora/watchers)
+[![Issues](.github/assets/badge-issues.svg)](https://github.com/naruyaizumi/liora/issues)
+[![Pull requests](.github/assets/badge-prs.svg)](https://github.com/naruyaizumi/liora/pulls)
+[![Contributors](.github/assets/badge-contributors.svg)](https://github.com/naruyaizumi/liora/graphs/contributors)
 
 </div>
 
@@ -322,7 +322,7 @@ Behavior can change between versions. Review release notes and test your configu
 
 <p align="center">
   <a href="https://star-history.com/#naruyaizumi/liora&amp;Date">
-    <img src="https://img.shields.io/badge/Interactive%20chart-Star%20History-555555?logo=github&logoColor=white" alt="Open interactive star chart">
+    <img src=".github/assets/badge-star-history.svg" alt="Open interactive star chart">
   </a>
 </p>
 
@@ -335,7 +335,7 @@ Behavior can change between versions. Review release notes and test your configu
 - Owner commands grant substantial control over the host. Keep `OWNERS` limited to people you trust.
 - Review every plugin before installing it. Plugins are not isolated from the bot process.
 - External download and upload services can receive your content and may retain it according to their own policies.
-- Report vulnerabilities privately to [liora.bot.official@gmail.com](mailto:liora.bot.official@gmail.com). Do not open a public issue. See [SECURITY.md](.github/SECURITY.md).
+- Report vulnerabilities privately to [sexystyle088@gmail.com](mailto:sexystyle088@gmail.com). Do not open a public issue. See [SECURITY.md](.github/SECURITY.md).
 
 <a id="troubleshooting"></a>
 
@@ -377,9 +377,9 @@ Using unofficial clients and automation may violate WhatsApp's terms and can res
 The software is provided "as is", without warranty, as described in the license.
 
 <p align="center">
-  <a href="#top"><img src="https://img.shields.io/badge/Back%20to%20top-555555?logo=github&amp;logoColor=white" alt="Back to top"></a>
-  <a href="README.en.md"><img src="https://img.shields.io/badge/EN-English-555555" alt="English"></a>
-  <a href="README.id.md"><img src="https://img.shields.io/badge/ID-Bahasa%20Indonesia-555555" alt="Bahasa Indonesia"></a>
+  <a href="#top"><img src=".github/assets/badge-back-to-top.svg" alt="Back to top"></a>
+  <a href="README.en.md"><img src=".github/assets/badge-lang-en.svg" alt="English"></a>
+  <a href="README.id.md"><img src=".github/assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
 </p>
 
 <img src=".github/assets/readme-footer.svg" alt="Animated Liora footer" width="100%">

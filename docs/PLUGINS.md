@@ -1,4 +1,15 @@
+<a id="top"></a>
+
 # Plugin development
+
+<div align="center">
+
+[![EN](../.github/assets/badge-lang-en.svg)](PLUGINS.md)
+[![ID](../.github/assets/badge-lang-id.svg)](PLUGINS.id.md)
+
+</div>
+
+<img src="../.github/assets/readme-signal.svg" alt="" width="100%">
 
 Liora loads JavaScript ES modules recursively from `src/plugins/`. Each plugin contributes a default-exported handler and optional metadata, lifecycle hooks, and event hooks.
 
@@ -213,3 +224,11 @@ pnpm test
 ```
 
 Label any additional manual or live validation explicitly in the pull request.
+
+<p align="center">
+  <a href="#top"><img src="../.github/assets/badge-back-to-top.svg" alt="Back to top"></a>
+  <a href="PLUGINS.md"><img src="../.github/assets/badge-lang-en.svg" alt="English"></a>
+  <a href="PLUGINS.id.md"><img src="../.github/assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
+</p>
+
+<img src="../.github/assets/readme-footer.svg" alt="Animated Liora footer" width="100%">

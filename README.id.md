@@ -10,8 +10,8 @@
 
 <div align="center">
 
-[![EN](https://img.shields.io/badge/EN-English-555555)](README.en.md)
-[![ID](https://img.shields.io/badge/ID-Bahasa%20Indonesia-555555)](README.id.md)
+[![EN](.github/assets/badge-lang-en.svg)](README.en.md)
+[![ID](.github/assets/badge-lang-id.svg)](README.id.md)
 
 </div>
 
@@ -19,30 +19,30 @@
 
 <div align="center">
 
-[![CI](https://img.shields.io/github/actions/workflow/status/naruyaizumi/liora/ci.yml?label=CI&color=555555&logo=githubactions&logoColor=white)](https://github.com/naruyaizumi/liora/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://img.shields.io/github/actions/workflow/status/naruyaizumi/liora/scorecard.yml?label=OpenSSF%20Scorecard&color=555555&logo=githubactions&logoColor=white)](https://github.com/naruyaizumi/liora/actions/workflows/scorecard.yml)
-[![Versi](https://img.shields.io/github/v/release/naruyaizumi/liora?include_prereleases&label=Versi&color=555555&logo=semanticrelease&logoColor=white)](https://github.com/naruyaizumi/liora/releases)
-[![Lisensi](https://img.shields.io/github/license/naruyaizumi/liora?label=Lisensi&color=555555)](LICENSE)
+[![CI](.github/assets/badge-ci.svg)](https://github.com/naruyaizumi/liora/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](.github/assets/badge-scorecard.svg)](https://github.com/naruyaizumi/liora/actions/workflows/scorecard.yml)
+[![Versi](.github/assets/badge-versi.svg)](https://github.com/naruyaizumi/liora/releases)
+[![Lisensi](.github/assets/badge-lisensi.svg)](LICENSE)
 
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.24.0%20%3C27-555555?logo=nodedotjs&logoColor=white)](https://nodejs.org)
-[![pnpm](https://img.shields.io/badge/pnpm-12.31.0-555555?logo=pnpm&logoColor=white)](https://pnpm.io)
-[![Baileys](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/baileys?label=Baileys&color=555555&logo=whatsapp&logoColor=white)](https://github.com/WhiskeySockets/Baileys)
-[![ESM](https://img.shields.io/badge/module-ESM-555555?logo=javascript&logoColor=F7DF1E)](package.json)
-[![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-555555?logo=sqlite&logoColor=white)](https://nodejs.org/api/sqlite.html)
-[![FFmpeg](https://img.shields.io/badge/FFmpeg-media%20pipeline-555555?logo=ffmpeg&logoColor=white)](https://ffmpeg.org)
-[![Vitest](https://img.shields.io/badge/tests-Vitest-555555?logo=vitest&logoColor=white)](https://vitest.dev)
+[![Node.js](.github/assets/badge-nodejs.svg)](https://nodejs.org)
+[![pnpm](.github/assets/badge-pnpm.svg)](https://pnpm.io)
+[![Baileys](.github/assets/badge-baileys.svg)](https://github.com/WhiskeySockets/Baileys)
+[![ESM](.github/assets/badge-esm.svg)](package.json)
+[![SQLite](.github/assets/badge-sqlite.svg)](https://nodejs.org/api/sqlite.html)
+[![FFmpeg](.github/assets/badge-ffmpeg.svg)](https://ffmpeg.org)
+[![Vitest](.github/assets/badge-vitest.svg)](https://vitest.dev)
 
 </div>
 
 <div align="center">
 
-[![Mulai cepat](https://img.shields.io/badge/Mulai%20cepat-555555?logo=gnubash&logoColor=white)](#quick-start)
-[![Konfigurasi](https://img.shields.io/badge/Konfigurasi-555555)](#configuration)
-[![Arsitektur](https://img.shields.io/badge/Arsitektur-555555)](#architecture)
-[![Dependensi](https://img.shields.io/badge/Dependensi-555555?logo=nodedotjs&logoColor=white)](#dependencies)
-[![Aktivitas](https://img.shields.io/badge/Aktivitas-555555?logo=github&logoColor=white)](#activity)
-[![Keamanan](https://img.shields.io/badge/Keamanan-555555)](#security)
-[![Kontribusi](https://img.shields.io/badge/Kontribusi-555555?logo=github&logoColor=white)](#contributing)
+[![Mulai cepat](.github/assets/badge-nav-mulai-cepat.svg)](#quick-start)
+[![Konfigurasi](.github/assets/badge-nav-konfigurasi.svg)](#configuration)
+[![Arsitektur](.github/assets/badge-nav-arsitektur.svg)](#architecture)
+[![Dependensi](.github/assets/badge-nav-dependensi.svg)](#dependencies)
+[![Aktivitas](.github/assets/badge-nav-aktivitas.svg)](#activity)
+[![Keamanan](.github/assets/badge-nav-keamanan.svg)](#security)
+[![Kontribusi](.github/assets/badge-nav-kontribusi.svg)](#contributing)
 
 </div>
 
@@ -223,28 +223,28 @@ Badge di bawah membaca versi dari `package.json` repositori; tidak diperlukan AP
 
 **WhatsApp, panggilan, dan runtime inti**
 
-[![baileys](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/baileys?label=baileys&color=555555&logo=whatsapp&logoColor=white)](package.json)
-[![baileys-voip](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/baileys-voip?label=baileys-voip&color=555555&logo=whatsapp&logoColor=white)](package.json)
-[![node-datachannel](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/node-datachannel?label=node-datachannel&color=555555)](package.json)
+[![baileys](.github/assets/badge-dep-baileys.svg)](package.json)
+[![baileys-voip](.github/assets/badge-dep-baileys-voip.svg)](package.json)
+[![node-datachannel](.github/assets/badge-dep-node-datachannel.svg)](package.json)
 
 **Media dan konten**
 
-[![audio-decode](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/audio-decode?label=audio-decode&color=555555)](package.json)
-[![file-type](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/file-type?label=file-type&color=555555)](package.json)
-[![link-preview-js](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/link-preview-js?label=link-preview-js&color=555555)](package.json)
-[![node-webpmux](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/node-webpmux?label=node-webpmux&color=555555)](package.json)
-[![qrcode](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/qrcode?label=qrcode&color=555555)](package.json)
-[![sharp](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/sharp?label=sharp&color=555555)](package.json)
+[![audio-decode](.github/assets/badge-dep-audio-decode.svg)](package.json)
+[![file-type](.github/assets/badge-dep-file-type.svg)](package.json)
+[![link-preview-js](.github/assets/badge-dep-link-preview-js.svg)](package.json)
+[![node-webpmux](.github/assets/badge-dep-node-webpmux.svg)](package.json)
+[![qrcode](.github/assets/badge-dep-qrcode.svg)](package.json)
+[![sharp](.github/assets/badge-dep-sharp.svg)](package.json)
 
 **Pengembangan dan kualitas**
 
-[![dependency-cruiser](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/dependency-cruiser?label=dependency-cruiser&color=555555)](package.json)
-[![eslint](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/eslint?label=eslint&color=555555&logo=eslint&logoColor=white)](package.json)
-[![globals](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/globals?label=globals&color=555555)](package.json)
-[![gpt-tokenizer](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/gpt-tokenizer?label=gpt-tokenizer&color=555555)](package.json)
-[![knip](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/knip?label=knip&color=555555)](package.json)
-[![prettier](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/prettier?label=prettier&color=555555&logo=prettier&logoColor=white)](package.json)
-[![vitest](https://img.shields.io/github/package-json/dependency-version/naruyaizumi/liora/vitest?label=vitest&color=555555&logo=vitest&logoColor=white)](package.json)
+[![dependency-cruiser](.github/assets/badge-dep-dependency-cruiser.svg)](package.json)
+[![eslint](.github/assets/badge-dep-eslint.svg)](package.json)
+[![globals](.github/assets/badge-dep-globals.svg)](package.json)
+[![gpt-tokenizer](.github/assets/badge-dep-gpt-tokenizer.svg)](package.json)
+[![knip](.github/assets/badge-dep-knip.svg)](package.json)
+[![prettier](.github/assets/badge-dep-prettier.svg)](package.json)
+[![vitest](.github/assets/badge-dep-vitest.svg)](package.json)
 
 ## Pengembangan
 
@@ -287,7 +287,7 @@ Perilaku dapat berubah antar versi. Tinjau catatan rilis dan uji konfigurasi And
 
 <p align="center">
   <a href="https://github.com/naruyaizumi/liora/graphs/contributors">
-    <img src="https://img.shields.io/badge/Semua%20kontributor-GitHub-555555?logo=github&logoColor=white" alt="Lihat semua kontributor">
+    <img src=".github/assets/badge-semua-kontributor.svg" alt="Lihat semua kontributor">
   </a>
 </p>
 
@@ -303,12 +303,12 @@ Perilaku dapat berubah antar versi. Tinjau catatan rilis dan uji konfigurasi And
 
 <div align="center">
 
-[![Bintang](https://img.shields.io/github/stars/naruyaizumi/liora?label=Bintang&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/stargazers)
-[![Fork](https://img.shields.io/github/forks/naruyaizumi/liora?label=Fork&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/network/members)
-[![Pemantau](https://img.shields.io/github/watchers/naruyaizumi/liora?label=Pemantau&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/watchers)
-[![Issue](https://img.shields.io/github/issues/naruyaizumi/liora?label=Issue&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/issues)
-[![PR](https://img.shields.io/github/issues-pr/naruyaizumi/liora?label=PR&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/pulls)
-[![Kontributor](https://img.shields.io/github/contributors/naruyaizumi/liora?label=Kontributor&color=555555&logo=github&logoColor=white)](https://github.com/naruyaizumi/liora/graphs/contributors)
+[![Bintang](.github/assets/badge-bintang.svg)](https://github.com/naruyaizumi/liora/stargazers)
+[![Fork](.github/assets/badge-fork.svg)](https://github.com/naruyaizumi/liora/network/members)
+[![Pemantau](.github/assets/badge-pemantau.svg)](https://github.com/naruyaizumi/liora/watchers)
+[![Issue](.github/assets/badge-issue.svg)](https://github.com/naruyaizumi/liora/issues)
+[![PR](.github/assets/badge-pr.svg)](https://github.com/naruyaizumi/liora/pulls)
+[![Kontributor](.github/assets/badge-kontributor.svg)](https://github.com/naruyaizumi/liora/graphs/contributors)
 
 </div>
 
@@ -322,7 +322,7 @@ Perilaku dapat berubah antar versi. Tinjau catatan rilis dan uji konfigurasi And
 
 <p align="center">
   <a href="https://star-history.com/#naruyaizumi/liora&amp;Date">
-    <img src="https://img.shields.io/badge/Bagan%20interaktif-Star%20History-555555?logo=github&logoColor=white" alt="Buka bagan interaktif">
+    <img src=".github/assets/badge-bagan-interaktif.svg" alt="Buka bagan interaktif">
   </a>
 </p>
 
@@ -335,7 +335,7 @@ Perilaku dapat berubah antar versi. Tinjau catatan rilis dan uji konfigurasi And
 - Perintah pemilik memberikan kendali signifikan atas host. Batasi `OWNERS` kepada orang yang Anda percaya.
 - Tinjau setiap plugin sebelum memasangnya. Plugin tidak terisolasi dari proses bot.
 - Layanan unduhan dan unggahan eksternal dapat menerima konten Anda dan mungkin menyimpannya sesuai kebijakan mereka.
-- Laporkan kerentanan secara pribadi ke [liora.bot.official@gmail.com](mailto:liora.bot.official@gmail.com). Jangan buka issue publik. Lihat [SECURITY.md](.github/SECURITY.md).
+- Laporkan kerentanan secara pribadi ke [sexystyle088@gmail.com](mailto:sexystyle088@gmail.com). Jangan buka issue publik. Lihat [SECURITY.md](.github/SECURITY.md).
 
 <a id="troubleshooting"></a>
 
@@ -377,9 +377,9 @@ Penggunaan klien dan automasi tidak resmi dapat melanggar ketentuan WhatsApp dan
 Perangkat lunak disediakan "apa adanya", tanpa jaminan, sebagaimana dijelaskan dalam lisensi.
 
 <p align="center">
-  <a href="#top"><img src="https://img.shields.io/badge/Kembali%20ke%20atas-555555?logo=github&amp;logoColor=white" alt="Kembali ke atas"></a>
-  <a href="README.en.md"><img src="https://img.shields.io/badge/EN-English-555555" alt="English"></a>
-  <a href="README.id.md"><img src="https://img.shields.io/badge/ID-Bahasa%20Indonesia-555555" alt="Bahasa Indonesia"></a>
+  <a href="#top"><img src=".github/assets/badge-kembali-ke-atas.svg" alt="Kembali ke atas"></a>
+  <a href="README.en.md"><img src=".github/assets/badge-lang-en.svg" alt="English"></a>
+  <a href="README.id.md"><img src=".github/assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
 </p>
 
 <img src=".github/assets/readme-footer.svg" alt="Footer Liora yang animasi" width="100%">

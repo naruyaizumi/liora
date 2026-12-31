@@ -1,4 +1,15 @@
+<a id="top"></a>
+
 # Project Charter and Engineering Standards
+
+<div align="center">
+
+[![EN](.github/assets/badge-lang-en.svg)](PROJECT.md)
+[![ID](.github/assets/badge-lang-id.svg)](PROJECT.id.md)
+
+</div>
+
+<img src=".github/assets/readme-signal.svg" alt="" width="100%">
 
 ## Purpose
 
@@ -94,3 +105,11 @@ Agent-specific instructions and modular references live in [AGENTS.md](AGENTS.md
 - `CHANGELOG.md` and `docs/changes/` are historical records, not current implementation references.
 
 Documentation changes must describe verifiable behavior, preserve useful history, and avoid duplicating the charter, contributor guide, or agent references.
+
+<p align="center">
+  <a href="#top"><img src=".github/assets/badge-back-to-top.svg" alt="Back to top"></a>
+  <a href="PROJECT.md"><img src=".github/assets/badge-lang-en.svg" alt="English"></a>
+  <a href="PROJECT.id.md"><img src=".github/assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
+</p>
+
+<img src=".github/assets/readme-footer.svg" alt="Animated Liora footer" width="100%">
