@@ -1,0 +1,16 @@
+---
+interface Props {
+    status: "available" | "development" | "experimental" | "planned";
+    label?: string;
+}
+
+const { status, label } = Astro.props;
+const labels = {
+    available: "Available",
+    development: "In Development",
+    experimental: "Experimental",
+    planned: "Planned",
+};
+---
+
+<span class:list={["status", `status-${status}`]}>{label ?? labels[status]}</span>

@@ -24,21 +24,34 @@ These choices are specific to the website component. They are not mandatory for 
 
 ```text
 apps/website/
-├── public/           # Static assets (favicon, robots.txt, Open Graph image)
+├── DESIGN_DIRECTION.md # Audit, research, and visual decisions
+├── public/
+│   ├── fonts/         # Self-hosted WOFF2 fonts and OFL licenses
+│   ├── favicon.svg
+│   └── og-image.png   # Social sharing card (SVG source alongside it)
 ├── src/
-│   ├── components/   # Reusable Astro components
-│   ├── layouts/      # Page layouts (Base, Docs)
-│   ├── pages/        # Static, docs, utility, and dynamic routes
-│   ├── styles/       # Global CSS with design tokens
+│   ├── components/    # Navigation, content, status, and interactive components
+│   ├── layouts/       # Base, site, and documentation layouts
+│   ├── pages/         # Product, ecosystem, project, docs, and utility routes
+│   ├── styles/        # Global tokens and primitives
 │   ├── lib/
-│   │   └── notion/   # Notion API client, ingestion, block rendering
-│   └── integrations/ # Astro integrations (sitemap)
-├── tests/            # bun:test tests
+│   │   ├── github/    # Cached build-time project activity
+│   │   └── notion/    # Notion API client, ingestion, block rendering
+│   └── integrations/  # Astro integrations (sitemap)
+├── tests/             # bun:test tests
 ├── astro.config.mjs
 ├── package.json
 ├── tsconfig.json
 └── .env.example
 ```
+
+## Design system and public pages
+
+[DESIGN_DIRECTION.md](DESIGN_DIRECTION.md) records the repository audit, reference research, and implementation decisions. The site uses a light-first editorial identity with an explicit dark theme, self-hosted Anybody, Public Sans, and IBM Plex Mono fonts, and native CSS/Astro interactions. No UI or animation framework is required.
+
+Primary public destinations are `/product`, `/ecosystem`, `/docs`, `/engineering`, and `/project`. Existing `/development`, `/operations`, and `/governance` routes remain available. Feature labels distinguish Available, In Development, Experimental, and Planned; Available means implemented, not production-guaranteed.
+
+The homepage flow explorer supports arrow keys and retains all static explanations without JavaScript. Search and theme controls are progressive enhancements. Project activity is fetched from the public GitHub API at build time, cached per build, validated, and replaced with repository links when the API is unavailable. No credential is sent to browser code.
 
 ## Local development
 
@@ -75,11 +88,11 @@ Copy `apps/website/.env.example` to `apps/website/.env` and fill in values. Neve
 
 ## Documentation routes
 
-The static manual includes `/docs`, `/docs/installation`, `/docs/plugins`, `/docs/api`, and `/docs/troubleshooting`, alongside the engineering, development, operations, and governance sections. The `/docs/*` technical guides are bot-component guides; use `/development` for website and general contributor setup. Notion pages are generated at their ingested paths when credentials are configured. Archived and trashed Notion pages are excluded.
+The static manual includes `/docs`, `/docs/installation`, `/docs/plugins`, `/docs/api`, and `/docs/troubleshooting`, alongside the product, ecosystem, engineering, project, development, operations, and governance sections. The `/docs/*` technical guides are bot-component guides; use `/development` for website and general contributor setup. Notion pages are generated at their ingested paths when credentials are configured. Archived and trashed Notion pages are excluded.
 
 ## Search
 
-`bun run --filter @liora/website build` runs Astro and then Pagefind. The build indexes elements marked with `data-pagefind-body`; the 404 page and navigation chrome are excluded. The search dialog lazy-loads `/pagefind/pagefind.js`, supports `/` and `Ctrl/Cmd+K`, and provides keyboard-navigable results with safe text highlighting. To reindex an existing build without rebuilding Astro, run `bun run --filter @liora/website search:index`.
+`bun run --filter @liora/website build` runs Astro and then Pagefind. The build indexes elements marked with `data-pagefind-body`; the 404 page and navigation chrome are excluded. The search dialog lazy-loads `/pagefind/pagefind.js`, supports `/`, `Ctrl/Cmd+K`, and Escape, and provides keyboard-navigable results with safe text highlighting. A documentation link remains available without JavaScript. To reindex an existing build without rebuilding Astro, run `bun run --filter @liora/website search:index`.
 
 ## Notion integration
 

@@ -16,53 +16,144 @@ const headings = [
     editHref="https://github.com/naruyaizumi/liora/blob/main/docs/README.md"
 >
     <div class="callout">
-        <p><strong>New to Liora?</strong> Choose the component and task that match your work. The guides below distinguish current behavior, component-specific requirements, and experimental features.</p>
+        <p>
+            <strong>New to Liora?</strong> Choose the component and task that match your work. The
+            guides below distinguish current behavior, component-specific requirements, and
+            experimental features.
+        </p>
     </div>
 
     <h2 id="start">Start with a task</h2>
-    <p>Choose the path that matches what you need to do. Each guide links back to the repository source when you need the complete reference.</p>
+    <p>
+        Choose the path that matches what you need to do. Each guide links back to the repository
+        source when you need the complete reference.
+    </p>
     <div class="path-list">
-        <a href="/engineering">
+        <a href="/product">
             <span class="path-number">01</span>
-            <span><strong>Explore the ecosystem</strong><small>Identity, component boundaries, engineering principles, and maturity.</small></span>
+            <span>
+                <strong>Explore the product</strong>
+                <small>
+                    Current capabilities, integration boundaries, and explicit feature states.
+                </small>
+            </span>
             <span aria-hidden="true">→</span>
         </a>
-        <a href="/development">
+        <a href="/ecosystem">
             <span class="path-number">02</span>
-            <span><strong>Build or contribute</strong><small>Component-specific setup, conventions, testing, and pull requests.</small></span>
+            <span>
+                <strong>Map the ecosystem</strong>
+                <small>Independent components, technologies, and contribution paths.</small>
+            </span>
             <span aria-hidden="true">→</span>
         </a>
         <a href="/docs/installation">
             <span class="path-number">03</span>
-            <span><strong>Install the bot</strong><small>Unofficial WhatsApp integration requirements, configuration, and operation.</small></span>
+            <span>
+                <strong>Install the bot</strong>
+                <small>
+                    Unofficial WhatsApp integration requirements, configuration, and operation.
+                </small>
+            </span>
             <span aria-hidden="true">→</span>
         </a>
         <a href="/docs/plugins">
             <span class="path-number">04</span>
-            <span><strong>Build a bot plugin</strong><small>Handler contracts, permissions, events, lifecycle, and safe examples.</small></span>
+            <span>
+                <strong>Build a bot plugin</strong>
+                <small>Handler contracts, permissions, events, lifecycle, and safe examples.</small>
+            </span>
+            <span aria-hidden="true">→</span>
+        </a>
+        <a href="/development">
+            <span class="path-number">05</span>
+            <span>
+                <strong>Build or contribute</strong>
+                <small>Component-specific setup, conventions, testing, and pull requests.</small>
+            </span>
             <span aria-hidden="true">→</span>
         </a>
     </div>
 
     <h2 id="identity">What Liora is</h2>
-    <p>Liora is an evolving, free and open-source technology ecosystem and shared engineering environment. It is not defined by one application, language, runtime, framework, or product category.</p>
-    <p>The current repository contains independent bot and website workspaces. The bot is an unofficial WhatsApp integration, not an official WhatsApp Business Platform API or a sandboxed plugin runtime. Its plugins can have host-level capabilities when owners enable them, so review permissions before use. Other components and future technologies are documented according to their actual status.</p>
+    <p>
+        <strong>Where Automation Evolves.</strong> Liora is an evolving, free and open-source
+        technology ecosystem and shared engineering environment. It is not defined by one
+        application, language, runtime, framework, or product category.
+    </p>
+    <p>
+        The current repository contains independent bot and website workspaces. The bot is an
+        unofficial WhatsApp integration, not an official WhatsApp Business Platform API or a
+        sandboxed plugin runtime. Its plugins can have host-level capabilities when owners enable
+        them, so review permissions before use. Other components and future technologies are
+        documented according to their actual status.
+    </p>
 
     <h2 id="map">Documentation map</h2>
     <div class="table-wrapper">
         <table>
             <thead>
-                <tr><th>Audience</th><th>Start here</th><th>Then explore</th></tr>
+                <tr>
+                    <th>Audience</th>
+                    <th>Start here</th>
+                    <th>Then explore</th>
+                </tr>
             </thead>
             <tbody>
-                <tr><td>Ecosystem explorer</td><td><a href="/engineering">Engineering overview</a></td><td><a href="/governance">Governance</a></td></tr>
-                <tr><td>Website or frontend contributor</td><td><a href="/development">Development setup</a></td><td><a href="https://github.com/naruyaizumi/liora/blob/main/apps/website/README.md">Website guide ↗</a></td></tr>
-                <tr><td>Bot or plugin contributor</td><td><a href="/docs/installation">Bot installation</a></td><td><a href="/docs/plugins">Plugin guide</a></td></tr>
-                <tr><td>Infrastructure, documentation, or security contributor</td><td><a href="/development">Contribution paths</a></td><td><a href="/operations">Operations</a></td></tr>
+                <tr>
+                    <td>Product or ecosystem explorer</td>
+                    <td>
+                        <a href="/product">Product overview</a>
+                    </td>
+                    <td>
+                        <a href="/ecosystem">Ecosystem map</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Website or frontend contributor</td>
+                    <td>
+                        <a href="/development">Development setup</a>
+                    </td>
+                    <td>
+                        <a href="https://github.com/naruyaizumi/liora/blob/main/apps/website/README.md">
+                            Website guide ↗
+                        </a>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Project direction or releases</td>
+                    <td>
+                        <a href="/project">Project overview</a>
+                    </td>
+                    <td>
+                        <a href="/operations">Operations</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Bot or plugin contributor</td>
+                    <td>
+                        <a href="/docs/installation">Bot installation</a>
+                    </td>
+                    <td>
+                        <a href="/docs/plugins">Plugin guide</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Infrastructure, documentation, or security contributor</td>
+                    <td>
+                        <a href="/development">Contribution paths</a>
+                    </td>
+                    <td>
+                        <a href="/operations">Operations</a>
+                    </td>
+                </tr>
             </tbody>
         </table>
     </div>
-    <p>Repository implementation and configuration remain authoritative. Historical changelog entries and agent-only operational notes are not presented as current public functionality.</p>
+    <p>
+        Repository implementation and configuration remain authoritative. Historical changelog
+        entries and agent-only operational notes are not presented as current public functionality.
+    </p>
 </DocsLayout>
 
 <style>
@@ -80,7 +171,9 @@ const headings = [
         padding: var(--space-4) var(--space-2);
         border-bottom: 1px solid var(--color-border);
         color: var(--color-text);
-        transition: background-color var(--transition-fast), padding-left var(--transition-fast);
+        transition:
+            background-color var(--transition-fast),
+            padding-left var(--transition-fast);
     }
 
     .path-list a:hover {

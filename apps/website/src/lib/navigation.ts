@@ -27,6 +27,32 @@ export const documentationSections: NavigationSection[] = [
         ],
     },
     {
+        id: "product",
+        title: "Product",
+        href: "/product",
+        description: "Current automation capabilities and integration boundaries.",
+        links: [
+            { label: "Product overview", href: "/product" },
+            { label: "Messaging & groups", href: "/product#messaging" },
+            { label: "Media & tools", href: "/product#media" },
+            { label: "Extensibility", href: "/product#extensibility" },
+            { label: "Maturity & limits", href: "/product#maturity" },
+        ],
+    },
+    {
+        id: "ecosystem",
+        title: "Ecosystem",
+        href: "/ecosystem",
+        description: "Independent components, technologies, and contribution paths.",
+        links: [
+            { label: "Ecosystem overview", href: "/ecosystem" },
+            { label: "Current components", href: "/ecosystem#components" },
+            { label: "Integration boundaries", href: "/ecosystem#integrations" },
+            { label: "Contribution paths", href: "/ecosystem#contribute" },
+            { label: "Future directions", href: "/ecosystem#directions" },
+        ],
+    },
+    {
         id: "engineering",
         title: "Engineering",
         href: "/engineering",
@@ -38,6 +64,20 @@ export const documentationSections: NavigationSection[] = [
             { label: "Security", href: "/engineering#security" },
             { label: "Testing", href: "/engineering#testing" },
             { label: "Performance & errors", href: "/engineering#performance" },
+        ],
+    },
+    {
+        id: "project",
+        title: "Project",
+        href: "/project",
+        description: "Identity, direction, releases, and contribution.",
+        links: [
+            { label: "Project overview", href: "/project" },
+            { label: "Philosophy", href: "/project#philosophy" },
+            { label: "Direction", href: "/project#direction" },
+            { label: "Releases", href: "/project#releases" },
+            { label: "Contribute", href: "/project#contribute" },
+            { label: "License", href: "/project#license" },
         ],
     },
     {
@@ -66,7 +106,7 @@ export const documentationSections: NavigationSection[] = [
     },
     {
         id: "governance",
-        title: "Project",
+        title: "Governance",
         href: "/governance",
         description: "Ownership, permissions, and decision boundaries.",
         links: [
@@ -79,8 +119,15 @@ export const documentationSections: NavigationSection[] = [
 ];
 
 export const primaryNavigation = [
+    { label: "Product", href: "/product" },
+    { label: "Ecosystem", href: "/ecosystem" },
     { label: "Docs", href: "/docs" },
     { label: "Engineering", href: "/engineering" },
+    { label: "Project", href: "/project" },
+];
+
+export const secondaryNavigation = [
+    { label: "Development", href: "/development" },
     { label: "Operations", href: "/operations" },
     { label: "Governance", href: "/governance" },
 ];

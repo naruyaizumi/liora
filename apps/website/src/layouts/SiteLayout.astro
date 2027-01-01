@@ -1,0 +1,31 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+
+interface Props {
+    title: string;
+    description: string;
+    image?: string;
+    imageAlt?: string;
+    type?: "website" | "article";
+    noindex?: boolean;
+    structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const { title, description, image, imageAlt, type, noindex, structuredData } = Astro.props;
+---
+
+<BaseLayout
+    title={title}
+    description={description}
+    image={image}
+    imageAlt={imageAlt}
+    type={type}
+    noindex={noindex}
+    structuredData={structuredData}
+>
+    <Header />
+    <slot />
+    <Footer />
+</BaseLayout>

@@ -1,38 +1,104 @@
+@font-face {
+    font-family: "Anybody";
+    font-style: normal;
+    font-weight: 400 800;
+    font-stretch: 75% 125%;
+    font-display: swap;
+    src: url("/fonts/anybody-latin-ext.woff2") format("woff2");
+    unicode-range:
+        U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+        U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+        U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Anybody";
+    font-style: normal;
+    font-weight: 400 800;
+    font-stretch: 75% 125%;
+    font-display: swap;
+    src: url("/fonts/anybody-latin.woff2") format("woff2");
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+        U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Public Sans";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("/fonts/public-sans-latin-ext.woff2") format("woff2");
+    unicode-range:
+        U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+        U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+        U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Public Sans";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("/fonts/public-sans-latin.woff2") format("woff2");
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+        U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/ibm-plex-mono-regular.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "IBM Plex Mono";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("/fonts/ibm-plex-mono-medium.woff2") format("woff2");
+}
+
 :root {
-    color-scheme: dark;
-    --color-bg: #0c1210;
-    --color-bg-elevated: #111a16;
-    --color-surface: #15211b;
-    --color-surface-raised: #1b2a22;
-    --color-surface-hover: #21342a;
-    --color-border: #30443a;
-    --color-border-subtle: #223229;
-    --color-text: #eef5ef;
-    --color-text-muted: #b0c0b5;
-    --color-text-subtle: #81958a;
-    --color-text-inverse: #102008;
-    --color-accent: #b9f36b;
-    --color-accent-hover: #d2ff9b;
-    --color-accent-subtle: rgba(185, 243, 107, 0.11);
-    --color-accent-border: rgba(185, 243, 107, 0.42);
-    --color-success: #7ee2a8;
-    --color-warning: #f6c86b;
-    --color-error: #ff9b9b;
-    --color-info: #8ed8ff;
-    --color-code-bg: #101915;
-    --color-code-text: #e7f2e9;
-    --font-sans: "Inter", "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
-    --font-display: "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
-    --font-mono: "SFMono-Regular", "Cascadia Code", "Roboto Mono", Consolas, monospace;
+    color-scheme: light;
+    --color-bg: #f5f5f0;
+    --color-bg-elevated: #eceee8;
+    --color-surface: #fbfcf8;
+    --color-surface-raised: #e9edf0;
+    --color-surface-hover: #e1e8ee;
+    --color-border: #c7cec9;
+    --color-border-subtle: #dce1dc;
+    --color-text: #111418;
+    --color-text-muted: #4c5560;
+    --color-text-subtle: #626c73;
+    --color-text-inverse: #ffffff;
+    --color-accent: #245f9e;
+    --color-accent-hover: #184a80;
+    --color-accent-subtle: rgba(36, 95, 158, 0.09);
+    --color-accent-border: rgba(36, 95, 158, 0.38);
+    --color-signal: #5b9dd9;
+    --color-signal-soft: #cfe2f2;
+    --color-success: #237a47;
+    --color-warning: #8a5a00;
+    --color-error: #a13434;
+    --color-info: #245f9e;
+    --color-code-bg: #edf0f2;
+    --color-code-text: #17212b;
+    --font-sans: "Public Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+    --font-display: "Anybody", "Public Sans", "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
     --text-xs: 0.75rem;
     --text-sm: 0.875rem;
     --text-base: 1rem;
     --text-lg: 1.125rem;
-    --text-xl: clamp(1.25rem, 1.1rem + 0.45vw, 1.5rem);
-    --text-2xl: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
-    --text-3xl: clamp(1.85rem, 1.45rem + 1.25vw, 2.65rem);
-    --text-4xl: clamp(2.25rem, 1.65rem + 2vw, 3.75rem);
-    --text-5xl: clamp(2.75rem, 1.8rem + 3.2vw, 5.25rem);
+    --text-xl: clamp(1.25rem, 1.1rem + 0.45vw, 1.55rem);
+    --text-2xl: clamp(1.55rem, 1.3rem + 0.8vw, 2.15rem);
+    --text-3xl: clamp(2rem, 1.55rem + 1.4vw, 3.25rem);
+    --text-4xl: clamp(2.65rem, 1.8rem + 3vw, 5.25rem);
+    --text-5xl: clamp(3.25rem, 2rem + 5vw, 7.5rem);
     --space-1: 0.25rem;
     --space-2: 0.5rem;
     --space-3: 0.75rem;
@@ -46,14 +112,14 @@
     --container-max: 1440px;
     --container-narrow: 760px;
     --reading-width: 72ch;
-    --sidebar-width: 272px;
-    --toc-width: 220px;
-    --header-height: 72px;
-    --radius-sm: 3px;
-    --radius-md: 7px;
-    --radius-lg: 12px;
+    --sidebar-width: 256px;
+    --toc-width: 210px;
+    --header-height: 76px;
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 8px;
     --transition-fast: 140ms var(--ease-out);
-    --transition-normal: 220ms var(--ease-out);
+    --transition-normal: 240ms var(--ease-out);
     --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
     --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
     --z-header: 100;
@@ -61,31 +127,31 @@
     --z-overlay: 200;
 }
 
-@media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) {
-        color-scheme: light;
-        --color-bg: #f4f7f2;
-        --color-bg-elevated: #eaf0e8;
-        --color-surface: #ffffff;
-        --color-surface-raised: #f0f5ed;
-        --color-surface-hover: #e4eddf;
-        --color-border: #c7d3c5;
-        --color-border-subtle: #dce5d9;
-        --color-text: #17251b;
-        --color-text-muted: #4c6152;
-        --color-text-subtle: #596e5e;
-        --color-text-inverse: #f7fff0;
-        --color-accent: #3e6b18;
-        --color-accent-hover: #2e5510;
-        --color-accent-subtle: rgba(62, 107, 24, 0.09);
-        --color-accent-border: rgba(62, 107, 24, 0.35);
-        --color-success: #237a47;
-        --color-warning: #8a5a00;
-        --color-error: #a13434;
-        --color-info: #216b91;
-        --color-code-bg: #eef3eb;
-        --color-code-text: #17251b;
-    }
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-bg: #101315;
+    --color-bg-elevated: #161b1e;
+    --color-surface: #1b2226;
+    --color-surface-raised: #222c32;
+    --color-surface-hover: #2a3941;
+    --color-border: #35424a;
+    --color-border-subtle: #273238;
+    --color-text: #f1f3ef;
+    --color-text-muted: #b8c1c5;
+    --color-text-subtle: #96a3aa;
+    --color-text-inverse: #101315;
+    --color-accent: #8fc5f2;
+    --color-accent-hover: #b7dbfa;
+    --color-accent-subtle: rgba(143, 197, 242, 0.1);
+    --color-accent-border: rgba(143, 197, 242, 0.42);
+    --color-signal: #5b9dd9;
+    --color-signal-soft: #263e52;
+    --color-success: #7ee2a8;
+    --color-warning: #f6c86b;
+    --color-error: #ff9b9b;
+    --color-info: #8fc5f2;
+    --color-code-bg: #0c1013;
+    --color-code-text: #e7eef2;
 }
 
 *,
@@ -112,13 +178,13 @@ body {
     color: var(--color-text);
     font-family: var(--font-sans);
     font-size: var(--text-base);
-    line-height: 1.7;
+    line-height: 1.65;
     text-rendering: optimizeLegibility;
 }
 
 ::selection {
-    background: var(--color-accent);
-    color: var(--color-text-inverse);
+    background: var(--color-signal);
+    color: #101315;
 }
 
 h1,
@@ -129,9 +195,10 @@ h5,
 h6 {
     color: var(--color-text);
     font-family: var(--font-display);
+    font-stretch: 112%;
     font-weight: 650;
-    line-height: 1.16;
-    letter-spacing: -0.025em;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
 }
 
 h1 {
@@ -178,9 +245,10 @@ button:focus-visible,
 summary:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+[tabindex]:focus-visible {
     outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
+    outline-offset: 4px;
 }
 
 button,
@@ -193,6 +261,10 @@ textarea {
 button,
 summary {
     -webkit-tap-highlight-color: transparent;
+}
+
+button {
+    color: inherit;
 }
 
 strong {
@@ -313,9 +385,9 @@ figcaption {
     color: var(--color-accent);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    line-height: 1.4;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    line-height: 1.5;
     text-transform: uppercase;
 }
 
@@ -329,7 +401,7 @@ figcaption {
 
 .btn {
     display: inline-flex;
-    min-height: 44px;
+    min-height: 46px;
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
@@ -349,7 +421,7 @@ figcaption {
 }
 
 .btn:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
 }
 
 .btn-primary {
@@ -374,10 +446,80 @@ figcaption {
     color: var(--color-text);
 }
 
+.text-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 650;
+}
+
+.text-link span {
+    transition: transform var(--transition-fast);
+}
+
+.text-link:hover span {
+    transform: translateX(3px);
+}
+
 .surface {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
+}
+
+.status {
+    display: inline-flex;
+    min-height: 26px;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.status::before {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 auto;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    content: "";
+}
+
+.status-available {
+    color: var(--color-success);
+}
+
+.status-available::before {
+    background: currentColor;
+}
+
+.status-development {
+    color: var(--color-info);
+}
+
+.status-development::before {
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+
+.status-experimental {
+    color: var(--color-warning);
+}
+
+.status-experimental::before {
+    border-radius: 0;
+    transform: rotate(45deg);
+}
+
+.status-planned {
+    color: var(--color-text-subtle);
 }
 
 .callout {
@@ -510,9 +652,32 @@ a.bookmark:hover {
     transform: translateY(0);
 }
 
+@keyframes reveal-enter {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        [data-reveal] {
+            animation-name: reveal-enter;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 35%;
+        }
+    }
+}
+
 @media (max-width: 700px) {
     :root {
-        --header-height: 64px;
+        --header-height: 66px;
         --space-12: 4rem;
         --space-16: 5rem;
     }
@@ -550,7 +715,14 @@ a.bookmark:hover {
         transition-duration: 0.01ms !important;
     }
 
-    .btn:hover {
+    .btn:hover,
+    .text-link:hover span {
+        transform: none;
+    }
+
+    [data-reveal] {
+        animation: none !important;
+        opacity: 1;
         transform: none;
     }
 }

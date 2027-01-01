@@ -1,0 +1,584 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import ProjectActivity from "../components/ProjectActivity.astro";
+import Status from "../components/Status.astro";
+import botPackage from "../../../bot/package.json";
+
+const site = Astro.site ?? new URL("https://liora-4vv.pages.dev");
+const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", site).href },
+        { "@type": "ListItem", position: 2, name: "Project", item: new URL("/project", site).href },
+    ],
+};
+---
+
+<SiteLayout
+    title="Project — Open Source with Human Direction | Liora"
+    description="Understand Liora's open-source philosophy, AI-operated project model, current direction, releases, contribution paths, and Apache-2.0 license."
+    structuredData={breadcrumbSchema}
+>
+    <main id="main-content" data-pagefind-body>
+        <PageHero
+            eyebrow="Project / Identity & direction"
+            title="Open source, with human direction."
+            description="Liora is created and operated with AI assistance inside a human-defined vision. Contributors do the work; maintainers retain architectural, release, security, and acceptance authority."
+        >
+            <div class="hero-actions">
+                <a href="#philosophy" class="btn btn-primary">
+                    Read the philosophy <span aria-hidden="true">↓</span>
+                </a>
+                <a
+                    href="https://github.com/naruyaizumi/liora"
+                    class="btn btn-secondary"
+                    rel="noopener noreferrer"
+                    target="_blank"
+                >
+                    View on GitHub <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+            <Fragment slot="aside">
+                <dl class="project-facts">
+                    <div>
+                        <dt>Brand statement</dt>
+                        <dd>Where Automation Evolves.</dd>
+                    </div>
+                    <div>
+                        <dt>Project owner</dt>
+                        <dd>Naruya Izumi</dd>
+                    </div>
+                    <div>
+                        <dt>Current bot package</dt>
+                        <dd>
+                            <code>{botPackage.version}</code>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>License</dt>
+                        <dd>Apache-2.0</dd>
+                    </div>
+                </dl>
+            </Fragment>
+        </PageHero>
+
+        <section class="project-section philosophy-section" id="philosophy">
+            <div class="container">
+                <div class="philosophy-statement" data-reveal>
+                    <p class="eyebrow">01 / Project philosophy</p>
+                    <h2>
+                        Created by AI. Operated by AI.
+                        <br />
+                        <span>Guided by humans.</span>
+                    </h2>
+                </div>
+                <div class="philosophy-grid">
+                    <article data-reveal>
+                        <span>01</span>
+                        <h3>Specialized contributions</h3>
+                        <p>
+                            Frontend, backend, messaging, documentation, infrastructure, security,
+                            design, and research are valid ways to participate. No contributor must
+                            master the entire ecosystem.
+                        </p>
+                    </article>
+                    <article data-reveal>
+                        <span>02</span>
+                        <h3>Curiosity with evidence</h3>
+                        <p>
+                            Curiosity leads to investigation. Investigation produces evidence.
+                            Experiments have boundaries, and adoption must solve a real engineering
+                            problem.
+                        </p>
+                    </article>
+                    <article data-reveal>
+                        <span>03</span>
+                        <h3>Quality at every maturity</h3>
+                        <p>
+                            Production-oriented work emphasizes reliability and maintainability.
+                            Experimental work remains reproducible, transparent, and separated from
+                            stable implementations.
+                        </p>
+                    </article>
+                    <article data-reveal>
+                        <span>04</span>
+                        <h3>Human authority</h3>
+                        <p>
+                            AI assistance does not grant ownership or authorization. Humans define
+                            vision, policies, important decisions, releases, and acceptance of risk.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="project-section direction-section" id="direction">
+            <div class="container direction-grid">
+                <SectionHeading
+                    index="02 / Direction"
+                    title="Evolution is visible, not implied."
+                    description="The project charter allows many futures. The website labels only what the current repository can support."
+                />
+                <div class="direction-content" data-reveal>
+                    <div class="direction-row">
+                        <div>
+                            <Status status="available" />
+                            <h3>Current implementation</h3>
+                        </div>
+                        <p>
+                            The WhatsApp bot, Astro website, documentation pipeline, Pagefind
+                            search, and current Bun workspace tooling.
+                        </p>
+                    </div>
+                    <div class="direction-row">
+                        <div>
+                            <Status status="experimental" />
+                            <h3>Controlled experiments</h3>
+                        </div>
+                        <p>
+                            The call engine and other explicitly documented experimental behavior,
+                            with defaults and validation limits kept visible.
+                        </p>
+                    </div>
+                    <div class="direction-row">
+                        <div>
+                            <Status status="development" />
+                            <h3>Active work</h3>
+                        </div>
+                        <p>
+                            Use this state only for source-backed efforts in progress. A redesign or
+                            proposal is not evidence that a product capability exists.
+                        </p>
+                    </div>
+                    <div class="direction-row">
+                        <div>
+                            <Status status="planned" />
+                            <h3>Exploration areas</h3>
+                        </div>
+                        <p>
+                            Intelligent assistants, business-oriented automation, independent
+                            services, shared packages, polyglot tools, research, prototypes, and
+                            edge-oriented systems.
+                        </p>
+                    </div>
+                    <p class="direction-note">
+                        No dated public roadmap or ecosystem-wide release commitment is invented
+                        here. Follow <a href="/operations">Operations</a> for actual release
+                        mechanics and <a href="/governance">Governance</a> for decision authority.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="project-section releases-section" id="releases">
+            <div class="container">
+                <ProjectActivity />
+                <div class="release-links" data-reveal>
+                    <a
+                        href="https://github.com/naruyaizumi/liora/releases"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                    >
+                        <span>Releases</span>
+                        <strong>GitHub release history</strong>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                    <a
+                        href="https://github.com/naruyaizumi/liora/blob/main/CHANGELOG.md"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                    >
+                        <span>Changelog</span>
+                        <strong>Historical project records</strong>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                    <a href="/operations">
+                        <span>Release engineering</span>
+                        <strong>Workflow and versioning boundaries</strong>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="project-section contribute-section" id="contribute">
+            <div class="container contribute-grid">
+                <SectionHeading
+                    index="03 / Contribute"
+                    title="Start within your expertise."
+                    description="Choose a bounded problem, read the component guide, make a focused change, and submit it through review."
+                >
+                    <a href="/development" class="text-link">
+                        Open development setup <span aria-hidden="true">→</span>
+                    </a>
+                </SectionHeading>
+                <div class="contribute-links" data-reveal>
+                    <a
+                        href="https://github.com/naruyaizumi/liora/blob/main/.github/CONTRIBUTING.md"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                    >
+                        <span>01</span>
+                        <strong>Contribution guide</strong>
+                        <small>Workflow, component setup, testing, and pull requests</small>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                    <a
+                        href="https://github.com/naruyaizumi/liora/issues"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                    >
+                        <span>02</span>
+                        <strong>Issues</strong>
+                        <small>
+                            Bugs and feature discussions with public, non-sensitive context
+                        </small>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                    <a
+                        href="https://github.com/naruyaizumi/liora/graphs/contributors"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                    >
+                        <span>03</span>
+                        <strong>Contributors</strong>
+                        <small>The repository's actual GitHub contributor history</small>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                    <a
+                        href="https://github.com/naruyaizumi/liora/blob/main/.github/SECURITY.md"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                    >
+                        <span>04</span>
+                        <strong>Security policy</strong>
+                        <small>
+                            Private vulnerability reporting; never expose credentials or user data
+                        </small>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                    <a
+                        href="https://github.com/naruyaizumi/liora/blob/main/.github/CODE_OF_CONDUCT.md"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                    >
+                        <span>05</span>
+                        <strong>Code of conduct</strong>
+                        <small>Expectations for respectful, constructive participation</small>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="project-section license-section" id="license">
+            <div class="container license-grid">
+                <SectionHeading
+                    index="04 / License"
+                    title="Open source under Apache-2.0."
+                    description="Liora is licensed under the Apache License, Version 2.0. Keep the applicable copyright and license notices when redistributing."
+                />
+                <div class="license-content" data-reveal>
+                    <p>
+                        The software is provided “as is”, without warranty, as described in the
+                        license. Website content does not extend the license or create a support
+                        commitment.
+                    </p>
+                    <a
+                        href="https://github.com/naruyaizumi/liora/blob/main/LICENSE"
+                        class="btn btn-secondary"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                    >
+                        Read the complete license <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+</SiteLayout>
+
+<style>
+    .project-facts {
+        border-top: 3px solid var(--color-accent);
+        background: var(--color-surface);
+    }
+
+    .project-facts > div {
+        padding: var(--space-4);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .project-facts > div:last-child {
+        border-bottom: 0;
+    }
+
+    .project-facts dt {
+        margin-bottom: var(--space-2);
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        text-transform: uppercase;
+    }
+
+    .project-facts dd {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: var(--text-lg);
+        font-weight: 600;
+    }
+
+    .project-section {
+        padding: clamp(var(--space-10), 7vw, var(--space-16)) 0;
+        border-bottom: 1px solid var(--color-border);
+        scroll-margin-top: var(--header-height);
+    }
+
+    .philosophy-statement {
+        padding-bottom: var(--space-10);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .philosophy-statement h2 {
+        max-width: 18ch;
+        margin-top: var(--space-4);
+        font-size: var(--text-3xl);
+    }
+
+    .philosophy-statement h2 span {
+        color: var(--color-accent);
+    }
+
+    .philosophy-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .philosophy-grid article {
+        padding: var(--space-6) var(--space-5);
+        border-right: 1px solid var(--color-border);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .philosophy-grid article:first-child {
+        border-left: 1px solid var(--color-border);
+    }
+
+    .philosophy-grid article > span {
+        display: block;
+        margin-bottom: var(--space-6);
+        color: var(--color-accent);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .philosophy-grid h3 {
+        font-size: var(--text-xl);
+    }
+
+    .philosophy-grid p {
+        margin: var(--space-3) 0 0;
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .direction-section,
+    .contribute-section {
+        background: var(--color-bg-elevated);
+    }
+
+    .direction-grid,
+    .contribute-grid,
+    .license-grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: var(--space-5);
+    }
+
+    .direction-grid > :global(.section-heading),
+    .contribute-grid > :global(.section-heading),
+    .license-grid > :global(.section-heading) {
+        grid-column: 1 / span 5;
+    }
+
+    .contribute-grid > :global(.section-heading) :global(.text-link) {
+        margin-top: var(--space-4);
+    }
+
+    .direction-content,
+    .contribute-links,
+    .license-content {
+        grid-column: 7 / span 6;
+    }
+
+    .direction-row {
+        display: grid;
+        grid-template-columns: minmax(180px, 0.75fr) minmax(0, 1.25fr);
+        gap: var(--space-5);
+        padding: var(--space-5) 0;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .direction-row:last-of-type {
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .direction-row h3 {
+        margin-top: var(--space-3);
+        font-size: var(--text-lg);
+    }
+
+    .direction-row > p {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .direction-note {
+        margin: var(--space-5) 0 0;
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+    }
+
+    .direction-note a {
+        text-decoration: underline;
+        text-decoration-color: var(--color-accent-border);
+    }
+
+    .release-links {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-4);
+        margin-top: var(--space-6);
+    }
+
+    .release-links > a {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: var(--space-3);
+        padding: var(--space-4);
+        border: 1px solid var(--color-border);
+        color: var(--color-text);
+    }
+
+    .release-links > a:hover {
+        border-color: var(--color-accent);
+        color: var(--color-text);
+    }
+
+    .release-links > a > span:first-child {
+        grid-column: 1 / -1;
+        color: var(--color-accent);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        text-transform: uppercase;
+    }
+
+    .release-links strong {
+        font-size: var(--text-sm);
+    }
+
+    .contribute-links {
+        border-top: 1px solid var(--color-border);
+    }
+
+    .contribute-links > a {
+        display: grid;
+        grid-template-columns: 36px minmax(150px, 0.7fr) minmax(0, 1.3fr) auto;
+        gap: var(--space-4);
+        align-items: center;
+        min-height: 88px;
+        padding: var(--space-4) var(--space-2);
+        border-bottom: 1px solid var(--color-border);
+        color: var(--color-text);
+    }
+
+    .contribute-links > a:hover {
+        background: var(--color-surface);
+        color: var(--color-text);
+    }
+
+    .contribute-links > a > span:first-child,
+    .contribute-links > a > span:last-child {
+        color: var(--color-accent);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .contribute-links strong {
+        font-family: var(--font-display);
+        font-size: var(--text-lg);
+    }
+
+    .contribute-links small {
+        color: var(--color-text-subtle);
+        line-height: 1.5;
+    }
+
+    .license-content > p {
+        color: var(--color-text-muted);
+    }
+
+    .license-content .btn {
+        width: auto;
+        margin-top: var(--space-3);
+    }
+
+    @media (max-width: 1000px) {
+        .philosophy-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .philosophy-grid article:nth-child(odd) {
+            border-left: 1px solid var(--color-border);
+        }
+
+        .direction-grid > :global(.section-heading),
+        .direction-content,
+        .contribute-grid > :global(.section-heading),
+        .contribute-links,
+        .license-grid > :global(.section-heading),
+        .license-content {
+            grid-column: 1 / -1;
+        }
+
+        .direction-content,
+        .contribute-links,
+        .license-content {
+            margin-top: var(--space-6);
+        }
+    }
+
+    @media (max-width: 650px) {
+        .philosophy-grid,
+        .release-links {
+            grid-template-columns: 1fr;
+        }
+
+        .philosophy-grid article,
+        .philosophy-grid article:first-child,
+        .philosophy-grid article:nth-child(odd) {
+            border-right: 1px solid var(--color-border);
+            border-left: 1px solid var(--color-border);
+        }
+
+        .direction-row {
+            grid-template-columns: 1fr;
+        }
+
+        .contribute-links > a {
+            grid-template-columns: 28px minmax(0, 1fr) auto;
+        }
+
+        .contribute-links small {
+            grid-column: 2 / -1;
+        }
+
+        .license-content .btn {
+            width: 100%;
+        }
+    }
+</style>

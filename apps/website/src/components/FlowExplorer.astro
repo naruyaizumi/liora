@@ -1,0 +1,465 @@
+---
+import Status from "./Status.astro";
+
+const stages = [
+    {
+        id: "receive",
+        number: "01",
+        label: "Receive",
+        caption: "Socket event",
+        title: "A message enters the system.",
+        description:
+            "The bot initializes Baileys, authentication state, the persistent store, and plugins. Socket events are bound deliberately so reconnects and reloads do not accumulate listeners.",
+        evidence: "messages.upsert · event engine · separate auth state",
+    },
+    {
+        id: "route",
+        number: "02",
+        label: "Route",
+        caption: "Context + permissions",
+        title: "Context becomes a decision.",
+        description:
+            "The handler wraps the message, filters duplicate and stale events, matches command metadata, and evaluates owner, group, and admin requirements before invoking a plugin.",
+        evidence: "server-provided identities · command metadata · access checks",
+    },
+    {
+        id: "extend",
+        number: "03",
+        label: "Extend",
+        caption: "Plugin contract",
+        title: "Independent logic takes over.",
+        description:
+            "A matching plugin receives the message and a typed context. Event hooks and init/cleanup lifecycle methods let each extension own its resources without changing unrelated components.",
+        evidence: "async handler · ctx · events · init / cleanup",
+    },
+    {
+        id: "respond",
+        number: "04",
+        label: "Respond",
+        caption: "Output + persistence",
+        title: "Work returns to the conversation.",
+        description:
+            "Plugins reply through the supplied socket and message helpers. Message data persists separately from authentication, while shutdown drains registered work and releases plugin resources.",
+        evidence: "socket reply · message store · bounded cleanup",
+    },
+];
+---
+
+<div class="flow-explorer" data-flow-explorer>
+    <div class="flow-header">
+        <div>
+            <p class="eyebrow">Interactive system map</p>
+            <h2 id="flow-title">One message. Four explicit boundaries.</h2>
+        </div>
+        <p>Select a stage to inspect the current bot architecture.</p>
+    </div>
+
+    <div class="flow-visual" aria-hidden="true">
+        <svg viewBox="0 0 1000 150" fill="none" preserveAspectRatio="xMidYMid meet">
+            <path class="flow-track" d="M70 75H930" />
+            {stages.map((stage, index) => (
+                <g class="flow-node" data-flow-node={stage.id}>
+                    <circle cx={70 + index * 286.67} cy="75" r="25" />
+                    <circle class="flow-node-core" cx={70 + index * 286.67} cy="75" r="7" />
+                    <path
+                        class="flow-node-tick"
+                        d={`M${70 + index * 286.67} 30V45M${70 + index * 286.67} 105V120`}
+                    />
+                </g>
+            ))}
+            {stages.slice(0, -1).map((stage, index) => (
+                <path
+                    class="flow-line"
+                    data-flow-line={stage.id}
+                    d={`M${95 + index * 286.67} 75H${331.67 + index * 286.67}`}
+                />
+            ))}
+            <circle class="flow-packet" data-flow-packet cx="70" cy="75" r="4" />
+        </svg>
+    </div>
+
+    <div class="flow-tabs" role="tablist" aria-label="Message flow stages">
+        {stages.map((stage, index) => (
+            <button
+                type="button"
+                role="tab"
+                id={`flow-tab-${stage.id}`}
+                aria-controls={`flow-panel-${stage.id}`}
+                aria-selected={index === 0 ? "true" : "false"}
+                tabindex={index === 0 ? 0 : -1}
+                data-flow-tab={stage.id}
+            >
+                <span class="flow-tab-number">{stage.number}</span>
+                <span class="flow-tab-copy">
+                    <strong>{stage.label}</strong>
+                    <small>{stage.caption}</small>
+                </span>
+                <span class="flow-tab-mark" aria-hidden="true">
+                    ↗
+                </span>
+            </button>
+        ))}
+    </div>
+
+    <div class="flow-panels">
+        {stages.map((stage) => (
+            <section
+                class="flow-panel"
+                id={`flow-panel-${stage.id}`}
+                role="tabpanel"
+                aria-labelledby={`flow-tab-${stage.id}`}
+                data-flow-panel={stage.id}
+            >
+                <div class="flow-panel-heading">
+                    <Status status="available" />
+                    <h3>{stage.title}</h3>
+                </div>
+                <p>{stage.description}</p>
+                <code>{stage.evidence}</code>
+            </section>
+        ))}
+    </div>
+    <noscript>
+        <p class="flow-noscript">
+            All four stages are shown above. Enable JavaScript to switch between them.
+        </p>
+    </noscript>
+</div>
+
+<script>
+    (() => {
+        const root = document.querySelector<HTMLElement>("[data-flow-explorer]");
+        if (!root) return;
+        const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-flow-tab]"));
+        const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-flow-panel]"));
+        const packet = root.querySelector<SVGCircleElement>("[data-flow-packet]");
+        const positions: Record<string, number> = {
+            receive: 70,
+            route: 356.67,
+            extend: 643.34,
+            respond: 930,
+        };
+        root.classList.add("flow-enhanced");
+        panels.forEach((panel, index) => {
+            panel.hidden = index !== 0;
+        });
+
+        const select = (id: string, focus = false) => {
+            tabs.forEach((tab) => {
+                const active = tab.dataset.flowTab === id;
+                tab.setAttribute("aria-selected", String(active));
+                tab.tabIndex = active ? 0 : -1;
+                if (active && focus) tab.focus();
+            });
+            panels.forEach((panel) => {
+                panel.hidden = panel.dataset.flowPanel !== id;
+            });
+            root.querySelectorAll("[data-flow-line]").forEach((line) => {
+                line.classList.toggle("is-active", line.getAttribute("data-flow-line") === id);
+            });
+            root.querySelectorAll("[data-flow-node]").forEach((node) => {
+                node.classList.toggle("is-active", node.getAttribute("data-flow-node") === id);
+            });
+            if (packet && positions[id] !== undefined)
+                packet.setAttribute("cx", String(positions[id]));
+        };
+
+        tabs.forEach((tab, index) => {
+            tab.addEventListener("click", () => select(tab.dataset.flowTab || "receive"));
+            tab.addEventListener("keydown", (event) => {
+                let next = index;
+                if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+                else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+                else if (event.key === "Home") next = 0;
+                else if (event.key === "End") next = tabs.length - 1;
+                else return;
+                event.preventDefault();
+                select(tabs[next].dataset.flowTab || "receive", true);
+            });
+        });
+        select("receive");
+    })();
+</script>
+
+<style>
+    .flow-explorer {
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+    }
+
+    .flow-header {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: var(--space-5);
+        padding: var(--space-5) var(--space-6);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .flow-header h2 {
+        margin-top: var(--space-2);
+        font-size: var(--text-xl);
+    }
+
+    .flow-header > p {
+        max-width: 34ch;
+        margin: 0;
+        color: var(--color-text-subtle);
+        font-size: var(--text-sm);
+        text-align: right;
+    }
+
+    .flow-visual {
+        padding: var(--space-4) var(--space-6) 0;
+        background: var(--color-code-bg);
+    }
+
+    .flow-visual svg {
+        width: 100%;
+        overflow: visible;
+    }
+
+    .flow-track,
+    .flow-line,
+    .flow-node-tick {
+        stroke: var(--color-border);
+        stroke-width: 1;
+    }
+
+    .flow-line {
+        stroke-dasharray: 4 7;
+        transition:
+            stroke var(--transition-normal),
+            stroke-width var(--transition-normal);
+    }
+
+    .flow-line.is-active {
+        stroke: var(--color-accent);
+        stroke-width: 2;
+        animation: flow-dash 1.2s linear infinite;
+    }
+
+    .flow-node circle {
+        fill: var(--color-code-bg);
+        stroke: var(--color-border);
+        stroke-width: 1;
+        transition:
+            stroke var(--transition-normal),
+            fill var(--transition-normal);
+    }
+
+    .flow-node .flow-node-core {
+        fill: var(--color-border);
+        stroke: none;
+    }
+
+    .flow-node.is-active circle {
+        stroke: var(--color-accent);
+    }
+
+    .flow-node.is-active .flow-node-core {
+        fill: var(--color-accent);
+        stroke: none;
+    }
+
+    .flow-packet {
+        fill: var(--color-accent);
+        transition: cx 400ms var(--ease-in-out);
+    }
+
+    .flow-tabs {
+        display: none;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border-top: 1px solid var(--color-border);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .flow-enhanced .flow-tabs {
+        display: grid;
+    }
+
+    .flow-tabs button {
+        display: grid;
+        min-width: 0;
+        min-height: 96px;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: var(--space-3);
+        align-items: center;
+        padding: var(--space-4) var(--space-5);
+        border: 0;
+        border-right: 1px solid var(--color-border);
+        background: transparent;
+        color: var(--color-text-muted);
+        cursor: pointer;
+        text-align: left;
+        transition:
+            background-color var(--transition-fast),
+            color var(--transition-fast);
+    }
+
+    .flow-tabs button:last-child {
+        border-right: 0;
+    }
+
+    .flow-tabs button:hover {
+        background: var(--color-surface-raised);
+        color: var(--color-text);
+    }
+
+    .flow-tabs button[aria-selected="true"] {
+        background: var(--color-accent-subtle);
+        color: var(--color-accent);
+        box-shadow: inset 0 -3px 0 var(--color-accent);
+    }
+
+    .flow-tab-number {
+        align-self: start;
+        padding-top: 2px;
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .flow-tab-copy strong,
+    .flow-tab-copy small {
+        display: block;
+    }
+
+    .flow-tab-copy strong {
+        color: currentColor;
+        font-family: var(--font-display);
+        font-size: var(--text-lg);
+        font-weight: 650;
+    }
+
+    .flow-tab-copy small {
+        margin-top: var(--space-1);
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+        line-height: 1.4;
+    }
+
+    .flow-tab-mark {
+        opacity: 0;
+        transition:
+            opacity var(--transition-fast),
+            transform var(--transition-fast);
+    }
+
+    .flow-tabs button[aria-selected="true"] .flow-tab-mark {
+        opacity: 1;
+        transform: translate(2px, -2px);
+    }
+
+    .flow-panel {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 0.8fr);
+        gap: var(--space-3) var(--space-8);
+        padding: var(--space-6);
+    }
+
+    .flow-panel[hidden] {
+        display: none;
+    }
+
+    .flow-panel-heading h3 {
+        max-width: 22ch;
+        margin-top: var(--space-3);
+        font-size: var(--text-2xl);
+    }
+
+    .flow-panel > p {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        margin: 0;
+        color: var(--color-text-muted);
+    }
+
+    .flow-panel > code {
+        width: fit-content;
+        max-width: 100%;
+        margin-top: var(--space-3);
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+    }
+
+    .flow-noscript {
+        margin: 0;
+        padding: var(--space-4) var(--space-6);
+        border-top: 1px solid var(--color-border);
+        color: var(--color-text-subtle);
+        font-size: var(--text-sm);
+    }
+
+    .flow-enhanced + .flow-noscript {
+        display: none;
+    }
+
+    @keyframes flow-dash {
+        to {
+            stroke-dashoffset: -22;
+        }
+    }
+
+    @media (max-width: 900px) {
+        .flow-tabs {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .flow-tabs button:nth-child(2) {
+            border-right: 0;
+        }
+
+        .flow-tabs button:nth-child(-n + 2) {
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .flow-panel {
+            grid-template-columns: 1fr;
+        }
+
+        .flow-panel > p {
+            grid-column: 1;
+            grid-row: auto;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .flow-header {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: var(--space-5);
+        }
+
+        .flow-header > p {
+            text-align: left;
+        }
+
+        .flow-visual {
+            padding-inline: var(--space-3);
+        }
+
+        .flow-tabs button {
+            min-height: 88px;
+            grid-template-columns: auto minmax(0, 1fr);
+            padding: var(--space-3);
+        }
+
+        .flow-tab-mark {
+            display: none;
+        }
+
+        .flow-panel {
+            padding: var(--space-5);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .flow-line.is-active {
+            animation: none;
+        }
+
+        .flow-packet {
+            transition: none;
+        }
+    }
+</style>
