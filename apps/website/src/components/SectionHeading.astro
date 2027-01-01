@@ -1,0 +1,37 @@
+---
+interface Props {
+    index: string;
+    title: string;
+    description?: string;
+    class?: string;
+}
+
+const { index, title, description, class: className } = Astro.props;
+---
+
+<div class:list={["section-heading", className]} data-reveal>
+    <p class="eyebrow">{index}</p>
+    <h2>{title}</h2>
+    {description && <p class="section-description">{description}</p>}
+    <slot />
+</div>
+
+<style>
+    .section-heading {
+        max-width: 740px;
+    }
+
+    .section-heading h2 {
+        max-width: 20ch;
+        margin: var(--space-3) 0 var(--space-4);
+        font-size: var(--text-3xl);
+    }
+
+    .section-description {
+        max-width: 62ch;
+        margin-bottom: 0;
+        color: var(--color-text-muted);
+        font-size: var(--text-lg);
+        line-height: 1.65;
+    }
+</style>

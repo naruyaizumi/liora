@@ -1,0 +1,651 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import Status from "../components/Status.astro";
+
+const site = Astro.site ?? new URL("https://liora-4vv.pages.dev");
+const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", site).href },
+        {
+            "@type": "ListItem",
+            position: 2,
+            name: "Ecosystem",
+            item: new URL("/ecosystem", site).href,
+        },
+    ],
+};
+
+const components = [
+    {
+        path: "apps/bot",
+        title: "WhatsApp bot",
+        status: "available" as const,
+        description:
+            "An unofficial, plugin-based WhatsApp integration with its own messaging lifecycle, storage, media helpers, owner permissions, and tests.",
+        technologies: ["TypeScript", "Bun", "Baileys", "bun:sqlite"],
+        href: "/product",
+        link: "Explore the bot",
+        boundary:
+            "Live-account compatibility and production readiness are not guaranteed. Plugins are not sandboxed.",
+    },
+    {
+        path: "apps/website",
+        title: "Website & knowledge hub",
+        status: "available" as const,
+        description:
+            "A static public website and documentation system with build-time Notion ingestion, source-aligned guides, metadata, and Pagefind search.",
+        technologies: ["TypeScript", "Astro", "Notion", "Pagefind"],
+        href: "/development",
+        link: "Explore the website",
+        boundary:
+            "Notion credentials are build-time only. Deployment and live content availability are configured separately.",
+    },
+    {
+        path: "Root tooling",
+        title: "Workspace & repository automation",
+        status: "available" as const,
+        description:
+            "Current Bun workspace configuration, formatting, documentation, and GitHub Actions. These tools coordinate the repository without defining every future component.",
+        technologies: ["Bun workspaces", "Prettier", "GitHub Actions"],
+        href: "/operations",
+        link: "Explore operations",
+        boundary:
+            "Root scripts and CI do not prove that every current or future component has independent validation.",
+    },
+];
+
+const integrations = [
+    {
+        name: "WhatsApp",
+        via: "Baileys socket events",
+        boundary: "Unofficial third-party integration; protocol and account restrictions apply.",
+        status: "available" as const,
+    },
+    {
+        name: "Authentication & message data",
+        via: "Separate SQLite databases",
+        boundary: "Sensitive runtime state; never publish or commit session and store files.",
+        status: "available" as const,
+    },
+    {
+        name: "Public documentation",
+        via: "Notion API at build time",
+        boundary: "Credentials remain server-side; generated pages are static.",
+        status: "available" as const,
+    },
+    {
+        name: "Website search",
+        via: "Pagefind static index",
+        boundary: "Generated after Astro builds and lazy-loaded in the browser.",
+        status: "available" as const,
+    },
+    {
+        name: "Downloads & uploads",
+        via: "Independent external providers",
+        boundary: "Availability, privacy, retention, and compatibility are provider-specific.",
+        status: "available" as const,
+    },
+    {
+        name: "Bot ↔ website",
+        via: "No current runtime integration",
+        boundary: "The applications are independent workspaces with separate responsibilities.",
+        status: "planned" as const,
+    },
+];
+
+const directions = [
+    {
+        title: "Intelligent assistants & workflows",
+        description: "Potential automation directions, not a current general-purpose AI product.",
+    },
+    {
+        title: "Business-oriented automation",
+        description: "A possible ecosystem area; no current business suite is claimed.",
+    },
+    {
+        title: "Independent applications & shared packages",
+        description:
+            "Future components with their own responsibilities, interfaces, and validation.",
+    },
+    {
+        title: "Polyglot tools & edge-oriented systems",
+        description:
+            "Exploration areas involving other languages, runtimes, databases, and deployment models.",
+    },
+    {
+        title: "Research & prototypes",
+        description:
+            "Reproducible experiments with transparent evidence and separation from stable work.",
+    },
+];
+---
+
+<SiteLayout
+    title="Ecosystem — Independent Components | Liora"
+    description="Map Liora's current bot, website, tooling, integration boundaries, contribution paths, and clearly labeled future ecosystem directions."
+    structuredData={breadcrumbSchema}
+>
+    <main id="main-content" data-pagefind-body>
+        <PageHero
+            eyebrow="Ecosystem / Independent components"
+            title="Many disciplines. One evolving ecosystem."
+            description="Liora coordinates independent applications and specialists through clear responsibilities and explicit contracts—not through a mandatory language, runtime, framework, or central product."
+        >
+            <div class="hero-actions">
+                <a href="#components" class="btn btn-primary">
+                    Inspect components <span aria-hidden="true">↓</span>
+                </a>
+                <a href="/development" class="btn btn-secondary">
+                    Find your contribution path <span aria-hidden="true">→</span>
+                </a>
+            </div>
+            <Fragment slot="aside">
+                <div class="ecosystem-hero-note">
+                    <span class="eyebrow">Current workspaces</span>
+                    <strong>02</strong>
+                    <p>
+                        Bot and website. Separate code, dependencies, tests, and responsibilities.
+                    </p>
+                    <span class="eyebrow">Runtime dependency between them</span>
+                    <strong>00</strong>
+                    <p>No current bot ↔ website integration is claimed.</p>
+                </div>
+            </Fragment>
+        </PageHero>
+
+        <section class="ecosystem-section" id="components">
+            <div class="container">
+                <SectionHeading
+                    index="01 / Current components"
+                    title="Start with what is actually here."
+                    description="Each current component documents its own purpose, technology, interfaces, tests, maturity, and limitations."
+                />
+                <div class="component-list">
+                    {components.map((component, index) => (
+                        <article
+                            class="component-row"
+                            id={component.path === "Root tooling" ? "tooling" : undefined}
+                            data-reveal
+                        >
+                            <div class="component-index">
+                                <span>0{index + 1}</span>
+                                <code>{component.path}</code>
+                            </div>
+                            <div class="component-main">
+                                <Status status={component.status} />
+                                <h3>{component.title}</h3>
+                                <p>{component.description}</p>
+                                <ul>
+                                    {component.technologies.map((technology) => (
+                                        <li>{technology}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div class="component-boundary">
+                                <strong>Boundary</strong>
+                                <p>{component.boundary}</p>
+                                <a href={component.href}>
+                                    {component.link}
+                                    <span aria-hidden="true"> →</span>
+                                </a>
+                            </div>
+                        </article>
+                    ))}
+                </div>
+            </div>
+        </section>
+
+        <section class="ecosystem-section integration-section" id="integrations">
+            <div class="container integration-grid">
+                <SectionHeading
+                    index="02 / Integration boundaries"
+                    title="Connections are explicit. Trust is not assumed."
+                    description="Every integration has a direction, an owner, and an external or internal boundary that affects reliability and security."
+                />
+                <div class="integration-list" data-reveal>
+                    {integrations.map((integration, index) => (
+                        <div class="integration-row">
+                            <span>0{index + 1}</span>
+                            <div>
+                                <strong>{integration.name}</strong>
+                                <small>{integration.via}</small>
+                            </div>
+                            <p>{integration.boundary}</p>
+                            <Status
+                                status={integration.status}
+                                label={
+                                    integration.name === "Bot ↔ website"
+                                        ? "No current link"
+                                        : undefined
+                                }
+                            />
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+
+        <section class="ecosystem-section" id="contribute">
+            <div class="container contribute-layout">
+                <SectionHeading
+                    index="03 / Contribution paths"
+                    title="Specialization is a feature."
+                    description="Shared standards preserve quality without requiring everyone to understand every component or use the same technology."
+                >
+                    <a
+                        href="https://github.com/naruyaizumi/liora/blob/main/.github/CONTRIBUTING.md"
+                        class="text-link"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                    >
+                        Open the contributor guide <span aria-hidden="true">↗</span>
+                    </a>
+                </SectionHeading>
+                <div class="table-wrapper contribution-table" data-reveal>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Discipline</th>
+                                <th>Start with</th>
+                                <th>Not required</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Frontend & UI/UX</td>
+                                <td>
+                                    <a href="/development">Website setup</a>
+                                </td>
+                                <td>Baileys internals</td>
+                            </tr>
+                            <tr>
+                                <td>WhatsApp & plugins</td>
+                                <td>
+                                    <a href="/docs/plugins">Plugin contract</a>
+                                </td>
+                                <td>Website implementation</td>
+                            </tr>
+                            <tr>
+                                <td>Documentation & search</td>
+                                <td>
+                                    <a href="/docs">Documentation index</a>
+                                </td>
+                                <td>Messaging runtime</td>
+                            </tr>
+                            <tr>
+                                <td>Infrastructure & releases</td>
+                                <td>
+                                    <a href="/operations">Operations</a>
+                                </td>
+                                <td>Every application's business logic</td>
+                            </tr>
+                            <tr>
+                                <td>Security & testing</td>
+                                <td>
+                                    <a href="/engineering#security">Engineering boundaries</a>
+                                </td>
+                                <td>Full project ownership</td>
+                            </tr>
+                            <tr>
+                                <td>Another language or runtime</td>
+                                <td>
+                                    <a href="#directions">Propose a bounded component</a>
+                                </td>
+                                <td>The entire TypeScript application</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="ecosystem-section directions-section" id="directions">
+            <div class="container directions-grid">
+                <SectionHeading
+                    index="04 / Future directions"
+                    title="Room to evolve, without promising the destination."
+                    description="These are exploration areas from the project charter. They are not implemented features, dated milestones, or a commitment to adopt every technology."
+                />
+                <div class="directions-content" data-reveal>
+                    <Status status="planned" label="Planned / exploration areas" />
+                    <ul>
+                        {directions.map((direction, index) => (
+                            <li>
+                                <span>0{index + 1}</span>
+                                <div>
+                                    <strong>{direction.title}</strong>
+                                    <p>{direction.description}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                    <p class="directions-note">
+                        New components require a demonstrated engineering purpose, clear ownership,
+                        documented interfaces, appropriate tests, and human review.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <nav class="container ecosystem-next" aria-label="Continue exploring">
+            <a href="/engineering">
+                <span>Next / Engineering</span>
+                <strong>Inspect architecture and engineering standards</strong>
+                <span aria-hidden="true">→</span>
+            </a>
+            <a href="/project">
+                <span>Next / Project</span>
+                <strong>Understand identity, direction, and governance</strong>
+                <span aria-hidden="true">→</span>
+            </a>
+        </nav>
+    </main>
+</SiteLayout>
+
+<style>
+    .ecosystem-hero-note {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: var(--space-3);
+        padding: var(--space-5);
+        border-top: 3px solid var(--color-accent);
+        background: var(--color-surface);
+    }
+
+    .ecosystem-hero-note > strong {
+        grid-row: span 2;
+        color: var(--color-accent);
+        font-family: var(--font-display);
+        font-size: var(--text-3xl);
+        line-height: 1;
+    }
+
+    .ecosystem-hero-note > p {
+        margin: 0 0 var(--space-4);
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+    }
+
+    .ecosystem-section {
+        padding: clamp(var(--space-10), 7vw, var(--space-16)) 0;
+        border-bottom: 1px solid var(--color-border);
+        scroll-margin-top: var(--header-height);
+    }
+
+    .component-list {
+        margin-top: var(--space-8);
+        border-top: 1px solid var(--color-border);
+    }
+
+    .component-row {
+        display: grid;
+        grid-template-columns: minmax(160px, 0.65fr) minmax(0, 1.25fr) minmax(260px, 0.85fr);
+        gap: var(--space-6);
+        padding: var(--space-6) 0;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .component-index {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        color: var(--color-accent);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .component-index code {
+        width: fit-content;
+    }
+
+    .component-main h3 {
+        margin: var(--space-3) 0;
+        font-size: var(--text-2xl);
+    }
+
+    .component-main > p,
+    .component-boundary > p {
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .component-main ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-4);
+        margin-top: var(--space-4);
+        list-style: none;
+    }
+
+    .component-main li {
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .component-main li + li::before {
+        margin-right: var(--space-4);
+        color: var(--color-border);
+        content: "/";
+    }
+
+    .component-boundary {
+        padding-left: var(--space-5);
+        border-left: 1px solid var(--color-border);
+    }
+
+    .component-boundary > strong {
+        display: block;
+        margin-bottom: var(--space-3);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        text-transform: uppercase;
+    }
+
+    .component-boundary > a {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        font-size: var(--text-sm);
+        font-weight: 650;
+    }
+
+    .integration-section {
+        background: var(--color-bg-elevated);
+    }
+
+    .integration-grid,
+    .contribute-layout,
+    .directions-grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: var(--space-5);
+    }
+
+    .integration-grid > :global(.section-heading),
+    .contribute-layout > :global(.section-heading),
+    .directions-grid > :global(.section-heading) {
+        grid-column: 1 / span 5;
+    }
+
+    .contribute-layout > :global(.section-heading) :global(.text-link) {
+        margin-top: var(--space-4);
+    }
+
+    .integration-list,
+    .contribution-table,
+    .directions-content {
+        grid-column: 7 / span 6;
+    }
+
+    .integration-list {
+        border-top: 1px solid var(--color-border);
+    }
+
+    .integration-row {
+        display: grid;
+        grid-template-columns: 32px minmax(140px, 0.75fr) minmax(0, 1.25fr);
+        gap: var(--space-3) var(--space-4);
+        padding: var(--space-5) 0;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .integration-row > span {
+        color: var(--color-accent);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .integration-row strong,
+    .integration-row small {
+        display: block;
+    }
+
+    .integration-row small {
+        margin-top: var(--space-1);
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+    }
+
+    .integration-row > p {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .integration-row > :global(.status) {
+        grid-column: 2 / -1;
+    }
+
+    .contribution-table {
+        margin-top: 0;
+    }
+
+    .directions-section {
+        background: var(--color-bg-elevated);
+    }
+
+    .directions-content > ul {
+        margin-top: var(--space-5);
+        border-top: 1px solid var(--color-border);
+        list-style: none;
+    }
+
+    .directions-content li {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: var(--space-4);
+        padding: var(--space-5) 0;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .directions-content li > span {
+        color: var(--color-accent);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .directions-content li p,
+    .directions-note {
+        margin: var(--space-2) 0 0;
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .directions-note {
+        margin-top: var(--space-5);
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+    }
+
+    .ecosystem-next {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-5);
+        padding-top: var(--space-8);
+        padding-bottom: var(--space-8);
+    }
+
+    .ecosystem-next a {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: var(--space-3);
+        padding: var(--space-5);
+        border: 1px solid var(--color-border);
+        color: var(--color-text);
+    }
+
+    .ecosystem-next a:hover {
+        border-color: var(--color-accent);
+        background: var(--color-surface);
+        color: var(--color-text);
+    }
+
+    .ecosystem-next a > span:first-child {
+        grid-column: 1 / -1;
+        color: var(--color-accent);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        text-transform: uppercase;
+    }
+
+    .ecosystem-next strong {
+        font-family: var(--font-display);
+        font-size: var(--text-lg);
+    }
+
+    @media (max-width: 1000px) {
+        .component-row {
+            grid-template-columns: 140px minmax(0, 1fr);
+        }
+
+        .component-boundary {
+            grid-column: 2;
+            padding: var(--space-4) 0 0;
+            border-top: 1px solid var(--color-border);
+            border-left: 0;
+        }
+
+        .integration-grid > :global(.section-heading),
+        .integration-list,
+        .contribute-layout > :global(.section-heading),
+        .contribution-table,
+        .directions-grid > :global(.section-heading),
+        .directions-content {
+            grid-column: 1 / -1;
+        }
+
+        .integration-list,
+        .contribution-table,
+        .directions-content {
+            margin-top: var(--space-6);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .component-row {
+            grid-template-columns: 1fr;
+        }
+
+        .component-boundary {
+            grid-column: 1;
+        }
+
+        .integration-row {
+            grid-template-columns: 28px minmax(0, 1fr);
+        }
+
+        .integration-row > p,
+        .integration-row > :global(.status) {
+            grid-column: 2;
+        }
+
+        .ecosystem-next {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

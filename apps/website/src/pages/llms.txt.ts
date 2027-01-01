@@ -10,7 +10,7 @@ export const GET: APIRoute = ({ site }) => {
         )
         .map((page) => `- [${page.title}](${new URL(page.href, `${baseUrl}/`).href})`)
         .join("\n");
-    const body = `# Liora\n\n> Liora is an evolving open-source technology ecosystem with independent applications, shared engineering infrastructure, and component-specific implementations. This file indexes the public documentation; it does not imply AI search visibility.\n\n## Documentation\n${links}\n\n## Source\n- [Liora repository](https://github.com/naruyaizumi/liora)\n`;
+    const body = `# Liora\n\n> Where Automation Evolves. Liora is an evolving open-source automation ecosystem with an extensible WhatsApp bot, independent components, and source-aligned documentation. This file indexes public pages; it does not imply AI search visibility or production readiness.\n\n## Public pages\n${links}\n\n## Source\n- [Liora repository](https://github.com/naruyaizumi/liora)\n- [Project charter](https://github.com/naruyaizumi/liora/blob/main/PROJECT.md)\n- [Contributing guide](https://github.com/naruyaizumi/liora/blob/main/.github/CONTRIBUTING.md)\n`;
     return new Response(body, {
         headers: { "Content-Type": "text/plain; charset=utf-8" },
     });

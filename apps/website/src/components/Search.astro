@@ -7,8 +7,23 @@ const { label = "Search docs" } = Astro.props;
 ---
 
 <div class="search-widget" data-search>
-    <button class="search-trigger" type="button" data-search-open aria-haspopup="dialog" aria-expanded="false">
-        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+    <button
+        class="search-trigger"
+        type="button"
+        data-search-open
+        aria-label="Search Liora documentation"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+    >
+        <svg
+            aria-hidden="true"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+        >
             <circle cx="11" cy="11" r="7"></circle>
             <path d="m20 20-4-4"></path>
         </svg>
@@ -23,8 +38,21 @@ const { label = "Search docs" } = Astro.props;
                     <p class="eyebrow">Documentation search</p>
                     <h2>Find your next answer</h2>
                 </div>
-                <button class="search-close" type="button" data-search-close aria-label="Close search">
-                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <button
+                    class="search-close"
+                    type="button"
+                    data-search-close
+                    aria-label="Close search"
+                >
+                    <svg
+                        aria-hidden="true"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                    >
                         <path d="m6 6 12 12M18 6 6 18"></path>
                     </svg>
                 </button>
@@ -32,16 +60,34 @@ const { label = "Search docs" } = Astro.props;
 
             <label class="search-field">
                 <span class="sr-only">Search documentation</span>
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <svg
+                    aria-hidden="true"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                >
                     <circle cx="11" cy="11" r="7"></circle>
                     <path d="m20 20-4-4"></path>
                 </svg>
-                <input data-search-input type="search" placeholder="Search architecture, plugins, setup…" autocomplete="off" spellcheck="false" />
+                <input
+                    data-search-input
+                    type="search"
+                    placeholder="Search architecture, plugins, setup…"
+                    autocomplete="off"
+                    spellcheck="false"
+                />
             </label>
 
             <div class="search-meta">
-                <span data-search-status aria-live="polite">Search titles and full page content</span>
-                <span class="search-key-hint"><kbd>esc</kbd> to close</span>
+                <span data-search-status aria-live="polite">
+                    Search titles and full page content
+                </span>
+                <span class="search-key-hint">
+                    <kbd>esc</kbd> to close
+                </span>
             </div>
 
             <div class="search-results" data-search-results></div>
@@ -53,11 +99,13 @@ const { label = "Search docs" } = Astro.props;
                     <a href="/engineering#architecture">Architecture</a>
                 </div>
             </div>
-            <noscript>
-                <p class="search-noscript">JavaScript is required for instant search. Browse the <a href="/docs">documentation index</a> instead.</p>
-            </noscript>
         </div>
     </dialog>
+    <noscript>
+        <a class="search-noscript-link" href="/docs">
+            Browse documentation
+        </a>
+    </noscript>
 </div>
 
 <script is:inline>
@@ -125,8 +173,12 @@ const { label = "Search docs" } = Astro.props;
             const defaultState = states.innerHTML;
 
             const close = () => {
+                openButton.setAttribute("aria-expanded", "false");
                 if (typeof dialog.close === "function" && dialog.open) dialog.close();
-                else dialog.removeAttribute("open");
+                else {
+                    dialog.removeAttribute("open");
+                    if (returnFocus instanceof HTMLElement) returnFocus.focus();
+                }
             };
 
             const open = () => {
@@ -159,10 +211,13 @@ const { label = "Search docs" } = Astro.props;
                 states.hidden = true;
                 status.textContent = `${total} ${total === 1 ? "result" : "results"} for “${query}”`;
                 if (!items.length) {
-                    showState(`No results for “${query}”. Try a broader term or browse the documentation index.`, {
-                        label: "Browse all documentation",
-                        href: "/docs",
-                    });
+                    showState(
+                        `No results for “${query}”. Try a broader term or browse the documentation index.`,
+                        {
+                            label: "Browse all documentation",
+                            href: "/docs",
+                        }
+                    );
                     return;
                 }
 
@@ -181,7 +236,9 @@ const { label = "Search docs" } = Astro.props;
                             if (!data) return;
                             link.href = data.url || result.url || link.href;
                             title.textContent = data.meta?.title || data.url || "Documentation";
-                            excerpt.replaceChildren(highlighted(plainText(data.excerpt || data.content || ""), query));
+                            excerpt.replaceChildren(
+                                highlighted(plainText(data.excerpt || data.content || ""), query)
+                            );
                         })
                         .catch(() => {
                             title.textContent = result.title || result.url || "Documentation";
@@ -209,10 +266,13 @@ const { label = "Search docs" } = Astro.props;
                 } catch (error) {
                     pagefindPromise = undefined;
                     if (currentRequest !== request) return;
-                    showState("Instant search is unavailable right now. You can still browse every documentation page.", {
-                        label: "Open the documentation index",
-                        href: "/docs",
-                    });
+                    showState(
+                        "Instant search is unavailable right now. You can still browse every documentation page.",
+                        {
+                            label: "Open the documentation index",
+                            href: "/docs",
+                        }
+                    );
                     status.textContent = "Search unavailable";
                 }
             };
@@ -226,12 +286,19 @@ const { label = "Search docs" } = Astro.props;
                 openButton.setAttribute("aria-expanded", "false");
                 if (returnFocus instanceof HTMLElement) returnFocus.focus();
             });
-            dialog.addEventListener("cancel", () => openButton.setAttribute("aria-expanded", "false"));
+            dialog.addEventListener("cancel", (event) => {
+                event.preventDefault();
+                close();
+            });
             input.addEventListener("input", () => {
                 window.clearTimeout(debounce);
                 debounce = window.setTimeout(runSearch, 120);
             });
             input.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") {
+                    event.preventDefault();
+                    close();
+                }
                 if (event.key === "ArrowDown") {
                     const first = results.querySelector("[data-search-result]");
                     if (first) {
@@ -252,14 +319,19 @@ const { label = "Search docs" } = Astro.props;
                 if (event.key === "Escape") close();
             });
             results.addEventListener("click", (event) => {
-                if (event.target instanceof Element && event.target.closest("[data-search-result]")) close();
+                if (event.target instanceof Element && event.target.closest("[data-search-result]"))
+                    close();
             });
             document.addEventListener("keydown", (event) => {
                 const target = event.target;
-                const typing = target instanceof HTMLElement && (
-                    target.matches("input, textarea, select") || target.isContentEditable
-                );
-                if (!typing && (event.key === "/" || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k"))) {
+                const typing =
+                    target instanceof HTMLElement &&
+                    (target.matches("input, textarea, select") || target.isContentEditable);
+                if (
+                    !typing &&
+                    (event.key === "/" ||
+                        ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k"))
+                ) {
                     event.preventDefault();
                     open();
                 }
@@ -274,7 +346,7 @@ const { label = "Search docs" } = Astro.props;
     }
 
     .search-trigger {
-        display: inline-flex;
+        display: none;
         min-height: 40px;
         align-items: center;
         gap: var(--space-2);
@@ -285,7 +357,14 @@ const { label = "Search docs" } = Astro.props;
         color: var(--color-text-muted);
         cursor: pointer;
         font-size: var(--text-sm);
-        transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+        transition:
+            color var(--transition-fast),
+            border-color var(--transition-fast),
+            background-color var(--transition-fast);
+    }
+
+    :global(html.js) .search-trigger {
+        display: inline-flex;
     }
 
     .search-trigger:hover {
@@ -496,10 +575,13 @@ const { label = "Search docs" } = Astro.props;
         margin-top: var(--space-4);
     }
 
-    .search-noscript {
-        margin-top: var(--space-4);
+    .search-noscript-link {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
         color: var(--color-text-muted);
         font-size: var(--text-sm);
+        text-decoration: underline;
     }
 
     @keyframes search-enter {

@@ -1,0 +1,485 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import CapabilityList from "../components/CapabilityList.astro";
+import Status from "../components/Status.astro";
+
+const site = Astro.site ?? new URL("https://liora-4vv.pages.dev");
+const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", site).href },
+        { "@type": "ListItem", position: 2, name: "Product", item: new URL("/product", site).href },
+    ],
+};
+---
+
+<SiteLayout
+    title="Product — Liora Automation Capabilities"
+    description="Inspect Liora's current WhatsApp messaging, group, media, integration, and plugin capabilities, with explicit experimental and planned boundaries."
+    structuredData={breadcrumbSchema}
+>
+    <main id="main-content" data-pagefind-body>
+        <PageHero
+            eyebrow="Product / Current implementation"
+            title="Automation with visible boundaries."
+            description="Liora's current bot combines WhatsApp messaging, plugin-based commands, group operations, media tools, and external integrations. Each capability has an owner, a contract, and a clear limit."
+        >
+            <div class="hero-actions">
+                <a href="/docs/installation" class="btn btn-primary">
+                    Install the bot <span aria-hidden="true">→</span>
+                </a>
+                <a href="/docs/plugins" class="btn btn-secondary">
+                    Build a plugin <span aria-hidden="true">→</span>
+                </a>
+            </div>
+            <Fragment slot="aside">
+                <div class="hero-status-panel">
+                    <p class="eyebrow">Feature states</p>
+                    <ul>
+                        <li>
+                            <span>Core bot & website</span>
+                            <Status status="available" />
+                        </li>
+                        <li>
+                            <span>Call engine</span>
+                            <Status status="experimental" />
+                        </li>
+                        <li>
+                            <span>Intelligent workflows</span>
+                            <Status status="planned" />
+                        </li>
+                        <li>
+                            <span>Business automation</span>
+                            <Status status="planned" />
+                        </li>
+                    </ul>
+                    <p>
+                        Status describes repository evidence, not a production or compatibility
+                        guarantee.
+                    </p>
+                </div>
+            </Fragment>
+        </PageHero>
+
+        <section class="product-section">
+            <div class="container">
+                <SectionHeading
+                    index="01 / Capability index"
+                    title="Current capabilities, without inflated claims."
+                    description="Open a capability to inspect what it does, where its implementation lives, and which external boundaries apply."
+                />
+                <div class="capability-list-wrap">
+                    <CapabilityList />
+                </div>
+            </div>
+        </section>
+
+        <section class="product-section extensibility-section" id="extensibility">
+            <div class="container extensibility-grid">
+                <SectionHeading
+                    index="02 / Extensibility"
+                    title="A small contract with explicit responsibility."
+                    description="A plugin owns its command behavior and resources. The handler owns routing and permission checks. The socket and stores retain their own lifecycle boundaries."
+                >
+                    <a href="/docs/plugins" class="text-link">
+                        Read the complete plugin contract <span aria-hidden="true">→</span>
+                    </a>
+                </SectionHeading>
+                <div class="code-panel" data-reveal>
+                    <div class="code-panel-header">
+                        <span>example-ping.ts</span>
+                        <span>Internal plugin contract</span>
+                    </div>
+                    <pre><code class="language-typescript">let handler = async (m) =&gt; &#123;
+    await m.reply("PONG");
+&#125;;
+
+handler.help = ["example-ping"];
+handler.tags = ["info"];
+handler.command = /^(example-ping)$/i;
+
+export default handler;</code></pre>
+                    <div class="code-panel-footer">
+                        <span>Async handler</span>
+                        <span>Metadata</span>
+                        <span>Message helper</span>
+                    </div>
+                </div>
+            </div>
+            <div class="container contract-notes">
+                <div data-reveal>
+                    <span>01</span>
+                    <strong>Commands & events</strong>
+                    <p>
+                        Match strings, regular expressions, or arrays and subscribe to supported
+                        socket events.
+                    </p>
+                </div>
+                <div data-reveal>
+                    <span>02</span>
+                    <strong>Permissions</strong>
+                    <p>Declare owner, group, admin, and bot-admin requirements before execution.</p>
+                </div>
+                <div data-reveal>
+                    <span>03</span>
+                    <strong>Lifecycle</strong>
+                    <p>
+                        Initialize resources and release timers, listeners, processes, and files
+                        during cleanup.
+                    </p>
+                </div>
+                <div data-reveal>
+                    <span>04</span>
+                    <strong>Security</strong>
+                    <p>
+                        Plugins inherit process privileges and are not sandboxed. Review before
+                        enabling.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="product-section maturity-section" id="maturity">
+            <div class="container maturity-grid">
+                <SectionHeading
+                    index="03 / Maturity & limits"
+                    title="The label is part of the interface."
+                    description="Liora distinguishes implemented behavior from active work, experiments, and exploration. This prevents a direction from being mistaken for a feature."
+                />
+                <div class="maturity-content" data-reveal>
+                    <dl class="status-definitions">
+                        <div>
+                            <dt>
+                                <Status status="available" />
+                            </dt>
+                            <dd>
+                                Implemented in the current source. Live compatibility, security, and
+                                production readiness still require evidence.
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>
+                                <Status status="development" />
+                            </dt>
+                            <dd>
+                                Actively being implemented. Use this only when current component
+                                evidence identifies active work.
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>
+                                <Status status="experimental" />
+                            </dt>
+                            <dd>
+                                Exploring an approach with explicit limitations. The call engine is
+                                disabled by default.
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>
+                                <Status status="planned" />
+                            </dt>
+                            <dd>
+                                A possible direction, not an implemented capability or a dated
+                                commitment.
+                            </dd>
+                        </div>
+                    </dl>
+                    <div class="callout callout-warning">
+                        <p>
+                            <strong>Unofficial integration.</strong> The bot uses third-party
+                            Baileys, not the official WhatsApp Business Platform API. It is not
+                            affiliated with or endorsed by WhatsApp or Meta. Account restrictions,
+                            protocol changes, and external service failures remain possible.
+                        </p>
+                    </div>
+                    <ul class="boundary-list">
+                        <li>
+                            No general-purpose AI assistant is implemented in the current bot
+                            source.
+                        </li>
+                        <li>
+                            No current business-automation suite is claimed; historical business
+                            commands are not presented as available.
+                        </li>
+                        <li>The bot's internal modules are not a public HTTP API or stable SDK.</li>
+                        <li>Automated simulations do not establish live-account compatibility.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <nav class="container product-next" aria-label="Continue exploring">
+            <a href="/ecosystem">
+                <span>Next / Ecosystem</span>
+                <strong>See how independent components fit together</strong>
+                <span aria-hidden="true">→</span>
+            </a>
+            <a href="/docs">
+                <span>Reference / Documentation</span>
+                <strong>Install, configure, extend, and troubleshoot</strong>
+                <span aria-hidden="true">→</span>
+            </a>
+        </nav>
+    </main>
+</SiteLayout>
+
+<style>
+    .hero-status-panel {
+        border-top: 3px solid var(--color-accent);
+        background: var(--color-surface);
+    }
+
+    .hero-status-panel > .eyebrow,
+    .hero-status-panel > p:last-child {
+        padding: var(--space-4);
+    }
+
+    .hero-status-panel > p:last-child {
+        margin: 0;
+        border-top: 1px solid var(--color-border);
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+    }
+
+    .hero-status-panel ul {
+        list-style: none;
+    }
+
+    .hero-status-panel li {
+        display: flex;
+        min-height: 52px;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: var(--space-3) var(--space-4);
+        border-top: 1px solid var(--color-border-subtle);
+        font-size: var(--text-xs);
+    }
+
+    .product-section {
+        padding: clamp(var(--space-10), 7vw, var(--space-16)) 0;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .capability-list-wrap {
+        margin-top: var(--space-8);
+    }
+
+    .extensibility-section {
+        background: var(--color-bg-elevated);
+        scroll-margin-top: var(--header-height);
+    }
+
+    .extensibility-grid,
+    .maturity-grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: var(--space-5);
+    }
+
+    .extensibility-grid > :global(.section-heading),
+    .maturity-grid > :global(.section-heading) {
+        grid-column: 1 / span 5;
+    }
+
+    .extensibility-grid > :global(.section-heading) :global(.text-link) {
+        margin-top: var(--space-4);
+    }
+
+    .code-panel {
+        grid-column: 7 / span 6;
+        align-self: start;
+        border: 1px solid var(--color-border);
+        background: var(--color-code-bg);
+    }
+
+    .code-panel-header,
+    .code-panel-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: var(--space-3) var(--space-4);
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .code-panel-header {
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .code-panel pre {
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .code-panel-footer {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .code-panel-footer span + span::before {
+        margin-right: var(--space-3);
+        color: var(--color-accent);
+        content: "/";
+    }
+
+    .contract-notes {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin-top: var(--space-10);
+        border-top: 1px solid var(--color-border);
+    }
+
+    .contract-notes > div {
+        padding: var(--space-5);
+        border-right: 1px solid var(--color-border);
+    }
+
+    .contract-notes > div:last-child {
+        border-right: 0;
+    }
+
+    .contract-notes span {
+        display: block;
+        margin-bottom: var(--space-4);
+        color: var(--color-accent);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .contract-notes strong {
+        font-family: var(--font-display);
+        font-size: var(--text-lg);
+    }
+
+    .contract-notes p {
+        margin: var(--space-2) 0 0;
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .maturity-content {
+        grid-column: 7 / span 6;
+    }
+
+    .status-definitions {
+        border-top: 1px solid var(--color-border);
+    }
+
+    .status-definitions > div {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: var(--space-4);
+        padding: var(--space-4) 0;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .status-definitions dd {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .boundary-list {
+        display: grid;
+        gap: var(--space-3);
+        padding-left: var(--space-5);
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .boundary-list li::marker {
+        color: var(--color-accent);
+    }
+
+    .product-next {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-5);
+        padding-top: var(--space-8);
+        padding-bottom: var(--space-8);
+    }
+
+    .product-next a {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: var(--space-3);
+        padding: var(--space-5);
+        border: 1px solid var(--color-border);
+        color: var(--color-text);
+    }
+
+    .product-next a:hover {
+        border-color: var(--color-accent);
+        background: var(--color-surface);
+        color: var(--color-text);
+    }
+
+    .product-next a > span:first-child {
+        grid-column: 1 / -1;
+        color: var(--color-accent);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        text-transform: uppercase;
+    }
+
+    .product-next strong {
+        font-family: var(--font-display);
+        font-size: var(--text-lg);
+    }
+
+    @media (max-width: 900px) {
+        .extensibility-grid > :global(.section-heading),
+        .code-panel,
+        .maturity-grid > :global(.section-heading),
+        .maturity-content {
+            grid-column: 1 / -1;
+        }
+
+        .code-panel,
+        .maturity-content {
+            margin-top: var(--space-6);
+        }
+
+        .contract-notes {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .contract-notes > div:nth-child(2) {
+            border-right: 0;
+        }
+
+        .contract-notes > div:nth-child(-n + 2) {
+            border-bottom: 1px solid var(--color-border);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .contract-notes,
+        .product-next {
+            grid-template-columns: 1fr;
+        }
+
+        .contract-notes > div {
+            border-right: 0;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .contract-notes > div:last-child {
+            border-bottom: 0;
+        }
+
+        .status-definitions > div {
+            grid-template-columns: 1fr;
+            gap: var(--space-2);
+        }
+    }
+</style>

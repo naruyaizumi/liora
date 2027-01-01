@@ -1,25 +1,34 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
 ---
 
-<BaseLayout title="Page not found · Liora Docs" description="The requested Liora documentation page could not be found." noindex={true}>
-    <Header />
+<SiteLayout
+    title="Page not found · Liora"
+    description="The requested Liora page could not be found."
+    noindex={true}
+>
     <main class="not-found" id="main-content" data-pagefind-ignore>
         <div class="container-narrow">
             <p class="eyebrow">Error / 404</p>
-            <p class="not-found-code" aria-hidden="true">404</p>
-            <h1>This page is not in the manual.</h1>
-            <p class="not-found-message">The address may be moved, mistyped, or no longer published. Return to the documentation index to find a current guide.</p>
+            <p class="not-found-code" aria-hidden="true">
+                404
+            </p>
+            <h1>This page has moved out of flow.</h1>
+            <p class="not-found-message">
+                The address may be moved, mistyped, or no longer published. Return to a current
+                destination and continue exploring Liora.
+            </p>
             <div class="not-found-actions">
-                <a href="/docs" class="btn btn-primary">Browse documentation</a>
-                <a href="/" class="btn btn-secondary">Go home</a>
+                <a href="/docs" class="btn btn-primary">
+                    Browse documentation
+                </a>
+                <a href="/" class="btn btn-secondary">
+                    Go home
+                </a>
             </div>
         </div>
     </main>
-    <Footer />
-</BaseLayout>
+</SiteLayout>
 
 <style>
     .not-found {

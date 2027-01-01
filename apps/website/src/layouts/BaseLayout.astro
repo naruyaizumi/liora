@@ -5,6 +5,7 @@ interface Props {
     title: string;
     description?: string;
     image?: string;
+    imageAlt?: string;
     type?: "website" | "article";
     noindex?: boolean;
     structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
@@ -12,8 +13,9 @@ interface Props {
 
 const {
     title,
-    description = "Liora is an evolving open-source technology ecosystem with independent applications, shared engineering infrastructure, and component-specific implementations.",
+    description = "Liora is an evolving open-source automation ecosystem with an extensible WhatsApp bot, independent components, and source-aligned documentation.",
     image = "/og-image.png",
+    imageAlt = "Liora — Where Automation Evolves.",
     type = "website",
     noindex = false,
     structuredData,
@@ -25,17 +27,33 @@ const canonicalPath = pathname === "/" ? "/" : `${pathname.replace(/\/+$/, "")}/
 const canonicalURL = new URL(canonicalPath, site);
 const socialImageURL = new URL(image, site);
 const robots = noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large";
+const structuredDataJson = structuredData
+    ? JSON.stringify(structuredData).replace(/</g, "\\u003c")
+    : null;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
         <meta name="generator" content={Astro.generator} />
-        <script is:inline>document.documentElement.classList.add("js");</script>
-        <meta name="theme-color" content="#0c1210" media="(prefers-color-scheme: dark)" />
-        <meta name="theme-color" content="#f4f7f2" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#f5f5f0" data-theme-color />
+        <script is:inline>
+            (() => {
+                document.documentElement.classList.add("js");
+                try {
+                    const saved = localStorage.getItem("liora-theme");
+                    const theme = saved === "dark" ? "dark" : "light";
+                    document.documentElement.dataset.theme = theme;
+                    document
+                        .querySelector("[data-theme-color]")
+                        ?.setAttribute("content", theme === "dark" ? "#101315" : "#f5f5f0");
+                } catch {
+                    document.documentElement.dataset.theme = "light";
+                }
+            })();
+        </script>
 
         <title>{title}</title>
         <meta name="description" content={description} />
@@ -47,7 +65,9 @@ const robots = noindex ? "noindex, nofollow" : "index, follow, max-image-preview
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:image" content={socialImageURL} />
-        <meta property="og:image:alt" content="Liora documentation" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={imageAlt} />
         <meta property="og:site_name" content="Liora" />
         <meta property="og:locale" content="en_US" />
 
@@ -56,17 +76,37 @@ const robots = noindex ? "noindex, nofollow" : "index, follow, max-image-preview
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={socialImageURL} />
+        <meta name="twitter:image:alt" content={imageAlt} />
 
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link
+            rel="preload"
+            href="/fonts/anybody-latin.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <link
+            rel="preload"
+            href="/fonts/public-sans-latin.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
         <link rel="sitemap" href="/sitemap-index.xml" />
-        <link rel="alternate" type="text/plain" href="/llms.txt" title="Liora documentation index" />
+        <link
+            rel="alternate"
+            type="text/plain"
+            href="/llms.txt"
+            title="Liora documentation index"
+        />
         <slot name="head" />
-        {structuredData && (
-            <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
-        )}
+        {structuredDataJson && <script type="application/ld+json" set:html={structuredDataJson} />}
     </head>
     <body>
-        <a class="skip-link" href="#main-content">Skip to content</a>
+        <a class="skip-link" href="#main-content">
+            Skip to content
+        </a>
         <slot />
     </body>
 </html>

@@ -3,6 +3,8 @@ import {
     getAdjacentDocumentation,
     getCurrentSection,
     normalizePath,
+    primaryNavigation,
+    secondaryNavigation,
 } from "../src/lib/navigation.js";
 
 describe("documentation navigation", () => {
@@ -13,7 +15,25 @@ describe("documentation navigation", () => {
 
     it("selects the nearest section for nested routes", () => {
         expect(getCurrentSection("/docs/installation")?.id).toBe("start");
+        expect(getCurrentSection("/product")?.id).toBe("product");
+        expect(getCurrentSection("/ecosystem")?.id).toBe("ecosystem");
         expect(getCurrentSection("/engineering")?.id).toBe("engineering");
+        expect(getCurrentSection("/project")?.id).toBe("project");
+    });
+
+    it("keeps primary and secondary destinations explicit", () => {
+        expect(primaryNavigation.map((item) => item.href)).toEqual([
+            "/product",
+            "/ecosystem",
+            "/docs",
+            "/engineering",
+            "/project",
+        ]);
+        expect(secondaryNavigation.map((item) => item.href)).toEqual([
+            "/development",
+            "/operations",
+            "/governance",
+        ]);
     });
 
     it("provides previous and next documentation pages", () => {

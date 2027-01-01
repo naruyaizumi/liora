@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">Liora — Where Automation Evolves.</title>
+  <desc id="description">Open-source automation, independent components, and room to evolve.</desc>
+  <style>
+    @font-face{font-family:Anybody;src:url("fonts/anybody-latin.woff2") format("woff2");font-weight:400 800;font-stretch:75% 125%}
+    @font-face{font-family:"Public Sans";src:url("fonts/public-sans-latin.woff2") format("woff2");font-weight:400 700}
+    @font-face{font-family:"IBM Plex Mono";src:url("fonts/ibm-plex-mono-regular.woff2") format("woff2");font-weight:400}
+    .display{font-family:Anybody,sans-serif;font-stretch:105%;font-weight:650;letter-spacing:-5px}
+    .sans{font-family:"Public Sans",sans-serif}
+    .mono{font-family:"IBM Plex Mono",monospace}
+  </style>
+  <rect width="1200" height="630" fill="#f5f5f0"/>
+  <path d="M80 126H1120M80 530H1120" stroke="#c7cec9"/>
+  <path d="M1020 154V476" stroke="#c7cec9" stroke-dasharray="4 7"/>
+  <g>
+    <rect x="80" y="62" width="48" height="48" rx="4" fill="#5b9dd9"/>
+    <path d="M94 74V96H114" fill="none" stroke="#111418" stroke-width="5"/>
+    <circle cx="114" cy="74" r="3" fill="#111418"/>
+    <text x="146" y="98" class="display" font-size="40" fill="#111418" letter-spacing="-2">Liora</text>
+    <text x="300" y="91" class="mono" font-size="14" letter-spacing="2" fill="#4c5560">OPEN SOURCE ECOSYSTEM</text>
+  </g>
+  <text x="76" y="252" class="display" font-size="94" fill="#111418">Where Automation</text>
+  <text x="76" y="366" class="display" font-size="116" fill="#245f9e">Evolves.</text>
+  <text x="80" y="425" class="sans" font-size="24" fill="#4c5560">Extensible WhatsApp automation, independent components,</text>
+  <text x="80" y="460" class="sans" font-size="24" fill="#4c5560">and room for different disciplines to build what comes next.</text>
+  <g class="mono" font-size="13" fill="#4c5560">
+    <circle cx="1020" cy="180" r="12" fill="#f5f5f0" stroke="#245f9e" stroke-width="2"/>
+    <circle cx="1020" cy="180" r="4" fill="#245f9e"/>
+    <text x="1040" y="185">RECEIVE</text>
+    <circle cx="1020" cy="280" r="12" fill="#f5f5f0" stroke="#c7cec9"/>
+    <circle cx="1020" cy="280" r="4" fill="#c7cec9"/>
+    <text x="1040" y="285">ROUTE</text>
+    <circle cx="1020" cy="380" r="12" fill="#f5f5f0" stroke="#c7cec9"/>
+    <circle cx="1020" cy="380" r="4" fill="#c7cec9"/>
+    <text x="1040" y="385">EXTEND</text>
+    <circle cx="1020" cy="480" r="12" fill="#f5f5f0" stroke="#c7cec9"/>
+    <circle cx="1020" cy="480" r="4" fill="#c7cec9"/>
+    <text x="1040" y="485">RESPOND</text>
+  </g>
+  <text x="80" y="576" class="mono" font-size="16" fill="#4c5560">github.com/naruyaizumi/liora</text>
+  <text x="944" y="576" class="mono" font-size="14" fill="#4c5560">APACHE-2.0</text>
+</svg>

@@ -6,7 +6,7 @@
 
 An evolving, free and open-source technology ecosystem and shared engineering environment.
 
-*Where Curiosity Meets Engineering.*
+*Where Automation Evolves.*
 
 <p align="center">
 

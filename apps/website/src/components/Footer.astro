@@ -1,42 +1,107 @@
 ---
+import Brand from "./Brand.astro";
+
 const year = new Date().getFullYear();
+const groups: Array<{
+    title: string;
+    links: Array<{ label: string; href: string; external?: boolean }>;
+}> = [
+    {
+        title: "Explore",
+        links: [
+            { label: "Product", href: "/product" },
+            { label: "Ecosystem", href: "/ecosystem" },
+            { label: "Engineering", href: "/engineering" },
+            { label: "Project", href: "/project" },
+        ],
+    },
+    {
+        title: "Documentation",
+        links: [
+            { label: "Documentation index", href: "/docs" },
+            { label: "Installation", href: "/docs/installation" },
+            { label: "Plugins", href: "/docs/plugins" },
+            { label: "Internal API", href: "/docs/api" },
+            { label: "Troubleshooting", href: "/docs/troubleshooting" },
+        ],
+    },
+    {
+        title: "Contribute",
+        links: [
+            { label: "Development", href: "/development" },
+            { label: "Operations", href: "/operations" },
+            { label: "Governance", href: "/governance" },
+            {
+                label: "GitHub issues",
+                href: "https://github.com/naruyaizumi/liora/issues",
+                external: true,
+            },
+            {
+                label: "Security policy",
+                href: "https://github.com/naruyaizumi/liora/blob/main/.github/SECURITY.md",
+                external: true,
+            },
+        ],
+    },
+];
 ---
 
 <footer class="site-footer">
-    <div class="container footer-grid">
+    <div class="container footer-top">
         <div class="footer-brand">
-            <a href="/" class="footer-logo">Liora<span>docs</span></a>
-            <p>Source-aligned documentation for an evolving open-source technology ecosystem.</p>
-            <a class="footer-repository" href="https://github.com/naruyaizumi/liora" rel="noopener noreferrer" target="_blank">GitHub repository <span aria-hidden="true">↗</span></a>
+            <Brand />
+            <p class="footer-statement">Where Automation Evolves.</p>
+            <p>
+                An open-source automation ecosystem with independent components, explicit
+                boundaries, and room for different disciplines.
+            </p>
+            <a
+                class="footer-repository"
+                href="https://github.com/naruyaizumi/liora"
+                rel="noopener noreferrer"
+                target="_blank"
+            >
+                View the repository <span aria-hidden="true">↗</span>
+            </a>
         </div>
 
         <nav class="footer-nav" aria-label="Footer navigation">
-            <div>
-                <h2>Bot guides</h2>
-                <ul>
-                    <li><a href="/docs">Documentation index</a></li>
-                    <li><a href="/docs/installation">Installation</a></li>
-                    <li><a href="/docs/plugins">Plugins</a></li>
-                    <li><a href="/docs/api">Internal API</a></li>
-                    <li><a href="/docs/troubleshooting">Troubleshooting</a></li>
-                </ul>
-            </div>
-            <div>
-                <h2>Project</h2>
-                <ul>
-                    <li><a href="/engineering">Engineering</a></li>
-                    <li><a href="/development">Development</a></li>
-                    <li><a href="/operations">Operations</a></li>
-                    <li><a href="/governance">Governance</a></li>
-                    <li><a href="https://github.com/naruyaizumi/liora/issues" rel="noopener noreferrer" target="_blank">Issues <span aria-hidden="true">↗</span></a></li>
-                </ul>
-            </div>
+            {groups.map((group) => (
+                <div>
+                    <h2>{group.title}</h2>
+                    <ul>
+                        {group.links.map((link) => (
+                            <li>
+                                <a
+                                    href={link.href}
+                                    rel={link.external ? "noopener noreferrer" : undefined}
+                                    target={link.external ? "_blank" : undefined}
+                                >
+                                    {link.label}
+                                    {link.external && <span aria-hidden="true"> ↗</span>}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            ))}
         </nav>
     </div>
 
     <div class="container footer-bottom">
-        <p>&copy; {year} Naruya Izumi. Apache License 2.0.</p>
-        <p>The WhatsApp bot is an unofficial component. Not affiliated with WhatsApp or Meta.</p>
+        <p>
+            &copy; {year} Naruya Izumi.{" "}
+            <a
+                href="https://github.com/naruyaizumi/liora/blob/main/LICENSE"
+                rel="noopener noreferrer"
+                target="_blank"
+            >
+                Apache License 2.0
+            </a>
+            .
+        </p>
+        <p>Available means implemented, not production-guaranteed.</p>
+        <p>The WhatsApp bot is unofficial and is not affiliated with WhatsApp or Meta.</p>
     </div>
 </footer>
 
@@ -47,57 +112,54 @@ const year = new Date().getFullYear();
         background: var(--color-bg-elevated);
     }
 
-    .footer-grid {
+    .footer-top {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-        gap: var(--space-10);
-        padding-top: var(--space-8);
-        padding-bottom: var(--space-8);
+        grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.5fr);
+        gap: clamp(var(--space-8), 8vw, var(--space-16));
+        padding-top: var(--space-10);
+        padding-bottom: var(--space-10);
     }
 
-    .footer-logo {
-        display: inline-flex;
-        align-items: baseline;
-        gap: var(--space-2);
-        color: var(--color-text);
+    .footer-brand > p:not(.footer-statement) {
+        max-width: 42ch;
+        margin: var(--space-4) 0;
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .footer-statement {
+        margin-top: var(--space-6);
         font-family: var(--font-display);
         font-size: var(--text-xl);
-        font-weight: 750;
-        letter-spacing: -0.04em;
-    }
-
-    .footer-logo span {
-        color: var(--color-text-subtle);
-        font-family: var(--font-mono);
-        font-size: var(--text-xs);
-        font-weight: 400;
-        letter-spacing: 0.08em;
-    }
-
-    .footer-brand p {
-        max-width: 38ch;
-        margin: var(--space-4) 0;
-        color: var(--color-text-subtle);
-        font-size: var(--text-sm);
+        font-weight: 600;
+        letter-spacing: -0.035em;
+        line-height: 1.15;
     }
 
     .footer-repository {
         display: inline-flex;
+        min-height: 44px;
+        align-items: center;
         gap: var(--space-2);
         font-size: var(--text-sm);
+        font-weight: 650;
     }
 
     .footer-nav {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: var(--space-6);
     }
 
     .footer-nav h2 {
         margin-bottom: var(--space-4);
+        padding-bottom: var(--space-3);
+        border-bottom: 1px solid var(--color-border);
         color: var(--color-text-subtle);
         font-family: var(--font-mono);
         font-size: var(--text-xs);
+        font-stretch: normal;
+        font-weight: 500;
         letter-spacing: 0.08em;
         text-transform: uppercase;
     }
@@ -109,6 +171,9 @@ const year = new Date().getFullYear();
     }
 
     .footer-nav a {
+        display: inline-flex;
+        min-height: 32px;
+        align-items: center;
         color: var(--color-text-muted);
         font-size: var(--text-sm);
     }
@@ -118,35 +183,60 @@ const year = new Date().getFullYear();
     }
 
     .footer-bottom {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
+        display: grid;
+        grid-template-columns: 1fr auto;
         gap: var(--space-2) var(--space-5);
-        padding-top: var(--space-4);
-        padding-bottom: var(--space-4);
-        border-top: 1px solid var(--color-border-subtle);
+        padding-top: var(--space-5);
+        padding-bottom: var(--space-5);
+        border-top: 1px solid var(--color-border);
         color: var(--color-text-subtle);
-        font-size: var(--text-xs);
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        line-height: 1.6;
     }
 
-    @media (max-width: 700px) {
+    .footer-bottom p {
+        margin: 0;
+    }
+
+    .footer-bottom p:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .footer-bottom a {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-color: var(--color-border);
+    }
+
+    @media (max-width: 900px) {
+        .footer-top {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
         .site-footer {
             margin-top: var(--space-8);
         }
 
-        .footer-grid {
-            grid-template-columns: 1fr;
+        .footer-top {
             gap: var(--space-8);
+            padding-top: var(--space-8);
+            padding-bottom: var(--space-8);
+        }
+
+        .footer-nav {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-6) var(--space-4);
         }
 
         .footer-bottom {
-            flex-direction: column;
-        }
-    }
-
-    @media (max-width: 420px) {
-        .footer-nav {
             grid-template-columns: 1fr;
+        }
+
+        .footer-bottom p:last-child {
+            grid-column: auto;
         }
     }
 </style>

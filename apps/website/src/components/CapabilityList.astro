@@ -1,0 +1,242 @@
+---
+import Status from "./Status.astro";
+
+const capabilities = [
+    {
+        id: "messaging",
+        number: "01",
+        title: "Messaging & group operations",
+        status: "available" as const,
+        summary:
+            "Command routing, information utilities, and permission-aware group administration.",
+        details:
+            "The current bot wraps incoming messages, filters duplicate and stale events, matches command metadata, and invokes plugins. Group plugins include open/close, promote/demote, and admin-only hidetag operations.",
+        evidence: "apps/bot/src/handler.ts · apps/bot/src/plugins/group/",
+        href: "https://github.com/naruyaizumi/liora/tree/main/apps/bot/src/plugins/group",
+        link: "Inspect group plugins",
+    },
+    {
+        id: "media",
+        number: "02",
+        title: "Media conversion & creation",
+        status: "available" as const,
+        summary: "Sticker creation and bounded audio, video, image, and view-once conversions.",
+        details:
+            "Current tools include sticker creation, MP3, MP4, Opus, GIF, video-note, and view-once handling. FFmpeg and native dependencies must be available; media work uses temporary workspaces and job limits.",
+        evidence: "maker-sticker.ts · tool-tool.ts · converter.ts",
+        href: "https://github.com/naruyaizumi/liora/blob/main/apps/bot/src/lib/converter.ts",
+        link: "Inspect media helpers",
+    },
+    {
+        id: "integrations",
+        number: "03",
+        title: "Downloader & uploader integrations",
+        status: "available" as const,
+        summary:
+            "Third-party download, playback, and file-upload commands with explicit trust boundaries.",
+        details:
+            "Downloader and uploader plugins call external providers. Their availability, privacy, retention, and compatibility are independent of Liora and must be evaluated before use.",
+        evidence: "plugins/downloader/ · plugins/tool/tool-tourl.ts · lib/uploader.ts",
+        href: "https://github.com/naruyaizumi/liora/tree/main/apps/bot/src/plugins/downloader",
+        link: "Inspect downloader plugins",
+    },
+    {
+        id: "extensibility",
+        number: "04",
+        title: "Plugin extensibility",
+        status: "available" as const,
+        summary:
+            "Recursive TypeScript modules with commands, events, permissions, and lifecycle hooks.",
+        details:
+            "Plugins default-export an async handler and can declare command matching, help metadata, access requirements, event hooks, and init/cleanup methods. The contract is internal to the bot, not a stable public SDK. Plugins are not sandboxed.",
+        evidence: "docs/PLUGINS.md · lib/core/plugins.ts · handler.ts",
+        href: "/docs/plugins",
+        link: "Read the plugin guide",
+    },
+    {
+        id: "calls",
+        number: "05",
+        title: "Call engine",
+        status: "experimental" as const,
+        summary:
+            "Optional VoIP support that is disabled by default and requires separate validation.",
+        details:
+            "The call engine uses baileys-voip and node-datachannel, loaded only when needed. CALLS_ENABLED=false is the default. Live behavior is not established by the simulated website or bot tests.",
+        evidence: "lib/calls.ts · plugins/owner/owner-call.ts · CALLS_ENABLED=false",
+        href: "https://github.com/naruyaizumi/liora/blob/main/apps/bot/src/lib/calls.ts",
+        link: "Inspect the experimental engine",
+    },
+];
+---
+
+<div class="capability-list" data-reveal>
+    {capabilities.map((capability, index) => (
+        <details
+            class="capability"
+            id={capability.id}
+            open={index === 0 ? true : undefined}
+            name="product-capabilities"
+        >
+            <summary>
+                <span class="capability-number">{capability.number}</span>
+                <span class="capability-title">
+                    <strong>{capability.title}</strong>
+                    <small>{capability.summary}</small>
+                </span>
+                <Status status={capability.status} />
+                <span class="capability-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="capability-content">
+                <p>{capability.details}</p>
+                <code>{capability.evidence}</code>
+                <a
+                    href={capability.href}
+                    rel={capability.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                    target={capability.href.startsWith("http") ? "_blank" : undefined}
+                >
+                    {capability.link}
+                    <span aria-hidden="true"> ↗</span>
+                </a>
+            </div>
+        </details>
+    ))}
+</div>
+
+<style>
+    .capability-list {
+        border-top: 1px solid var(--color-border);
+    }
+
+    .capability {
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .capability summary {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr) auto 24px;
+        gap: var(--space-4);
+        align-items: center;
+        min-height: 112px;
+        padding: var(--space-5) var(--space-2);
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .capability summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .capability summary:hover {
+        background: var(--color-surface);
+    }
+
+    .capability-number {
+        align-self: start;
+        padding-top: 5px;
+        color: var(--color-accent);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .capability-title strong,
+    .capability-title small {
+        display: block;
+    }
+
+    .capability-title strong {
+        font-family: var(--font-display);
+        font-size: var(--text-xl);
+        font-weight: 650;
+        letter-spacing: -0.025em;
+    }
+
+    .capability-title small {
+        max-width: 65ch;
+        margin-top: var(--space-2);
+        color: var(--color-text-subtle);
+        font-size: var(--text-sm);
+        line-height: 1.55;
+    }
+
+    .capability-toggle {
+        position: relative;
+        width: 20px;
+        height: 20px;
+    }
+
+    .capability-toggle::before,
+    .capability-toggle::after {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 14px;
+        height: 1px;
+        background: var(--color-accent);
+        content: "";
+        transform: translate(-50%, -50%);
+        transition: transform var(--transition-fast);
+    }
+
+    .capability-toggle::after {
+        transform: translate(-50%, -50%) rotate(90deg);
+    }
+
+    .capability[open] .capability-toggle::after {
+        transform: translate(-50%, -50%) rotate(0);
+    }
+
+    .capability-content {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--space-4) var(--space-8);
+        padding: 0 var(--space-8) var(--space-6) 64px;
+    }
+
+    .capability-content p {
+        grid-column: 1 / -1;
+        max-width: 78ch;
+        margin: 0;
+        color: var(--color-text-muted);
+    }
+
+    .capability-content code {
+        width: fit-content;
+        max-width: 100%;
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+    }
+
+    .capability-content a {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        font-size: var(--text-sm);
+        font-weight: 650;
+    }
+
+    @media (max-width: 760px) {
+        .capability summary {
+            grid-template-columns: 32px minmax(0, 1fr) 20px;
+            gap: var(--space-3);
+        }
+
+        .capability summary > :global(.status) {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        .capability-toggle {
+            grid-column: 3;
+            grid-row: 1;
+        }
+
+        .capability-content {
+            grid-template-columns: 1fr;
+            padding: 0 var(--space-3) var(--space-5) 44px;
+        }
+
+        .capability-content p {
+            grid-column: 1;
+        }
+    }
+</style>

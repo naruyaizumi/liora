@@ -1,0 +1,76 @@
+---
+interface Props {
+    section?: string;
+    class?: string;
+}
+
+const { section, class: className } = Astro.props;
+---
+
+<a href="/" class:list={["brand", className]}>
+    <span class="brand-mark" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect x="1" y="1" width="30" height="30" rx="3" fill="currentColor" />
+            <path
+                d="M9 8v15h13"
+                stroke="var(--color-text-inverse)"
+                stroke-width="3.5"
+                stroke-linecap="square"
+                stroke-linejoin="miter"
+            />
+            <circle cx="23" cy="8" r="2" fill="var(--color-text-inverse)" />
+        </svg>
+    </span>
+    <span class="brand-name">Liora</span>
+    {section && <span class="brand-section">{section}</span>}
+    <span class="sr-only">— home</span>
+</a>
+
+<style>
+    .brand {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: var(--space-3);
+        color: var(--color-text);
+    }
+
+    .brand:hover {
+        color: var(--color-text);
+    }
+
+    .brand-mark {
+        display: block;
+        width: 32px;
+        height: 32px;
+        flex: 0 0 auto;
+        color: var(--color-accent);
+    }
+
+    .brand-name {
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        font-stretch: 115%;
+        font-weight: 700;
+        letter-spacing: -0.045em;
+        line-height: 1;
+    }
+
+    .brand-section {
+        margin-left: var(--space-1);
+        padding-left: var(--space-3);
+        border-left: 1px solid var(--color-border);
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: 0.625rem;
+        letter-spacing: 0.08em;
+        line-height: 1.4;
+        text-transform: uppercase;
+    }
+
+    @media (max-width: 700px) {
+        .brand-section {
+            display: none;
+        }
+    }
+</style>

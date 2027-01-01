@@ -6,12 +6,19 @@ All notable changes to Liora are documented in this file.
 
 **Bot Version:** 0.0.1
 
-**Scope:** CI, release automation, and tooling compatibility.
+**Scope:** CI, release automation, tooling compatibility, and the public website experience.
+
+## Added
+
+- Rebuild the website around the “Where Automation Evolves.” identity with light and dark editorial design systems and self-hosted fonts.
+- Add source-aligned Product, Ecosystem, and Project destinations with explicit Available, In Development, Experimental, and Planned states.
+- Add an accessible interactive message-flow explorer, build-time GitHub project activity with offline fallback, and a regenerated Open Graph identity.
 
 ## Fixed
 
 - Restored compatible TypeScript tooling and Bun setup in CI and release jobs.
 - Generate coverage summaries from Bun's LCOV output and correct the website artifact path.
+- Correct narrow-screen navigation and headline overflow, icon-only search labeling, and deterministic Escape handling in website search.
 
 ## Changed
 

@@ -1,0 +1,90 @@
+---
+interface Props {
+    eyebrow: string;
+    title: string;
+    description: string;
+}
+
+const { eyebrow, title, description } = Astro.props;
+---
+
+<section class="page-hero">
+    <div class="container page-hero-grid">
+        <div class="page-hero-copy">
+            <p class="eyebrow">{eyebrow}</p>
+            <h1>{title}</h1>
+            <p class="page-hero-description">{description}</p>
+            <slot />
+        </div>
+        <div class="page-hero-aside">
+            <slot name="aside" />
+        </div>
+    </div>
+</section>
+
+<style>
+    .page-hero {
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .page-hero-grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: var(--space-5);
+        align-items: end;
+        padding-top: clamp(var(--space-10), 8vw, var(--space-16));
+        padding-bottom: clamp(var(--space-10), 8vw, var(--space-16));
+    }
+
+    .page-hero-copy {
+        grid-column: 1 / span 8;
+    }
+
+    .page-hero-copy h1 {
+        max-width: 13ch;
+        margin: var(--space-4) 0 var(--space-5);
+        font-size: var(--text-4xl);
+        line-height: 0.98;
+    }
+
+    .page-hero-description {
+        max-width: 62ch;
+        margin-bottom: 0;
+        color: var(--color-text-muted);
+        font-size: var(--text-lg);
+        line-height: 1.65;
+    }
+
+    .page-hero-aside {
+        grid-column: 10 / span 3;
+        padding-bottom: var(--space-2);
+    }
+
+    .page-hero-copy > :global(.hero-actions) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+        margin-top: var(--space-6);
+    }
+
+    @media (max-width: 900px) {
+        .page-hero-copy {
+            grid-column: 1 / -1;
+        }
+
+        .page-hero-aside {
+            grid-column: 1 / -1;
+            padding-top: var(--space-5);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .page-hero-copy h1 {
+            font-size: var(--text-3xl);
+        }
+
+        .page-hero-description {
+            font-size: var(--text-base);
+        }
+    }
+</style>
