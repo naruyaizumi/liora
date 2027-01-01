@@ -13,16 +13,29 @@ All notable changes to Liora are documented in this file.
 - Rebuild the website around the “Where Automation Evolves.” identity with light and dark editorial design systems and self-hosted fonts.
 - Add source-aligned Product, Ecosystem, and Project destinations with explicit Available, In Development, Experimental, and Planned states.
 - Add an accessible interactive message-flow explorer, build-time GitHub project activity with offline fallback, and a regenerated Open Graph identity.
+- Introduce the Signal Wilds pixel-art identity, original Path logo variants, Lio sprite mascot, lazy isometric hero, and responsive light/dark themes.
+- Add normalized GitHub activity visualizations with optional Cloudflare Pages Functions, KV caching, signed webhook refresh, stale fallback, and freshness metadata.
+- Add dedicated ranked search and safe developer playgrounds with real Canvas dithering, static-only plugin checks, and a local `example-ping` simulation.
+- Regenerate the social card and public brand assets for the current pixel-world identity.
+
+## Dependencies
+
+- Add website-only MiniSearch, Three.js, Cheerio, Playwright, axe, Three.js types, and Cloudflare Workers types for the implemented rendering, search, and verification boundaries.
 
 ## Fixed
 
 - Restored compatible TypeScript tooling and Bun setup in CI and release jobs.
 - Generate coverage summaries from Bun's LCOV output and correct the website artifact path.
 - Correct narrow-screen navigation and headline overflow, icon-only search labeling, and deterministic Escape handling in website search.
+- Prioritize environment documentation over incidental `env` substrings and add exact-phrase, prefix, fuzzy, intent, and anchored-result search coverage.
+- Correct live-data activity list semantics, chart accessibility, dynamic mobile styles, remote avatar failures, and mascot overlap at responsive breakpoints.
+- Preserve valid keyboard-discovery suffixes after a mismatched mascot sequence input.
 
 ## Changed
 
 - Set the bot package version to `0.0.1`; the release workflow uses the `v0.0.1` tag when a release is created.
+- Retain Astro, Notion ingestion, documentation routes, and Pagefind while adding MiniSearch ranking and optional server-side GitHub synchronization.
+- Include root `functions/**` in website workflow path triggers and strict type checks.
 
 # CI and Tooling Changelog
 

@@ -1,5 +1,7 @@
 # Liora Website — Design Direction
 
+> **Superseded historical direction:** this document records the earlier editorial identity merged through PR #164. The current Pixel World identity, rendering, search, mascot, and GitHub architecture are specified in [EXPERIENCE_ARCHITECTURE.md](EXPERIENCE_ARCHITECTURE.md), with measured outcomes in [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md). The Anybody/light-first decisions below are not current implementation guidance.
+
 ## 1. Repository audit
 
 ### Current implementation
