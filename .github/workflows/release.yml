@@ -21,6 +21,7 @@ jobs:
               with:
                   fetch-depth: 0
                   persist-credentials: false
+            - uses: ./.github/actions/setup
             - id: check
               run: bun apps/bot/scripts/release/version.mjs
     verify:
@@ -48,6 +49,7 @@ jobs:
               with:
                   fetch-depth: 0
                   persist-credentials: false
+            - uses: ./.github/actions/setup
             - name: Release notes
               run: bun apps/bot/scripts/release/version.mjs --notes
             - name: Software bill of materials

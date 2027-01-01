@@ -2,6 +2,21 @@
 
 All notable changes to Liora are documented in this file.
 
+# Unreleased
+
+**Bot Version:** 0.0.1
+
+**Scope:** CI, release automation, and tooling compatibility.
+
+## Fixed
+
+- Restored compatible TypeScript tooling and Bun setup in CI and release jobs.
+- Generate coverage summaries from Bun's LCOV output and correct the website artifact path.
+
+## Changed
+
+- Set the bot package version to `0.0.1`; the release workflow uses the `v0.0.1` tag when a release is created.
+
 # CI and Tooling Changelog
 
 **Date:** 2026-12-28  

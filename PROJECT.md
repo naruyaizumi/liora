@@ -73,7 +73,7 @@ The owner, Naruya Izumi, directs the project. Contributors and AI agents perform
 - Keep the socket and event listeners stable across reconnects and plugin reloads. Shutdown should drain work and clean up resources.
 - Preserve the separation and permissions of the authentication and message-store databases. Do not perform migrations or destructive database operations without approval.
 - CI's Bun 1.5.0 job describes configured validation, not a guarantee for every runtime or platform.
-- The current package version is a release candidate. Release suffixes and workflow behavior must be read from the actual configuration rather than assumed.
+- The current package version is defined in `apps/bot/package.json`. Release suffixes and workflow behavior must be read from the actual configuration rather than assumed.
 
 ## Release and maintenance principles
 
