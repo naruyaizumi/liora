@@ -7,11 +7,7 @@
  * @author Naruya Izumi
  */
 
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { createServer } from "node:http";
-import type { IncomingMessage, Server } from "node:http";
-import { setTimeout as sleep } from "node:timers/promises";
-import { URLSearchParams } from "node:url";
+import type { Server } from "bun";
 import type { LioraSocket } from "../types/index.ts";
 
 const MAX_BODY = 25 * 1024 * 1024;
@@ -107,49 +103,28 @@ type GetSocket = () => LioraSocket | null | undefined;
 const seen = new Set<string>();
 let queue = Promise.resolve();
 
-function verify(secret: string, body: Buffer, signature = ""): boolean {
-    const expected = Buffer.from(
-        `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`
-    );
-    const received = Buffer.from(signature);
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
 
-    return expected.length === received.length && timingSafeEqual(expected, received);
-}
+function verify(secret: string, body: Uint8Array, signature = ""): boolean {
+    const digest = new Bun.CryptoHasher("sha256", secret).update(body).digest("hex");
+    const expected = encoder.encode(`sha256=${digest}`);
+    const received = encoder.encode(signature);
 
-async function readBody(req: IncomingMessage): Promise<Buffer> {
-    const chunks: Buffer[] = [];
-    let size = 0;
-
-    for await (const chunk of req) {
-        const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array);
-        size += buffer.length;
-
-        if (size > MAX_BODY) {
-            throw new Error("Payload too large");
-        }
-
-        chunks.push(buffer);
-    }
-
-    return Buffer.concat(chunks);
-}
-
-function header(req: IncomingMessage, name: string): string {
-    const value = req.headers[name];
-    return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
+    return expected.length === received.length && crypto.timingSafeEqual(expected, received);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function parsePayload(body: Buffer, contentType: string): unknown {
+function parsePayload(body: Uint8Array, contentType: string): unknown {
     if (contentType === "application/json") {
-        return JSON.parse(body.toString("utf8")) as unknown;
+        return JSON.parse(decoder.decode(body)) as unknown;
     }
 
     if (contentType === "application/x-www-form-urlencoded") {
-        const payload = new URLSearchParams(body.toString("utf8")).get("payload");
+        const payload = new URLSearchParams(decoder.decode(body)).get("payload");
         if (!payload) throw new Error("Missing payload");
         return JSON.parse(payload) as unknown;
     }
@@ -463,7 +438,7 @@ async function deliver(getSock: GetSocket, jids: string[], message: string): Pro
                     break;
                 }
 
-                await sleep(2000 * 2 ** attempt);
+                await Bun.sleep(2000 * 2 ** attempt);
             }
         }
 
@@ -473,73 +448,52 @@ async function deliver(getSock: GetSocket, jids: string[], message: string): Pro
     }
 }
 
-export function startWebhook(getSock: GetSocket): Server | undefined {
-    const secret = process.env.GITHUB_WEBHOOK_SECRET?.trim();
+export function startWebhook(getSock: GetSocket): Server<undefined> | undefined {
+    const configuredSecret = process.env.GITHUB_WEBHOOK_SECRET?.trim();
 
-    if (!secret) return undefined;
+    if (!configuredSecret) return undefined;
+
+    const secret: string = configuredSecret;
 
     const repo = process.env.GITHUB_REPOSITORY || "naruyaizumi/liora";
-    const server = createServer(async (req, res) => {
-        const reply = (status: number) => res.writeHead(status).end();
+    const reply = (status: number) => new Response(null, { status });
 
+    async function handle(req: Request): Promise<Response> {
         try {
-            if (req.url !== "/webhook/github") {
-                reply(404);
-                return;
-            }
+            const url = new URL(req.url);
 
-            if (req.method !== "POST") {
-                reply(405);
-                return;
-            }
+            if (`${url.pathname}${url.search}` !== "/webhook/github") return reply(404);
+            if (req.method !== "POST") return reply(405);
 
-            const contentType = header(req, "content-type").split(";", 1)[0].trim().toLowerCase();
+            const contentType = (req.headers.get("content-type") ?? "")
+                .split(";", 1)[0]
+                .trim()
+                .toLowerCase();
             if (
                 contentType !== "application/json" &&
                 contentType !== "application/x-www-form-urlencoded"
             ) {
-                reply(415);
-                return;
+                return reply(415);
             }
 
-            const body = await readBody(req);
-            const signature = header(req, "x-hub-signature-256");
+            const body = new Uint8Array(await req.arrayBuffer());
+            if (body.byteLength > MAX_BODY) throw new Error("Payload too large");
 
-            if (!verify(secret, body, signature)) {
-                reply(401);
-                return;
-            }
+            const signature = req.headers.get("x-hub-signature-256") ?? "";
+            if (!verify(secret, body, signature)) return reply(401);
 
-            const event = header(req, "x-github-event");
-            const delivery = header(req, "x-github-delivery");
+            const event = req.headers.get("x-github-event") ?? "";
+            const delivery = req.headers.get("x-github-delivery") ?? "";
 
-            if (!event || !delivery) {
-                reply(400);
-                return;
-            }
-
-            if (seen.has(delivery)) {
-                reply(204);
-                return;
-            }
+            if (!event || !delivery) return reply(400);
+            if (seen.has(delivery)) return reply(204);
 
             const payload = parsePayload(body, contentType);
 
-            if (event === "ping") {
-                reply(204);
-                return;
-            }
-
-            if (event !== "repository_dispatch") {
-                reply(204);
-                return;
-            }
+            if (event !== "repository_dispatch") return reply(204);
 
             const data = dispatchPayload(payload, repo);
-            if (!data) {
-                reply(204);
-                return;
-            }
+            if (!data) return reply(204);
 
             const message = format(data);
 
@@ -549,7 +503,6 @@ export function startWebhook(getSock: GetSocket): Server | undefined {
                 if (oldest) seen.delete(oldest);
             }
 
-            reply(202);
             queue = queue
                 .then(() => deliver(getSock, JIDS, message))
                 .catch((error: unknown) => {
@@ -559,28 +512,32 @@ export function startWebhook(getSock: GetSocket): Server | undefined {
                         error instanceof Error ? error.message : String(error)
                     );
                 });
+
+            return reply(202);
         } catch (error) {
             console.error("[webhook]", error instanceof Error ? error.message : String(error));
 
-            if (!res.headersSent) {
-                const message = error instanceof Error ? error.message : "";
-                reply(
-                    message === "Payload too large"
-                        ? 413
-                        : message === "Unsupported content type"
-                          ? 415
-                          : 400
-                );
-            }
+            const message = error instanceof Error ? error.message : "";
+            return reply(
+                message === "Payload too large"
+                    ? 413
+                    : message === "Unsupported content type"
+                      ? 415
+                      : 400
+            );
         }
-    });
+    }
 
-    server.requestTimeout = 10_000;
-    server.headersTimeout = 10_000;
-    server.on("error", (error: Error) => {
-        console.error("[webhook]", error.message);
-    });
-    server.listen(PORT, "127.0.0.1");
-
-    return server;
+    try {
+        return Bun.serve({
+            port: PORT,
+            hostname: "127.0.0.1",
+            maxRequestBodySize: MAX_BODY,
+            idleTimeout: 10,
+            fetch: handle,
+        });
+    } catch (error) {
+        console.error("[webhook]", error instanceof Error ? error.message : String(error));
+        return undefined;
+    }
 }

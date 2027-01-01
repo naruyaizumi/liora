@@ -20,7 +20,6 @@ import {
 import { join, resolve, extname, basename, dirname, relative, sep } from "node:path";
 
 import { createHash } from "node:crypto";
-import { fileURLToPath, pathToFileURL } from "node:url";
 import { builtinModules } from "node:module";
 import type { PluginHandler } from "../../types/index.ts";
 import type { MediaHit } from "#lib/converter";
@@ -668,13 +667,13 @@ const checkJavaScript = async (fp: string): Promise<string | null> => {
         return trimError(err.message || "Syntax check failed");
     }
 
-    const pluginDir = fileURLToPath(new URL("..", import.meta.url));
+    const pluginDir = Bun.fileURLToPath(new URL("..", import.meta.url));
     if (!fp.startsWith(pluginDir + sep)) return null;
 
     try {
         await run(
             process.execPath,
-            ["-e", `await import(${JSON.stringify(pathToFileURL(fp).href)})`],
+            ["-e", `await import(${JSON.stringify(Bun.pathToFileURL(fp).href)})`],
             { cwd: process.cwd(), timeout: 15_000 }
         );
         return null;
@@ -722,7 +721,7 @@ const saveChecked = async (
 
     if (ext !== ".ts") return { reloaded: false };
 
-    const pluginDir = fileURLToPath(new URL("..", import.meta.url));
+    const pluginDir = Bun.fileURLToPath(new URL("..", import.meta.url));
     const reloadSingle = global.reloadSinglePlugin;
     if (!fp.startsWith(pluginDir + sep) || !reloadSingle) {
         return { reloaded: false };

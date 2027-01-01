@@ -9,8 +9,6 @@
 
 import { fileTypeFromBuffer, fileTypeFromFile } from "file-type";
 import type { FileTypeResult } from "file-type";
-import { createHash, randomBytes } from "node:crypto";
-import { openAsBlob } from "node:fs";
 
 const USER_AGENT = "Liora/11 (+https://github.com/naruyaizumi/liora)";
 const TIMEOUT_MS = 45_000;
@@ -195,7 +193,7 @@ export const providers: UploadProvider[] = [
         name: "Filebin",
         label: "Filebin (7d)",
         raw: async (blob, type) => ({
-            url: `https://filebin.net/${randomBytes(8).toString("hex")}/file.${type.ext}`,
+            url: `https://filebin.net/${crypto.getRandomValues(new Uint8Array(8)).toHex()}/file.${type.ext}`,
             method: "POST",
             headers: {
                 "Content-Type": "application/octet-stream",
@@ -258,8 +256,8 @@ const describe = (e: unknown): string => {
 };
 
 const sha256 = async (blob: Blob): Promise<string> => {
-    const hash = createHash("sha256");
-    for await (const chunk of blob.stream()) hash.update(chunk as Buffer);
+    const hash = new Bun.CryptoHasher("sha256");
+    for await (const chunk of blob.stream()) hash.update(chunk);
     return hash.digest("hex");
 };
 
@@ -277,7 +275,7 @@ interface UploadSource {
 async function toSource(input: UploadInput): Promise<UploadSource> {
     if (typeof input === "string") {
         const type = (await fileTypeFromFile(input)) ?? UNKNOWN_TYPE;
-        return { blob: await openAsBlob(input, { type: type.mime }), type };
+        return { blob: Bun.file(input, { type: type.mime }), type };
     }
 
     if (input instanceof ArrayBuffer || input instanceof Uint8Array) {

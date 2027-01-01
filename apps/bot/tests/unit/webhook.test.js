@@ -101,18 +101,10 @@ beforeAll(async () => {
     process.env.GITHUB_REPOSITORY = repo;
     server = startWebhook(() => socket);
     if (!server) throw new Error("Webhook did not start");
-    if (!server.listening) {
-        await new Promise((resolve) => server.once("listening", resolve));
-    }
 });
 
 afterAll(async () => {
-    if (server) {
-        await new Promise((resolve) => {
-            server.close(resolve);
-            server.closeAllConnections?.();
-        });
-    }
+    if (server) await server.stop(true);
     if (previousSecret === undefined) delete process.env.GITHUB_WEBHOOK_SECRET;
     else process.env.GITHUB_WEBHOOK_SECRET = previousSecret;
     if (previousRepo === undefined) delete process.env.GITHUB_REPOSITORY;

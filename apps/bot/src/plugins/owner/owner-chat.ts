@@ -7,7 +7,6 @@
 
 import { jidOf, pick, required, subcommandPlugin, userOf } from "#lib/subcommand";
 import type { SubcommandEntry } from "#lib/subcommand";
-import { setTimeout as sleep } from "node:timers/promises";
 import type { LioraSocket, PluginContext, SerializedMessage } from "../../types/index.ts";
 
 const MUTE_MS = { "8h": 28_800_000, "1w": 604_800_000, always: 3_153_600_000_000 };
@@ -114,7 +113,7 @@ const commands: SubcommandEntry[] = [
         run: async ({ m, sock, value }) => {
             const jid = m.mentionedJid[0] || jidOf(value, m.chat);
             await sock.presenceSubscribe(jid);
-            await sleep(3000);
+            await Bun.sleep(3000);
             const entries = Object.values(
                 (sock.presenceOf(jid) || {}) as Record<string, { lastKnownPresence?: string }>
             );

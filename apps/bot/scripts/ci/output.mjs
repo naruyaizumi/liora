@@ -1,10 +1,9 @@
 import { appendFileSync } from "node:fs";
-import { randomUUID } from "node:crypto";
 
 export function setOutput(name, value) {
     const file = process.env.GITHUB_OUTPUT;
     if (!file) return console.log(`${name}=${value}`);
-    const marker = `ghadelimiter_${randomUUID()}`;
+    const marker = `ghadelimiter_${crypto.randomUUID()}`;
     appendFileSync(file, `${name}<<${marker}\n${value}\n${marker}\n`);
 }
 

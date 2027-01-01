@@ -7,7 +7,6 @@
 
 import { generateWAMessageFromContent } from "baileys";
 import type { AnyMessageContent, proto } from "baileys";
-import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { runJob, sniff, toGif, toMp3, toMp4, toOpus } from "#lib/converter";
 import type { MediaHit } from "#lib/converter";
@@ -230,7 +229,9 @@ const actions: Record<string, (ctx: ToolContext) => Promise<AnyMessageContent | 
                             },
                         },
                     },
-                    messageContextInfo: { messageSecret: randomBytes(32) },
+                    messageContextInfo: {
+                        messageSecret: crypto.getRandomValues(new Uint8Array(32)),
+                    },
                 },
                 { userJid: sock.user!.id, quoted: m }
             );
