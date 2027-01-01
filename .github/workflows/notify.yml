@@ -12,7 +12,7 @@ on:
                 required: false
                 type: string
 permissions:
-    contents: read
+    contents: write
     actions: read
 jobs:
     send:
@@ -28,8 +28,4 @@ jobs:
                   NEEDS: ${{ inputs.needs }}
                   VERSION: ${{ inputs.version }}
                   GH_TOKEN: ${{ github.token }}
-                  SECRET: ${{ secrets.WEBHOOK_SECRET }}
-                  KEY: ${{ secrets.VPS_SSH_KEY }}
-                  HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
-                  HOST: ${{ secrets.VPS_HOST }}
               run: bash apps/bot/scripts/ci/notify.sh
