@@ -1,0 +1,168 @@
+---
+import Icon from "./Icon.astro";
+
+const links = [
+    { href: "#journey", label: "Message", icon: "message" as const },
+    { href: "#architecture", label: "System", icon: "box" as const },
+    { href: "#activity", label: "Activity", icon: "activity" as const },
+    { href: "#paths", label: "Paths", icon: "map" as const },
+    { href: "#end", label: "Boundary", icon: "release" as const },
+];
+---
+
+<nav class="world-map-nav" aria-label="Homepage world map" data-world-map>
+    <p class="eyebrow">World map</p>
+    <ol>
+        {
+            links.map((link, index) => (
+                <li>
+                    <a
+                        href={link.href}
+                        data-world-map-link={link.href}
+                        aria-current={index === 0 ? "location" : undefined}
+                    >
+                        <span class="map-node">
+                            <Icon name={link.icon} size={15} />
+                        </span>
+                        <span class="map-label">{link.label}</span>
+                    </a>
+                </li>
+            ))
+        }
+    </ol>
+</nav>
+
+<script>
+    (() => {
+        const nav = document.querySelector<HTMLElement>("[data-world-map]");
+        if (!nav) return;
+        const links = Array.from(nav.querySelectorAll<HTMLAnchorElement>("[data-world-map-link]"));
+        const sections = links
+            .map((link) => document.querySelector(link.getAttribute("href") ?? ""))
+            .filter((section): section is Element => Boolean(section));
+        if (!("IntersectionObserver" in window)) return;
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const visible = entries
+                    .filter((entry) => entry.isIntersecting)
+                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+                if (!visible) return;
+                const id = `#${visible.target.id}`;
+                links.forEach((link) => {
+                    if (link.dataset.worldMapLink === id)
+                        link.setAttribute("aria-current", "location");
+                    else link.removeAttribute("aria-current");
+                });
+            },
+            { rootMargin: "-25% 0px -55% 0px", threshold: [0, 0.2, 0.6] }
+        );
+        sections.forEach((section) => observer.observe(section));
+    })();
+</script>
+
+<style>
+    .world-map-nav {
+        position: fixed;
+        top: 50%;
+        right: var(--space-4);
+        z-index: calc(var(--z-header) - 1);
+        width: 48px;
+        padding: var(--space-3) var(--space-2);
+        border: 2px solid var(--color-border);
+        background: var(--color-bg-elevated);
+        box-shadow: 3px 3px 0 var(--color-hard-shadow);
+        transform: translateY(-50%);
+    }
+
+    .world-map-nav > .eyebrow {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+    }
+
+    .world-map-nav ol {
+        position: relative;
+        display: grid;
+        gap: var(--space-3);
+        list-style: none;
+    }
+
+    .world-map-nav ol::before {
+        position: absolute;
+        top: 16px;
+        bottom: 16px;
+        left: 50%;
+        width: 2px;
+        background: var(--color-border);
+        content: "";
+        transform: translateX(-50%);
+    }
+
+    .world-map-nav a {
+        position: relative;
+        display: grid;
+        place-items: center;
+        color: var(--color-text-subtle);
+    }
+
+    .map-node {
+        z-index: 1;
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border: 2px solid var(--color-border);
+        background: var(--color-surface);
+    }
+
+    .world-map-nav a:hover,
+    .world-map-nav a[aria-current="location"] {
+        color: var(--color-accent);
+    }
+
+    .world-map-nav a[aria-current="location"] .map-node {
+        border-color: var(--color-accent);
+        background: var(--color-accent-subtle);
+        box-shadow: 2px 2px 0 var(--color-hard-shadow);
+    }
+
+    .map-label {
+        position: absolute;
+        right: calc(100% + 12px);
+        width: max-content;
+        padding: var(--space-1) var(--space-2);
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        color: var(--color-text);
+        font-family: var(--font-pixel);
+        font-size: 0.5rem;
+        text-transform: uppercase;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateX(4px);
+        transition:
+            opacity var(--transition-fast),
+            transform var(--transition-fast);
+    }
+
+    .world-map-nav a:hover .map-label,
+    .world-map-nav a:focus-visible .map-label,
+    .world-map-nav a[aria-current="location"] .map-label {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    @media (max-width: 1500px) {
+        .world-map-nav {
+            display: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .map-label {
+            transition: none;
+        }
+    }
+</style>

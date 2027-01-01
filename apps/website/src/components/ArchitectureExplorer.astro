@@ -1,0 +1,398 @@
+---
+import Icon from "./Icon.astro";
+
+const nodes = [
+    {
+        id: "event",
+        label: "messages.upsert",
+        kind: "Input event",
+        icon: "message" as const,
+        title: "A message event enters the runtime",
+        description:
+            "Baileys emits messages.upsert. Core event processing and the persistent store run before supported plugin hooks are forwarded.",
+        source: "https://github.com/naruyaizumi/liora/blob/main/apps/bot/src/lib/core/socket/events.ts",
+        sourceLabel: "Inspect event definitions",
+    },
+    {
+        id: "core",
+        label: "Core + store",
+        kind: "Core processing",
+        icon: "box" as const,
+        title: "Core effects happen first",
+        description:
+            "The event engine applies core effects and persistence separately from plugin code. This boundary keeps storage and socket behavior out of individual commands.",
+        source: "https://github.com/naruyaizumi/liora/tree/main/apps/bot/src/lib/core",
+        sourceLabel: "Inspect core modules",
+    },
+    {
+        id: "handler",
+        label: "Message handler",
+        kind: "Routing",
+        icon: "map" as const,
+        title: "The handler wraps and routes",
+        description:
+            "The message handler wraps the incoming message, filters duplicates and stale events, applies configured behavior, and finds the matching plugin.",
+        source: "https://github.com/naruyaizumi/liora/blob/main/apps/bot/src/handler.ts",
+        sourceLabel: "Inspect the handler",
+    },
+    {
+        id: "command",
+        label: "Command match",
+        kind: "Plugin contract",
+        icon: "code" as const,
+        title: "Metadata declares the match",
+        description:
+            "A plugin declares command, help, tags, and optional prefixes. Default prefixes are ., !, and /. The match is metadata-driven rather than a single fixed script.",
+        source: "https://github.com/naruyaizumi/liora/blob/main/docs/PLUGINS.md",
+        sourceLabel: "Read the plugin contract",
+    },
+    {
+        id: "permissions",
+        label: "Permissions",
+        kind: "Access boundary",
+        icon: "filter" as const,
+        title: "Permission checks precede invocation",
+        description:
+            "Owner, group, admin, and bot-admin requirements are checked before the plugin runs. Owner identity uses server-provided sender identifiers, never message text.",
+        source: "https://github.com/naruyaizumi/liora/blob/main/docs/PLUGINS.md#metadata-and-permissions",
+        sourceLabel: "Review permission behavior",
+    },
+    {
+        id: "plugin",
+        label: "Plugin handler",
+        kind: "Extension",
+        icon: "plugin" as const,
+        title: "The plugin performs bounded work",
+        description:
+            "The default handler receives the serialized message and context. Init and cleanup hooks manage lifecycle resources; plugin code is not sandboxed.",
+        source: "https://github.com/naruyaizumi/liora/blob/main/apps/bot/src/lib/core/plugins.ts",
+        sourceLabel: "Inspect plugin lifecycle",
+    },
+];
+---
+
+<div class="architecture-explorer" data-architecture data-active="event">
+    <div class="architecture-tabs" role="tablist" aria-label="Message lifecycle stages">
+        {
+            nodes.map((node, index) => (
+                <button
+                    class="architecture-node"
+                    id={`architecture-tab-${node.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={index === 0 ? "true" : "false"}
+                    aria-controls={`architecture-panel-${node.id}`}
+                    tabindex={index === 0 ? 0 : -1}
+                    data-architecture-tab={node.id}
+                >
+                    <span class="node-index" aria-hidden="true">
+                        {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <Icon name={node.icon} size={20} />
+                    <span class="node-copy">
+                        <>
+                            <strong>{node.label}</strong>
+                            <small>{node.kind}</small>
+                        </>
+                    </span>
+                </button>
+            ))
+        }
+    </div>
+
+    <div class="architecture-panels">
+        {
+            nodes.map((node, index) => (
+                <section
+                    class="architecture-panel pixel-panel"
+                    id={`architecture-panel-${node.id}`}
+                    role="tabpanel"
+                    aria-labelledby={`architecture-tab-${node.id}`}
+                    data-architecture-panel={node.id}
+                    hidden={index !== 0}
+                >
+                    <div>
+                        <p class="eyebrow">{node.kind} / Source-aligned</p>
+                        <h3>{node.title}</h3>
+                        <p>{node.description}</p>
+                        <a
+                            href={node.source}
+                            rel="noopener noreferrer"
+                            target="_blank"
+                            class="text-link"
+                        >
+                            {node.sourceLabel}
+                            <Icon name="arrow-up-right" size={16} />
+                        </a>
+                    </div>
+                    <div class="panel-diagram" aria-hidden="true">
+                        <span class="diagram-pixel pixel-one" />
+                        <span class="diagram-pixel pixel-two" />
+                        <span class="diagram-pixel pixel-three" />
+                        <span class="diagram-route" />
+                        <Icon name={node.icon} size={42} />
+                    </div>
+                </section>
+            ))
+        }
+    </div>
+    <p class="architecture-boundary">
+        <Icon name="box" size={17} /><span
+            ><strong>Separate boundary:</strong> the Astro website, Notion ingestion, and search index
+            do not sit inside this bot message path.</span
+        >
+    </p>
+</div>
+
+<script>
+    (() => {
+        document.querySelectorAll<HTMLElement>("[data-architecture]").forEach((root) => {
+            const tabs = Array.from(
+                root.querySelectorAll<HTMLButtonElement>("[data-architecture-tab]")
+            );
+            const panels = Array.from(
+                root.querySelectorAll<HTMLElement>("[data-architecture-panel]")
+            );
+            const select = (id: string, focus = false) => {
+                root.dataset.active = id;
+                tabs.forEach((tab) => {
+                    const active = tab.dataset.architectureTab === id;
+                    tab.setAttribute("aria-selected", String(active));
+                    tab.tabIndex = active ? 0 : -1;
+                    if (active && focus) tab.focus();
+                });
+                panels.forEach((panel) => {
+                    panel.hidden = panel.dataset.architecturePanel !== id;
+                });
+            };
+            tabs.forEach((tab, index) => {
+                tab.addEventListener("click", () => select(tab.dataset.architectureTab ?? "event"));
+                tab.addEventListener("keydown", (event) => {
+                    let next = index;
+                    if (event.key === "ArrowRight" || event.key === "ArrowDown")
+                        next = (index + 1) % tabs.length;
+                    else if (event.key === "ArrowLeft" || event.key === "ArrowUp")
+                        next = (index - 1 + tabs.length) % tabs.length;
+                    else if (event.key === "Home") next = 0;
+                    else if (event.key === "End") next = tabs.length - 1;
+                    else return;
+                    event.preventDefault();
+                    select(tabs[next].dataset.architectureTab ?? "event", true);
+                });
+            });
+        });
+    })();
+</script>
+
+<style>
+    .architecture-explorer {
+        display: grid;
+        gap: var(--space-5);
+    }
+
+    .architecture-tabs {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-4);
+    }
+
+    .architecture-tabs::before {
+        position: absolute;
+        top: 50%;
+        right: 8%;
+        left: 8%;
+        z-index: -1;
+        height: 2px;
+        background: repeating-linear-gradient(
+            90deg,
+            var(--color-border) 0 8px,
+            transparent 8px 14px
+        );
+        content: "";
+    }
+
+    .architecture-node {
+        position: relative;
+        display: grid;
+        min-height: 92px;
+        grid-template-columns: auto auto 1fr;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-4);
+        border: 2px solid var(--color-border);
+        border-radius: 0;
+        background: var(--color-surface);
+        color: var(--color-text-muted);
+        box-shadow: 3px 3px 0 var(--color-hard-shadow);
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .architecture-node:hover,
+    .architecture-node[aria-selected="true"] {
+        border-color: var(--color-accent);
+        background: var(--color-surface-raised);
+        color: var(--color-accent);
+    }
+
+    .architecture-node[aria-selected="true"]::after {
+        position: absolute;
+        right: -2px;
+        bottom: -2px;
+        width: 10px;
+        height: 10px;
+        background: var(--color-amber);
+        content: "";
+    }
+
+    .node-index {
+        align-self: start;
+        color: var(--color-text-subtle);
+        font-family: var(--font-pixel);
+        font-size: 0.5rem;
+    }
+
+    .node-copy {
+        display: grid;
+        gap: var(--space-1);
+    }
+
+    .node-copy strong {
+        color: currentColor;
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+    }
+
+    .node-copy small {
+        color: var(--color-text-subtle);
+        font-family: var(--font-pixel);
+        font-size: 0.5rem;
+        text-transform: uppercase;
+    }
+
+    .architecture-panel {
+        display: grid;
+        min-height: 260px;
+        grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.6fr);
+        gap: var(--space-6);
+        align-items: center;
+        padding: clamp(var(--space-5), 4vw, var(--space-8));
+    }
+
+    .architecture-panel[hidden] {
+        display: none;
+    }
+
+    .architecture-panel h3 {
+        max-width: 24ch;
+        margin: var(--space-3) 0 var(--space-4);
+        font-size: var(--text-2xl);
+    }
+
+    .architecture-panel p:not(.eyebrow) {
+        max-width: 68ch;
+        color: var(--color-text-muted);
+    }
+
+    .panel-diagram {
+        position: relative;
+        display: grid;
+        min-height: 180px;
+        place-items: center;
+        border: 2px solid var(--color-border-subtle);
+        background-color: var(--color-bg-elevated);
+        background-image: repeating-conic-gradient(var(--color-grid) 0 25%, transparent 0 50%);
+        background-size: 8px 8px;
+        color: var(--color-accent);
+    }
+
+    .diagram-route {
+        position: absolute;
+        width: 70%;
+        height: 4px;
+        background: repeating-linear-gradient(
+            90deg,
+            var(--color-border) 0 8px,
+            transparent 8px 12px
+        );
+        transform: rotate(-25deg);
+    }
+
+    .diagram-pixel {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: var(--color-signal);
+    }
+
+    .pixel-one {
+        top: 18px;
+        left: 18px;
+    }
+    .pixel-two {
+        right: 24px;
+        bottom: 28px;
+        background: var(--color-amber);
+    }
+    .pixel-three {
+        right: 32px;
+        top: 24px;
+        width: 6px;
+        height: 6px;
+        background: var(--color-mint);
+    }
+
+    .architecture-boundary {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-3);
+        margin: 0;
+        padding: var(--space-4);
+        border: 2px dashed var(--color-border);
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .architecture-boundary .icon {
+        margin-top: 2px;
+        color: var(--color-amber);
+    }
+
+    :global(html:not(.js)) .architecture-tabs {
+        display: none;
+    }
+
+    :global(html:not(.js)) .architecture-panel[hidden] {
+        display: grid;
+    }
+
+    @media (max-width: 800px) {
+        .architecture-tabs {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .architecture-tabs::before {
+            display: none;
+        }
+
+        .architecture-panel {
+            grid-template-columns: 1fr;
+        }
+
+        .panel-diagram {
+            min-height: 140px;
+        }
+    }
+
+    @media (max-width: 520px) {
+        .architecture-tabs {
+            grid-template-columns: 1fr;
+            gap: var(--space-3);
+        }
+
+        .architecture-node {
+            min-height: 76px;
+        }
+    }
+</style>
