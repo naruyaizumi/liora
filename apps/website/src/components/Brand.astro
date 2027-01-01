@@ -1,4 +1,6 @@
 ---
+import Logo from "./Logo.astro";
+
 interface Props {
     section?: string;
     class?: string;
@@ -7,21 +9,11 @@ interface Props {
 const { section, class: className } = Astro.props;
 ---
 
-<a href="/" class:list={["brand", className]}>
-    <span class="brand-mark" aria-hidden="true">
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-            <rect x="1" y="1" width="30" height="30" rx="3" fill="currentColor" />
-            <path
-                d="M9 8v15h13"
-                stroke="var(--color-text-inverse)"
-                stroke-width="3.5"
-                stroke-linecap="square"
-                stroke-linejoin="miter"
-            />
-            <circle cx="23" cy="8" r="2" fill="var(--color-text-inverse)" />
-        </svg>
+<a href="/" class:list={["brand", className]} data-brand-home>
+    <span class="brand-mark" data-brand-mark>
+        <Logo animated />
     </span>
-    <span class="brand-name">Liora</span>
+    <span class="brand-name">LIORA</span>
     {section && <span class="brand-section">{section}</span>}
     <span class="sr-only">— home</span>
 </a>
@@ -31,39 +23,41 @@ const { section, class: className } = Astro.props;
         display: inline-flex;
         flex: 0 0 auto;
         align-items: center;
-        gap: var(--space-3);
+        gap: var(--space-2);
         color: var(--color-text);
     }
 
     .brand:hover {
-        color: var(--color-text);
-    }
-
-    .brand-mark {
-        display: block;
-        width: 32px;
-        height: 32px;
-        flex: 0 0 auto;
         color: var(--color-accent);
     }
 
+    .brand-mark {
+        display: grid;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 2px solid var(--color-border);
+        background: var(--color-surface);
+        box-shadow: 3px 3px 0 var(--color-hard-shadow);
+    }
+
     .brand-name {
-        font-family: var(--font-display);
-        font-size: 1.35rem;
-        font-stretch: 115%;
+        font-family: var(--font-pixel);
+        font-size: 0.875rem;
         font-weight: 700;
-        letter-spacing: -0.045em;
+        letter-spacing: 0.04em;
         line-height: 1;
     }
 
     .brand-section {
         margin-left: var(--space-1);
         padding-left: var(--space-3);
-        border-left: 1px solid var(--color-border);
+        border-left: 2px solid var(--color-border);
         color: var(--color-text-subtle);
-        font-family: var(--font-mono);
-        font-size: 0.625rem;
-        letter-spacing: 0.08em;
+        font-family: var(--font-pixel);
+        font-size: 0.5625rem;
+        letter-spacing: 0.04em;
         line-height: 1.4;
         text-transform: uppercase;
     }
@@ -71,6 +65,11 @@ const { section, class: className } = Astro.props;
     @media (max-width: 700px) {
         .brand-section {
             display: none;
+        }
+
+        .brand-mark {
+            width: 36px;
+            height: 36px;
         }
     }
 </style>

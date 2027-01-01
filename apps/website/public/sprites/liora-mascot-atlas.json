@@ -1,0 +1,290 @@
+{
+  "name": "Lio signal-fox atlas",
+  "image": "/sprites/liora-mascot.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "atlasWidth": 192,
+  "atlasHeight": 96,
+  "frames": [
+    {
+      "state": "idle",
+      "index": 0,
+      "duration": 500,
+      "loop": true,
+      "x": 4,
+      "y": 4,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "idle",
+      "index": 1,
+      "duration": 500,
+      "loop": true,
+      "x": 28,
+      "y": 4,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "walk",
+      "index": 0,
+      "duration": 140,
+      "loop": true,
+      "x": 52,
+      "y": 4,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "walk",
+      "index": 1,
+      "duration": 140,
+      "loop": true,
+      "x": 76,
+      "y": 4,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "walk",
+      "index": 2,
+      "duration": 140,
+      "loop": true,
+      "x": 100,
+      "y": 4,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "walk",
+      "index": 3,
+      "duration": 140,
+      "loop": true,
+      "x": 124,
+      "y": 4,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "run",
+      "index": 0,
+      "duration": 90,
+      "loop": true,
+      "x": 148,
+      "y": 4,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "run",
+      "index": 1,
+      "duration": 90,
+      "loop": true,
+      "x": 172,
+      "y": 4,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "run",
+      "index": 2,
+      "duration": 90,
+      "loop": true,
+      "x": 4,
+      "y": 28,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "run",
+      "index": 3,
+      "duration": 90,
+      "loop": true,
+      "x": 28,
+      "y": 28,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "jump",
+      "index": 0,
+      "duration": 180,
+      "loop": false,
+      "x": 52,
+      "y": 28,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "jump",
+      "index": 1,
+      "duration": 180,
+      "loop": false,
+      "x": 76,
+      "y": 28,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "climb",
+      "index": 0,
+      "duration": 180,
+      "loop": true,
+      "x": 100,
+      "y": 28,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "climb",
+      "index": 1,
+      "duration": 180,
+      "loop": true,
+      "x": 124,
+      "y": 28,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "fall",
+      "index": 0,
+      "duration": 140,
+      "loop": true,
+      "x": 148,
+      "y": 28,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "fall",
+      "index": 1,
+      "duration": 140,
+      "loop": true,
+      "x": 172,
+      "y": 28,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "celebrate",
+      "index": 0,
+      "duration": 160,
+      "loop": true,
+      "x": 4,
+      "y": 52,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "celebrate",
+      "index": 1,
+      "duration": 160,
+      "loop": true,
+      "x": 28,
+      "y": 52,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "think",
+      "index": 0,
+      "duration": 400,
+      "loop": true,
+      "x": 52,
+      "y": 52,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "think",
+      "index": 1,
+      "duration": 400,
+      "loop": true,
+      "x": 76,
+      "y": 52,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "speak",
+      "index": 0,
+      "duration": 220,
+      "loop": true,
+      "x": 100,
+      "y": 52,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "speak",
+      "index": 1,
+      "duration": 220,
+      "loop": true,
+      "x": 124,
+      "y": 52,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "sleep",
+      "index": 0,
+      "duration": 800,
+      "loop": true,
+      "x": 148,
+      "y": 52,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "sleep",
+      "index": 1,
+      "duration": 800,
+      "loop": true,
+      "x": 172,
+      "y": 52,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "react",
+      "index": 0,
+      "duration": 180,
+      "loop": false,
+      "x": 4,
+      "y": 76,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "react",
+      "index": 1,
+      "duration": 180,
+      "loop": false,
+      "x": 28,
+      "y": 76,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "rocket",
+      "index": 0,
+      "duration": 120,
+      "loop": true,
+      "x": 52,
+      "y": 76,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "state": "rocket",
+      "index": 1,
+      "duration": 120,
+      "loop": true,
+      "x": 76,
+      "y": 76,
+      "width": 16,
+      "height": 16
+    }
+  ]
+}

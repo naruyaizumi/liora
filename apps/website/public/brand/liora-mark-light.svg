@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" role="img" aria-labelledby="title">
+    <title id="title">Liora Path mark for light backgrounds</title>
+    <g transform="translate(2 2)" shape-rendering="crispEdges">
+        <path
+            d="M5 3v24h24"
+            fill="none"
+            stroke="#172033"
+            stroke-width="5"
+            stroke-linecap="square"
+        />
+        <path
+            d="M13 19h7v-7h7V5"
+            fill="none"
+            stroke="#087f9c"
+            stroke-width="3"
+            stroke-linecap="square"
+        />
+        <rect x="2" y="0" width="6" height="6" fill="#087f9c" />
+        <rect x="24" y="24" width="6" height="6" fill="#172033" />
+        <rect x="24" y="2" width="6" height="6" fill="#8a5200" />
+    </g>
+</svg>

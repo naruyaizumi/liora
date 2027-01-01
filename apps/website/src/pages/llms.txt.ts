@@ -3,7 +3,14 @@ import { documentationPages } from "../lib/navigation.js";
 
 export const GET: APIRoute = ({ site }) => {
     const baseUrl = (site ?? new URL("https://liora-4vv.pages.dev")).href.replace(/\/+$/, "");
-    const links = documentationPages
+    const publicPages = [
+        { title: "Home", href: "/" },
+        { title: "Repository activity", href: "/activity" },
+        { title: "Developer playground", href: "/playground" },
+        { title: "Intelligent search", href: "/search" },
+        ...documentationPages,
+    ];
+    const links = publicPages
         .filter(
             (page, index, all) =>
                 all.findIndex((candidate) => candidate.href === page.href) === index

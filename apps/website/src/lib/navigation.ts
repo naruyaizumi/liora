@@ -120,16 +120,19 @@ export const documentationSections: NavigationSection[] = [
 
 export const primaryNavigation = [
     { label: "Product", href: "/product" },
-    { label: "Ecosystem", href: "/ecosystem" },
+    { label: "Activity", href: "/activity" },
+    { label: "Playground", href: "/playground" },
     { label: "Docs", href: "/docs" },
-    { label: "Engineering", href: "/engineering" },
+    { label: "Ecosystem", href: "/ecosystem" },
     { label: "Project", href: "/project" },
 ];
 
 export const secondaryNavigation = [
+    { label: "Engineering", href: "/engineering" },
     { label: "Development", href: "/development" },
     { label: "Operations", href: "/operations" },
     { label: "Governance", href: "/governance" },
+    { label: "Search", href: "/search" },
 ];
 
 export const documentationPages = documentationSections.flatMap((section) => [

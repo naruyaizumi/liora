@@ -1,0 +1,288 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<aside
+    class="mascot"
+    data-mascot
+    data-ready="loading"
+    data-state="idle"
+    data-minimized="false"
+    aria-label="Lio, interactive site guide"
+>
+    <div
+        class="mascot-hint pixel-panel"
+        id="lio-hint"
+        data-mascot-hint
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        hidden
+    >
+    </div>
+    <div class="mascot-dock" data-mascot-dock>
+        <button
+            class="mascot-activate"
+            type="button"
+            data-mascot-activate
+            aria-label="Lio is idle. Activate for a contextual hint."
+            aria-controls="lio-hint"
+            aria-expanded="false"
+        >
+            <img
+                class="mascot-sprite mascot-fallback pixel-canvas"
+                src="/sprites/liora-idle.png"
+                width="16"
+                height="16"
+                alt=""
+                aria-hidden="true"
+            />
+            <canvas
+                class="mascot-sprite mascot-canvas pixel-canvas"
+                width="16"
+                height="16"
+                data-mascot-canvas
+                aria-hidden="true"></canvas>
+            <span class="mascot-online" aria-hidden="true"></span>
+        </button>
+        <button
+            class="mascot-minimize"
+            type="button"
+            data-mascot-minimize
+            aria-label="Minimize Lio"
+            title="Minimize Lio"
+        >
+            <Icon name="minimize" size={16} />
+        </button>
+    </div>
+    <button
+        class="mascot-restore"
+        type="button"
+        data-mascot-restore
+        aria-label="Show Lio, interactive site guide"
+        hidden
+    >
+        <Icon name="maximize" size={16} />
+        <span>Show Lio</span>
+    </button>
+</aside>
+
+<script>
+    import { initMascot } from "../lib/mascot/client.js";
+
+    document.querySelectorAll<HTMLElement>("[data-mascot]").forEach((root) => {
+        initMascot(root);
+    });
+</script>
+
+<style>
+    .mascot {
+        position: fixed;
+        right: var(--space-4);
+        bottom: var(--space-4);
+        z-index: var(--z-mascot);
+        display: flex;
+        max-width: calc(100vw - var(--space-8));
+        flex-direction: column;
+        align-items: flex-end;
+        gap: var(--space-2);
+        pointer-events: none;
+    }
+
+    .mascot-dock {
+        display: flex;
+        align-items: flex-end;
+        gap: var(--space-2);
+        pointer-events: auto;
+    }
+
+    .mascot-activate {
+        position: relative;
+        display: grid;
+        width: 72px;
+        height: 72px;
+        place-items: center;
+        padding: 0;
+        border: 2px solid var(--color-border);
+        border-radius: 0;
+        background: var(--color-surface);
+        box-shadow: 4px 4px 0 var(--color-hard-shadow);
+        cursor: pointer;
+    }
+
+    .mascot-activate:hover {
+        border-color: var(--color-accent);
+        background: var(--color-surface-raised);
+    }
+
+    .mascot-sprite {
+        width: 64px;
+        height: 64px;
+        max-width: none;
+    }
+
+    .mascot-canvas {
+        display: none;
+    }
+
+    .mascot[data-ready="true"] .mascot-canvas {
+        display: block;
+    }
+
+    .mascot[data-ready="true"] .mascot-fallback {
+        display: none;
+    }
+
+    .mascot-online {
+        position: absolute;
+        right: 5px;
+        bottom: 5px;
+        width: 8px;
+        height: 8px;
+        border: 2px solid var(--color-surface);
+        background: var(--color-mint);
+    }
+
+    .mascot[data-state="sleep"] .mascot-online,
+    .mascot[data-minimized="true"] .mascot-online {
+        background: var(--color-text-subtle);
+    }
+
+    .mascot-minimize {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        padding: 0;
+        border: 2px solid var(--color-border);
+        border-radius: 0;
+        background: var(--color-bg-elevated);
+        color: var(--color-text-muted);
+        box-shadow: 2px 2px 0 var(--color-hard-shadow);
+        cursor: pointer;
+    }
+
+    .mascot-minimize:hover {
+        border-color: var(--color-amber);
+        color: var(--color-amber);
+    }
+
+    .mascot-hint {
+        width: min(300px, calc(100vw - var(--space-8)));
+        max-height: 180px;
+        padding: var(--space-4);
+        overflow-y: auto;
+        color: var(--color-text);
+        font-size: var(--text-sm);
+        line-height: 1.55;
+        pointer-events: auto;
+    }
+
+    .mascot-hint[hidden],
+    .mascot-restore[hidden] {
+        display: none;
+    }
+
+    .mascot-restore {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-3);
+        border: 2px solid var(--color-border);
+        border-radius: 0;
+        background: var(--color-surface);
+        color: var(--color-text);
+        box-shadow: 3px 3px 0 var(--color-hard-shadow);
+        font-family: var(--font-pixel);
+        font-size: 0.625rem;
+        cursor: pointer;
+        pointer-events: auto;
+    }
+
+    .mascot[data-minimized="true"] .mascot-dock,
+    .mascot[data-minimized="true"] .mascot-hint {
+        display: none;
+    }
+
+    .mascot[data-state="walk"] .mascot-sprite,
+    .mascot[data-state="run"] .mascot-sprite {
+        animation: lio-step 280ms steps(2, end) infinite;
+    }
+
+    .mascot[data-state="run"] .mascot-sprite {
+        animation-duration: 140ms;
+    }
+
+    .mascot[data-state="jump"] .mascot-sprite,
+    .mascot[data-state="celebrate"] .mascot-sprite,
+    .mascot[data-state="rocket"] .mascot-sprite {
+        animation: lio-hop 360ms steps(2, end) infinite;
+    }
+
+    @keyframes lio-step {
+        0%,
+        100% {
+            transform: translate(0, 0);
+        }
+        50% {
+            transform: translate(-2px, -1px);
+        }
+    }
+
+    @keyframes lio-hop {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-5px);
+        }
+    }
+
+    @media (min-width: 1281px) {
+        :global(body) {
+            padding-right: 140px;
+        }
+    }
+
+    @media (max-width: 1280px) {
+        .mascot-restore {
+            width: 44px;
+            justify-content: center;
+            padding: var(--space-2);
+        }
+
+        .mascot-restore span {
+            display: none;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .mascot {
+            right: var(--space-3);
+            bottom: var(--space-3);
+        }
+
+        .mascot-activate {
+            width: 56px;
+            height: 56px;
+        }
+
+        .mascot-sprite {
+            width: 48px;
+            height: 48px;
+        }
+
+        .mascot-hint {
+            width: min(280px, calc(100vw - var(--space-6)));
+            font-size: var(--text-xs);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .mascot-sprite {
+            animation: none !important;
+        }
+    }
+</style>

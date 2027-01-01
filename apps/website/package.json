@@ -5,20 +5,29 @@
     "type": "module",
     "scripts": {
         "dev": "astro dev",
-        "build": "astro build && pagefind --site dist --output-subdir pagefind",
-        "search:index": "pagefind --site dist --output-subdir pagefind",
+        "build": "astro build && bun run search:index && bun run validate:build",
+        "search:index": "bun scripts/generate-search-index.ts && pagefind --site dist --output-subdir pagefind",
+        "validate:build": "bun scripts/validate-build.ts",
         "preview": "astro preview",
-        "check": "astro check",
+        "check": "astro check && tsc --noEmit -p ../../functions/tsconfig.json",
         "test": "bun test",
+        "test:browser": "playwright test",
         "test:watch": "bun test --watch"
     },
     "dependencies": {
-        "astro": "^7.5.8"
+        "astro": "^7.5.8",
+        "minisearch": "^7.3.0",
+        "three": "^0.188.0"
     },
     "devDependencies": {
         "@astrojs/check": "^0.9.12",
+        "@axe-core/playwright": "^4.14.1",
+        "@cloudflare/workers-types": "^5.20261229.1",
+        "@playwright/test": "^1.66.1",
         "@types/bun": "^1.5.0",
         "@types/node": "^26.6.12",
+        "@types/three": "^0.188.0",
+        "cheerio": "^1.2.0",
         "pagefind": "^1.6.0",
         "typescript": "6.0.3"
     }

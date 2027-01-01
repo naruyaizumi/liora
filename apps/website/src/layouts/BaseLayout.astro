@@ -1,5 +1,8 @@
 ---
 import "../styles/global.css";
+import "../styles/pixel-world.css";
+import { getSearchCategory } from "../lib/search/categories.js";
+import Mascot from "../components/Mascot.astro";
 
 interface Props {
     title: string;
@@ -23,6 +26,7 @@ const {
 
 const site = Astro.site ?? new URL("https://liora-4vv.pages.dev");
 const pathname = Astro.url.pathname;
+const category = getSearchCategory(pathname);
 const canonicalPath = pathname === "/" ? "/" : `${pathname.replace(/\/+$/, "")}/`;
 const canonicalURL = new URL(canonicalPath, site);
 const socialImageURL = new URL(image, site);
@@ -33,30 +37,36 @@ const structuredDataJson = structuredData
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
         <meta name="generator" content={Astro.generator} />
-        <meta name="theme-color" content="#f5f5f0" data-theme-color />
+        <meta name="theme-color" content="#0b0f17" data-theme-color />
         <script is:inline>
             (() => {
                 document.documentElement.classList.add("js");
                 try {
                     const saved = localStorage.getItem("liora-theme");
-                    const theme = saved === "dark" ? "dark" : "light";
+                    const theme = saved === "light" ? "light" : "dark";
                     document.documentElement.dataset.theme = theme;
                     document
                         .querySelector("[data-theme-color]")
-                        ?.setAttribute("content", theme === "dark" ? "#101315" : "#f5f5f0");
+                        ?.setAttribute("content", theme === "dark" ? "#0b0f17" : "#f3eddf");
                 } catch {
-                    document.documentElement.dataset.theme = "light";
+                    document.documentElement.dataset.theme = "dark";
                 }
             })();
         </script>
 
         <title>{title}</title>
-        <meta name="description" content={description} />
+        <meta name="description" content={description} data-pagefind-meta="description[content]" />
+        <meta
+            name="liora:category"
+            content={category}
+            data-pagefind-filter="category[content]"
+            data-pagefind-meta="category[content]"
+        />
         <meta name="robots" content={robots} />
         <link rel="canonical" href={canonicalURL} />
 
@@ -81,7 +91,7 @@ const structuredDataJson = structuredData
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link
             rel="preload"
-            href="/fonts/anybody-latin.woff2"
+            href="/fonts/pixelify-sans-latin.woff2"
             as="font"
             type="font/woff2"
             crossorigin
@@ -89,6 +99,34 @@ const structuredDataJson = structuredData
         <link
             rel="preload"
             href="/fonts/public-sans-latin.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <link
+            rel="preload"
+            href="/fonts/silkscreen-latin-regular.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <link
+            rel="preload"
+            href="/fonts/silkscreen-latin-bold.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <link
+            rel="preload"
+            href="/fonts/ibm-plex-mono-regular.woff2"
+            as="font"
+            type="font/woff2"
+            crossorigin
+        />
+        <link
+            rel="preload"
+            href="/fonts/ibm-plex-mono-medium.woff2"
             as="font"
             type="font/woff2"
             crossorigin
@@ -103,10 +141,10 @@ const structuredDataJson = structuredData
         <slot name="head" />
         {structuredDataJson && <script type="application/ld+json" set:html={structuredDataJson} />}
     </head>
-    <body>
-        <a class="skip-link" href="#main-content">
-            Skip to content
-        </a>
+    <body data-site-path={pathname}>
+        <a class="skip-link" href="#main-content">Skip to content</a>
         <slot />
+        <Mascot />
+        <slot name="after-content" />
     </body>
 </html>
