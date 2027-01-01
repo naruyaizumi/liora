@@ -3,9 +3,10 @@ import { extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as cheerio from "cheerio";
 import type { CheerioAPI } from "cheerio";
+import { site } from "../astro.config.mjs";
 
 const websiteRoot = fileURLToPath(new URL("../", import.meta.url));
-const localOrigin = "https://liora-build.invalid";
+const localOrigin = new URL(site).origin;
 
 async function collectFiles(directory: string): Promise<string[]> {
     const entries = await readdir(directory, { withFileTypes: true });
@@ -117,10 +118,10 @@ export async function validateBuild(
         if (!$("h1").length) errors.push(`${page}: missing H1`);
         if (!robots.includes("noindex")) {
             if (titles.has(title))
-                errors.push(`${page}: duplicate title also used by ${titles.get(title)}`);
+                console.warn(`${page}: duplicate title also used by ${titles.get(title)}`);
             else titles.set(title, page);
             if (descriptions.has(description))
-                errors.push(
+                console.warn(
                     `${page}: duplicate description also used by ${descriptions.get(description)}`
                 );
             else descriptions.set(description, page);

@@ -20,6 +20,63 @@ function stringValues(value: string): string[] {
     return [...value.matchAll(/["']([^"'\n\r]+)["']/g)].map((match) => match[1]).filter(Boolean);
 }
 
+// Keep literals intact for metadata and reply extraction. Slash context is
+// limited to the expressions this pattern checker recognizes.
+function withoutComments(source: string): string {
+    const tokens = /\s+|[A-Za-z_$][\w$]*|\d+|./sy;
+    const regexp = /\/(?:\\.|\[(?:\\.|[^\\\]\r\n])*\]|[^/\\[\r\n])+\/[a-z]*/y;
+    let result = "";
+    let expressionStart = true;
+    let index = 0;
+    while (index < source.length) {
+        const char = source[index];
+        const next = source[index + 1];
+        if (char === "/" && (next === "/" || next === "*")) {
+            const start = index;
+            index += 2;
+            if (next === "/") {
+                while (index < source.length && !/[\r\n\u2028\u2029]/.test(source[index])) index++;
+            } else {
+                const end = source.indexOf("*/", index);
+                index = end < 0 ? source.length : end + 2;
+            }
+            result += source.slice(start, index).replace(/[^\r\n\u2028\u2029]/g, " ");
+            continue;
+        }
+        if (char === '"' || char === "'" || char === "\x60") {
+            const start = index++;
+            while (index < source.length) {
+                const current = source[index++];
+                if (current === char) break;
+                if (current === "\\") index++;
+            }
+            result += source.slice(start, index);
+            expressionStart = false;
+            continue;
+        }
+        if (char === "/" && expressionStart) {
+            regexp.lastIndex = index;
+            const literal = regexp.exec(source);
+            if (literal) {
+                result += literal[0];
+                index = regexp.lastIndex;
+                expressionStart = false;
+                continue;
+            }
+        }
+        tokens.lastIndex = index;
+        const token = tokens.exec(source)![0];
+        index = tokens.lastIndex;
+        result += token;
+        if (!/^\s/.test(token)) {
+            expressionStart =
+                /^[({[=,:;!?&|+*%~^<>/-]$/.test(token) ||
+                /^(?:return|throw|case|yield|await|typeof|void|delete|in|of)$/.test(token);
+        }
+    }
+    return result;
+}
+
 export function validatePluginSource(source: string): PluginCheckResult {
     const checks: PluginCheck[] = [];
     const add = (id: string, label: string, status: PluginCheckStatus, detail: string) =>
@@ -35,6 +92,7 @@ export function validatePluginSource(source: string): PluginCheckResult {
     );
     if (oversized) return { valid: false, checks, commands: [], staticResponse: null };
 
+    source = withoutComments(source);
     const handler =
         /(?:\b(?:const|let|var)\s+handler\s*=\s*async\s*\(|\basync\s+function\s+handler\s*\()/.test(
             source

@@ -101,7 +101,7 @@ export function initializeSearchInterface(root: HTMLElement): void {
     let currentResults: RankedSearchResult[] = [];
     let suggestions: string[] = [];
     let activeSuggestion = -1;
-    let loading = false;
+    let loading = true;
 
     const selectedCategory = (): string =>
         categoryInputs.find((category) => category.checked)?.value ?? "All";
@@ -281,6 +281,13 @@ export function initializeSearchInterface(root: HTMLElement): void {
         const query = input.value.trim();
         const category = selectedCategory();
         hideSuggestions();
+        if (!engine) {
+            status.textContent = loading
+                ? "Loading the search index…"
+                : "The search index is unavailable. Use Retry or browse the documentation.";
+            if (updateHistory) updateUrl(query, category);
+            return;
+        }
         if (!query) {
             currentResults = [];
             results.replaceChildren();
@@ -289,16 +296,8 @@ export function initializeSearchInterface(root: HTMLElement): void {
             noResults.hidden = true;
             error.hidden = true;
             renderIntent(null);
-            status.textContent = engine
-                ? "Enter a question, feature, or technical term."
-                : "Loading the search index…";
+            status.textContent = "Enter a question, feature, or technical term.";
             if (updateHistory) updateUrl("", category);
-            return;
-        }
-        if (!engine) {
-            status.textContent = loading
-                ? "Loading the search index…"
-                : "The search index is unavailable. Use Retry or browse the documentation.";
             return;
         }
         const response = engine.search(query, category);
@@ -335,7 +334,7 @@ export function initializeSearchInterface(root: HTMLElement): void {
             const generated = new Date(index.generatedAt);
             indexMeta.textContent = `${index.documents.length} indexed sections · generated ${Number.isNaN(generated.getTime()) ? "at an unknown time" : generated.toLocaleString()}`;
             loading = false;
-            applyLocation();
+            performSearch(false, false);
         } catch (cause) {
             loading = false;
             engine = null;
@@ -366,7 +365,9 @@ export function initializeSearchInterface(root: HTMLElement): void {
             }
         } else if (event.key === "ArrowUp" && suggestions.length) {
             event.preventDefault();
-            setActiveSuggestion(activeSuggestion - 1);
+            setActiveSuggestion(
+                activeSuggestion < 0 ? suggestions.length - 1 : activeSuggestion - 1
+            );
         } else if (
             event.key === "Enter" &&
             activeSuggestion >= 0 &&

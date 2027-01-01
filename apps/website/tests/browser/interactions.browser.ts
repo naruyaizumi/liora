@@ -70,7 +70,12 @@ test("playground renders, animates, exports, checks statically, and simulates lo
     );
     await page.locator("[data-plugin-source]").fill("const handler = async (m) => {};");
     await page.locator("[data-plugin-form] button[type='submit']").click();
-    await expect(page.locator("[data-plugin-summary]")).toContainText("failures");
+    const pluginResults = page.locator("[data-plugin-results]");
+    await expect(pluginResults).toBeVisible();
+    await expect(pluginResults.locator('[data-status="fail"]').first()).toBeVisible();
+    await expect(page.locator("[data-plugin-summary]")).toContainText(
+        "Static contract checks found"
+    );
 
     const simulationInput = page.locator("[data-simulation-input]");
     await simulationInput.fill(".example-ping");

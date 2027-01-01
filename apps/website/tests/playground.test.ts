@@ -22,6 +22,21 @@ describe("static plugin contract checks", () => {
         expect(result.checks.filter((check) => check.status === "fail")).toEqual([]);
     });
 
+    it("ignores line and block comments without stripping literal content", () => {
+        const literalPlugin = validPlugin
+            .replace("PONG", "https://example.test/*reply*/")
+            .replace("/^(example-ping)$/i", "/^[/][*]example-ping$/i");
+        expect(validatePluginSource(literalPlugin).valid).toBe(true);
+        expect(validatePluginSource(literalPlugin).staticResponse).toBe(
+            "https://example.test/*reply*/"
+        );
+        const withoutExport = validatePluginSource(
+            literalPlugin.replace("export default", "// export default")
+        );
+        expect(withoutExport.checks.find((check) => check.id === "export")?.status).toBe("fail");
+        expect(validatePluginSource("/*" + validPlugin + "*/").valid).toBe(false);
+    });
+
     it("fails incomplete contract metadata", () => {
         const result = validatePluginSource("const handler = async (m) => {};");
         expect(result.valid).toBe(false);

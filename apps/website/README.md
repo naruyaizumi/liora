@@ -171,7 +171,7 @@ Notion ingestion runs **at build time only**. Credentials are never exposed to b
 
 The existing pipeline supports paragraphs, headings, lists, to-do items, toggles, quotes, callouts, dividers, code, tables, images, videos, bookmarks, child pages, and rich text. Unsupported blocks are skipped gracefully. Rendered content is escaped and sanitized; arbitrary Notion HTML and embedded scripts are not rendered.
 
-Notion-hosted media is downloaded when possible because file URLs expire. Failed downloads are skipped with a warning; external media URLs are preserved. Signed Notion URLs are not used as permanent public asset references.
+The build embeds Notion-hosted and external media URLs directly in the generated pages. Signed Notion file URLs can expire after the build, so use stable external URLs for media that needs to stay available.
 
 Notion edits do not automatically deploy the website. A maintainer must trigger a rebuild and the configured publishing process.
 

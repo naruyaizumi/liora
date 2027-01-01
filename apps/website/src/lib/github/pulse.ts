@@ -1,4 +1,11 @@
-import { formatDate, formatNumber, githubSourceLabels, githubSyncModeLabels } from "./format.js";
+import {
+    displayFreshness,
+    formatDate,
+    formatNumber,
+    githubFreshnessLabels,
+    githubSourceLabels,
+    githubSyncModeLabels,
+} from "./format.js";
 import type {
     CommitItem,
     GithubFreshness,
@@ -123,20 +130,17 @@ export function initGithubPulse(root: HTMLElement): () => void {
     };
 
     const render = () => {
+        const freshness = displayFreshness(data);
         root.dataset.source = data.source;
-        root.dataset.stale = String(data.stale);
+        root.dataset.stale = String(freshness === "stale");
         root.dataset.syncMode = data.syncMode;
         setText("[data-github-source]", githubSourceLabels[data.source]);
         setText("[data-github-sync-mode]", githubSyncModeLabels[data.syncMode]);
-        setText(
-            "[data-github-freshness]",
-            data.stale
-                ? "Stale data"
-                : data.freshness === "unknown"
-                  ? "Freshness unknown"
-                  : "Fresh snapshot"
+        setText("[data-github-freshness]", githubFreshnessLabels[freshness]);
+        root.querySelector("[data-github-freshness]")?.classList.toggle(
+            "is-stale",
+            freshness === "stale"
         );
-        root.querySelector("[data-github-freshness]")?.classList.toggle("is-stale", data.stale);
         setText(
             "[data-github-synchronized]",
             data.synchronizedAt

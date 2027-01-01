@@ -238,11 +238,19 @@ export async function fetchGithubSnapshot(
     const errors: string[] = [];
     let rateLimit: GithubRateLimit = { limit: null, remaining: null, reset: null };
     settled.forEach((result) => {
+        const candidate = result.success
+            ? normalizeRateLimit(result.value.headers)
+            : result.error.rateLimit;
+        if (
+            candidate.remaining !== null &&
+            (rateLimit.remaining === null || candidate.remaining < rateLimit.remaining)
+        )
+            rateLimit = candidate;
         if (!result.success) {
             errors.push(`${result.endpoint.key}: ${result.error.message}`);
             return;
         }
-        const { endpoint, data, headers } = result.value;
+        const { endpoint, data } = result.value;
         if (endpoint.key === "views" || endpoint.key === "clones") {
             input.traffic = { ...input.traffic, [endpoint.key]: data };
         } else {
@@ -279,12 +287,6 @@ export async function fetchGithubSnapshot(
                     break;
             }
         }
-        const candidate = normalizeRateLimit(headers);
-        if (
-            candidate.remaining !== null &&
-            (rateLimit.remaining === null || candidate.remaining < rateLimit.remaining)
-        )
-            rateLimit = candidate;
     });
     input.rateLimit = rateLimit;
     input.errors = errors;

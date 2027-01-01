@@ -323,7 +323,7 @@ const exampleQueries: Record<string, string> = {
         box-shadow: var(--hard-shadow);
     }
 
-    .search-suggestions li {
+    .search-suggestions :global(li) {
         padding: var(--space-3) var(--space-4);
         color: var(--color-text-muted);
         font-family: var(--font-mono);
@@ -331,8 +331,8 @@ const exampleQueries: Record<string, string> = {
         cursor: pointer;
     }
 
-    .search-suggestions li.is-active,
-    .search-suggestions li:hover {
+    .search-suggestions :global(li.is-active),
+    .search-suggestions :global(li:hover) {
         background: var(--color-accent-subtle);
         color: var(--color-accent);
     }
@@ -523,7 +523,7 @@ const exampleQueries: Record<string, string> = {
         display: none;
     }
 
-    .search-recent-list button {
+    .search-recent-list :global(button) {
         min-height: 40px;
         padding: var(--space-2) var(--space-3);
         border: 1px solid var(--color-border);
@@ -534,7 +534,7 @@ const exampleQueries: Record<string, string> = {
         cursor: pointer;
     }
 
-    .search-recent-list button:hover {
+    .search-recent-list :global(button:hover) {
         border-color: var(--color-accent);
         color: var(--color-accent);
     }

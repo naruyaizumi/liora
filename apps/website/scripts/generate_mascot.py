@@ -261,10 +261,10 @@ def main():
 
     source_path = ROOT / "src/lib/mascot/sprites.json"
     source_path.parent.mkdir(parents=True, exist_ok=True)
-    source_path.write_text(json.dumps(source, indent=2) + "\n", encoding="utf-8")
+    source_path.write_text(json.dumps(source, indent=4) + "\n", encoding="utf-8")
     public_dir = ROOT / "public/sprites"
     public_dir.mkdir(parents=True, exist_ok=True)
-    (public_dir / "liora-mascot-atlas.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    (public_dir / "liora-mascot-atlas.json").write_text(json.dumps(metadata, indent=4) + "\n", encoding="utf-8")
     write_png(public_dir / "liora-mascot.png", width, height, rgba)
     idle_rgba = bytearray(SIZE * SIZE * 4)
     for yy, row in enumerate(frames[0]["pixels"]):

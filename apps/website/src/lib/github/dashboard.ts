@@ -1,8 +1,11 @@
 import { isGithubSnapshot } from "./normalize.js";
 import {
+    displayFreshness,
     formatDate,
     formatInitials,
     formatNumber,
+    githubEndpointAvailable,
+    githubFreshnessLabels,
     githubSourceLabels,
     githubSyncModeLabels,
     timestamp,
@@ -80,8 +83,9 @@ export function initGithubDashboard(root: HTMLElement): () => void {
     const syncLabel = () => githubSyncModeLabels[snapshot.syncMode];
 
     const renderStatus = () => {
+        const freshness = displayFreshness(snapshot);
         root.dataset.source = snapshot.source;
-        root.dataset.stale = String(snapshot.stale);
+        root.dataset.stale = String(freshness === "stale");
         root.dataset.syncMode = snapshot.syncMode;
         setText("[data-github-source]", sourceLabel());
         setText("[data-github-sync-mode]", syncLabel());
@@ -95,13 +99,10 @@ export function initGithubDashboard(root: HTMLElement): () => void {
                 ? `Last successful sync ${formatDate(snapshot.synchronizedAt, true)} UTC`
                 : "No successful synchronization timestamp"
         );
-        setText(
-            "[data-github-freshness]",
-            snapshot.stale
-                ? "Stale data"
-                : snapshot.freshness === "unknown"
-                  ? "Freshness unknown"
-                  : "Fresh snapshot"
+        setText("[data-github-freshness]", githubFreshnessLabels[freshness]);
+        root.querySelector("[data-github-freshness]")?.classList.toggle(
+            "is-stale",
+            freshness === "stale"
         );
         const error = root.querySelector<HTMLElement>("[data-github-error]");
         if (error) {
@@ -121,8 +122,7 @@ export function initGithubDashboard(root: HTMLElement): () => void {
 
     const renderOverview = () => {
         const repo = snapshot.repo;
-        const endpointAvailable = (key: string) =>
-            !snapshot.errors.some((error) => error.startsWith(`${key}:`));
+        const endpointAvailable = (key: string) => githubEndpointAvailable(snapshot, key);
         const values: Record<string, number | null | undefined> = {
             stars: repo?.stars,
             forks: repo?.forks,
@@ -181,16 +181,17 @@ export function initGithubDashboard(root: HTMLElement): () => void {
     };
 
     const showTooltip = (event: Event, text: string) => {
-        if (!tooltip) return;
-        const rootRect = root.getBoundingClientRect();
+        const chart = tooltip?.closest(".chart-wrap");
+        if (!tooltip || !chart) return;
+        const chartRect = chart.getBoundingClientRect();
         const targetRect = (event.currentTarget as Element).getBoundingClientRect();
         const mouse = event as MouseEvent;
         const x = mouse.clientX || targetRect.left + targetRect.width / 2;
         const y = mouse.clientY || targetRect.top;
         tooltip.textContent = text;
         tooltip.hidden = false;
-        tooltip.style.left = `${Math.max(8, Math.min(rootRect.width - 220, x - rootRect.left + 12))}px`;
-        tooltip.style.top = `${Math.max(8, y - rootRect.top - 42)}px`;
+        tooltip.style.left = `${Math.max(8, Math.min(chartRect.width - 220, x - chartRect.left + 12))}px`;
+        tooltip.style.top = `${Math.max(8, y - chartRect.top - 42)}px`;
     };
 
     const renderCommitChart = () => {
@@ -207,6 +208,14 @@ export function initGithubDashboard(root: HTMLElement): () => void {
         });
         const table = root.querySelector<HTMLTableSectionElement>("[data-commit-table-body]");
         table?.replaceChildren();
+        setText(
+            "[data-commit-chart-source]",
+            snapshot.commitActivitySource === "github-stats"
+                ? "Source: GitHub commit activity statistics"
+                : snapshot.commitActivitySource === "bounded-commits"
+                  ? "Source: grouped from the latest 100 retrieved commits; not a complete history"
+                  : "Source unavailable"
+        );
         if (!points.length) {
             container.append(
                 element(
@@ -291,14 +300,6 @@ export function initGithubDashboard(root: HTMLElement): () => void {
             svgElement("text", { x: "32", y: "18", class: "chart-label" }, `Max ${maximum} / week`)
         );
         container.append(svg);
-        setText(
-            "[data-commit-chart-source]",
-            snapshot.commitActivitySource === "github-stats"
-                ? "Source: GitHub commit activity statistics"
-                : snapshot.commitActivitySource === "bounded-commits"
-                  ? "Source: grouped from the latest 100 retrieved commits; not a complete history"
-                  : "Source unavailable"
-        );
     };
 
     const renderDistribution = (
@@ -722,8 +723,8 @@ export function initGithubDashboard(root: HTMLElement): () => void {
                 })
             );
         }
-        root.dataset.loading = "false";
-        if (refreshButton) refreshButton.disabled = false;
+        controller = null;
+        resetRefreshControls();
         schedule();
     };
 
@@ -749,13 +750,26 @@ export function initGithubDashboard(root: HTMLElement): () => void {
         else schedule();
     };
 
+    const resetRefreshControls = () => {
+        root.dataset.loading = "false";
+        if (refreshButton) refreshButton.disabled = false;
+    };
+
     const onPageHide = () => {
         window.clearTimeout(refreshTimer);
         window.clearTimeout(initialTimer);
-        controller?.abort();
+        if (controller) {
+            controller.abort();
+            controller = null;
+            resetRefreshControls();
+            if (refreshStatus) refreshStatus.textContent = "Refresh interrupted. Try again.";
+        }
     };
 
-    const onPageShow = () => schedule();
+    const onPageShow = () => {
+        renderStatus();
+        schedule();
+    };
 
     const observer = new IntersectionObserver(
         (entries) => {

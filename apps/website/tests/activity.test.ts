@@ -6,7 +6,7 @@ import {
     normalizeSnapshot,
 } from "../src/lib/github/activity.js";
 import type { GithubSnapshotInput, SnapshotOptions } from "../src/lib/github/types.js";
-import { formatInitials } from "../src/lib/github/format.js";
+import { displayFreshness, formatInitials } from "../src/lib/github/format.js";
 import { compactGithubSnapshot } from "../src/lib/github/pulse.js";
 
 const options: SnapshotOptions = {
@@ -26,6 +26,7 @@ const repo = {
     stargazers_count: 12,
     forks_count: 3,
     watchers_count: 12,
+    subscribers_count: 3,
     open_issues_count: 2,
     size: 2048,
     pushed_at: "2027-01-01T11:00:00Z",
@@ -80,6 +81,7 @@ describe("GitHub snapshot normalization", () => {
     it("normalizes verified repository, commit, release, and activity fields", () => {
         const snapshot = normalizeSnapshot(input(), options);
         expect(snapshot.repo?.stars).toBe(12);
+        expect(snapshot.repo?.watchers).toBe(3);
         expect(snapshot.repo?.defaultBranch).toBe("main");
         expect(snapshot.latestCommit?.shortSha).toBe("abcdef1");
         expect(snapshot.latestCommit?.message).toContain("feat: test snapshot");
@@ -184,6 +186,21 @@ describe("GitHub snapshot client", () => {
         expect(snapshot.synchronizedAt).toBe("2027-01-01T12:00:00.000Z");
     });
 
+    it("includes rate limits from failed optional endpoints", async () => {
+        const baseFetch = fetcherFor(() =>
+            Response.json(repo, { headers: { "x-ratelimit-remaining": "1" } })
+        );
+        const snapshot = await fetchGithubSnapshot({
+            fetcher: (async (request: RequestInfo | URL) =>
+                String(request).includes("/contributors?")
+                    ? Response.json({}, { status: 403, headers: { "x-ratelimit-remaining": "0" } })
+                    : baseFetch(request)) as typeof fetch,
+            retries: 0,
+        });
+        expect(snapshot.errors.some((error) => error.startsWith("contributors:"))).toBe(true);
+        expect(snapshot.rateLimit.remaining).toBe(0);
+    });
+
     it("retries a transient repository failure with backoff", async () => {
         let attempts = 0;
         const delays: number[] = [];
@@ -250,4 +267,12 @@ describe("compact repository pulse", () => {
         expect(pulse).not.toHaveProperty("workflowRuns");
         expect(JSON.stringify(pulse).length).toBeLessThan(JSON.stringify(snapshot).length);
     });
+});
+
+it("ages a successful static snapshot based on its last synchronization", () => {
+    const snapshot = normalizeSnapshot(input(), { ...options, source: "static-build" });
+    const synced = Date.parse(options.generatedAt);
+    expect(displayFreshness(snapshot, synced + 300_000)).toBe("fresh");
+    expect(displayFreshness(snapshot, synced + 300_001)).toBe("stale");
+    expect(displayFreshness({ ...snapshot, stale: true }, synced)).toBe("stale");
 });

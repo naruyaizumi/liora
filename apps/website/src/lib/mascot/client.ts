@@ -152,7 +152,7 @@ export function initMascot(root: HTMLElement): () => void {
             root.dataset.persistence = "unavailable";
         }
         draw();
-        scheduleFrame();
+        if (current !== previous) scheduleFrame();
         root.dispatchEvent(
             new CustomEvent("liora:mascot-state", {
                 bubbles: true,

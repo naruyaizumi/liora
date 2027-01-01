@@ -130,6 +130,31 @@ const documents = [
 const search = new IntelligentSearch(documents);
 
 describe("intelligent search ranking", () => {
+    it("indexes constructor and preserves the terms in an intent query", () => {
+        const engine = new IntelligentSearch([
+            document(
+                "contract",
+                "Handler contract",
+                "/docs/plugins#contract",
+                "Documentation",
+                "Plugin command example."
+            ),
+            document(
+                "permissions",
+                "Plugin permissions",
+                "/docs/plugins#permissions",
+                "Documentation",
+                "Constructor permissions."
+            ),
+        ]);
+        expect(engine.suggest("constructor")).toContain("constructor");
+        expect(engine.search("constructor").results[0]?.document.id).toBe("permissions");
+        const response = engine.search("plugin permissions");
+        expect(response.intent?.id).toBe("plugin");
+        expect(response.results[0]?.document.id).toBe("permissions");
+        expect(engine.search("Handler contract").results[0]?.document.id).toBe("contract");
+    });
+
     it("prioritizes environment configuration over incidental env substrings", () => {
         const response = search.search("env");
         expect(response.intent?.id).toBe("environment");

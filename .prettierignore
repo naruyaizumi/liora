@@ -5,5 +5,3 @@ CHANGELOG.md
 *.md
 apps/website/.astro/
 apps/website/dist/
-apps/website/public/sprites/liora-mascot-atlas.json
-apps/website/src/lib/mascot/sprites.json

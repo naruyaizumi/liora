@@ -27,7 +27,8 @@ const {
 const site = Astro.site ?? new URL("https://liora-4vv.pages.dev");
 const pathname = Astro.url.pathname;
 const category = getSearchCategory(pathname);
-const canonicalPath = pathname === "/" ? "/" : `${pathname.replace(/\/+$/, "")}/`;
+const route = pathname.replace(/\/+$/, "");
+const canonicalPath = route === "/404" ? "/404.html" : `${route}/`;
 const canonicalURL = new URL(canonicalPath, site);
 const socialImageURL = new URL(image, site);
 const robots = noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large";

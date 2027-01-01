@@ -1,6 +1,6 @@
 ---
 import Icon from "./Icon.astro";
-import { formatDate, formatNumber } from "../lib/github/format.js";
+import { displayFreshness, formatDate, formatNumber, githubFreshnessLabels } from "../lib/github/format.js";
 import type { GithubSnapshot } from "../lib/github/types.js";
 import { compactGithubSnapshot } from "../lib/github/pulse.js";
 
@@ -9,6 +9,7 @@ interface Props {
 }
 
 const { snapshot } = Astro.props;
+const freshness = displayFreshness(snapshot);
 const release = snapshot.releases[0];
 const commit = snapshot.latestCommit;
 const initialJson = JSON.stringify(compactGithubSnapshot(snapshot)).replace(/</g, "\\u003c");
@@ -31,14 +32,8 @@ const initialJson = JSON.stringify(compactGithubSnapshot(snapshot)).replace(/</g
         >
     </div>
     <div class="pulse-status">
-        <span class:list={["freshness-badge", { "is-stale": snapshot.stale }]} data-github-freshness
-            >{
-                snapshot.stale
-                    ? "Stale data"
-                    : snapshot.freshness === "unknown"
-                      ? "Freshness unknown"
-                      : "Fresh snapshot"
-            }</span
+        <span class:list={["freshness-badge", { "is-stale": freshness === "stale" }]} data-github-freshness
+            >{githubFreshnessLabels[freshness]}</span
         >
         <span data-github-source
             >{snapshot.source === "static-build" ? "Static build snapshot" : snapshot.source}</span

@@ -1,4 +1,10 @@
-import type { CommitActivityPoint, GithubSnapshot, GithubSource, GithubSyncMode } from "./types.js";
+import type {
+    CommitActivityPoint,
+    GithubFreshness,
+    GithubSnapshot,
+    GithubSource,
+    GithubSyncMode,
+} from "./types.js";
 
 export const githubSourceLabels: Record<GithubSource, string> = {
     "github-api": "GitHub API refresh",
@@ -14,6 +20,32 @@ export const githubSyncModeLabels: Record<GithubSyncMode, string> = {
     "scheduled-build": "Scheduled build refresh",
     unavailable: "No runtime synchronization",
 };
+
+export function displayFreshness(
+    snapshot: Pick<GithubSnapshot, "synchronizedAt" | "stale">,
+    now = Date.now()
+): GithubFreshness {
+    if (snapshot.stale) return "stale";
+    const age = now - Date.parse(snapshot.synchronizedAt ?? "");
+    if (!Number.isFinite(age) || age < -60_000) return "unknown";
+    return age > 300_000 ? "stale" : "fresh";
+}
+
+export const githubFreshnessLabels: Record<GithubFreshness, string> = {
+    stale: "Stale data",
+    unknown: "Freshness unknown",
+    fresh: "Fresh snapshot",
+};
+
+export function githubEndpointAvailable(
+    snapshot: Pick<GithubSnapshot, "source" | "errors">,
+    key: string
+): boolean {
+    return (
+        snapshot.source !== "unavailable" &&
+        !snapshot.errors.some((error) => error.startsWith(`${key}:`))
+    );
+}
 
 export function formatNumber(value: number | null | undefined): string {
     return typeof value === "number" && Number.isFinite(value)

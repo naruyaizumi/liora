@@ -53,7 +53,7 @@ const termAliases: Record<string, string> = {
 
 export function normalizeTerm(term: string): string {
     const normalized = normalizeSearchText(term);
-    return termAliases[normalized] ?? normalized;
+    return Object.hasOwn(termAliases, normalized) ? termAliases[normalized] : normalized;
 }
 
 export function tokenizeText(value: string): string[] {
@@ -245,7 +245,7 @@ export class IntelligentSearch {
 
     search(query: string, category = "All"): IntelligentSearchResponse {
         const intent = resolveSearchIntent(query);
-        const effectiveQuery = intent?.query ?? query;
+        const effectiveQuery = query;
         const terms = queryTerms(effectiveQuery);
         const phrase = normalizeSearchText(effectiveQuery);
         if (!terms.length) return { intent, effectiveQuery, results: [] };

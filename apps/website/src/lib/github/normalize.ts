@@ -122,7 +122,7 @@ export function normalizeRepository(value: unknown): RepositoryStats | null {
         defaultBranch: stringValue(repo.default_branch, 200),
         stars: numberValue(repo.stargazers_count),
         forks: numberValue(repo.forks_count),
-        watchers: numberValue(repo.watchers_count),
+        watchers: numberValue(repo.subscribers_count),
         openIssues: numberValue(repo.open_issues_count),
         sizeKb: numberValue(repo.size),
         createdAt: validDate(repo.created_at),

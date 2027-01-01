@@ -538,12 +538,9 @@ export async function initPixelWorld(root: HTMLElement): Promise<WorldController
     document.addEventListener("visibilitychange", onVisibility);
     motion.addEventListener("change", onMotion);
     canvas.addEventListener("webglcontextlost", onContextLost);
-    resize();
     onScroll();
     setScene(activeScene);
-    root.dataset.mode = "webgl";
-    if (modeLabel) modeLabel.textContent = "Live WebGL scene";
-    start();
+    onMotion();
 
     return {
         setScene,

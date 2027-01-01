@@ -278,15 +278,24 @@ import Icon from "./Icon.astro";
         let pending: WorldScene = "message";
         let requested = false;
 
-        const selectScene = (scene: WorldScene) => {
+        const syncScene = (scene: WorldScene) => {
             pending = scene;
             root.dataset.scene = scene;
             buttons.forEach((button) =>
                 button.setAttribute("aria-pressed", String(button.dataset.worldScene === scene))
             );
             if (readout) readout.textContent = descriptions[scene];
+        };
+
+        const selectScene = (scene: WorldScene) => {
+            syncScene(scene);
             controller?.setScene(scene);
         };
+
+        root.addEventListener("liora:world-scene", (event) => {
+            const scene = (event as CustomEvent<{ scene: WorldScene }>).detail.scene;
+            if (controller && Object.hasOwn(descriptions, scene)) syncScene(scene);
+        });
 
         const load = async () => {
             if (requested || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

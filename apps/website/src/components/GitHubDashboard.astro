@@ -1,9 +1,12 @@
 ---
 import Icon from "./Icon.astro";
 import {
+    displayFreshness,
     formatDate,
     formatInitials,
     formatNumber,
+    githubEndpointAvailable,
+    githubFreshnessLabels,
     githubSourceLabels,
     githubSyncModeLabels,
     weekLink,
@@ -15,14 +18,14 @@ interface Props {
 }
 
 const { snapshot } = Astro.props;
+const freshness = displayFreshness(snapshot);
 const repo = snapshot.repo;
 const release = snapshot.releases[0];
 const commit = snapshot.latestCommit;
 const points = snapshot.commitActivity.slice(-8);
 const maximum = Math.max(...points.map((point) => point.count), 1);
 const initialJson = JSON.stringify(snapshot).replace(/</g, "\\u003c");
-const endpointAvailable = (key: string) =>
-    !snapshot.errors.some((error) => error.startsWith(`${key}:`));
+const endpointAvailable = (key: string) => githubEndpointAvailable(snapshot, key);
 const sourceLabels = githubSourceLabels;
 const syncLabels = githubSyncModeLabels;
 const stats = [
@@ -110,14 +113,8 @@ const apiMetadata = {
     </div>
 
     <div class="freshness-panel" aria-live="polite">
-        <span class:list={["freshness-badge", { "is-stale": snapshot.stale }]} data-github-freshness
-            >{
-                snapshot.stale
-                    ? "Stale data"
-                    : snapshot.freshness === "unknown"
-                      ? "Freshness unknown"
-                      : "Fresh snapshot"
-            }</span
+        <span class:list={["freshness-badge", { "is-stale": freshness === "stale" }]} data-github-freshness
+            >{githubFreshnessLabels[freshness]}</span
         >
         <span data-github-source>{sourceLabels[snapshot.source]}</span>
         <span data-github-sync-mode>{syncLabels[snapshot.syncMode]}</span>
@@ -829,7 +826,7 @@ const apiMetadata = {
         min-height: 240px;
     }
 
-    .commit-chart svg {
+    .commit-chart :global(svg) {
         width: 100%;
         height: auto;
         overflow: visible;

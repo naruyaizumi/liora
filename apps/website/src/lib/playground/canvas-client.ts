@@ -146,6 +146,7 @@ export function initializeCanvasLab(root: HTMLElement): void {
     frame.addEventListener("input", () => {
         playing = false;
         frameIndex = Math.max(0, Math.min(frames.length - 1, Number(frame.value)));
+        sceneTime = frames.slice(0, frameIndex).reduce((total, item) => total + item.duration, 0);
         syncPlayback();
     });
     exportButton.addEventListener("click", () => {
