@@ -4,7 +4,9 @@
 
 
 
-Thank you for contributing. This guide covers the repository's development and pull-request workflow. Project direction is in [PROJECT.md](../PROJECT.md); technical installation, plugin, and internal API references are in [the documentation index](../docs/README.md).
+Thank you for contributing. Liora is a free and open-source technology ecosystem organized as a monorepo. Contributions are welcome across all technical domains — not restricted to any single application.
+
+This guide covers the repository's development and pull-request workflow. Project direction is in [PROJECT.md](../PROJECT.md); technical installation, plugin, and internal API references are in [the documentation index](../docs/README.md).
 
 ## Code of Conduct
 
@@ -18,9 +20,9 @@ Report conduct concerns to [liora.bot.official@gmail.com](mailto:liora.bot.offic
 
 - Git.
 - Bun `>=1.5.0`, matching `engines` and the `packageManager` field in `package.json`.
-- FFmpeg for media conversion and related tests.
+- FFmpeg for bot media conversion and related tests.
 - Native build tools if a dependency requires them.
-- JavaScript ES module and WhatsApp/Baileys basics.
+- JavaScript/TypeScript ES module basics. WhatsApp/Baileys basics for bot-related work.
 
 CI uses Ubuntu with Bun 1.5.0. Other platforms and Bun releases are not verified by that job.
 
@@ -56,6 +58,8 @@ The committed `bun.lock` is the canonical lockfile. Do not add another package m
 
 ### Configure and run
 
+For the WhatsApp bot:
+
 ```bash
 cp .env.example .env
 ```
@@ -68,20 +72,55 @@ bun apps/bot/src/main.ts
 
 Run `bun apps/bot/src/main.ts` from the repository root — Bun loads `.env` from the working directory automatically. Alternatively, export the variables or configure a service manager to load them. See [INSTALLATION.md](../docs/INSTALLATION.md) for pairing and service operation.
 
+For the website:
+
+```bash
+cp apps/website/.env.example apps/website/.env
+# Edit apps/website/.env with your Notion credentials
+bun run --filter @liora/website dev
+```
+
+See [apps/website/README.md](../apps/website/README.md) for website development details.
+
 ### Project structure
 
 ```text
-src/
-├── main.js          # Startup, socket, databases, and shutdown
-├── handler.js       # Command routing and permissions
-├── config.js        # Environment configuration and global helpers
-├── lib/             # Core modules and shared utilities
-└── plugins/         # Recursively loaded command plugins
-scripts/             # CI, release, badge, and installer scripts
-tests/               # Unit, integration, and regression tests
+apps/
+├── bot/              # WhatsApp bot application
+│   ├── src/
+│   │   ├── main.ts   # Startup, socket, databases, and shutdown
+│   │   ├── handler.ts # Command routing and permissions
+│   │   ├── config.ts  # Environment configuration and global helpers
+│   │   ├── lib/       # Core modules and shared utilities
+│   │   └── plugins/   # Recursively loaded command plugins
+│   ├── scripts/       # CI, release, badge, and installer scripts
+│   └── tests/         # Unit, integration, and regression tests
+└── website/          # Astro documentation website
+    ├── src/
+    ├── tests/
+    └── ...
 ```
 
-`src/database/` contains runtime SQLite files and is not tracked source code. Never commit it, `.env`, or other credentials.
+`apps/bot/src/database/` contains runtime SQLite files and is not tracked source code. Never commit it, `.env`, or other credentials.
+
+Liora is an open-ended ecosystem. New applications, packages, and tooling can be added under `apps/` or other appropriate locations as the project evolves. Each addition should demonstrate architectural value and integrate cleanly with the existing ecosystem.
+
+## Contribution areas
+
+Liora welcomes contributions across different technical domains:
+
+- **Application development** — new apps, services, or features
+- **Infrastructure and backend engineering** — APIs, databases, deployment
+- **Frontend development and UI/UX** — interfaces, design, accessibility
+- **Documentation and knowledge management** — guides, wikis, API references
+- **Developer experience and tooling** — CLIs, build systems, automation
+- **Automation and integrations** — CI/CD, scripts, third-party integrations
+- **Performance optimization** — profiling, caching, resource management
+- **Security and reliability** — audits, hardening, testing
+- **Research and experimental implementations** — prototypes, evaluations
+- **New applications, packages, and ecosystem extensions**
+
+Contributors participate according to their interests, expertise, and ideas. Not all contributions are automatically accepted, and not every experimental project becomes part of the production ecosystem. Contribution standards, review requirements, and licensing consistency are maintained.
 
 ## Contribution workflow
 
@@ -132,13 +171,15 @@ A maintainer reviews and merges the change. Do not claim that a maintainer revie
 
 ## Testing
 
-Tests use Bun's built-in test runner and are organized as:
+Tests use Bun's built-in test runner (`bun:test`). The bot application organizes tests as:
 
 - `apps/bot/tests/unit`
 - `apps/bot/tests/integration`
 - `apps/bot/tests/regression`
 
-Run the baseline checks:
+The website has its own tests under `apps/website/tests/`.
+
+Run the baseline checks from the repository root:
 
 ```bash
 bun run check
@@ -157,6 +198,13 @@ bun run knip
 bun run deps:check
 ```
 
+For the website:
+
+```bash
+bun run --filter @liora/website test
+bun run --filter @liora/website check
+```
+
 `bun run check` validates script syntax only. Use temporary directories and databases with stubbed WhatsApp interactions. Do not test against live `apps/bot/src/database/` files. Live testing on a real account requires maintainer approval and should use a spare account.
 
 For media changes, run the relevant real FFmpeg test when available and report whether it was executed. For network or upload changes, distinguish simulated tests from tests against third-party services.
@@ -167,8 +215,10 @@ For media changes, run the relevant real FFmpeg test when available and report w
 - Technical guides belong in `docs/`, not in `.github/`.
 - GitHub-recognized community files remain in `.github/`.
 - Agent-only operational references remain under `docs/agents/`.
+- Application-specific documentation lives with the application (e.g., `apps/website/README.md`).
 - `CHANGELOG.md` and `docs/changes/` are historical records; do not rewrite old entries to match current behavior.
 - Update affected links when files move and verify commands, environment variables, and code examples against the implementation.
+- Use consistent ecosystem-wide terminology. Do not describe Liora as merely a WhatsApp bot.
 
 Run the documentation link check described in the final validation report for your change, and use Markdown formatting consistent with the surrounding documents.
 
@@ -185,4 +235,3 @@ By contributing, you agree that your contributions will be licensed under the [A
 <p align="center">
   <a href="#top">Back to top</a>
 </p>
-

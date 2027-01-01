@@ -18,6 +18,8 @@ Status: proposed. The owner can loosen or tighten any row.
 - Removing a feature or changing default behavior
 - Sending WhatsApp messages or placing calls on a real account
 - Posting outside the repository (issues, comments, documentation feedback)
+- Adding a new application or ecosystem component
+- Changing the project's identity, positioning, or public documentation strategy
 
 ## Never
 
@@ -26,6 +28,8 @@ Status: proposed. The owner can loosen or tighten any row.
 - Rewrite shared Git history
 - Build spam, covert surveillance or ban-evasion features
 - Present a guess or a simulated result as verified
+- Present experimental capabilities as production-ready
+- Invent applications, capabilities, or implementation statuses that do not exist
 
 ## Asking for Approval
 

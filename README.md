@@ -1,10 +1,10 @@
 <p align="center">
-  <img src=".github/assets/banner.png" alt="Liora — plugin-based WhatsApp automation framework" width="100%">
+  <img src=".github/assets/banner.png" alt="Liora — open-source technology ecosystem" width="100%">
 </p>
 
 # Liora
 
-Open-source, plugin-based WhatsApp automation framework built with **TypeScript**, **Bun**, and [Baileys](https://github.com/WhiskeySockets/Baileys).
+An open-source technology ecosystem and monorepo committed to production-grade engineering, continuous exploration, and technological curiosity.
 
 *Where Automation Evolves.*
 
@@ -13,29 +13,88 @@ Open-source, plugin-based WhatsApp automation framework built with **TypeScript*
 [![CI](https://img.shields.io/github/actions/workflow/status/naruyaizumi/liora/ci.yml?label=CI&labelColor=1C1C1E&color=555555&style=flat-square)](https://github.com/naruyaizumi/liora/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/naruyaizumi/liora?label=License&labelColor=1C1C1E&color=555555&style=flat-square)](LICENSE)
 [![Bun](https://img.shields.io/badge/Bun-1.5.0-555555?labelColor=1C1C1E&style=flat-square)](https://bun.sh)
-[![Baileys](https://img.shields.io/badge/Baileys-%5E7.3.1-555555?labelColor=1C1C1E&style=flat-square)](https://github.com/WhiskeySockets/Baileys)
-[![SQLite](https://img.shields.io/badge/SQLite-bun:sqlite-555555?labelColor=1C1C1E&style=flat-square)](https://bun.com/docs/runtime/sqlite)
-[![FFmpeg](https://img.shields.io/badge/FFmpeg-required-555555?labelColor=1C1C1E&style=flat-square)](https://ffmpeg.org)
 
 </p>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#configuration">Configuration</a> ·
-  <a href="#architecture">Architecture</a> ·
+  <a href="#overview">Overview</a> ·
+  <a href="#ecosystem">Ecosystem</a> ·
+  <a href="#engineering-philosophy">Engineering Philosophy</a> ·
   <a href="#development">Development</a> ·
   <a href="#contributing">Contributing</a>
 </p>
 
 ## Overview
 
-Liora connects to WhatsApp through Baileys, routes messages and events to plugins, and keeps authentication and message data in separate SQLite databases. Commands are organized by category under `apps/bot/src/plugins/`.
+Liora is a free and open-source technology ecosystem organized as a monorepo. It is not defined by any single application — it is an open-ended commitment to exploring, engineering, integrating, and evolving technology while maintaining technical integrity.
 
-The current package is `0.0.1`. See [CHANGELOG.md](CHANGELOG.md) for historical release records and [PROJECT.md](PROJECT.md) for the project's engineering direction.
+The ecosystem currently includes:
 
-Liora is an independent, unofficial client project — not a WhatsApp or Meta product. See [Disclaimer](#disclaimer).
+- **WhatsApp Bot** (`apps/bot`) — An unofficial, plugin-based WhatsApp automation framework built with TypeScript, Bun, and [Baileys](https://github.com/WhiskeySockets/Baileys). This is one application within the ecosystem, not its definition.
+- **Website** (`apps/website`) — The Liora Wiki and documentation website, built with Astro and statically generated, with Notion as the content management system.
 
-## Features
+Liora's scope includes, but is not limited to, applications and services, core infrastructure and shared packages, developer tooling and automation, web platforms, backend and frontend systems, multi-language and polyglot development, runtime integrations, experimental implementations, research, prototypes, and independent community contributions.
+
+The current bot package version is `0.0.1`. See [CHANGELOG.md](CHANGELOG.md) for historical release records and [PROJECT.md](PROJECT.md) for the project's engineering charter.
+
+## Ecosystem
+
+### Applications
+
+| Application | Path | Description | Status |
+| --- | --- | --- | --- |
+| WhatsApp Bot | `apps/bot` | Unofficial plugin-based WhatsApp automation framework using Baileys | Production (unofficial integration) |
+| Website / Wiki | `apps/website` | Astro-based documentation site with Notion CMS integration | Production |
+
+### Engineering Philosophy: Production-Grade Innovation
+
+Liora combines production-grade engineering with continuous exploration of emerging and experimental technologies. Its engineering direction emphasizes:
+
+- **Production-grade architecture and maintainability** — reliable behavior, clear module boundaries, bounded resource use
+- **Performance and resource optimization** — efficient memory management, streaming, bounded queues
+- **Modern developer experience and tooling** — Bun, TypeScript, ESLint, Prettier
+- **UI/UX quality, usability, and accessibility** — consistent design tokens, keyboard navigation
+- **Emerging languages, runtimes, and frameworks** — evaluated against actual project requirements
+- **Edge computing and edge-oriented architectures** — exploration of distributed and edge-native patterns
+- **Experimental capabilities** — clearly labeled by maturity level (Production, Beta, Experimental, Prototype, Planned, Deprecated)
+- **Cross-language interoperability** — technological flexibility without fragmentation
+
+Technology adoption is never driven by novelty alone. Every addition is evaluated against architectural value, API compatibility, runtime compatibility, dependency conflicts, performance, security, maintenance implications, and long-term sustainability.
+
+### Technology Maturity Levels
+
+Liora distinguishes between maturity levels to communicate actual implementation status:
+
+| Level | Meaning |
+| --- | --- |
+| **Production** | Implemented, maintained, and sufficiently validated for its intended use |
+| **Beta** | Implemented and available for broader evaluation, with known limitations |
+| **Experimental** | Under active exploration, potentially unstable, or subject to architectural changes |
+| **Prototype** | A limited implementation intended to validate an idea or technical approach |
+| **Planned** | Proposed but not yet implemented |
+| **Deprecated** | No longer recommended or maintained |
+
+Experimental capabilities are never presented as production-ready. Compatibility boundaries are clearly documented.
+
+### Mission and Philosophy: Curiosity
+
+Curiosity is central to Liora's identity. The project exists to continuously explore, understand, experiment, and discover better ways to build technology. It values continuous learning, technical curiosity, independent experimentation, questioning existing assumptions, exploring unfamiliar technologies, learning through implementation and validation, sharing discoveries, and improving existing approaches through experimentation.
+
+This is not experimentation without direction. Curiosity leads to meaningful exploration, engineering knowledge, better implementations, and new possibilities — while maintaining technical discipline and engineering integrity.
+
+### Open-Source Mission and Community
+
+Liora is a free and open-source project, not a commercial product or paid service. Contributions are welcome across different technical domains and project types — application development, infrastructure and backend engineering, frontend development and UI/UX, documentation and knowledge management, developer experience and tooling, automation and integrations, performance optimization, security and reliability, research and experimental implementations, and new applications, packages, and ecosystem extensions.
+
+Contributors participate according to their interests, expertise, and ideas. Contribution standards, review requirements, and licensing consistency are maintained, but the definition of a valid Liora contribution is not artificially narrow.
+
+## WhatsApp Bot (apps/bot)
+
+The WhatsApp bot is one application within the Liora ecosystem. It connects to WhatsApp through Baileys, routes messages and events to plugins, and keeps authentication and message data in separate SQLite databases. Commands are organized by category under `apps/bot/src/plugins/`.
+
+**Disclaimer:** Liora's WhatsApp bot is an independent, unofficial client project — not a WhatsApp or Meta product. It does not use the official WhatsApp Business Platform API. Its behavior, compatibility, availability, and stability may vary depending on external platforms, upstream implementations, dependencies, and changes outside Liora's control. Using unofficial clients and automation may violate WhatsApp's terms and can result in account restrictions or bans. See [Disclaimer](#disclaimer) for full details.
+
+### Features
 
 - Commands and menus.
 - Media and downloaders, with FFmpeg-based conversion.
@@ -45,7 +104,7 @@ Liora is an independent, unofficial client project — not a WhatsApp or Meta pr
 
 Plugins run with the bot process's privileges and are **not sandboxed** — see [Security](#security).
 
-## Requirements
+### Requirements
 
 | Component | Requirement |
 | --- | --- |
@@ -55,7 +114,7 @@ Plugins run with the bot process's privileges and are **not sandboxed** — see 
 | Native build tools | May be required by dependencies with native binaries |
 | WhatsApp account | Required for live use; use an account you control |
 
-## Quick start
+### Quick start
 
 ```bash
 git clone https://github.com/naruyaizumi/liora.git
@@ -74,7 +133,7 @@ Run this from the repository root — Bun loads `.env` from the working director
 
 On first connection, Liora displays a QR code or pairing code depending on the session and browser configuration. Open WhatsApp, go to **Linked devices**, and follow the displayed linking method. An existing session is reused; do not delete the authentication database unless you intentionally want to pair again.
 
-## Automated installer
+### Automated installer
 
 The repository includes [`install.sh`](install.sh) and modules under [`apps/bot/scripts/shell/`](apps/bot/scripts/shell/). Review them before running the installer. It can install system packages, clone and check out a revision, install dependencies, write `.env`, and create a service and `bot` CLI; some steps may require elevated privileges.
 
@@ -92,7 +151,7 @@ bash install.sh --pm bun
 
 The installer supports `--pm`, `--dir`, `--version`, `--backend`, `--tz`, and `--skip-deps`. The committed `bun.lock` is the canonical dependency lockfile for manual and CI installation. See [INSTALLATION.md](docs/INSTALLATION.md#automated-installation) for options and operational responsibilities.
 
-## Configuration
+### Configuration
 
 When started from the repository root, Bun loads `.env` from the working directory automatically. Alternatively, export the variables in your environment or configure a service manager to load the file. The complete template with comments is in [`.env.example`](.env.example); deployment details are in [INSTALLATION.md](docs/INSTALLATION.md#configuration).
 
@@ -108,7 +167,7 @@ When started from the repository root, Bun loads `.env` from the working directo
 
 `LOG_COLORIZE`, `LOG_TIME_FORMAT`, and `LOG_IGNORE` are present in the example file but are not read by the current implementation. They have no effect.
 
-## Usage
+### Usage
 
 Start Liora as shown above, link the device, and send a command using one of the default prefixes `.`, `!`, or `/`:
 
@@ -120,7 +179,7 @@ Start Liora as shown above, link the device, and send a command using one of the
 
 The available commands depend on the installed plugins and configuration. See [PLUGINS.md](docs/PLUGINS.md) for the plugin contract, examples, permissions, reload behavior, and owner-only file management.
 
-## Architecture
+### Architecture
 
 ```mermaid
 flowchart LR
@@ -140,15 +199,31 @@ flowchart LR
 
 See [API.md](docs/API.md) for internal utility interfaces and [the agent architecture reference](docs/agents/engineering/architecture.md) for implementation details.
 
+## Website (apps/website)
+
+The Liora Website is the project's public documentation and knowledge hub, built with [Astro](https://astro.build) and statically generated. Notion serves as the content management system for public documentation, ingested at build time.
+
+- **Framework:** Astro (static output)
+- **Language:** TypeScript
+- **Styling:** Custom CSS with design tokens
+- **Content:** Notion API (build-time ingestion only)
+- **Search:** Pagefind (static index)
+- **Hosting:** Cloudflare Pages
+
+See [apps/website/README.md](apps/website/README.md) for detailed setup and development instructions.
+
 ## Development
 
+The repository is a [Bun](https://bun.sh) monorepo using workspaces. From the repository root:
+
 ```bash
+bun install --frozen-lockfile
 bun run check
 bun run lint
 bun run test
 ```
 
-Tests are organized under `apps/bot/tests/unit`, `apps/bot/tests/integration`, and `apps/bot/tests/regression`. See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for the contribution workflow and the checks appropriate to your change.
+Tests are organized under `apps/bot/tests/unit`, `apps/bot/tests/integration`, and `apps/bot/tests/regression`. The website has its own tests under `apps/website/tests/`. See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for the contribution workflow and the checks appropriate to your change.
 
 ## Compatibility
 
@@ -157,9 +232,10 @@ Tests are organized under `apps/bot/tests/unit`, `apps/bot/tests/integration`, a
 | Bun | `>=1.5.0` in `package.json`; CI runs on Bun 1.5.0 |
 | Module system | ESM (`"type": "module"`) |
 | Package manager | bun 1.5.0 with `bun.lock` |
-| Baileys | `^7.3.1` in `package.json`; verify the installed version in the lockfile |
+| Baileys (bot) | `^7.4.0` in `apps/bot/package.json`; verify the installed version in the lockfile |
+| Astro (website) | `^7.5.8` in `apps/website/package.json` |
 | Storage | `bun:sqlite`; separate auth and message-store databases |
-| Package version | `0.0.1` |
+| Bot package version | `0.0.1` |
 
 Behavior can change between versions. Review release notes and test your configuration before upgrading.
 
@@ -215,6 +291,8 @@ Liora is developed in the open by its contributors. The grid below updates autom
 
 Read [CONTRIBUTING.md](.github/CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](.github/CODE_OF_CONDUCT.md) before contributing. The [documentation index](docs/README.md) explains ownership and navigation.
 
+Liora welcomes contributions across all technical domains — not just the WhatsApp bot. Whether you are interested in application development, infrastructure, frontend, documentation, developer tooling, DevOps, security, performance, research, or experimental implementations, there is a place for your expertise.
+
 For AI-assisted development, start with [AGENTS.md](AGENTS.md); the public engineering charter is [PROJECT.md](PROJECT.md).
 
 Questions and bug reports: [GitHub issues](https://github.com/naruyaizumi/liora/issues).
@@ -225,8 +303,12 @@ Licensed under the [Apache License 2.0](LICENSE). Keep the applicable copyright 
 
 ## Disclaimer
 
-Liora is an independent project. It is not affiliated with, endorsed by, or sponsored by WhatsApp or Meta, and it does not use the official WhatsApp Business Platform API. WhatsApp and related marks belong to their respective owners.
+Liora is an independent, open-source project. It is not affiliated with, endorsed by, or sponsored by WhatsApp or Meta.
 
-Using unofficial clients and automation may violate WhatsApp's terms and can result in account restrictions or bans. You are responsible for how you use this software, including compliance with the [WhatsApp Terms of Service](https://www.whatsapp.com/legal/terms-of-service) and applicable laws. Do not use it for spam, harassment, surveillance, or unsolicited bulk messaging.
+The WhatsApp bot (`apps/bot`) is an unofficial integration that uses the third-party [Baileys](https://github.com/WhiskeySockets/Baileys) library. It does not use the official WhatsApp Business Platform API. WhatsApp and related marks belong to their respective owners.
+
+Using unofficial clients and automation may violate WhatsApp's terms and can result in account restrictions or bans. The bot's behavior, compatibility, availability, and stability may vary depending on external platforms, upstream implementations, dependencies, and changes outside Liora's control. Liora does not guarantee 100% stability, permanent compatibility, or suitability for every production environment.
+
+You are responsible for how you use this software, including compliance with the [WhatsApp Terms of Service](https://www.whatsapp.com/legal/terms-of-service) and applicable laws. Do not use it for spam, harassment, surveillance, or unsolicited bulk messaging.
 
 The software is provided "as is", without warranty, as described in the license.

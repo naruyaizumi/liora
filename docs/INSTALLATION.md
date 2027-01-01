@@ -2,9 +2,9 @@
 
 # Installation and operation
 
+This guide describes the installation paths for the Liora WhatsApp bot (`apps/bot`), one application within the Liora open-source technology ecosystem. It does not assert support for platforms or deployment tools that are not configured here.
 
-
-This guide describes the installation paths implemented by the current repository. It does not assert support for platforms or deployment tools that are not configured here.
+For the ecosystem-wide identity and engineering philosophy, see [README.md](../README.md) and [PROJECT.md](../PROJECT.md).
 
 ## Requirements
 

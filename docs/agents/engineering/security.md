@@ -1,14 +1,17 @@
 # Security Guidelines
 
+These guidelines apply across the Liora monorepo. Component-specific security areas are listed below.
+
 ## Critical areas
 
 | Area | Risk |
 | --- | --- |
-| `src/lib/owner.js` and permission checks | Owners can run commands with substantial host access. |
-| `owner-eval`, `owner-exec`, and `owner-file` | Remote code execution, shell access, or file access by design. |
-| `src/lib/fetch.js` | SSRF and unsafe outbound downloads. |
-| `src/database/session.db` and `src/database/store.db` | Account takeover and private message exposure. |
-| Plugin loader and external upload/downloader helpers | Untrusted code or third-party data crosses process and network boundaries. |
+| `apps/bot/src/lib/owner.ts` and permission checks | Owners can run commands with substantial host access. |
+| `owner-eval`, `owner-exec`, and `owner-file` (bot) | Remote code execution, shell access, or file access by design. |
+| `apps/bot/src/lib/fetch.ts` | SSRF and unsafe outbound downloads. |
+| `apps/bot/src/database/session.db` and `store.db` | Account takeover and private message exposure. |
+| Plugin loader and external upload/downloader helpers (bot) | Untrusted code or third-party data crosses process and network boundaries. |
+| Notion integration (website) | Build-time credentials and content ingestion. |
 
 Any change to these areas requires human review.
 
@@ -22,9 +25,10 @@ Any change to these areas requires human review.
 - Community actions require community admin, not just group admin.
 - Announce call recording before it starts and obtain any required consent.
 - Treat plugins as unsandboxed code and external providers as independent trust boundaries.
+- The WhatsApp bot is an unofficial integration. Do not imply guaranteed stability or official affiliation with WhatsApp or Meta.
 
 ## Secrets
 
-Never commit `.env`, `src/database/`, authentication files, or session data. If a secret is exposed, stop, tell the owner, and recommend rotating it and unlinking the affected session as appropriate.
+Never commit `.env`, `apps/bot/src/database/`, authentication files, or session data. If a secret is exposed, stop, tell the owner, and recommend rotating it and unlinking the affected session as appropriate.
 
 Reference: [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/).

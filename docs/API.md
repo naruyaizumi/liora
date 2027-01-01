@@ -2,7 +2,7 @@
 
 # Internal APIs and utilities
 
-
+This document records the internal JavaScript interfaces of the Liora WhatsApp bot (`apps/bot`), one application within the Liora open-source technology ecosystem.
 
 Liora does not expose a public HTTP API or a stable plugin SDK. This document records the internal JavaScript interfaces that are present in the current source tree. Treat these modules as implementation details: verify signatures against the source and installed dependencies before changing or extending them.
 

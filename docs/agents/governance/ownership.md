@@ -12,7 +12,9 @@ The owner is accountable for Liora. Agents are responsible for the accuracy of t
 
 ## Goals
 
-The owner wants a reliable, resource-efficient, understandable WhatsApp bot. See [mission](../identity/mission.md). When a feature and reliability conflict, choose reliability.
+The owner wants a reliable, resource-efficient, understandable open-source technology ecosystem. See [mission](../identity/mission.md). When a feature and reliability conflict, choose reliability.
+
+Liora is an open-ended ecosystem committed to exploring, engineering, integrating, and evolving technology while maintaining technical integrity. The WhatsApp bot is one application within this ecosystem, not its definition.
 
 ## Decision Making
 
@@ -21,6 +23,8 @@ The owner wants a reliable, resource-efficient, understandable WhatsApp bot. See
 | Implementation detail inside the task | agent |
 | Behavior change, new dependency, schema, architecture | owner |
 | Release, deploy, version bump | owner |
+| New application or ecosystem component | owner |
+| Technology adoption across components | owner |
 
 For owner decisions, present the options, a recommendation, the trade-off and what happens if nothing changes.
 

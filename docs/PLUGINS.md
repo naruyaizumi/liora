@@ -2,7 +2,7 @@
 
 # Plugin development
 
-
+This guide covers the plugin system of the Liora WhatsApp bot (`apps/bot`), one application within the Liora open-source technology ecosystem.
 
 Liora loads JavaScript ES modules recursively from `apps/bot/src/plugins/`. Each plugin contributes a default-exported handler and optional metadata, lifecycle hooks, and event hooks.
 

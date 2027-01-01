@@ -11,3 +11,4 @@
 - An audit finding or a user's theory is a hypothesis until reproduced.
 - Server-side WhatsApp errors (for example `bad-request`, `412`) often cannot be reproduced offline. Say so.
 - Do not change code while still guessing, except to add temporary diagnostics.
+- Respect component boundaries. The root cause may be in a different application within the monorepo.

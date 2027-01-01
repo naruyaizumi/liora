@@ -7,3 +7,4 @@
 - Load heavy optional modules on demand.
 - Clear timers and use `unref()` for background ones.
 - Measure before optimizing, and report the numbers.
+- These guidelines apply primarily to the bot application. Other components may have different performance characteristics; measure and report actual results for the component you changed.

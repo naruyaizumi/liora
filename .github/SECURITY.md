@@ -2,11 +2,11 @@
 
 # Security Policy
 
-
+This security policy applies to the Liora open-source technology ecosystem monorepo, including all applications under `apps/`.
 
 ## Scope and supported versions
 
-Check [`package.json`](../package.json) for the current package version. This repository does not publish a supported-version matrix or a backport guarantee. Do not assume that an older release receives security fixes; review the available release notes and fixes for the version you operate.
+Check [`package.json`](../package.json) and the relevant `apps/*/package.json` for current package versions. This repository does not publish a supported-version matrix or a backport guarantee. Do not assume that an older release receives security fixes; review the available release notes and fixes for the version you operate.
 
 The current release workflow can mark version suffixes such as `-rc.2` as prereleases. A release or CI result is not, by itself, a production-readiness or security guarantee.
 
@@ -63,7 +63,7 @@ After deployment:
 
 ## Known limitations
 
-- Liora uses an unofficial WhatsApp client library, not the official WhatsApp Business Platform API. Account restriction remains possible.
+- The WhatsApp bot (`apps/bot`) uses an unofficial WhatsApp client library (Baileys), not the official WhatsApp Business Platform API. It is not affiliated with WhatsApp or Meta. Account restriction remains possible. Its behavior, compatibility, availability, and stability may vary depending on external platforms and changes outside Liora's control. Liora does not guarantee 100% stability, permanent compatibility, or suitability for every production environment.
 - Plugins are not isolated from the host. Owner commands can have full process privileges.
 - `bun:sqlite` databases are local files; the repository does not claim encryption at rest or a particular backup retention policy.
 - External upload and downloader providers have their own privacy, availability, and retention policies.

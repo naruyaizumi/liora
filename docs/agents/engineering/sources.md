@@ -12,8 +12,10 @@
 
 | Topic | Source |
 | --- | --- |
-| Baileys | Installed `node_modules/baileys` and the official repository/documentation for the installed version |
+| Baileys (bot) | Installed `node_modules/baileys` and the official repository/documentation for the installed version |
 | bun | [bun.sh/docs](https://bun.sh/docs) |
+| Astro (website) | [astro.build](https://astro.build) |
+| Notion API (website) | [developers.notion.com](https://developers.notion.com) |
 | GitHub | [docs.github.com](https://docs.github.com) |
 | Security | [OWASP Cheat Sheets](https://cheatsheetseries.owasp.org/) |
 | SQLite | [sqlite.org/docs.html](https://www.sqlite.org/docs.html) |
@@ -23,4 +25,4 @@
 
 External wikis can describe unreleased or different APIs. Confirm every event, method, option, and configuration claim against the installed version before using it.
 
-If a Baileys documentation connector is explicitly connected to an agent session, use it after checking the installed package. Do not assume that MCP tools or a particular wiki service are available in every session.
+If a documentation connector is explicitly connected to an agent session, use it after checking the installed package. Do not assume that MCP tools or a particular wiki service are available in every session.

@@ -1,7 +1,9 @@
 # Liora Website
 
-Public website and knowledge hub for the Liora project, built with Astro and statically generated.
+Public website and knowledge hub for the Liora ecosystem, built with Astro and statically generated.
 Notion serves as the content management system for public documentation.
+
+This application is one component within the Liora monorepo — an open-source technology ecosystem committed to production-grade engineering, continuous exploration, and technological curiosity.
 
 ## Architecture
 
@@ -161,7 +163,7 @@ The website has an isolated workflow at `.github/workflows/website.yml`:
 - Triggers on changes to `website/**`, `bun-workspace.yaml`, `bun.lock`
 - Also supports manual dispatch and scheduled rebuilds
 - Uses least-privilege permissions (`contents: read`)
-- Does not interfere with runtime CI, releases, or WhatsApp services
+- Does not interfere with runtime CI, releases, or other ecosystem services
 - Does not expose secrets to pull request workflows
 
 ## Testing

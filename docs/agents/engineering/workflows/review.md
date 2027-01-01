@@ -11,6 +11,9 @@ Review in this order: correctness, security, data safety, lifecycle, resources, 
 - Permission checks changed?
 - APIs verified in the installed version?
 - Breaking change documented?
+- Component boundaries respected?
+- Technology adoption evaluated for architectural value and compatibility?
+- Documentation accurately represents implementation status and maturity level?
 
 ## Comments
 
