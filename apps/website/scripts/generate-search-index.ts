@@ -58,7 +58,7 @@ function routeFromFile(dist: string, file: string): string | null {
         path.startsWith("search/")
     )
         return null;
-    let route = "/";
+    let route: string;
     if (path === "index.html") route = "/";
     else if (path.endsWith("/index.html")) route = `/${path.slice(0, -"index.html".length)}`;
     else if (path.endsWith(".html")) route = `/${path.slice(0, -".html".length)}`;
