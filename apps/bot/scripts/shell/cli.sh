@@ -54,8 +54,7 @@ augment_path
 svc_paths
 
 require_runtime() {
-    if [ -n "$BUN_BIN" ] && [ -x "$BUN_BIN" ] && "$BUN_BIN" -e 0 >/dev/null 2>&1; then
-        BUN_VERSION="$("$BUN_BIN" --version 2>/dev/null || echo unknown)"
+    if BUN_VERSION="$(bun_runtime_version "$BUN_BIN")"; then
         BUN_BIN_DIR="${BUN_BIN%/*}"
         PATH="$BUN_BIN_DIR:$PATH"
         export PATH
@@ -353,7 +352,7 @@ do_stats() {
 }
 
 do_health() {
-    local ok=0
+    local ok=0 version
     echo ""
     say "Health Check"
     say "============"
@@ -365,8 +364,8 @@ do_health() {
     elif grep -q '"dependencies"' "$WORK_DIR/apps/bot/package.json" 2>/dev/null; then
         say "[FAIL] node_modules missing (run: ${CLI_NAME} deps)"
     fi
-    if [ -n "$BUN_BIN" ] && [ -x "$BUN_BIN" ] && "$BUN_BIN" -e 0 >/dev/null 2>&1; then
-        say "[OK] Bun: $("$BUN_BIN" --version) ($BUN_BIN)"
+    if version="$(bun_runtime_version "$BUN_BIN")"; then
+        say "[OK] Bun: $version ($BUN_BIN)"
         ok=1
     else
         say "[FAIL] Bun unavailable (run: ${CLI_NAME} repair)"
