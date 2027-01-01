@@ -1,0 +1,21 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "lib": ["ES2022", "WebWorker"],
+        "types": ["@cloudflare/workers-types"],
+        "typeRoots": ["../apps/website/node_modules/@types", "../apps/website/node_modules"],
+        "strict": true,
+        "noEmit": true,
+        "skipLibCheck": true,
+        "resolveJsonModule": true
+    },
+    "include": [
+        "./**/*.ts",
+        "./**/*.d.ts",
+        "../apps/website/src/lib/github/types.ts",
+        "../apps/website/src/lib/github/normalize.ts",
+        "../apps/website/src/lib/github/client.ts"
+    ]
+}

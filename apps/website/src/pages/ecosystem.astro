@@ -79,8 +79,9 @@ const integrations = [
     },
     {
         name: "Website search",
-        via: "Pagefind static index",
-        boundary: "Generated after Astro builds and lazy-loaded in the browser.",
+        via: "MiniSearch and Pagefind static indexes",
+        boundary:
+            "Generated after Astro builds; ranked search runs locally and Pagefind remains available for compatibility.",
         status: "available" as const,
     },
     {
@@ -165,36 +166,38 @@ const directions = [
                     description="Each current component documents its own purpose, technology, interfaces, tests, maturity, and limitations."
                 />
                 <div class="component-list">
-                    {components.map((component, index) => (
-                        <article
-                            class="component-row"
-                            id={component.path === "Root tooling" ? "tooling" : undefined}
-                            data-reveal
-                        >
-                            <div class="component-index">
-                                <span>0{index + 1}</span>
-                                <code>{component.path}</code>
-                            </div>
-                            <div class="component-main">
-                                <Status status={component.status} />
-                                <h3>{component.title}</h3>
-                                <p>{component.description}</p>
-                                <ul>
-                                    {component.technologies.map((technology) => (
-                                        <li>{technology}</li>
-                                    ))}
-                                </ul>
-                            </div>
-                            <div class="component-boundary">
-                                <strong>Boundary</strong>
-                                <p>{component.boundary}</p>
-                                <a href={component.href}>
-                                    {component.link}
-                                    <span aria-hidden="true"> →</span>
-                                </a>
-                            </div>
-                        </article>
-                    ))}
+                    {
+                        components.map((component, index) => (
+                            <article
+                                class="component-row"
+                                id={component.path === "Root tooling" ? "tooling" : undefined}
+                                data-reveal
+                            >
+                                <div class="component-index">
+                                    <span>0{index + 1}</span>
+                                    <code>{component.path}</code>
+                                </div>
+                                <div class="component-main">
+                                    <Status status={component.status} />
+                                    <h3>{component.title}</h3>
+                                    <p>{component.description}</p>
+                                    <ul>
+                                        {component.technologies.map((technology) => (
+                                            <li>{technology}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+                                <div class="component-boundary">
+                                    <strong>Boundary</strong>
+                                    <p>{component.boundary}</p>
+                                    <a href={component.href}>
+                                        {component.link}
+                                        <span aria-hidden="true"> →</span>
+                                    </a>
+                                </div>
+                            </article>
+                        ))
+                    }
                 </div>
             </div>
         </section>
@@ -207,24 +210,26 @@ const directions = [
                     description="Every integration has a direction, an owner, and an external or internal boundary that affects reliability and security."
                 />
                 <div class="integration-list" data-reveal>
-                    {integrations.map((integration, index) => (
-                        <div class="integration-row">
-                            <span>0{index + 1}</span>
-                            <div>
-                                <strong>{integration.name}</strong>
-                                <small>{integration.via}</small>
+                    {
+                        integrations.map((integration, index) => (
+                            <div class="integration-row">
+                                <span>0{index + 1}</span>
+                                <div>
+                                    <strong>{integration.name}</strong>
+                                    <small>{integration.via}</small>
+                                </div>
+                                <p>{integration.boundary}</p>
+                                <Status
+                                    status={integration.status}
+                                    label={
+                                        integration.name === "Bot ↔ website"
+                                            ? "No current link"
+                                            : undefined
+                                    }
+                                />
                             </div>
-                            <p>{integration.boundary}</p>
-                            <Status
-                                status={integration.status}
-                                label={
-                                    integration.name === "Bot ↔ website"
-                                        ? "No current link"
-                                        : undefined
-                                }
-                            />
-                        </div>
-                    ))}
+                        ))
+                    }
                 </div>
             </div>
         </section>
@@ -313,15 +318,17 @@ const directions = [
                 <div class="directions-content" data-reveal>
                     <Status status="planned" label="Planned / exploration areas" />
                     <ul>
-                        {directions.map((direction, index) => (
-                            <li>
-                                <span>0{index + 1}</span>
-                                <div>
-                                    <strong>{direction.title}</strong>
-                                    <p>{direction.description}</p>
-                                </div>
-                            </li>
-                        ))}
+                        {
+                            directions.map((direction, index) => (
+                                <li>
+                                    <span>0{index + 1}</span>
+                                    <div>
+                                        <strong>{direction.title}</strong>
+                                        <p>{direction.description}</p>
+                                    </div>
+                                </li>
+                            ))
+                        }
                     </ul>
                     <p class="directions-note">
                         New components require a demonstrated engineering purpose, clear ownership,

@@ -1,0 +1,1229 @@
+---
+import Icon from "./Icon.astro";
+import {
+    displayFreshness,
+    formatDate,
+    formatInitials,
+    formatNumber,
+    githubEndpointAvailable,
+    githubFreshnessLabels,
+    githubSourceLabels,
+    githubSyncModeLabels,
+    weekLink,
+} from "../lib/github/format.js";
+import type { GithubSnapshot } from "../lib/github/types.js";
+
+interface Props {
+    snapshot: GithubSnapshot;
+}
+
+const { snapshot } = Astro.props;
+const freshness = displayFreshness(snapshot);
+const repo = snapshot.repo;
+const release = snapshot.releases[0];
+const commit = snapshot.latestCommit;
+const points = snapshot.commitActivity.slice(-8);
+const maximum = Math.max(...points.map((point) => point.count), 1);
+const initialJson = JSON.stringify(snapshot).replace(/</g, "\\u003c");
+const endpointAvailable = (key: string) => githubEndpointAvailable(snapshot, key);
+const sourceLabels = githubSourceLabels;
+const syncLabels = githubSyncModeLabels;
+const stats = [
+    { key: "stars", label: "Stars", value: repo?.stars },
+    { key: "forks", label: "Forks", value: repo?.forks },
+    { key: "watchers", label: "Watchers", value: repo?.watchers },
+    { key: "issues", label: "Open issues", value: repo?.openIssues },
+    { key: "size", label: "Repository size (KB)", value: repo?.sizeKb },
+    {
+        key: "contributors",
+        label: "Contributors retrieved",
+        value: endpointAvailable("contributors") ? snapshot.contributors.length : null,
+    },
+    {
+        key: "branches",
+        label: "Branches retrieved",
+        value: endpointAvailable("branches") ? snapshot.branches.length : null,
+    },
+    {
+        key: "workflows",
+        label: "Workflow runs retrieved",
+        value: endpointAvailable("workflowRuns") ? snapshot.workflowRuns.length : null,
+    },
+];
+const prTotal = snapshot.pullRequests.length;
+const issueTotal = snapshot.issues.length;
+const prGroups = [
+    {
+        label: "Open",
+        count: snapshot.pullRequests.filter((item) => item.state === "open").length,
+        query: "is:open",
+    },
+    {
+        label: "Closed",
+        count: snapshot.pullRequests.filter((item) => item.state === "closed").length,
+        query: "is:closed",
+    },
+    {
+        label: "Merged",
+        count: snapshot.pullRequests.filter((item) => item.state === "merged").length,
+        query: "is:merged",
+    },
+];
+const issueGroups = [
+    {
+        label: "Open",
+        count: snapshot.issues.filter((item) => item.state === "open").length,
+        query: "is:open",
+    },
+    {
+        label: "Closed",
+        count: snapshot.issues.filter((item) => item.state === "closed").length,
+        query: "is:closed",
+    },
+];
+const apiMetadata = {
+    generatedAt: snapshot.generatedAt,
+    synchronizedAt: snapshot.synchronizedAt,
+    source: snapshot.source,
+    syncMode: snapshot.syncMode,
+    stale: snapshot.stale,
+    freshness: snapshot.freshness,
+    rateLimit: snapshot.rateLimit,
+    errors: snapshot.errors,
+};
+---
+
+<div class="github-dashboard" data-github-dashboard data-mascot-context="activity">
+    <script type="application/json" data-github-initial set:html={initialJson} />
+
+    <div class="dashboard-toolbar pixel-panel">
+        <div>
+            <p class="eyebrow">GitHub source of truth</p>
+            <h2>Repository intelligence</h2>
+            <p data-github-description>
+                {
+                    repo?.description ??
+                        "Repository metadata is unavailable in this snapshot. Use the source links below."
+                }
+            </p>
+        </div>
+        <button class="btn btn-secondary" type="button" data-github-refresh
+            ><Icon name="refresh" size={17} /> Refresh data</button
+        >
+    </div>
+
+    <div class="freshness-panel" aria-live="polite">
+        <span class:list={["freshness-badge", { "is-stale": freshness === "stale" }]} data-github-freshness
+            >{githubFreshnessLabels[freshness]}</span
+        >
+        <span data-github-source>{sourceLabels[snapshot.source]}</span>
+        <span data-github-sync-mode>{syncLabels[snapshot.syncMode]}</span>
+        <span data-github-synchronized
+            >{
+                snapshot.synchronizedAt
+                    ? `Last successful sync ${formatDate(snapshot.synchronizedAt, true)} UTC`
+                    : "No successful synchronization timestamp"
+            }</span
+        >
+        <span data-github-generated>Generated {formatDate(snapshot.generatedAt, true)} UTC</span>
+        <span data-github-refresh-status role="status"></span>
+    </div>
+    <p class="source-error" data-github-error hidden={snapshot.errors.length === 0}>
+        Source notices: {snapshot.errors.join(" · ")}
+    </p>
+    <p class="rate-limit" data-github-rate-limit>
+        {
+            snapshot.rateLimit.remaining !== null
+                ? `API rate limit: ${formatNumber(snapshot.rateLimit.remaining)}/${formatNumber(snapshot.rateLimit.limit)} remaining${snapshot.rateLimit.reset ? ` · resets ${formatDate(snapshot.rateLimit.reset, true)} UTC` : ""}`
+                : "API rate-limit metadata unavailable"
+        }
+    </p>
+
+    <dl class="repo-stats">
+        {
+            stats.map((stat) => (
+                <div class="pixel-panel">
+                    <dt>{stat.label}</dt>
+                    <dd data-stat={stat.key}>{formatNumber(stat.value)}</dd>
+                </div>
+            ))
+        }
+    </dl>
+
+    <div class="latest-grid">
+        <article class="latest-card pixel-panel">
+            <p class="eyebrow">Latest release</p>
+            <h3>
+                <a
+                    href={release?.url ?? snapshot.links.releases}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-latest-release-link
+                    >{release ? `${release.tag} · ${release.name}` : "Browse releases"}</a
+                >
+            </h3>
+            <p data-latest-release-meta>
+                {
+                    release
+                        ? `${formatDate(release.publishedAt)}${release.prerelease ? " · prerelease" : ""} · ${release.assets.length} assets`
+                        : "No release data in this snapshot"
+                }
+            </p>
+        </article>
+        <article class="latest-card pixel-panel">
+            <p class="eyebrow">Latest retrieved commit</p>
+            <h3>
+                <a
+                    href={commit?.url ?? snapshot.links.commits}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-latest-commit-link
+                    >{
+                        commit
+                            ? `${commit.shortSha} · ${commit.message.split("\n")[0]}`
+                            : "Browse commits"
+                    }</a
+                >
+            </h3>
+            <p data-latest-commit-meta>
+                {
+                    commit
+                        ? `${formatDate(commit.date, true)} UTC${commit.authorName ? ` · ${commit.authorName}` : ""}`
+                        : "No commit data in this snapshot"
+                }
+            </p>
+        </article>
+        <article class="latest-card pixel-panel">
+            <p class="eyebrow">Default branch</p>
+            <h3><code data-github-branch>{repo?.defaultBranch ?? "Unavailable"}</code></h3>
+            <p>Branch names and protection states are retrieved independently.</p>
+        </article>
+    </div>
+
+    <section class="dashboard-section pixel-panel" id="commits">
+        <div class="section-toolbar">
+            <div><p class="eyebrow">Development rhythm</p><h2>Commit activity</h2></div>
+            <div class="segmented-control" role="group" aria-label="Commit activity range">
+                {
+                    [4, 8, 12].map((value) => (
+                        <button
+                            type="button"
+                            data-activity-range={value}
+                            aria-pressed={value === 8 ? "true" : "false"}
+                        >
+                            {value}w
+                        </button>
+                    ))
+                }
+                <button type="button" data-activity-range="all" aria-pressed="false">All</button>
+            </div>
+        </div>
+        <div class="chart-wrap">
+            <div class="commit-chart" data-commit-chart>
+                {
+                    points.length ? (
+                        <div class="static-chart">
+                            {points.map((point) => (
+                                <a
+                                    href={weekLink(snapshot, point)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style={`--bar-size: ${Math.max(2, (point.count / maximum) * 100)}%`}
+                                    title={`${formatDate(point.week)}: ${point.count} commits`}
+                                >
+                                    <span class="static-bar" />
+                                    <span class="sr-only">
+                                        {formatDate(point.week)}: {point.count} commits
+                                    </span>
+                                </a>
+                            ))}
+                        </div>
+                    ) : (
+                        <p class="chart-empty">
+                            Commit activity is unavailable in this snapshot. Open GitHub commit
+                            history for the authoritative record.
+                        </p>
+                    )
+                }
+            </div>
+            <div class="chart-tooltip" data-chart-tooltip role="tooltip" hidden></div>
+        </div>
+        <p class="chart-note" data-commit-chart-source>
+            {
+                snapshot.commitActivitySource === "github-stats"
+                    ? "Source: GitHub commit activity statistics"
+                    : snapshot.commitActivitySource === "bounded-commits"
+                      ? "Source: grouped from the latest 100 retrieved commits; not a complete history"
+                      : "Source unavailable"
+            }
+        </p>
+        <details class="data-table">
+            <summary>View commit data table</summary>
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>Week starting</th><th>Commits</th></tr></thead>
+                    <tbody data-commit-table-body>
+                        {
+                            points.map((point) => (
+                                <tr>
+                                    <>
+                                        <td>
+                                            <a
+                                                href={weekLink(snapshot, point)}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                {formatDate(point.week)}
+                                            </a>
+                                        </td>
+                                        <td>{point.count}</td>
+                                    </>
+                                </tr>
+                            ))
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    </section>
+
+    <div class="dashboard-two-column">
+        <section class="dashboard-section pixel-panel">
+            <p class="eyebrow">Review flow</p><h2>Pull requests</h2>
+            <div class="distribution-chart" data-pr-chart>
+                {
+                    prTotal ? (
+                        prGroups.map((group) => (
+                            <div class="distribution-row">
+                                <a
+                                    class="distribution-label"
+                                    href={`${snapshot.repository.url}/pulls?q=${encodeURIComponent(group.query)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    {group.label}
+                                </a>
+                                <span class="distribution-track">
+                                    <span
+                                        class="distribution-bar"
+                                        style={`width: ${(group.count / prTotal) * 100}%`}
+                                    />
+                                </span>
+                                <strong class="distribution-value">
+                                    {formatNumber(group.count)}
+                                </strong>
+                            </div>
+                        ))
+                    ) : (
+                        <p class="chart-empty">No pull request data in this snapshot.</p>
+                    )
+                }
+            </div>
+        </section>
+        <section class="dashboard-section pixel-panel">
+            <p class="eyebrow">Issue flow</p><h2>Issues</h2>
+            <div class="distribution-chart" data-issue-chart>
+                {
+                    issueTotal ? (
+                        issueGroups.map((group) => (
+                            <div class="distribution-row">
+                                <a
+                                    class="distribution-label"
+                                    href={`${snapshot.repository.url}/issues?q=${encodeURIComponent(group.query)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    {group.label}
+                                </a>
+                                <span class="distribution-track">
+                                    <span
+                                        class="distribution-bar"
+                                        style={`width: ${(group.count / issueTotal) * 100}%`}
+                                    />
+                                </span>
+                                <strong class="distribution-value">
+                                    {formatNumber(group.count)}
+                                </strong>
+                            </div>
+                        ))
+                    ) : (
+                        <p class="chart-empty">No issue data in this snapshot.</p>
+                    )
+                }
+            </div>
+        </section>
+    </div>
+
+    <section class="dashboard-section pixel-panel" id="releases">
+        <div class="section-toolbar">
+            <div><p class="eyebrow">Tagged points</p><h2>Release timeline</h2></div><a
+                href={snapshot.links.releases}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-link">All releases <Icon name="arrow-up-right" size={15} /></a
+            >
+        </div>
+        <div class="release-list" data-release-list>
+            {
+                snapshot.releases.length ? (
+                    snapshot.releases.slice(0, 8).map((item) => (
+                        <article class="release-item">
+                            <a
+                                class="release-title"
+                                href={item.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                {item.tag} · {item.name}
+                            </a>
+                            <p class="release-meta">
+                                {formatDate(item.publishedAt)} · {item.assets.length} assets
+                                {item.prerelease ? " · prerelease" : ""}
+                            </p>
+                            {item.assets.length > 0 && (
+                                <ul class="release-assets">
+                                    {item.assets.slice(0, 4).map((asset) => (
+                                        <li>
+                                            <a
+                                                href={asset.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                {asset.name}
+                                            </a>
+                                            <span>
+                                                {" "}
+                                                · {formatNumber(asset.downloads)} downloads
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </article>
+                    ))
+                ) : (
+                    <p class="chart-empty">
+                        No releases were retrieved. Draft releases are excluded.
+                    </p>
+                )
+            }
+        </div>
+    </section>
+
+    <section class="dashboard-section pixel-panel" id="feed">
+        <div class="section-toolbar">
+            <div><p class="eyebrow">Source event stream</p><h2>Activity explorer</h2></div>
+            <div class="feed-filters" role="group" aria-label="Filter activity">
+                {
+                    [
+                        ["all", "All"],
+                        ["commits", "Commits"],
+                        ["pulls", "PRs"],
+                        ["releases", "Releases"],
+                        ["issues", "Issues"],
+                        ["workflows", "Workflows"],
+                    ].map(([value, label]) => (
+                        <button
+                            type="button"
+                            data-feed-filter={value}
+                            aria-pressed={value === "all" ? "true" : "false"}
+                        >
+                            {label}
+                        </button>
+                    ))
+                }
+            </div>
+        </div>
+        <div data-activity-feed>
+            <ol class="activity-feed-list">
+                {
+                    snapshot.commits.slice(0, 6).map((item) => (
+                        <li class="activity-feed-item">
+                            <>
+                                <span class="feed-marker">Commit</span>
+                                <a
+                                    class="feed-title"
+                                    href={item.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    {item.message.split("\n")[0]}
+                                </a>
+                                <span class="feed-meta">
+                                    {item.shortSha} · {formatDate(item.date, true)} UTC
+                                </span>
+                            </>
+                        </li>
+                    ))
+                }
+            </ol>
+            {
+                !snapshot.commits.length && (
+                    <p class="chart-empty">
+                        No activity matches this filter in the retrieved snapshot.
+                    </p>
+                )
+            }
+        </div>
+    </section>
+
+    <div class="dashboard-two-column">
+        <section class="dashboard-section pixel-panel">
+            <p class="eyebrow">People and contributions</p><h2>Contributors</h2>
+            <ul class="contributor-list" data-contributor-list>
+                {
+                    snapshot.contributors.slice(0, 12).map((contributor) => (
+                        <li class="contributor-item">
+                            <>
+                                <a
+                                    class="contributor-link"
+                                    href={contributor.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <>
+                                        <span
+                                            class="contributor-avatar contributor-initials"
+                                            aria-hidden="true"
+                                        >
+                                            {formatInitials(contributor.name)}
+                                        </span>
+                                        <span>{contributor.name}</span>
+                                    </>
+                                </a>
+                                <span class="contributor-count">
+                                    {formatNumber(contributor.contributions)} commits
+                                </span>
+                            </>
+                        </li>
+                    ))
+                }
+                {
+                    !snapshot.contributors.length && (
+                        <li class="chart-empty">
+                            Contributor data is unavailable in this snapshot.
+                        </li>
+                    )
+                }
+            </ul>
+        </section>
+        <section class="dashboard-section pixel-panel">
+            <p class="eyebrow">Automation state</p><h2>Workflow runs</h2>
+            <ul class="metadata-list" data-workflow-list>
+                {
+                    snapshot.workflowRuns.slice(0, 8).map((run) => (
+                        <li class="metadata-row">
+                            <>
+                                <a href={run.url} target="_blank" rel="noopener noreferrer">
+                                    {run.name}
+                                </a>
+                                <span>
+                                    {run.status ?? "Unknown"}
+                                    {run.conclusion ? ` · ${run.conclusion}` : ""} ·{" "}
+                                    {formatDate(run.updatedAt ?? run.createdAt)}
+                                </span>
+                            </>
+                        </li>
+                    ))
+                }
+                {
+                    !snapshot.workflowRuns.length && (
+                        <li class="chart-empty">Workflow runs are unavailable in this snapshot.</li>
+                    )
+                }
+            </ul>
+        </section>
+    </div>
+
+    <div class="dashboard-two-column">
+        <section class="dashboard-section pixel-panel">
+            <p class="eyebrow">Parallel paths</p><h2>Branches</h2>
+            <ul class="metadata-list" data-branch-list>
+                {
+                    snapshot.branches.slice(0, 8).map((branch) => (
+                        <li class="metadata-row">
+                            <>
+                                <a href={branch.url} target="_blank" rel="noopener noreferrer">
+                                    {branch.name}
+                                </a>
+                                <span>{branch.protected ? "Protected" : "Unprotected"}</span>
+                            </>
+                        </li>
+                    ))
+                }{
+                    !snapshot.branches.length && (
+                        <li class="chart-empty">Branch data unavailable.</li>
+                    )
+                }
+            </ul>
+        </section>
+        <section class="dashboard-section pixel-panel">
+            <p class="eyebrow">Reference points</p><h2>Tags</h2>
+            <ul class="metadata-list" data-tag-list>
+                {
+                    snapshot.tags.slice(0, 8).map((tag) => (
+                        <li class="metadata-row">
+                            <>
+                                <a href={tag.url} target="_blank" rel="noopener noreferrer">
+                                    {tag.name}
+                                </a>
+                                <span>{tag.commitSha?.slice(0, 7) ?? "Commit unavailable"}</span>
+                            </>
+                        </li>
+                    ))
+                }{!snapshot.tags.length && <li class="chart-empty">Tag data unavailable.</li>}
+            </ul>
+        </section>
+    </div>
+
+    <section class="dashboard-section pixel-panel" data-traffic-panel hidden={!snapshot.traffic}>
+        <p class="eyebrow">Permission-limited metadata</p><h2>Repository traffic</h2>
+        <p class="chart-note">
+            Shown only when GitHub returns traffic data to the server-side credential. No traffic
+            value is inferred.
+        </p>
+        <dl class="traffic-grid">
+            <div>
+                <dt>Views</dt><dd data-traffic-views>{formatNumber(snapshot.traffic?.views)}</dd>
+            </div>
+            <div>
+                <dt>Unique visitors</dt><dd data-traffic-visitors>
+                    {formatNumber(snapshot.traffic?.uniqueVisitors)}
+                </dd>
+            </div>
+            <div>
+                <dt>Clones</dt><dd data-traffic-clones>{formatNumber(snapshot.traffic?.clones)}</dd>
+            </div>
+            <div>
+                <dt>Unique clones</dt><dd data-traffic-unique-clones>
+                    {formatNumber(snapshot.traffic?.uniqueClones)}
+                </dd>
+            </div>
+        </dl>
+    </section>
+
+    <details class="api-inspector pixel-panel">
+        <summary
+            ><span
+                ><span class="eyebrow">Developer interface</span><strong
+                    >API and synchronization inspector</strong
+                ></span
+            ><Icon name="code" size={20} /></summary
+        >
+        <div class="api-inspector-body">
+            <p>
+                <code>GET /api/github/activity.json</code> returns the current snapshot. <code
+                    >?refresh=1</code
+                > requests a fresh server refresh. The webhook endpoint is <code
+                    >POST /api/github/webhook</code
+                >.
+            </p>
+            <pre><code data-api-response>{JSON.stringify(apiMetadata, null, 2)}</code></pre>
+        </div>
+    </details>
+
+    <noscript
+        ><p class="callout">
+            Interactive refresh, filters, and tooltips require JavaScript. The current build
+            snapshot, data table, and GitHub source links remain available.
+        </p></noscript
+    >
+</div>
+
+<script>
+    import { initGithubDashboard } from "../lib/github/dashboard.js";
+    document
+        .querySelectorAll<HTMLElement>(".github-dashboard[data-github-dashboard]")
+        .forEach((root) => initGithubDashboard(root));
+</script>
+
+<style>
+    .github-dashboard {
+        position: relative;
+        display: grid;
+        gap: var(--space-6);
+    }
+
+    .dashboard-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-5);
+        padding: var(--space-5);
+    }
+
+    .dashboard-toolbar h2,
+    .dashboard-section h2 {
+        margin: var(--space-2) 0 var(--space-3);
+        font-size: var(--text-2xl);
+    }
+
+    .dashboard-toolbar p:not(.eyebrow) {
+        max-width: 75ch;
+        margin: 0;
+        color: var(--color-text-muted);
+    }
+
+    .dashboard-toolbar .btn {
+        flex: 0 0 auto;
+    }
+
+    .freshness-panel {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-4);
+        align-items: center;
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .freshness-badge {
+        padding: var(--space-1) var(--space-2);
+        border: 2px solid var(--color-mint);
+        color: var(--color-mint);
+        font-family: var(--font-pixel);
+        font-size: 0.5625rem;
+        text-transform: uppercase;
+    }
+
+    .freshness-badge.is-stale {
+        border-color: var(--color-amber);
+        color: var(--color-amber);
+    }
+
+    .source-error {
+        margin: 0;
+        padding: var(--space-3);
+        border-left: 4px solid var(--color-amber);
+        background: var(--color-accent-subtle);
+        color: var(--color-warning);
+        font-size: var(--text-xs);
+    }
+
+    .source-error[hidden] {
+        display: none;
+    }
+
+    .rate-limit,
+    .chart-note {
+        margin: 0;
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .repo-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-4);
+    }
+
+    .repo-stats > div {
+        padding: var(--space-4);
+    }
+
+    .repo-stats dt {
+        color: var(--color-text-subtle);
+        font-family: var(--font-pixel);
+        font-size: 0.5625rem;
+        line-height: 1.5;
+        text-transform: uppercase;
+    }
+
+    .repo-stats dd {
+        margin: var(--space-3) 0 0;
+        color: var(--color-accent);
+        font-family: var(--font-display);
+        font-size: var(--text-2xl);
+        overflow-wrap: anywhere;
+    }
+
+    .latest-grid,
+    .dashboard-two-column {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-6);
+    }
+
+    .latest-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .latest-card {
+        min-width: 0;
+        padding: var(--space-5);
+    }
+
+    .latest-card h3 {
+        margin: var(--space-3) 0;
+        font-family: var(--font-mono);
+        font-size: var(--text-base);
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+
+    .latest-card p:not(.eyebrow) {
+        margin: 0;
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+    }
+
+    .dashboard-section {
+        min-width: 0;
+        padding: clamp(var(--space-4), 3vw, var(--space-6));
+        scroll-margin-top: calc(var(--header-height) + var(--space-5));
+    }
+
+    .section-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: space-between;
+        gap: var(--space-4);
+        margin-bottom: var(--space-5);
+    }
+
+    .section-toolbar h2 {
+        margin-bottom: 0;
+    }
+
+    .segmented-control,
+    .feed-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+
+    .segmented-control button,
+    .feed-filters button {
+        min-width: 44px;
+        min-height: 44px;
+        padding: var(--space-2) var(--space-3);
+        border: 2px solid var(--color-border);
+        border-radius: 0;
+        background: var(--color-bg-elevated);
+        color: var(--color-text-muted);
+        font-family: var(--font-pixel);
+        font-size: 0.5625rem;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .segmented-control button[aria-pressed="true"],
+    .feed-filters button[aria-pressed="true"] {
+        border-color: var(--color-accent);
+        background: var(--color-accent-subtle);
+        color: var(--color-accent);
+    }
+
+    .chart-wrap {
+        position: relative;
+        min-height: 240px;
+    }
+
+    .commit-chart {
+        min-height: 240px;
+    }
+
+    .commit-chart :global(svg) {
+        width: 100%;
+        height: auto;
+        overflow: visible;
+    }
+
+    .commit-chart :global(.chart-axis) {
+        stroke: var(--color-border);
+        stroke-width: 2;
+    }
+
+    .commit-chart :global(.chart-bar) {
+        fill: var(--color-signal);
+        transition: fill var(--transition-fast);
+    }
+
+    .commit-chart :global(.chart-bar-link:hover .chart-bar),
+    .commit-chart :global(.chart-bar-link:focus .chart-bar) {
+        fill: var(--color-amber);
+    }
+
+    .commit-chart :global(.chart-label) {
+        fill: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: 11px;
+    }
+
+    .static-chart {
+        display: flex;
+        height: 240px;
+        align-items: end;
+        gap: 8px;
+        padding: var(--space-5) var(--space-3) 0;
+        border-bottom: 2px solid var(--color-border);
+    }
+
+    .static-chart a {
+        display: flex;
+        height: 100%;
+        flex: 1;
+        align-items: end;
+    }
+
+    .static-bar {
+        width: 100%;
+        height: var(--bar-size);
+        min-height: 2px;
+        background: var(--color-signal);
+    }
+
+    .static-chart a:hover .static-bar {
+        background: var(--color-amber);
+    }
+
+    .chart-tooltip {
+        position: absolute;
+        z-index: 5;
+        width: max-content;
+        max-width: 220px;
+        padding: var(--space-2) var(--space-3);
+        border: 2px solid var(--color-amber);
+        background: var(--color-bg-elevated);
+        color: var(--color-text);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        pointer-events: none;
+    }
+
+    .chart-tooltip[hidden] {
+        display: none;
+    }
+
+    .github-dashboard :global(.chart-empty) {
+        margin: 0;
+        padding: var(--space-5);
+        border: 2px dashed var(--color-border);
+        color: var(--color-text-subtle);
+        font-size: var(--text-sm);
+    }
+
+    .data-table {
+        margin-top: var(--space-4);
+    }
+
+    .data-table summary,
+    .api-inspector summary {
+        min-height: 44px;
+        cursor: pointer;
+        color: var(--color-accent);
+        font-family: var(--font-pixel);
+        font-size: 0.625rem;
+        text-transform: uppercase;
+    }
+
+    .distribution-chart {
+        display: grid;
+        gap: var(--space-4);
+        margin-top: var(--space-5);
+    }
+
+    .github-dashboard :global(.distribution-row) {
+        display: grid;
+        grid-template-columns: 80px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--space-3);
+    }
+
+    .github-dashboard :global(.distribution-label) {
+        font-family: var(--font-pixel);
+        font-size: 0.5625rem;
+        text-decoration: underline;
+        text-decoration-color: var(--color-accent);
+        text-underline-offset: 3px;
+        text-transform: uppercase;
+    }
+
+    .github-dashboard :global(.distribution-track) {
+        height: 16px;
+        border: 2px solid var(--color-border);
+        background: var(--color-bg-elevated);
+    }
+
+    .github-dashboard :global(.distribution-bar) {
+        display: block;
+        height: 100%;
+        background: repeating-linear-gradient(
+            90deg,
+            var(--color-signal) 0 8px,
+            var(--color-accent) 8px 10px
+        );
+    }
+
+    .github-dashboard :global(.distribution-value) {
+        min-width: 4ch;
+        color: var(--color-text);
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+        text-align: right;
+    }
+
+    .release-list {
+        display: grid;
+        gap: 0;
+    }
+
+    .github-dashboard :global(.release-item) {
+        padding: var(--space-4) 0;
+        border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .github-dashboard :global(.release-item:last-child) {
+        border-bottom: 0;
+    }
+
+    .github-dashboard :global(.release-title) {
+        font-family: var(--font-mono);
+        font-weight: 600;
+        overflow-wrap: anywhere;
+        text-decoration: underline;
+        text-decoration-color: var(--color-accent);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
+    }
+
+    .github-dashboard :global(.release-meta) {
+        margin: var(--space-1) 0 0;
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+    }
+
+    .github-dashboard :global(.release-assets) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-4);
+        margin-top: var(--space-3);
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+        list-style: none;
+    }
+
+    .github-dashboard :global(.activity-feed-list),
+    .github-dashboard :global(.contributor-list),
+    .github-dashboard :global(.metadata-list) {
+        display: grid;
+        list-style: none;
+    }
+
+    .github-dashboard :global(.activity-feed-item) {
+        display: grid;
+        grid-template-columns: 110px minmax(0, 1fr);
+        gap: var(--space-1) var(--space-4);
+        padding: var(--space-4) 0;
+        border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .github-dashboard :global(.feed-marker) {
+        grid-row: 1 / span 2;
+        align-self: start;
+        padding: var(--space-1) var(--space-2);
+        border: 1px solid var(--color-border);
+        color: var(--color-text-subtle);
+        font-family: var(--font-pixel);
+        font-size: 0.5rem;
+        text-align: center;
+        text-transform: uppercase;
+    }
+
+    .github-dashboard :global(.feed-title) {
+        color: var(--color-text);
+        font-weight: 600;
+        overflow-wrap: anywhere;
+        text-decoration: underline;
+        text-decoration-color: var(--color-accent);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
+    }
+
+    .github-dashboard :global(.feed-meta) {
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .github-dashboard :global(.contributor-item),
+    .github-dashboard :global(.metadata-row) {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: var(--space-3) 0;
+        border-bottom: 1px solid var(--color-border-subtle);
+        font-size: var(--text-sm);
+    }
+
+    .github-dashboard :global(.contributor-link) {
+        display: inline-flex;
+        min-width: 0;
+        align-items: center;
+        gap: var(--space-3);
+        color: var(--color-text);
+        font-weight: 600;
+        text-decoration: underline;
+        text-decoration-color: var(--color-accent);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
+    }
+
+    .github-dashboard :global(.contributor-avatar) {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 2px solid var(--color-border);
+        background: var(--color-accent-subtle);
+        color: var(--color-accent);
+        font-family: var(--font-pixel);
+        font-size: 0.625rem;
+    }
+
+    .github-dashboard :global(.contributor-count),
+    .github-dashboard :global(.metadata-row > span) {
+        flex: 0 0 auto;
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        text-align: right;
+    }
+
+    .github-dashboard :global(.metadata-row > a) {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        text-decoration: underline;
+        text-decoration-color: var(--color-accent);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
+    }
+
+    .traffic-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-4);
+        margin-top: var(--space-5);
+    }
+
+    .traffic-grid > div {
+        padding: var(--space-4);
+        border: 2px solid var(--color-border);
+    }
+
+    .traffic-grid dt {
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+    }
+
+    .traffic-grid dd {
+        margin: var(--space-2) 0 0;
+        color: var(--color-accent);
+        font-family: var(--font-display);
+        font-size: var(--text-2xl);
+    }
+
+    .api-inspector {
+        padding: var(--space-5);
+    }
+
+    .api-inspector summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        list-style: none;
+    }
+
+    .api-inspector summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .api-inspector summary > span {
+        display: grid;
+        gap: var(--space-2);
+    }
+
+    .api-inspector-body {
+        padding-top: var(--space-5);
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .api-inspector-body pre {
+        max-height: 420px;
+        overflow: auto;
+    }
+
+    [data-traffic-panel][hidden] {
+        display: none;
+    }
+
+    @media (max-width: 1000px) {
+        .repo-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .latest-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 760px) {
+        .dashboard-toolbar,
+        .section-toolbar {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .dashboard-toolbar .btn {
+            width: 100%;
+        }
+
+        .dashboard-two-column {
+            grid-template-columns: 1fr;
+        }
+
+        .traffic-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .github-dashboard :global(.activity-feed-item) {
+            grid-template-columns: 1fr;
+        }
+
+        .github-dashboard :global(.feed-marker) {
+            grid-row: auto;
+            justify-self: start;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .repo-stats,
+        .traffic-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .github-dashboard :global(.distribution-row) {
+            grid-template-columns: 64px minmax(0, 1fr) auto;
+            gap: var(--space-2);
+        }
+
+        .github-dashboard :global(.contributor-item),
+        .github-dashboard :global(.metadata-row) {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .github-dashboard :global(.contributor-count),
+        .github-dashboard :global(.metadata-row > span) {
+            text-align: left;
+        }
+    }
+</style>

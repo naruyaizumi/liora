@@ -1,0 +1,784 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<section
+    class="world-hero"
+    data-pixel-world
+    data-world
+    data-scene="message"
+    data-mode="static"
+    data-mascot-context="world"
+    style="--world-shift: 0px; --world-shift-near: 0px; --world-shift-far: 0px; --world-pointer-x: 0px;"
+>
+    <div class="world-backdrop" aria-hidden="true">
+        <span class="backdrop-layer layer-far"></span>
+        <span class="backdrop-layer layer-near"></span>
+        <span class="backdrop-signal signal-one"></span>
+        <span class="backdrop-signal signal-two"></span>
+    </div>
+    <div class="container world-grid">
+        <div class="world-copy">
+            <p class="eyebrow">Open-source signal ecosystem · Est. in public</p>
+            <h1>
+                <span>Where</span>
+                <span>Automation</span>
+                <span class="hero-accent">Evolves.</span>
+            </h1>
+            <p class="world-description">
+                Enter a living map of Liora: an extensible WhatsApp automation project, independent
+                web tooling, and an open-source ecosystem built to be inspected, extended, and
+                shared.
+            </p>
+            <div class="hero-actions">
+                <a href="#journey" class="btn btn-primary"
+                    >Follow the signal <Icon name="arrow-down" size={17} /></a
+                >
+                <a href="/docs" class="btn btn-secondary"
+                    >Read the docs <Icon name="book" size={17} /></a
+                >
+                <a
+                    href="https://github.com/naruyaizumi/liora"
+                    class="btn btn-secondary"
+                    rel="noopener noreferrer"
+                    target="_blank">GitHub <Icon name="arrow-up-right" size={16} /></a
+                >
+            </div>
+            <ul class="world-facts" aria-label="Project boundaries">
+                <li>
+                    <span class="fact-node" aria-hidden="true"></span><strong>Plugin runtime</strong
+                    ><span>Implemented bot component</span>
+                </li>
+                <li>
+                    <span class="fact-node" aria-hidden="true"></span><strong
+                        >Independent website</strong
+                    ><span>Astro, not a bot dashboard</span>
+                </li>
+                <li>
+                    <span class="fact-node" aria-hidden="true"></span><strong
+                        >Explicit maturity</strong
+                    ><span>No imaginary features</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="world-stage pixel-scene" data-world-stage data-pagefind-ignore>
+            <svg
+                class="world-fallback"
+                data-world-fallback
+                viewBox="0 0 640 480"
+                aria-hidden="true"
+                shape-rendering="crispEdges"
+            >
+                <defs>
+                    <pattern id="world-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+                        <path d="M16 0H0V16" fill="none" stroke="#24364a" stroke-width="1"></path>
+                    </pattern>
+                    <pattern id="world-dither" width="4" height="4" patternUnits="userSpaceOnUse">
+                        <rect width="1" height="1" fill="#64d8ff" opacity=".22"></rect>
+                        <rect x="2" y="2" width="1" height="1" fill="#64d8ff" opacity=".22"></rect>
+                    </pattern>
+                </defs>
+                <rect width="640" height="480" fill="#0b0f17"></rect>
+                <rect width="640" height="480" fill="url(#world-grid)"></rect>
+                <rect width="640" height="240" fill="url(#world-dither)"></rect>
+                <g fill="#f4ebd8" opacity=".55">
+                    <rect x="52" y="54" width="3" height="3"></rect><rect
+                        x="148"
+                        y="92"
+                        width="2"
+                        height="2"></rect>
+                    <rect x="246" y="42" width="3" height="3"></rect><rect
+                        x="388"
+                        y="76"
+                        width="2"
+                        height="2"></rect>
+                    <rect x="514" y="38" width="3" height="3"></rect><rect
+                        x="590"
+                        y="112"
+                        width="2"
+                        height="2"></rect>
+                    <rect x="332" y="126" width="2" height="2"></rect><rect
+                        x="92"
+                        y="168"
+                        width="2"
+                        height="2"></rect>
+                </g>
+                <polygon points="0,348 320,208 640,348 640,480 0,480" fill="#075f7f"></polygon>
+                <polygon
+                    points="0,388 320,248 640,388"
+                    fill="none"
+                    stroke="#64d8ff"
+                    stroke-width="3"
+                    opacity=".45"></polygon>
+                <g stroke="#24364a" stroke-width="2">
+                    <polygon points="66,330 146,290 226,330 146,370" fill="#1d2d42"></polygon>
+                    <polygon points="66,330 146,370 146,390 66,350" fill="#111927"></polygon>
+                    <polygon points="146,370 226,330 226,350 146,390" fill="#080d14"></polygon>
+                    <polygon points="146,370 226,330 306,370 226,410" fill="#162234"></polygon>
+                    <polygon points="146,370 226,410 226,430 146,390" fill="#111927"></polygon>
+                    <polygon points="226,410 306,370 306,390 226,430" fill="#080d14"></polygon>
+                    <polygon points="226,330 306,290 386,330 306,370" fill="#1d2d42"></polygon>
+                    <polygon points="226,330 306,370 306,390 226,350" fill="#111927"></polygon>
+                    <polygon points="306,370 386,330 386,350 306,390" fill="#080d14"></polygon>
+                    <polygon points="306,370 386,410 466,370 386,330" fill="#162234"></polygon>
+                    <polygon points="306,370 386,410 386,430 306,390" fill="#111927"></polygon>
+                    <polygon points="386,410 466,370 466,390 386,430" fill="#080d14"></polygon>
+                    <polygon points="386,290 466,250 546,290 466,330" fill="#1d2d42"></polygon>
+                    <polygon points="386,290 466,330 466,350 386,310" fill="#111927"></polygon>
+                    <polygon points="466,330 546,290 546,310 466,350" fill="#080d14"></polygon>
+                </g>
+                <g data-fallback-scene="message">
+                    <polygon points="92,202 122,185 122,296 92,313" fill="#38506b"></polygon>
+                    <polygon points="122,185 142,195 142,306 122,296" fill="#162234"></polygon>
+                    <polygon points="196,250 226,233 226,344 196,361" fill="#38506b"></polygon>
+                    <polygon points="226,233 246,243 246,354 226,344" fill="#162234"></polygon>
+                    <polygon points="92,202 196,250 246,243 142,195" fill="#f4ebd8"></polygon>
+                    <polygon points="92,202 196,250 196,266 92,218" fill="#b8b9ac"></polygon>
+                    <polygon points="196,250 246,243 246,259 196,266" fill="#71858d"></polygon>
+                    <rect
+                        x="151"
+                        y="228"
+                        width="34"
+                        height="12"
+                        transform="rotate(24 151 228)"
+                        fill="#ffc857"></rect>
+                    <path
+                        d="M118 332h34v-22h34v-22h34"
+                        fill="none"
+                        stroke="#64d8ff"
+                        stroke-width="6"></path>
+                    <rect x="112" y="326" width="12" height="12" fill="#64d8ff"></rect>
+                    <rect x="214" y="276" width="12" height="12" fill="#ffc857"></rect>
+                </g>
+                <g data-fallback-scene="plugin">
+                    <polygon points="272,284 332,249 392,284 332,319" fill="#5ee0a0"></polygon>
+                    <polygon points="272,284 332,319 332,343 272,308" fill="#147a52"></polygon>
+                    <polygon points="332,319 392,284 392,308 332,343" fill="#0b3d31"></polygon>
+                    <polygon points="286,258 332,232 378,258 332,284" fill="#64d8ff"></polygon>
+                    <polygon points="286,258 332,284 332,302 286,276" fill="#087f9c"></polygon>
+                    <polygon points="332,284 378,258 378,276 332,302" fill="#075f7f"></polygon>
+                    <polygon points="302,232 332,215 362,232 332,249" fill="#f4ebd8"></polygon>
+                    <polygon points="302,232 332,249 332,263 302,246" fill="#b8b9ac"></polygon>
+                    <polygon points="332,249 362,232 362,246 332,263" fill="#71858d"></polygon>
+                    <rect x="250" y="316" width="12" height="12" fill="#64d8ff"></rect>
+                    <rect x="284" y="338" width="12" height="12" fill="#ffc857"></rect>
+                    <rect x="382" y="314" width="12" height="12" fill="#5ee0a0"></rect>
+                </g>
+                <g data-fallback-scene="release">
+                    <polygon points="480,170 510,170 526,232 496,266 466,232" fill="#f4ebd8"
+                    ></polygon>
+                    <polygon points="480,170 496,142 510,170" fill="#ff7b72"></polygon>
+                    <polygon points="480,170 496,142 496,266 466,232" fill="#b8b9ac"></polygon>
+                    <rect x="481" y="194" width="22" height="22" fill="#64d8ff"></rect>
+                    <polygon points="466,222 444,252 470,244" fill="#38506b"></polygon>
+                    <polygon points="526,222 548,252 522,244" fill="#38506b"></polygon>
+                    <polygon points="482,266 496,302 510,266" fill="#ffc857"></polygon>
+                    <polygon points="489,266 496,286 503,266" fill="#ff7b72"></polygon>
+                    <path
+                        d="M446 306h34v-18h34v-18h34"
+                        fill="none"
+                        stroke="#ffc857"
+                        stroke-width="5"
+                        stroke-dasharray="8 6"></path>
+                </g>
+                <g fill="#147a52">
+                    <rect x="52" y="238" width="12" height="48" fill="#7b4650"></rect>
+                    <rect x="34" y="208" width="48" height="34"></rect>
+                    <rect x="44" y="190" width="28" height="26" fill="#5ee0a0"></rect>
+                    <rect x="560" y="250" width="12" height="48" fill="#7b4650"></rect>
+                    <rect x="542" y="220" width="48" height="34"></rect>
+                    <rect x="552" y="202" width="28" height="26" fill="#5ee0a0"></rect>
+                </g>
+                <image
+                    href="/sprites/liora-idle.png"
+                    x="292"
+                    y="336"
+                    width="64"
+                    height="64"
+                    image-rendering="pixelated"
+                />
+                <g fill="#91a2b8">
+                    <rect x="54" y="154" width="3" height="98"></rect><rect
+                        x="66"
+                        y="154"
+                        width="3"
+                        height="98"></rect>
+                    <rect x="54" y="166" width="15" height="3"></rect><rect
+                        x="54"
+                        y="186"
+                        width="15"
+                        height="3"></rect>
+                    <rect x="54" y="206" width="15" height="3"></rect><rect
+                        x="54"
+                        y="226"
+                        width="15"
+                        height="3"></rect>
+                </g>
+            </svg>
+            <canvas
+                class="world-canvas pixel-canvas"
+                data-world-canvas
+                role="img"
+                aria-label="Interactive isometric Liora signal world. Use the Message, Plugin, and Release buttons for keyboard-accessible scene selection."
+            ></canvas>
+            <button
+                class="origin-pixel"
+                type="button"
+                data-origin-pixel
+                aria-label="Inspect the origin pixel"></button>
+            <div class="stage-hud">
+                <span class="pixel-label" data-world-mode>Static SVG · interactive scenes</span>
+                <span class="stage-coordinate" aria-hidden="true">ISO–04 / SIGNAL ROUTE</span>
+            </div>
+            <div class="scene-controls" role="group" aria-label="Choose a world scene">
+                <button
+                    type="button"
+                    class="scene-button"
+                    data-world-scene="message"
+                    aria-pressed="true"><Icon name="message" size={16} /> Message</button
+                >
+                <button
+                    type="button"
+                    class="scene-button"
+                    data-world-scene="plugin"
+                    aria-pressed="false"><Icon name="plugin" size={16} /> Plugin</button
+                >
+                <button
+                    type="button"
+                    class="scene-button"
+                    data-world-scene="release"
+                    aria-pressed="false"><Icon name="release" size={16} /> Release</button
+                >
+            </div>
+            <p class="scene-readout" data-world-readout aria-live="polite">
+                Message gate: an input arrives at the edge of the system.
+            </p>
+        </div>
+    </div>
+    <a class="world-scroll-cue" href="#journey"
+        ><span>Scroll to move through the signal path</span><Icon name="arrow-down" size={18} /></a
+    >
+</section>
+
+<script>
+    import { initPixelWorld } from "../lib/world/pixel-world.js";
+    import type { WorldController, WorldScene } from "../lib/world/pixel-world.js";
+
+    document.querySelectorAll<HTMLElement>("[data-pixel-world]").forEach((root) => {
+        const readout = root.querySelector<HTMLElement>("[data-world-readout]");
+        const mode = root.querySelector<HTMLElement>("[data-world-mode]");
+        const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-world-scene]"));
+        const descriptions: Record<WorldScene, string> = {
+            message: "Message gate: an input arrives at the edge of the system.",
+            plugin: "Plugin core: commands, events, permissions, and cleanup meet at an explicit contract.",
+            release: "Release pad: real repository activity can change the world beyond this page.",
+        };
+        let controller: WorldController | null = null;
+        let pending: WorldScene = "message";
+        let requested = false;
+
+        const syncScene = (scene: WorldScene) => {
+            pending = scene;
+            root.dataset.scene = scene;
+            buttons.forEach((button) =>
+                button.setAttribute("aria-pressed", String(button.dataset.worldScene === scene))
+            );
+            if (readout) readout.textContent = descriptions[scene];
+        };
+
+        const selectScene = (scene: WorldScene) => {
+            syncScene(scene);
+            controller?.setScene(scene);
+        };
+
+        root.addEventListener("liora:world-scene", (event) => {
+            const scene = (event as CustomEvent<{ scene: WorldScene }>).detail.scene;
+            if (controller && Object.hasOwn(descriptions, scene)) syncScene(scene);
+        });
+
+        const load = async () => {
+            if (requested || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            requested = true;
+            if (mode) mode.textContent = "Loading render surface…";
+            try {
+                controller = await initPixelWorld(root);
+                controller.setScene(pending);
+            } catch {
+                requested = false;
+                root.dataset.mode = "static";
+                if (mode) mode.textContent = "Static SVG · renderer unavailable";
+            }
+        };
+
+        buttons.forEach((button) => {
+            button.addEventListener("click", () =>
+                selectScene(button.dataset.worldScene as WorldScene)
+            );
+        });
+        root.querySelector("[data-origin-pixel]")?.addEventListener("click", () => {
+            selectScene("message");
+            root.dataset.origin = "found";
+            if (readout)
+                readout.textContent = "Origin pixel found: every route starts with a single input.";
+            window.dispatchEvent(
+                new CustomEvent("liora:mascot-command", { detail: { command: "origin" } })
+            );
+        });
+
+        if (
+            "IntersectionObserver" in window &&
+            !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    if (entries.some((entry) => entry.isIntersecting)) {
+                        window.setTimeout(load, 180);
+                        observer.disconnect();
+                    }
+                },
+                { rootMargin: "240px 0px" }
+            );
+            const stage = root.querySelector("[data-world-stage]");
+            if (stage) observer.observe(stage);
+        }
+
+        document.addEventListener("liora:boundary", (event) => {
+            const boundary = (event as CustomEvent<{ boundary?: string }>).detail?.boundary;
+            if (boundary === "top") selectScene("message");
+            if (boundary === "bottom") selectScene("release");
+        });
+        document.addEventListener("astro:before-swap", () => controller?.destroy(), { once: true });
+    });
+</script>
+
+<style>
+    .world-hero {
+        position: relative;
+        min-height: calc(100svh - var(--header-height));
+        overflow: hidden;
+        border-bottom: 2px solid var(--color-border);
+    }
+
+    .world-backdrop,
+    .backdrop-layer,
+    .backdrop-signal {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    .backdrop-layer {
+        background-image: repeating-conic-gradient(var(--color-grid) 0 25%, transparent 0 50%);
+        background-size: 8px 8px;
+    }
+
+    .layer-far {
+        transform: translateY(var(--world-shift-far));
+        opacity: 0.45;
+    }
+
+    .layer-near {
+        top: 40%;
+        transform: translate(var(--world-pointer-x), var(--world-shift-near));
+        background-size: 16px 16px;
+        opacity: 0.65;
+    }
+
+    .backdrop-signal {
+        inset: auto;
+        width: 12px;
+        height: 12px;
+        background: var(--color-signal);
+        box-shadow:
+            16px 16px 0 var(--color-border),
+            32px 0 0 var(--color-amber);
+    }
+
+    .signal-one {
+        top: 18%;
+        left: 4%;
+    }
+
+    .signal-two {
+        right: 5%;
+        bottom: 18%;
+        transform: rotate(90deg);
+    }
+
+    .world-grid {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        min-height: calc(100svh - var(--header-height));
+        grid-template-columns: minmax(0, 0.86fr) minmax(480px, 1.14fr);
+        align-items: center;
+        gap: clamp(var(--space-6), 4vw, var(--space-12));
+        padding-top: var(--space-10);
+        padding-bottom: var(--space-16);
+    }
+
+    .world-copy {
+        position: relative;
+        z-index: 2;
+    }
+
+    .world-copy h1 {
+        margin: var(--space-5) 0 var(--space-5);
+        font-size: clamp(3.8rem, 6.6vw, 7.2rem);
+        font-weight: 500;
+        letter-spacing: -0.055em;
+        line-height: 0.82;
+        text-transform: uppercase;
+    }
+
+    .world-copy h1 span {
+        display: block;
+    }
+
+    .world-copy .hero-accent {
+        margin-top: var(--space-3);
+        color: var(--color-signal);
+        text-shadow: 4px 4px 0 var(--color-hard-shadow);
+    }
+
+    .world-description {
+        max-width: 56ch;
+        margin-bottom: var(--space-6);
+        color: var(--color-text-muted);
+        font-size: var(--text-lg);
+        line-height: 1.65;
+    }
+
+    .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+    }
+
+    .world-facts {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-3);
+        margin-top: var(--space-8);
+        padding-top: var(--space-5);
+        border-top: 2px solid var(--color-border);
+        list-style: none;
+    }
+
+    .world-facts li {
+        display: grid;
+        grid-template-columns: 10px 1fr;
+        gap: var(--space-1) var(--space-2);
+        align-items: start;
+    }
+
+    .world-facts strong {
+        font-family: var(--font-pixel);
+        font-size: 0.5625rem;
+        line-height: 1.5;
+        text-transform: uppercase;
+    }
+
+    .world-facts li > span:last-child {
+        grid-column: 2;
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+        line-height: 1.45;
+    }
+
+    .fact-node {
+        width: 8px;
+        height: 8px;
+        margin-top: 3px;
+        background: var(--color-mint);
+    }
+
+    .world-facts li:nth-child(2) .fact-node {
+        background: var(--color-signal);
+    }
+
+    .world-facts li:nth-child(3) .fact-node {
+        background: var(--color-amber);
+    }
+
+    .world-stage {
+        height: min(620px, 68vh);
+        min-height: 480px;
+        box-shadow: 8px 8px 0 var(--color-hard-shadow);
+    }
+
+    .world-fallback,
+    .world-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+    }
+
+    .world-fallback {
+        z-index: 0;
+    }
+
+    .world-canvas {
+        z-index: 1;
+        display: none;
+        cursor: crosshair;
+    }
+
+    .world-hero[data-mode="webgl"] .world-canvas {
+        display: block;
+    }
+
+    .world-hero[data-mode="webgl"] .world-fallback {
+        display: none;
+    }
+
+    .world-fallback [data-fallback-scene] {
+        opacity: 0.42;
+        transition: opacity var(--transition-normal);
+    }
+
+    .world-hero[data-scene="message"] [data-fallback-scene="message"],
+    .world-hero[data-scene="plugin"] [data-fallback-scene="plugin"],
+    .world-hero[data-scene="release"] [data-fallback-scene="release"] {
+        opacity: 1;
+    }
+
+    .origin-pixel {
+        position: absolute;
+        top: 58px;
+        left: 10px;
+        z-index: 5;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .origin-pixel::before {
+        position: absolute;
+        top: 18px;
+        left: 18px;
+        width: 8px;
+        height: 8px;
+        background: var(--color-amber);
+        box-shadow: 0 0 0 2px var(--color-bg);
+        content: "";
+    }
+
+    .origin-pixel:hover::before,
+    .origin-pixel:focus-visible::before,
+    .world-hero[data-origin="found"] .origin-pixel::before {
+        background: var(--color-signal);
+        box-shadow:
+            0 0 0 2px var(--color-bg),
+            8px 8px 0 var(--color-border);
+    }
+
+    .stage-hud {
+        position: absolute;
+        top: var(--space-3);
+        right: var(--space-3);
+        left: var(--space-3);
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        pointer-events: none;
+    }
+
+    .stage-coordinate {
+        color: var(--color-text-subtle);
+        font-family: var(--font-pixel);
+        font-size: 0.5rem;
+    }
+
+    .scene-controls {
+        position: absolute;
+        right: var(--space-3);
+        bottom: 76px;
+        left: var(--space-3);
+        z-index: 4;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+
+    .scene-button {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-3);
+        border: 2px solid var(--color-border);
+        border-radius: 0;
+        background: var(--color-bg-elevated);
+        color: var(--color-text-muted);
+        box-shadow: 2px 2px 0 var(--color-hard-shadow);
+        font-family: var(--font-pixel);
+        font-size: 0.5625rem;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .scene-button:hover,
+    .scene-button[aria-pressed="true"] {
+        border-color: var(--color-accent);
+        background: var(--color-surface-raised);
+        color: var(--color-accent);
+    }
+
+    .scene-readout {
+        position: absolute;
+        right: var(--space-3);
+        bottom: var(--space-3);
+        left: var(--space-3);
+        z-index: 4;
+        min-height: 48px;
+        margin: 0;
+        padding: var(--space-3);
+        border-left: 4px solid var(--color-amber);
+        background: var(--color-bg-elevated);
+        color: var(--color-text-muted);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        line-height: 1.5;
+        pointer-events: none;
+    }
+
+    .world-scroll-cue {
+        position: absolute;
+        bottom: var(--space-4);
+        left: 50%;
+        z-index: 3;
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        gap: var(--space-2);
+        color: var(--color-text-subtle);
+        font-family: var(--font-pixel);
+        font-size: 0.5625rem;
+        text-transform: uppercase;
+        transform: translateX(-50%);
+        white-space: nowrap;
+    }
+
+    .world-scroll-cue:hover {
+        color: var(--color-accent);
+    }
+
+    :global(html:not(.js)) .scene-controls {
+        display: none;
+    }
+
+    @media (max-width: 1100px) {
+        .world-grid {
+            grid-template-columns: minmax(0, 0.8fr) minmax(420px, 1.2fr);
+        }
+
+        .world-copy h1 {
+            font-size: clamp(3.4rem, 7vw, 5.6rem);
+        }
+
+        .world-facts {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 900px) {
+        .world-grid {
+            grid-template-columns: 1fr;
+            padding-top: var(--space-8);
+        }
+
+        .world-copy {
+            max-width: 720px;
+        }
+
+        .world-copy h1 {
+            font-size: clamp(3.8rem, 12vw, 6.4rem);
+        }
+
+        .world-facts {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .world-stage {
+            height: 540px;
+            min-height: 0;
+        }
+
+        .world-scroll-cue {
+            display: none;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .world-grid {
+            gap: var(--space-6);
+            padding-top: var(--space-6);
+            padding-bottom: var(--space-8);
+        }
+
+        .world-copy h1 {
+            font-size: clamp(3rem, 15vw, 4.8rem);
+            line-height: 0.88;
+        }
+
+        .world-description {
+            font-size: var(--text-base);
+        }
+
+        .hero-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        .hero-actions .btn {
+            width: 100%;
+        }
+
+        .world-facts {
+            grid-template-columns: 1fr;
+            margin-top: var(--space-6);
+        }
+
+        .world-stage {
+            height: 480px;
+            box-shadow: 5px 5px 0 var(--color-hard-shadow);
+        }
+
+        .stage-coordinate {
+            display: none;
+        }
+
+        .scene-controls {
+            bottom: 92px;
+        }
+
+        .scene-button {
+            flex: 1;
+            justify-content: center;
+            padding-inline: var(--space-2);
+            font-size: 0.5rem;
+        }
+
+        .scene-readout {
+            min-height: 68px;
+            font-size: 0.6875rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .backdrop-layer,
+        .world-fallback [data-fallback-scene] {
+            transform: none;
+            transition: none;
+        }
+    }
+</style>

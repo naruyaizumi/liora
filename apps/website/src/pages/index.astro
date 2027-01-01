@@ -1,10 +1,17 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+import PixelWorld from "../components/PixelWorld.astro";
+import WorldMapNav from "../components/WorldMapNav.astro";
 import FlowExplorer from "../components/FlowExplorer.astro";
+import ArchitectureExplorer from "../components/ArchitectureExplorer.astro";
+import GitHubPulse from "../components/GitHubPulse.astro";
+import BoundaryScene from "../components/BoundaryScene.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import Status from "../components/Status.astro";
-import ProjectActivity from "../components/ProjectActivity.astro";
+import Icon from "../components/Icon.astro";
+import { getBuildGithubSnapshot } from "../lib/github/build.js";
 
+const snapshot = await getBuildGithubSnapshot();
 const site = Astro.site ?? new URL("https://liora-4vv.pages.dev");
 const structuredData = [
     {
@@ -24,6 +31,11 @@ const structuredData = [
         name: "Liora",
         url: new URL("/", site).href,
         inLanguage: "en",
+        potentialAction: {
+            "@type": "SearchAction",
+            target: `${new URL("/search", site).href}?q={search_term_string}`,
+            "query-input": "required name=search_term_string",
+        },
     },
 ];
 
@@ -78,524 +90,248 @@ const capabilities = [
     },
 ];
 
-const contributionPaths = [
+const paths = [
     {
         number: "01",
-        title: "Frontend & design",
-        description: "Astro, UI/UX, accessibility, content, and technical SEO.",
+        title: "Frontend & creative engineering",
+        description: "Astro, Canvas, WebGL, UI/UX, accessibility, motion, and technical SEO.",
         href: "/development#setup",
+        icon: "code" as const,
     },
     {
         number: "02",
-        title: "Bot & plugins",
-        description: "Messaging lifecycle, integrations, media, and internal contracts.",
+        title: "Bot & plugin development",
+        description:
+            "Messaging lifecycle, integrations, media, permissions, and internal contracts.",
         href: "/docs/plugins",
+        icon: "plugin" as const,
     },
     {
         number: "03",
-        title: "Docs & knowledge",
-        description: "Source-aligned guides, Notion content, search, and information architecture.",
+        title: "Docs & knowledge systems",
+        description:
+            "Source-aligned guides, Notion content, intelligent search, and information architecture.",
         href: "/docs",
+        icon: "book" as const,
     },
     {
         number: "04",
         title: "Infrastructure & security",
-        description: "CI, releases, testing, dependency review, and security analysis.",
+        description:
+            "CI, releases, testing, signed synchronization, dependency review, and security analysis.",
         href: "/operations",
+        icon: "box" as const,
     },
 ];
 ---
 
 <SiteLayout
     title="Liora — Where Automation Evolves."
-    description="Explore Liora's extensible WhatsApp automation bot, independent open-source components, engineering principles, and source-aligned documentation."
+    description="Enter the Liora signal world: explore an extensible WhatsApp automation project, independent open-source components, real GitHub activity, intelligent docs, and interactive pixel engineering."
     structuredData={structuredData}
 >
+    <WorldMapNav />
     <main id="main-content" data-pagefind-body>
-        <section class="home-hero">
-            <div class="container">
-                <div class="hero-grid">
-                    <div class="hero-copy">
-                        <p class="eyebrow">Open-source automation ecosystem</p>
-                        <h1>
-                            <span>Where Automation</span>
-                            <span class="hero-accent">Evolves.</span>
-                        </h1>
-                        <p class="hero-description">
-                            An extensible WhatsApp automation project and evolving technology
-                            ecosystem—built around plugins, integrations, independent components,
-                            and developer flexibility.
-                        </p>
-                        <div class="hero-actions">
-                            <a href="#explore" class="btn btn-primary">
-                                Explore Liora <span aria-hidden="true">↓</span>
-                            </a>
-                            <a href="/docs" class="btn btn-secondary">
-                                Documentation <span aria-hidden="true">→</span>
-                            </a>
-                            <a
-                                href="https://github.com/naruyaizumi/liora"
-                                class="hero-github"
-                                rel="noopener noreferrer"
-                                target="_blank"
-                            >
-                                GitHub repository <span aria-hidden="true">↗</span>
-                            </a>
-                        </div>
-                    </div>
+        <PixelWorld />
 
-                    <aside class="hero-status" aria-label="Current repository status">
-                        <div class="hero-status-header">
-                            <span class="eyebrow">Current repository</span>
-                            <span class="hero-status-code">v0.0.1</span>
-                        </div>
-                        <ul>
+        <section class="home-section journey-section" id="journey" data-mascot-context="product">
+            <div class="container">
+                <SectionHeading
+                    index="01 / Input"
+                    title="One message. A visible path."
+                    description="Follow an input through the current bot component. The diagram explains real boundaries; it does not simulate a live WhatsApp connection."
+                >
+                    <a href="/docs/api" class="text-link"
+                        >Read the internal API guide <Icon name="arrow-right" size={16} /></a
+                    >
+                </SectionHeading>
+                <div class="journey-grid">
+                    <div class="journey-copy" data-reveal>
+                        <p class="editorial-lead">
+                            Liora starts with messaging automation, but the runtime is designed to
+                            remain inspectable and extensible.
+                        </p>
+                        <ul class="distinction-list">
                             <li>
-                                <a href="/product">
-                                    <span>WhatsApp bot</span>
-                                    <Status status="available" />
-                                </a>
+                                <span>01</span><div>
+                                    <strong>A runtime, not a fixed script.</strong><p>
+                                        Plugins declare commands, permissions, events, and cleanup
+                                        behavior through an internal contract.
+                                    </p>
+                                </div>
                             </li>
                             <li>
-                                <a href="/ecosystem">
-                                    <span>Website & docs</span>
-                                    <Status status="available" />
-                                </a>
+                                <span>02</span><div>
+                                    <strong>An ecosystem, not a mandatory stack.</strong><p>
+                                        Bot, website, documentation, infrastructure, and future
+                                        components keep independent boundaries.
+                                    </p>
+                                </div>
                             </li>
                             <li>
-                                <a href="/product#calls">
-                                    <span>Call engine</span>
-                                    <Status status="experimental" />
-                                </a>
+                                <span>03</span><div>
+                                    <strong>Evidence, not imaginary features.</strong><p>
+                                        Implemented, experimental, and planned work is labeled
+                                        separately. No AI assistant or business suite is presented
+                                        as existing.
+                                    </p>
+                                </div>
                             </li>
                         </ul>
-                        <p>
-                            Implemented does not mean production-guaranteed. Compatibility and
-                            external services require separate validation.
-                        </p>
-                    </aside>
-                </div>
-
-                <div class="hero-flow">
-                    <FlowExplorer />
+                        <a href="/product" class="btn btn-secondary"
+                            >Inspect product boundaries <Icon name="arrow-right" size={16} /></a
+                        >
+                    </div>
+                    <div class="journey-flow" data-reveal><FlowExplorer /></div>
                 </div>
             </div>
         </section>
 
-        <section class="home-section product-intro" id="explore">
-            <div class="container editorial-grid">
+        <section
+            class="home-section architecture-section"
+            id="architecture"
+            data-mascot-context="engineering"
+        >
+            <div class="container">
                 <SectionHeading
-                    index="01 / Product"
-                    title="Not just another WhatsApp bot."
-                    description="Liora starts with messaging automation, but its architecture is designed to remain inspectable, extensible, and independent."
-                >
-                    <a href="/product" class="text-link">
-                        Explore the product <span aria-hidden="true">→</span>
-                    </a>
-                </SectionHeading>
-                <div class="editorial-content" data-reveal>
-                    <p class="editorial-lead">
-                        The current bot routes messages and events through a plugin runtime. The
-                        website is a separate Astro application with its own content pipeline and
-                        search index.
-                    </p>
-                    <ul class="distinction-list">
-                        <li>
-                            <span>01</span>
-                            <div>
-                                <strong>A runtime, not a fixed script.</strong>
-                                <p>
-                                    Plugins declare commands, permissions, events, and cleanup
-                                    behavior instead of hiding every capability in one command file.
-                                </p>
-                            </div>
-                        </li>
-                        <li>
-                            <span>02</span>
-                            <div>
-                                <strong>An ecosystem, not a mandatory stack.</strong>
-                                <p>
-                                    Contributors can work on the bot, website, documentation,
-                                    infrastructure, or future components without mastering unrelated
-                                    internals.
-                                </p>
-                            </div>
-                        </li>
-                        <li>
-                            <span>03</span>
-                            <div>
-                                <strong>Evidence, not imaginary features.</strong>
-                                <p>
-                                    Current capabilities, experimental work, and planned directions
-                                    are labeled separately. No AI assistant or business suite is
-                                    presented as existing.
-                                </p>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
+                    index="02 / System"
+                    title="The world assembles around a contract."
+                    description="Select each stage to inspect its responsibility and source. Keyboard users can move through the tabs with arrow, Home, and End keys."
+                />
+                <ArchitectureExplorer />
             </div>
         </section>
 
-        <section class="home-section capability-section">
+        <section class="home-section capability-section" id="capabilities">
             <div class="container">
                 <div class="section-row">
                     <SectionHeading
-                        index="02 / Capabilities"
-                        title="A clear map of what exists."
+                        index="03 / Capabilities"
+                        title="Choose what is real."
                         description="Every capability links to source-aligned detail and an explicit maturity state."
                     />
-                    <a href="/product" class="text-link">
-                        Full product overview <span aria-hidden="true">→</span>
-                    </a>
+                    <a href="/product" class="text-link"
+                        >Full product overview <Icon name="arrow-right" size={16} /></a
+                    >
                 </div>
                 <div class="capability-index">
-                    {capabilities.map((capability) => (
-                        <a href={capability.href} class="capability-row" data-reveal>
-                            <span class="capability-number">{capability.number}</span>
-                            <strong>{capability.title}</strong>
-                            <span class="capability-description">{capability.description}</span>
-                            <Status status={capability.status} />
-                            <span class="capability-arrow" aria-hidden="true">
-                                ↗
-                            </span>
-                        </a>
-                    ))}
-                </div>
-                <p class="scope-note">
-                    <strong>Status language:</strong> Available means implemented in the current
-                    repository. Experimental and Planned are not production claims. The WhatsApp bot
-                    is an unofficial Baileys integration and is not affiliated with WhatsApp or
-                    Meta.
-                </p>
-            </div>
-        </section>
-
-        <section class="home-section ecosystem-section">
-            <div class="container ecosystem-grid">
-                <SectionHeading
-                    index="03 / Ecosystem"
-                    title="Independent by design."
-                    description="Shared standards coordinate the project without forcing every component to share a runtime, framework, or release cycle."
-                >
-                    <a href="/ecosystem" class="text-link">
-                        Map the ecosystem <span aria-hidden="true">→</span>
-                    </a>
-                </SectionHeading>
-
-                <div
-                    class="ecosystem-map"
-                    data-reveal
-                    role="group"
-                    aria-label="Liora ecosystem: shared engineering standards connect an independent WhatsApp bot and an independent Astro website. Future components are planned, not implemented."
-                >
-                    <div class="ecosystem-root">
-                        <span>Liora</span>
-                        <small>Shared engineering standards</small>
-                    </div>
-                    <div class="ecosystem-branches">
-                        <a href="/product" class="ecosystem-component">
-                            <span class="component-path">apps/bot</span>
-                            <strong>WhatsApp bot</strong>
-                            <p>TypeScript · Bun · Baileys · SQLite</p>
-                            <Status status="available" />
-                        </a>
-                        <a href="/development" class="ecosystem-component">
-                            <span class="component-path">apps/website</span>
-                            <strong>Website & knowledge</strong>
-                            <p>Astro · Notion · Pagefind · TypeScript</p>
-                            <Status status="available" />
-                        </a>
-                        <div class="ecosystem-component is-planned">
-                            <span class="component-path">Future components</span>
-                            <strong>Other disciplines</strong>
-                            <p>Polyglot tools and independent services</p>
-                            <Status status="planned" />
-                        </div>
-                    </div>
-                    <p class="ecosystem-note">
-                        No current runtime dependency exists between the bot and website.
-                        Integration contracts belong to the components that own them.
-                    </p>
+                    {
+                        capabilities.map((capability) => (
+                            <a href={capability.href} class="capability-row" data-reveal>
+                                <span class="capability-number">{capability.number}</span>
+                                <strong>{capability.title}</strong>
+                                <span class="capability-description">{capability.description}</span>
+                                <Status status={capability.status} />
+                                <Icon name="arrow-up-right" size={18} />
+                            </a>
+                        ))
+                    }
                 </div>
             </div>
         </section>
 
-        <section class="principles-band">
+        <section class="home-section activity-section" id="activity" data-mascot-context="activity">
             <div class="container">
-                <div class="principles-intro" data-reveal>
-                    <p class="eyebrow">04 / Engineering</p>
-                    <h2>
-                        Built to change.
-                        <br />
-                        Designed to hold together.
-                    </h2>
-                    <a href="/engineering" class="text-link">
-                        Read the engineering principles <span aria-hidden="true">→</span>
-                    </a>
-                </div>
-                <ul class="principles-list">
-                    <li data-reveal>
-                        <span>01</span>
-                        <strong>Maintainability</strong>
-                        <p>Clear component boundaries and focused changes.</p>
-                    </li>
-                    <li data-reveal>
-                        <span>02</span>
-                        <strong>Reliability</strong>
-                        <p>Explicit lifecycle, recovery, and validation boundaries.</p>
-                    </li>
-                    <li data-reveal>
-                        <span>03</span>
-                        <strong>Extensibility</strong>
-                        <p>Documented contracts instead of unnecessary coupling.</p>
-                    </li>
-                    <li data-reveal>
-                        <span>04</span>
-                        <strong>Security</strong>
-                        <p>Least privilege, sensitive-data separation, and review.</p>
-                    </li>
-                    <li data-reveal>
-                        <span>05</span>
-                        <strong>Performance</strong>
-                        <p>Measured resources rather than unsupported benchmarks.</p>
-                    </li>
-                    <li data-reveal>
-                        <span>06</span>
-                        <strong>Compatibility</strong>
-                        <p>Current evidence without permanent guarantees.</p>
-                    </li>
-                </ul>
-            </div>
-        </section>
-
-        <section class="home-section activity-section">
-            <div class="container">
-                <ProjectActivity />
-            </div>
-        </section>
-
-        <section class="home-section contribute-section">
-            <div class="container contribute-grid">
                 <SectionHeading
-                    index="05 / Contribute"
-                    title="Bring your discipline."
-                    description="You do not need to understand the entire ecosystem. Start with the component and responsibility that match your expertise."
+                    index="04 / Repository pulse"
+                    title="Real inputs. Visible consequences."
+                    description="Repository values come from normalized GitHub data or an explicitly labeled fallback. Freshness and synchronization mode stay visible."
                 >
-                    <a
-                        href="https://github.com/naruyaizumi/liora/blob/main/.github/CONTRIBUTING.md"
-                        class="text-link"
-                        rel="noopener noreferrer"
-                        target="_blank"
+                    <a href="/activity" class="text-link"
+                        >Open the full activity explorer <Icon name="activity" size={16} /></a
                     >
-                        Read the contribution guide <span aria-hidden="true">↗</span>
-                    </a>
                 </SectionHeading>
-                <div class="contribution-list">
-                    {contributionPaths.map((path) => (
-                        <a href={path.href} data-reveal>
-                            <span>{path.number}</span>
-                            <div>
-                                <strong>{path.title}</strong>
-                                <p>{path.description}</p>
-                            </div>
-                            <span aria-hidden="true">↗</span>
-                        </a>
-                    ))}
+                <GitHubPulse snapshot={snapshot} />
+            </div>
+        </section>
+
+        <section
+            class="home-section portal-section"
+            id="experiences"
+            data-mascot-context="playground"
+        >
+            <div class="container">
+                <SectionHeading
+                    index="05 / Experiences"
+                    title="Do more than read."
+                    description="Inspect data, test relevance, and change the rendering system itself. Each destination is a working part of the website."
+                />
+                <div class="portal-grid">
+                    <a href="/playground" class="portal portal-lab">
+                        <span class="portal-index">LAB–01</span><Icon name="gamepad" size={32} />
+                        <h3>Pixel laboratory</h3><p>
+                            Change palettes, integer scale, sprite states, and real dithering
+                            algorithms. Export the result.
+                        </p>
+                        <span class="portal-link"
+                            >Enter the lab <Icon name="arrow-right" size={17} /></span
+                        >
+                    </a>
+                    <a href="/search" class="portal portal-search">
+                        <span class="portal-index">INDEX–02</span><Icon name="search" size={32} />
+                        <h3>Intelligent index</h3><p>
+                            Ask a technical question, filter categories, and see exact matches
+                            outrank fuzzy ones.
+                        </p>
+                        <span class="portal-link"
+                            >Search the index <Icon name="arrow-right" size={17} /></span
+                        >
+                    </a>
+                    <a href="/activity" class="portal portal-activity">
+                        <span class="portal-index">DATA–03</span><Icon name="activity" size={32} />
+                        <h3>Activity explorer</h3><p>
+                            Filter real events, inspect chart data, and check the synchronization
+                            contract.
+                        </p>
+                        <span class="portal-link"
+                            >Inspect the data <Icon name="arrow-right" size={17} /></span
+                        >
+                    </a>
                 </div>
             </div>
         </section>
+
+        <section class="home-section paths-section" id="paths" data-mascot-context="world">
+            <div class="container paths-grid">
+                <SectionHeading
+                    index="06 / Contribution paths"
+                    title="Different disciplines. Shared signal."
+                    description="You do not need to master every Liora component to contribute meaningfully."
+                />
+                <div class="paths-list">
+                    {
+                        paths.map((path) => (
+                            <a href={path.href} class="path-row">
+                                <>
+                                    <span class="path-number">{path.number}</span>
+                                    <Icon name={path.icon} size={22} />
+                                </>
+                                <span>
+                                    <>
+                                        <strong>{path.title}</strong>
+                                        <small>{path.description}</small>
+                                    </>
+                                </span>
+                                <Icon name="arrow-up-right" size={18} />
+                            </a>
+                        ))
+                    }
+                    <a href="/ecosystem" class="btn btn-secondary"
+                        >Explore the ecosystem <Icon name="arrow-right" size={16} /></a
+                    >
+                </div>
+            </div>
+        </section>
+
+        <BoundaryScene />
     </main>
 </SiteLayout>
 
 <style>
-    .home-hero {
-        padding: clamp(var(--space-10), 7vw, var(--space-16)) 0 0;
-    }
-
-    .hero-grid {
-        display: grid;
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-        gap: var(--space-5);
-        align-items: end;
-        padding-bottom: clamp(var(--space-10), 7vw, var(--space-12));
-    }
-
-    .hero-copy {
-        grid-column: 1 / span 9;
-    }
-
-    .hero-copy h1 {
-        margin: var(--space-4) 0 var(--space-5);
-        font-size: var(--text-5xl);
-        font-stretch: 115%;
-        font-weight: 650;
-        letter-spacing: -0.065em;
-        line-height: 0.88;
-    }
-
-    .hero-copy h1 span {
-        display: block;
-    }
-
-    .hero-copy h1 .hero-accent {
-        color: var(--color-accent);
-    }
-
-    .hero-description {
-        max-width: 63ch;
-        margin-bottom: 0;
-        color: var(--color-text-muted);
-        font-size: clamp(1.05rem, 0.95rem + 0.35vw, 1.3rem);
-        line-height: 1.6;
-    }
-
-    .hero-actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: var(--space-3);
-        margin-top: var(--space-6);
-    }
-
-    .hero-actions .btn {
-        width: auto;
-    }
-
-    .hero-github {
-        display: inline-flex;
-        min-height: 46px;
-        align-items: center;
-        gap: var(--space-2);
-        padding-inline: var(--space-2);
-        font-size: var(--text-sm);
-        font-weight: 650;
-    }
-
-    .hero-status {
-        grid-column: 10 / span 3;
-        border-top: 3px solid var(--color-accent);
-        background: var(--color-surface);
-    }
-
-    .hero-status-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--space-3);
-        padding: var(--space-4);
-        border-bottom: 1px solid var(--color-border);
-    }
-
-    .hero-status-code {
-        color: var(--color-text-subtle);
-        font-family: var(--font-mono);
-        font-size: var(--text-xs);
-    }
-
-    .hero-status ul {
-        list-style: none;
-    }
-
-    .hero-status li {
-        border-bottom: 1px solid var(--color-border-subtle);
-    }
-
-    .hero-status li a {
-        display: flex;
-        min-height: 58px;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--space-3);
-        padding: var(--space-3) var(--space-4);
-        color: var(--color-text);
-        font-size: var(--text-sm);
-        font-weight: 600;
-    }
-
-    .hero-status li a:hover {
-        background: var(--color-accent-subtle);
-        color: var(--color-accent);
-    }
-
-    .hero-status > p {
-        margin: 0;
-        padding: var(--space-4);
-        color: var(--color-text-subtle);
-        font-size: var(--text-xs);
-        line-height: 1.55;
-    }
-
-    .hero-flow {
-        padding-bottom: clamp(var(--space-10), 7vw, var(--space-12));
-    }
-
     .home-section {
-        padding: clamp(var(--space-10), 7vw, var(--space-16)) 0;
-        border-top: 1px solid var(--color-border);
-    }
-
-    .editorial-grid,
-    .ecosystem-grid,
-    .contribute-grid {
-        display: grid;
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-        gap: var(--space-5);
-    }
-
-    .editorial-grid > :global(.section-heading),
-    .ecosystem-grid > :global(.section-heading),
-    .contribute-grid > :global(.section-heading) {
-        grid-column: 1 / span 5;
-    }
-
-    .editorial-grid > :global(.section-heading) :global(.text-link),
-    .ecosystem-grid > :global(.section-heading) :global(.text-link),
-    .contribute-grid > :global(.section-heading) :global(.text-link) {
-        margin-top: var(--space-4);
-    }
-
-    .editorial-content {
-        grid-column: 7 / span 6;
-    }
-
-    .editorial-lead {
-        margin-bottom: var(--space-6);
-        color: var(--color-text);
-        font-family: var(--font-display);
-        font-size: var(--text-xl);
-        font-weight: 500;
-        line-height: 1.45;
-    }
-
-    .distinction-list {
-        list-style: none;
-        border-top: 1px solid var(--color-border);
-    }
-
-    .distinction-list li {
-        display: grid;
-        grid-template-columns: 36px minmax(0, 1fr);
-        gap: var(--space-4);
-        padding: var(--space-5) 0;
-        border-bottom: 1px solid var(--color-border);
-    }
-
-    .distinction-list li > span {
-        padding-top: 4px;
-        color: var(--color-accent);
-        font-family: var(--font-mono);
-        font-size: var(--text-xs);
-    }
-
-    .distinction-list p {
-        margin: var(--space-2) 0 0;
-        color: var(--color-text-muted);
-        font-size: var(--text-sm);
-    }
-
-    .capability-section {
-        background: var(--color-bg-elevated);
+        padding: clamp(var(--space-12), 8vw, var(--space-16)) 0;
+        border-bottom: 2px solid var(--color-border);
+        scroll-margin-top: var(--header-height);
     }
 
     .section-row {
@@ -606,423 +342,308 @@ const contributionPaths = [
         margin-bottom: var(--space-8);
     }
 
-    .section-row > .text-link {
-        flex: 0 0 auto;
-        margin-bottom: var(--space-2);
+    .journey-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+        gap: clamp(var(--space-6), 5vw, var(--space-12));
+        align-items: start;
+        margin-top: var(--space-8);
+    }
+
+    .editorial-lead {
+        color: var(--color-text);
+        font-family: var(--font-display);
+        font-size: var(--text-xl);
+        line-height: 1.35;
+    }
+
+    .distinction-list {
+        display: grid;
+        margin: var(--space-6) 0;
+        list-style: none;
+    }
+
+    .distinction-list li {
+        display: grid;
+        grid-template-columns: 36px 1fr;
+        gap: var(--space-3);
+        padding: var(--space-4) 0;
+        border-top: 1px solid var(--color-border-subtle);
+    }
+
+    .distinction-list li > span,
+    .capability-number,
+    .path-number {
+        color: var(--color-signal);
+        font-family: var(--font-pixel);
+        font-size: 0.625rem;
+    }
+
+    .distinction-list strong {
+        font-family: var(--font-display);
+        font-size: var(--text-lg);
+    }
+
+    .distinction-list p {
+        margin: var(--space-2) 0 0;
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .journey-flow {
+        min-width: 0;
+        padding: var(--space-4);
+        border: 2px solid var(--color-border);
+        background: var(--color-bg-elevated);
+        box-shadow: var(--hard-shadow);
+    }
+
+    .architecture-section {
+        background: var(--color-bg-elevated);
+    }
+
+    .architecture-section .container > :global(.section-heading) {
+        margin-bottom: var(--space-8);
     }
 
     .capability-index {
-        border-top: 1px solid var(--color-border);
+        border-top: 2px solid var(--color-border);
     }
 
     .capability-row {
         display: grid;
-        grid-template-columns: 48px minmax(180px, 0.85fr) minmax(280px, 1.25fr) auto 24px;
-        gap: var(--space-4);
+        grid-template-columns: 48px minmax(180px, 0.75fr) minmax(0, 1.25fr) auto 24px;
         align-items: center;
-        min-height: 94px;
-        padding: var(--space-4) var(--space-2);
-        border-bottom: 1px solid var(--color-border);
+        gap: var(--space-4);
+        min-height: 96px;
+        padding: var(--space-4) var(--space-3);
+        border-bottom: 2px solid var(--color-border);
         color: var(--color-text);
     }
 
     .capability-row:hover {
-        padding-left: var(--space-4);
-        background: var(--color-surface);
-        color: var(--color-text);
-    }
-
-    .capability-number {
+        background: var(--color-accent-subtle);
         color: var(--color-accent);
-        font-family: var(--font-mono);
-        font-size: var(--text-xs);
     }
 
     .capability-row > strong {
         font-family: var(--font-display);
-        font-size: var(--text-lg);
-        font-weight: 650;
+        font-size: var(--text-xl);
     }
 
     .capability-description {
         color: var(--color-text-muted);
         font-size: var(--text-sm);
-        line-height: 1.55;
-    }
-
-    .capability-arrow {
-        color: var(--color-accent);
-    }
-
-    .scope-note {
-        max-width: 95ch;
-        margin: var(--space-5) 0 0;
-        color: var(--color-text-subtle);
-        font-size: var(--text-xs);
-        line-height: 1.65;
-    }
-
-    .ecosystem-map {
-        grid-column: 7 / span 6;
-        border-top: 3px solid var(--color-text);
-    }
-
-    .ecosystem-root {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: var(--space-4);
-        padding: var(--space-5) 0;
-        border-bottom: 1px solid var(--color-border);
-    }
-
-    .ecosystem-root > span {
-        font-family: var(--font-display);
-        font-size: var(--text-2xl);
-        font-weight: 700;
-    }
-
-    .ecosystem-root small {
-        color: var(--color-text-subtle);
-        font-family: var(--font-mono);
-        text-transform: uppercase;
-    }
-
-    .ecosystem-branches {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        border-bottom: 1px solid var(--color-border);
-    }
-
-    .ecosystem-component {
-        display: flex;
-        min-width: 0;
-        min-height: 230px;
-        flex-direction: column;
-        align-items: flex-start;
-        padding: var(--space-5);
-        border-right: 1px solid var(--color-border);
-        color: var(--color-text);
-    }
-
-    .ecosystem-component:last-child {
-        border-right: 0;
-    }
-
-    a.ecosystem-component:hover {
-        background: var(--color-accent-subtle);
-        color: var(--color-text);
-    }
-
-    .component-path {
-        margin-bottom: var(--space-6);
-        color: var(--color-accent);
-        font-family: var(--font-mono);
-        font-size: var(--text-xs);
-    }
-
-    .ecosystem-component > strong {
-        font-family: var(--font-display);
-        font-size: var(--text-xl);
-    }
-
-    .ecosystem-component > p {
-        margin: var(--space-3) 0 var(--space-5);
-        color: var(--color-text-subtle);
-        font-size: var(--text-xs);
-        line-height: 1.55;
-    }
-
-    .ecosystem-component > :global(.status) {
-        margin-top: auto;
-    }
-
-    .ecosystem-component.is-planned {
-        background: var(--color-bg-elevated);
-    }
-
-    .ecosystem-note {
-        margin: var(--space-4) 0 0;
-        color: var(--color-text-subtle);
-        font-size: var(--text-xs);
-    }
-
-    .principles-band {
-        padding: clamp(var(--space-10), 7vw, var(--space-16)) 0;
-        background: #111418;
-        color: #f1f3ef;
-    }
-
-    .principles-band .container {
-        display: grid;
-        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-        gap: clamp(var(--space-8), 8vw, var(--space-16));
-    }
-
-    .principles-band .eyebrow,
-    .principles-band .text-link {
-        color: #8fc5f2;
-    }
-
-    .principles-intro h2 {
-        margin: var(--space-4) 0 var(--space-5);
-        color: #f1f3ef;
-        font-size: var(--text-3xl);
-    }
-
-    .principles-list {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        list-style: none;
-        border-top: 1px solid #35424a;
-    }
-
-    .principles-list li {
-        min-height: 170px;
-        padding: var(--space-5);
-        border-right: 1px solid #35424a;
-        border-bottom: 1px solid #35424a;
-    }
-
-    .principles-list li:nth-child(2n) {
-        border-right: 0;
-    }
-
-    .principles-list li > span {
-        display: block;
-        margin-bottom: var(--space-5);
-        color: #8fc5f2;
-        font-family: var(--font-mono);
-        font-size: var(--text-xs);
-    }
-
-    .principles-list strong {
-        color: #f1f3ef;
-        font-family: var(--font-display);
-        font-size: var(--text-lg);
-    }
-
-    .principles-list p {
-        margin: var(--space-2) 0 0;
-        color: #b8c1c5;
-        font-size: var(--text-sm);
     }
 
     .activity-section {
-        border-top: 0;
+        background-color: var(--color-bg-elevated);
+        background-image: repeating-conic-gradient(var(--color-grid) 0 25%, transparent 0 50%);
+        background-size: 8px 8px;
     }
 
-    .contribute-grid {
-        align-items: start;
+    .activity-section .container > :global(.section-heading) {
+        margin-bottom: var(--space-8);
     }
 
-    .contribution-list {
-        grid-column: 7 / span 6;
-        border-top: 1px solid var(--color-border);
-    }
-
-    .contribution-list > a {
+    .portal-grid {
         display: grid;
-        grid-template-columns: 36px minmax(0, 1fr) auto;
-        gap: var(--space-4);
-        align-items: start;
-        padding: var(--space-5) var(--space-2);
-        border-bottom: 1px solid var(--color-border);
-        color: var(--color-text);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-5);
+        margin-top: var(--space-8);
     }
 
-    .contribution-list > a:hover {
-        padding-left: var(--space-4);
+    .portal {
+        position: relative;
+        display: flex;
+        min-height: 340px;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: var(--space-6);
+        border: 2px solid var(--color-border);
+        background: var(--color-surface);
+        color: var(--color-text);
+        box-shadow: var(--hard-shadow);
+        transition:
+            transform var(--transition-fast),
+            border-color var(--transition-fast);
+    }
+
+    .portal:hover {
+        border-color: var(--color-accent);
+        color: var(--color-text);
+        transform: translate(-3px, -3px);
+    }
+
+    .portal-lab {
+        background: var(--color-signal-soft);
+    }
+
+    .portal-search {
+        margin-top: var(--space-8);
+        background: var(--color-surface-raised);
+    }
+
+    .portal-activity {
+        background: var(--color-accent-subtle);
+    }
+
+    .portal-index {
+        align-self: flex-end;
+        color: var(--color-text-muted);
+        font-family: var(--font-pixel);
+        font-size: 0.5625rem;
+    }
+
+    .portal > .icon {
+        margin: var(--space-6) 0;
+        color: var(--color-accent);
+    }
+
+    .portal h3 {
+        margin-bottom: var(--space-3);
+        font-size: var(--text-2xl);
+    }
+
+    .portal p {
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .portal-link {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        margin-top: auto;
+        padding-top: var(--space-5);
+        color: var(--color-accent);
+        font-family: var(--font-pixel);
+        font-size: 0.625rem;
+        text-transform: uppercase;
+    }
+
+    .paths-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+        gap: var(--space-12);
+    }
+
+    .paths-list {
+        display: grid;
+        gap: var(--space-3);
+    }
+
+    .path-row {
+        display: grid;
+        grid-template-columns: 36px 28px minmax(0, 1fr) 24px;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-4);
+        border: 2px solid var(--color-border);
         background: var(--color-surface);
         color: var(--color-text);
     }
 
-    .contribution-list > a > span:first-child,
-    .contribution-list > a > span:last-child {
+    .path-row:hover {
+        border-color: var(--color-accent);
         color: var(--color-accent);
-        font-family: var(--font-mono);
+    }
+
+    .path-row > span:nth-child(3) {
+        display: grid;
+        gap: var(--space-1);
+    }
+
+    .path-row strong {
+        font-family: var(--font-display);
+        font-size: var(--text-lg);
+    }
+
+    .path-row small {
+        color: var(--color-text-muted);
         font-size: var(--text-xs);
+        line-height: 1.5;
     }
 
-    .contribution-list p {
-        margin: var(--space-2) 0 0;
-        color: var(--color-text-subtle);
-        font-size: var(--text-sm);
+    .paths-list .btn {
+        justify-self: start;
+        margin-top: var(--space-3);
     }
 
-    @media (max-width: 1100px) {
-        .hero-copy {
-            grid-column: 1 / span 8;
-        }
-
-        .hero-status {
-            grid-column: 9 / span 4;
-        }
-
-        .capability-row {
-            grid-template-columns: 40px minmax(180px, 0.8fr) minmax(240px, 1fr) auto;
-        }
-
-        .capability-arrow {
-            display: none;
-        }
-
-        .ecosystem-branches {
+    @media (max-width: 1000px) {
+        .journey-grid,
+        .paths-grid {
             grid-template-columns: 1fr;
         }
 
-        .ecosystem-component {
-            min-height: 0;
-            border-right: 0;
-            border-bottom: 1px solid var(--color-border);
+        .capability-row {
+            grid-template-columns: 40px minmax(160px, 0.8fr) minmax(0, 1.2fr) auto 24px;
         }
 
-        .ecosystem-component:last-child {
-            border-bottom: 0;
-        }
-
-        .component-path {
-            margin-bottom: var(--space-4);
+        .portal-grid {
+            gap: var(--space-4);
         }
     }
 
-    @media (max-width: 900px) {
-        .hero-copy,
-        .hero-status,
-        .editorial-grid > :global(.section-heading),
-        .editorial-content,
-        .ecosystem-grid > :global(.section-heading),
-        .ecosystem-map,
-        .contribute-grid > :global(.section-heading),
-        .contribution-list {
-            grid-column: 1 / -1;
-        }
-
-        .hero-status {
-            margin-top: var(--space-5);
-        }
-
-        .hero-status ul {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-
-        .hero-status li {
-            border-right: 1px solid var(--color-border-subtle);
-        }
-
-        .hero-status li:last-child {
-            border-right: 0;
-        }
-
-        .hero-status li a {
+    @media (max-width: 760px) {
+        .section-row {
             align-items: flex-start;
             flex-direction: column;
         }
 
-        .editorial-content,
-        .ecosystem-map,
-        .contribution-list {
-            margin-top: var(--space-6);
-        }
-
-        .principles-band .container {
-            grid-template-columns: 1fr;
-        }
-
         .capability-row {
-            grid-template-columns: 36px minmax(0, 1fr) auto;
+            grid-template-columns: 36px 1fr auto;
+            gap: var(--space-3);
         }
 
         .capability-description {
             grid-column: 2 / -1;
         }
 
-        .capability-row > :global(.status) {
+        .capability-row > .status {
+            grid-column: 2;
+        }
+
+        .capability-row > .icon {
             grid-column: 3;
             grid-row: 1;
         }
-    }
 
-    @media (max-width: 600px) {
-        .home-hero {
-            padding-top: var(--space-10);
-        }
-
-        .hero-copy h1 {
-            font-size: clamp(2.6rem, 13vw, 4.5rem);
-            font-stretch: 105%;
-            letter-spacing: -0.06em;
-            line-height: 0.92;
-        }
-
-        .hero-actions {
-            align-items: stretch;
-            flex-direction: column;
-        }
-
-        .hero-actions .btn,
-        .hero-github {
-            width: 100%;
-        }
-
-        .hero-github {
-            justify-content: space-between;
-            padding-inline: 0;
-        }
-
-        .hero-status ul {
+        .portal-grid {
             grid-template-columns: 1fr;
         }
 
-        .hero-status li {
-            border-right: 0;
+        .portal {
+            min-height: 280px;
         }
 
-        .hero-status li a {
-            align-items: center;
-            flex-direction: row;
+        .portal-search {
+            margin-top: 0;
         }
+    }
 
-        .section-row {
-            align-items: flex-start;
-            flex-direction: column;
-            margin-bottom: var(--space-6);
+    @media (max-width: 520px) {
+        .journey-flow {
+            padding: var(--space-2);
         }
 
         .capability-row {
-            grid-template-columns: 28px minmax(0, 1fr);
-            gap: var(--space-3);
-            padding-block: var(--space-5);
+            grid-template-columns: 32px 1fr 24px;
         }
 
-        .capability-row > strong,
-        .capability-description,
-        .capability-row > :global(.status) {
-            grid-column: 2;
-            grid-row: auto;
+        .capability-row > strong {
+            font-size: var(--text-lg);
         }
 
-        .capability-row > :global(.status) {
-            margin-top: var(--space-2);
+        .path-row {
+            grid-template-columns: 28px 24px minmax(0, 1fr) 20px;
+            padding: var(--space-3);
         }
+    }
 
-        .ecosystem-root {
-            align-items: flex-start;
-            flex-direction: column;
-        }
-
-        .principles-list {
-            grid-template-columns: 1fr;
-        }
-
-        .principles-list li {
-            min-height: 0;
-            border-right: 0;
-        }
-
-        .principles-list li > span {
-            margin-bottom: var(--space-3);
+    @media (prefers-reduced-motion: reduce) {
+        .portal:hover {
+            transform: none;
         }
     }
 </style>

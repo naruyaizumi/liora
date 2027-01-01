@@ -1,0 +1,233 @@
+---
+import Icon from "./Icon.astro";
+import { displayFreshness, formatDate, formatNumber, githubFreshnessLabels } from "../lib/github/format.js";
+import type { GithubSnapshot } from "../lib/github/types.js";
+import { compactGithubSnapshot } from "../lib/github/pulse.js";
+
+interface Props {
+    snapshot: GithubSnapshot;
+}
+
+const { snapshot } = Astro.props;
+const freshness = displayFreshness(snapshot);
+const release = snapshot.releases[0];
+const commit = snapshot.latestCommit;
+const initialJson = JSON.stringify(compactGithubSnapshot(snapshot)).replace(/</g, "\\u003c");
+---
+
+<aside
+    class="github-pulse pixel-panel"
+    data-github-dashboard
+    aria-label="Repository activity pulse"
+>
+    <script type="application/json" data-github-initial set:html={initialJson} />
+    <div class="pulse-header">
+        <div><p class="eyebrow">Repository pulse</p><h2>Activity changes the landscape.</h2></div>
+        <button
+            class="icon-button"
+            type="button"
+            data-github-refresh
+            aria-label="Refresh GitHub activity"
+            title="Refresh GitHub activity"><Icon name="refresh" size={17} /></button
+        >
+    </div>
+    <div class="pulse-status">
+        <span class:list={["freshness-badge", { "is-stale": freshness === "stale" }]} data-github-freshness
+            >{githubFreshnessLabels[freshness]}</span
+        >
+        <span data-github-source
+            >{snapshot.source === "static-build" ? "Static build snapshot" : snapshot.source}</span
+        >
+        <span data-github-sync-mode>{snapshot.syncMode}</span>
+    </div>
+    <p class="pulse-error" data-github-error hidden={snapshot.errors.length === 0}>
+        {snapshot.errors.join(" · ")}
+    </p>
+    <dl class="pulse-stats">
+        <div><dt>Stars</dt><dd data-stat="stars">{formatNumber(snapshot.repo?.stars)}</dd></div>
+        <div><dt>Forks</dt><dd data-stat="forks">{formatNumber(snapshot.repo?.forks)}</dd></div>
+        <div>
+            <dt>Default branch</dt><dd data-github-branch>
+                {snapshot.repo?.defaultBranch ?? "Unavailable"}
+            </dd>
+        </div>
+    </dl>
+    <div class="pulse-latest">
+        <div>
+            <span>Latest release</span><a
+                href={release?.url ?? snapshot.links.releases}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-latest-release-link>{release?.tag ?? "Browse releases"}</a
+            ><small data-latest-release-meta
+                >{release ? formatDate(release.publishedAt) : "Release data unavailable"}</small
+            >
+        </div>
+        <div>
+            <span>Latest retrieved commit</span><a
+                href={commit?.url ?? snapshot.links.commits}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-latest-commit-link>{commit?.shortSha ?? "Browse commits"}</a
+            ><small data-latest-commit-meta
+                >{commit ? formatDate(commit.date, true) : "Commit data unavailable"}</small
+            >
+        </div>
+    </div>
+    <div class="pulse-footer">
+        <span data-github-synchronized
+            >{
+                snapshot.synchronizedAt
+                    ? `Synced ${formatDate(snapshot.synchronizedAt, true)} UTC`
+                    : "No successful sync timestamp"
+            }</span
+        >
+        <span data-github-refresh-status role="status"></span>
+        <a href="/activity" class="text-link"
+            >Open activity explorer <Icon name="arrow-right" size={16} /></a
+        >
+    </div>
+</aside>
+
+<script>
+    import { initGithubPulse } from "../lib/github/pulse.js";
+    document
+        .querySelectorAll<HTMLElement>(".github-pulse[data-github-dashboard]")
+        .forEach((root) => initGithubPulse(root));
+</script>
+
+<style>
+    .github-pulse {
+        padding: clamp(var(--space-5), 4vw, var(--space-8));
+    }
+
+    .pulse-header,
+    .pulse-footer,
+    .pulse-status {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+    }
+
+    .pulse-header h2 {
+        max-width: 20ch;
+        margin-top: var(--space-2);
+        font-size: var(--text-2xl);
+    }
+
+    .pulse-status {
+        justify-content: flex-start;
+        margin-top: var(--space-4);
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .freshness-badge {
+        padding: var(--space-1) var(--space-2);
+        border: 2px solid var(--color-mint);
+        color: var(--color-mint);
+        font-family: var(--font-pixel);
+        font-size: 0.5625rem;
+        text-transform: uppercase;
+    }
+
+    .freshness-badge.is-stale {
+        border-color: var(--color-amber);
+        color: var(--color-amber);
+    }
+
+    .pulse-error {
+        margin: var(--space-3) 0 0;
+        color: var(--color-warning);
+        font-size: var(--text-xs);
+    }
+
+    .pulse-error[hidden] {
+        display: none;
+    }
+
+    .pulse-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: var(--space-5) 0;
+        border-top: 2px solid var(--color-border);
+        border-bottom: 2px solid var(--color-border);
+    }
+
+    .pulse-stats > div {
+        padding: var(--space-4);
+    }
+
+    .pulse-stats > div + div {
+        border-left: 2px solid var(--color-border);
+    }
+
+    .pulse-stats dt,
+    .pulse-latest span {
+        color: var(--color-text-subtle);
+        font-family: var(--font-pixel);
+        font-size: 0.5625rem;
+        text-transform: uppercase;
+    }
+
+    .pulse-stats dd {
+        margin: var(--space-2) 0 0;
+        color: var(--color-accent);
+        font-family: var(--font-display);
+        font-size: var(--text-xl);
+        overflow-wrap: anywhere;
+    }
+
+    .pulse-latest {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-5);
+    }
+
+    .pulse-latest > div {
+        display: grid;
+        gap: var(--space-2);
+    }
+
+    .pulse-latest a {
+        font-family: var(--font-mono);
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .pulse-latest small,
+    .pulse-footer {
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+    }
+
+    .pulse-footer {
+        justify-content: flex-start;
+        margin-top: var(--space-5);
+        padding-top: var(--space-4);
+        border-top: 1px solid var(--color-border-subtle);
+    }
+
+    .pulse-footer .text-link {
+        margin-left: auto;
+    }
+
+    @media (max-width: 600px) {
+        .pulse-stats,
+        .pulse-latest {
+            grid-template-columns: 1fr;
+        }
+
+        .pulse-stats > div + div {
+            border-top: 2px solid var(--color-border);
+            border-left: 0;
+        }
+
+        .pulse-footer .text-link {
+            margin-left: 0;
+        }
+    }
+</style>

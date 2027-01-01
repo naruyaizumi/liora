@@ -1,0 +1,131 @@
+---
+interface Props {
+    full?: boolean;
+    animated?: boolean;
+    class?: string;
+    title?: string;
+}
+
+const { full = false, animated = false, class: className, title } = Astro.props;
+---
+
+<svg
+    class:list={["liora-logo", { "is-animated": animated }, className]}
+    viewBox={full ? "0 0 180 36" : "0 0 36 36"}
+    role={title ? "img" : undefined}
+    aria-hidden={title ? undefined : "true"}
+    shape-rendering="crispEdges"
+>
+    {title && <title>{title}</title>}
+    <g class="logo-route" transform={full ? "translate(2 2)" : "translate(2 2)"}>
+        <path
+            class="logo-path"
+            d="M5 3v24h24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="5"
+            stroke-linecap="square"
+            stroke-linejoin="miter"></path>
+        <path
+            class="logo-signal"
+            d="M13 19h7v-7h7V5"
+            fill="none"
+            stroke="var(--color-signal)"
+            stroke-width="3"
+            stroke-linecap="square"
+            stroke-linejoin="miter"></path>
+        <rect
+            class="logo-node logo-node-one"
+            x="2"
+            y="0"
+            width="6"
+            height="6"
+            fill="var(--color-signal)"></rect>
+        <rect class="logo-node logo-node-two" x="24" y="24" width="6" height="6" fill="currentColor"
+        ></rect>
+        <rect
+            class="logo-node logo-node-three"
+            x="24"
+            y="2"
+            width="6"
+            height="6"
+            fill="var(--color-amber)"></rect>
+    </g>
+    {
+        full && (
+            <g class="logo-wordmark" transform="translate(43 5)" fill="currentColor">
+                <path d="M0 0h4v20h10v4H0V0Zm16 0h4v24h-4V0Zm8 0h12v4H26v16h8v-5h-6v-4h10v13H24V0Zm20 0h4v7h4V0h4v24h-4v-9h-4v9h-4V0Zm-4 7h4v4h-4V7Zm16-7h4v5h4v14h-4v5h-8v-5H48V5h4V0Zm4 9v10h4V9h-4Z" />
+            </g>
+        )
+    }
+</svg>
+
+<style>
+    .liora-logo {
+        display: block;
+        width: 36px;
+        height: 36px;
+        color: var(--color-text);
+        overflow: visible;
+    }
+
+    .liora-logo:has(.logo-wordmark) {
+        width: 180px;
+    }
+
+    .logo-path,
+    .logo-signal {
+        vector-effect: non-scaling-stroke;
+    }
+
+    .is-animated .logo-path {
+        stroke-dasharray: 60;
+        stroke-dashoffset: 60;
+        animation: logo-draw 900ms var(--ease-out) forwards;
+    }
+
+    .is-animated .logo-signal {
+        stroke-dasharray: 32;
+        stroke-dashoffset: 32;
+        animation: logo-draw 700ms 350ms var(--ease-out) forwards;
+    }
+
+    .is-animated .logo-node {
+        animation: logo-node 1.8s steps(2, end) infinite;
+    }
+
+    .is-animated .logo-node-two {
+        animation-delay: 300ms;
+    }
+
+    .is-animated .logo-node-three {
+        animation-delay: 600ms;
+    }
+
+    @keyframes logo-draw {
+        to {
+            stroke-dashoffset: 0;
+        }
+    }
+
+    @keyframes logo-node {
+        0%,
+        45% {
+            opacity: 1;
+        }
+        46%,
+        100% {
+            opacity: 0.35;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .is-animated .logo-path,
+        .is-animated .logo-signal,
+        .is-animated .logo-node {
+            animation: none;
+            stroke-dashoffset: 0;
+            opacity: 1;
+        }
+    }
+</style>

@@ -24,15 +24,18 @@ describe("documentation navigation", () => {
     it("keeps primary and secondary destinations explicit", () => {
         expect(primaryNavigation.map((item) => item.href)).toEqual([
             "/product",
-            "/ecosystem",
+            "/activity",
+            "/playground",
             "/docs",
-            "/engineering",
+            "/ecosystem",
             "/project",
         ]);
         expect(secondaryNavigation.map((item) => item.href)).toEqual([
+            "/engineering",
             "/development",
             "/operations",
             "/governance",
+            "/search",
         ]);
     });
 

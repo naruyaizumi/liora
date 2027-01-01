@@ -2,6 +2,7 @@
 import Search from "./Search.astro";
 import Brand from "./Brand.astro";
 import ThemeToggle from "./ThemeToggle.astro";
+import Icon from "./Icon.astro";
 import { primaryNavigation, secondaryNavigation, normalizePath } from "../lib/navigation.js";
 
 const currentPath = normalizePath(Astro.url.pathname);
@@ -13,85 +14,105 @@ const isActive = (href: string) => {
 };
 ---
 
-<header class="site-header">
+<header class="site-header" data-site-header>
+    <div class="header-progress" aria-hidden="true" data-header-progress></div>
     <div class="container header-inner">
-        <Brand section="Open source" />
+        <Brand section="Signal wilds" />
 
         <nav class="desktop-nav" aria-label="Main navigation">
             <ul>
-                {primaryNavigation.map((item) => (
-                    <li>
-                        <a
-                            href={item.href}
-                            class:list={[{ active: isActive(item.href) }]}
-                            aria-current={isActive(item.href) ? "page" : undefined}
-                        >
-                            {item.label}
-                        </a>
-                    </li>
-                ))}
+                {
+                    primaryNavigation.map((item, index) => (
+                        <li>
+                            <a
+                                href={item.href}
+                                class:list={[{ active: isActive(item.href) }]}
+                                aria-current={isActive(item.href) ? "page" : undefined}
+                            >
+                                <span class="nav-index" aria-hidden="true">
+                                    {String(index + 1).padStart(2, "0")}
+                                </span>
+                                {item.label}
+                            </a>
+                        </li>
+                    ))
+                }
             </ul>
         </nav>
 
         <div class="header-actions">
             <Search label="Search" />
             <ThemeToggle />
+            <details class="more-nav">
+                <summary class="icon-button" aria-label="Open more navigation">
+                    <Icon name="map" size={18} />
+                </summary>
+                <nav class="more-panel pixel-panel" aria-label="More destinations">
+                    <p class="eyebrow">Field map</p>
+                    {
+                        secondaryNavigation.map((item) => (
+                            <a
+                                href={item.href}
+                                aria-current={isActive(item.href) ? "page" : undefined}
+                            >
+                                <span>{item.label}</span>
+                                <Icon name="arrow-up-right" size={15} />
+                            </a>
+                        ))
+                    }
+                </nav>
+            </details>
             <a
-                class="github-link"
+                class="github-link icon-button"
                 href="https://github.com/naruyaizumi/liora"
                 rel="noopener noreferrer"
                 target="_blank"
                 aria-label="Liora on GitHub (opens in a new tab)"
             >
-                <svg
-                    aria-hidden="true"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                >
-                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z" />
-                </svg>
-                <span>GitHub</span>
+                <Icon name="github" size={19} />
             </a>
 
             <details class="mobile-nav" data-mobile-nav>
-                <summary aria-label="Open main navigation">
-                    <span class="sr-only">Menu</span>
-                    <svg
-                        aria-hidden="true"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                    >
-                        <path d="M4 7h16M4 12h16M4 17h16"></path>
-                    </svg>
+                <summary class="icon-button" aria-label="Open main navigation">
+                    <Icon name="menu" size={20} />
                 </summary>
                 <nav class="mobile-nav-panel" aria-label="Mobile navigation">
-                    <p class="eyebrow">Explore Liora</p>
+                    <div class="mobile-map-header">
+                        <p class="eyebrow">Choose a destination</p>
+                        <span class="pixel-label">World map</span>
+                    </div>
                     <ul class="mobile-primary">
-                        {primaryNavigation.map((item) => (
-                            <li>
-                                <a
-                                    href={item.href}
-                                    aria-current={isActive(item.href) ? "page" : undefined}
-                                >
-                                    {item.label}
-                                    <span aria-hidden="true">↗</span>
-                                </a>
-                            </li>
-                        ))}
+                        {
+                            primaryNavigation.map((item, index) => (
+                                <li>
+                                    <a
+                                        href={item.href}
+                                        aria-current={isActive(item.href) ? "page" : undefined}
+                                    >
+                                        <span class="mobile-node" aria-hidden="true">
+                                            {String(index + 1).padStart(2, "0")}
+                                        </span>
+                                        <span>{item.label}</span>
+                                        <Icon name="arrow-right" size={18} />
+                                    </a>
+                                </li>
+                            ))
+                        }
                     </ul>
-                    <p class="eyebrow mobile-secondary-label">Project resources</p>
+                    <p class="eyebrow mobile-secondary-label">More paths</p>
                     <ul class="mobile-secondary">
-                        {secondaryNavigation.map((item) => (
-                            <li>
-                                <a href={item.href}>{item.label}</a>
-                            </li>
-                        ))}
+                        {
+                            secondaryNavigation.map((item) => (
+                                <li>
+                                    <a
+                                        href={item.href}
+                                        aria-current={isActive(item.href) ? "page" : undefined}
+                                    >
+                                        {item.label}
+                                    </a>
+                                </li>
+                            ))
+                        }
                     </ul>
                     <a
                         class="mobile-repository"
@@ -99,7 +120,7 @@ const isActive = (href: string) => {
                         rel="noopener noreferrer"
                         target="_blank"
                     >
-                        Open the source repository <span aria-hidden="true">↗</span>
+                        Open the source repository <Icon name="arrow-up-right" size={17} />
                     </a>
                 </nav>
             </details>
@@ -108,27 +129,62 @@ const isActive = (href: string) => {
 </header>
 
 <script>
-    document.querySelectorAll<HTMLDetailsElement>("[data-mobile-nav]").forEach((details) => {
-        const summary = details.querySelector("summary");
-        const sync = () => summary?.setAttribute("aria-expanded", details.open ? "true" : "false");
-        details.addEventListener("toggle", sync);
-        details.addEventListener("keydown", (event) => {
-            if (event.key === "Escape") {
-                details.open = false;
-                summary?.focus();
-            }
+    (() => {
+        const header = document.querySelector<HTMLElement>("[data-site-header]");
+        const progress = document.querySelector<HTMLElement>("[data-header-progress]");
+        let ticking = false;
+        const update = () => {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            const value = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+            header?.classList.toggle("is-scrolled", window.scrollY > 12);
+            progress?.style.setProperty("transform", `scaleX(${value})`);
+            ticking = false;
+        };
+        const requestUpdate = () => {
+            if (ticking) return;
+            ticking = true;
+            window.requestAnimationFrame(update);
+        };
+        update();
+        window.addEventListener("scroll", requestUpdate, { passive: true });
+        window.addEventListener("resize", requestUpdate, { passive: true });
+
+        document.querySelectorAll<HTMLDetailsElement>("[data-mobile-nav]").forEach((details) => {
+            const summary = details.querySelector("summary");
+            const sync = () =>
+                summary?.setAttribute("aria-expanded", details.open ? "true" : "false");
+            details.addEventListener("toggle", sync);
+            details.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") {
+                    details.open = false;
+                    summary?.focus();
+                }
+            });
+            details.querySelectorAll("a").forEach((link) =>
+                link.addEventListener("click", () => {
+                    details.open = false;
+                })
+            );
+            document.addEventListener("click", (event) => {
+                if (details.open && event.target instanceof Node && !details.contains(event.target))
+                    details.open = false;
+            });
+            sync();
         });
-        details.querySelectorAll("a").forEach((link) =>
-            link.addEventListener("click", () => {
-                details.open = false;
-            })
-        );
-        document.addEventListener("click", (event) => {
-            if (details.open && event.target instanceof Node && !details.contains(event.target))
-                details.open = false;
+
+        document.querySelectorAll<HTMLDetailsElement>(".more-nav").forEach((details) => {
+            document.addEventListener("click", (event) => {
+                if (details.open && event.target instanceof Node && !details.contains(event.target))
+                    details.open = false;
+            });
+            details.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") {
+                    details.open = false;
+                    details.querySelector("summary")?.focus();
+                }
+            });
         });
-        sync();
-    });
+    })();
 </script>
 
 <style>
@@ -137,8 +193,24 @@ const isActive = (href: string) => {
         top: 0;
         z-index: var(--z-header);
         height: var(--header-height);
-        border-bottom: 1px solid var(--color-border);
+        border-bottom: 2px solid var(--color-border);
         background: var(--color-bg);
+    }
+
+    .site-header.is-scrolled {
+        box-shadow: 0 4px 0 var(--color-hard-shadow);
+    }
+
+    .header-progress {
+        position: absolute;
+        right: 0;
+        bottom: -2px;
+        left: 0;
+        height: 2px;
+        background: var(--color-amber);
+        transform: scaleX(0);
+        transform-origin: left;
+        will-change: transform;
     }
 
     .header-inner {
@@ -146,7 +218,7 @@ const isActive = (href: string) => {
         height: 100%;
         align-items: center;
         justify-content: space-between;
-        gap: var(--space-5);
+        gap: var(--space-4);
     }
 
     .desktop-nav {
@@ -156,7 +228,7 @@ const isActive = (href: string) => {
     .desktop-nav ul {
         display: flex;
         align-items: center;
-        gap: var(--space-1);
+        gap: 2px;
         list-style: none;
     }
 
@@ -165,36 +237,29 @@ const isActive = (href: string) => {
         display: inline-flex;
         min-height: 44px;
         align-items: center;
-        padding: var(--space-2) var(--space-3);
+        gap: 5px;
+        padding: var(--space-2) 9px;
+        border: 2px solid transparent;
         color: var(--color-text-muted);
-        font-size: var(--text-sm);
-        font-weight: 600;
+        font-family: var(--font-pixel);
+        font-size: 0.5625rem;
+        text-transform: uppercase;
     }
 
-    .desktop-nav a::after {
-        position: absolute;
-        right: var(--space-3);
-        bottom: 3px;
-        left: var(--space-3);
-        height: 2px;
-        background: var(--color-accent);
-        content: "";
-        transform: scaleX(0);
-        transform-origin: left;
-        transition: transform var(--transition-fast);
+    .nav-index {
+        color: var(--color-text-subtle);
+        font-size: 0.5rem;
     }
 
-    .desktop-nav a:hover {
-        color: var(--color-text);
-    }
-
-    .desktop-nav a:hover::after,
-    .desktop-nav a.active::after {
-        transform: scaleX(1);
+    .desktop-nav a:hover,
+    .desktop-nav a.active {
+        border-color: var(--color-border);
+        background: var(--color-surface);
+        color: var(--color-accent);
     }
 
     .desktop-nav a.active {
-        color: var(--color-text);
+        box-shadow: 2px 2px 0 var(--color-hard-shadow);
     }
 
     .header-actions {
@@ -204,51 +269,63 @@ const isActive = (href: string) => {
         gap: var(--space-2);
     }
 
-    .github-link {
-        display: inline-flex;
-        min-width: 42px;
-        min-height: 42px;
-        align-items: center;
-        justify-content: center;
-        gap: var(--space-2);
-        padding: var(--space-2) var(--space-3);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-md);
-        color: var(--color-text-muted);
-        font-size: var(--text-sm);
-    }
-
-    .github-link:hover {
-        border-color: var(--color-accent-border);
-        background: var(--color-surface);
-        color: var(--color-text);
-    }
-
+    .more-nav,
     .mobile-nav {
-        display: none;
         position: relative;
     }
 
+    .more-nav summary,
     .mobile-nav summary {
-        display: inline-flex;
-        width: 42px;
-        min-height: 42px;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-md);
-        color: var(--color-text);
-        cursor: pointer;
         list-style: none;
+        cursor: pointer;
     }
 
+    .more-nav summary::-webkit-details-marker,
     .mobile-nav summary::-webkit-details-marker {
         display: none;
     }
 
+    .more-nav[open] summary,
     .mobile-nav[open] summary {
         border-color: var(--color-accent);
         color: var(--color-accent);
+    }
+
+    .more-panel {
+        position: absolute;
+        top: calc(100% + 12px);
+        right: 0;
+        z-index: 10;
+        display: grid;
+        width: 240px;
+        padding: var(--space-4);
+    }
+
+    .more-nav:not([open]) .more-panel {
+        display: none;
+    }
+
+    .more-panel .eyebrow {
+        margin-bottom: var(--space-3);
+    }
+
+    .more-panel a {
+        display: flex;
+        min-height: 42px;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--color-border-subtle);
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .more-panel a:hover,
+    .more-panel a[aria-current="page"] {
+        color: var(--color-accent);
+    }
+
+    .mobile-nav {
+        display: none;
     }
 
     .mobile-nav:not([open]) .mobile-nav-panel {
@@ -259,13 +336,22 @@ const isActive = (href: string) => {
         position: fixed;
         top: var(--header-height);
         right: 0;
+        bottom: 0;
         left: 0;
-        max-height: calc(100dvh - var(--header-height));
+        z-index: 20;
         padding: var(--space-5);
         overflow-y: auto;
-        border-bottom: 1px solid var(--color-border);
-        background: var(--color-bg);
-        box-shadow: 0 20px 40px rgba(17, 20, 24, 0.12);
+        border-top: 2px solid var(--color-border);
+        background-color: var(--color-bg);
+        background-image: repeating-conic-gradient(var(--color-grid) 0 25%, transparent 0 50%);
+        background-size: 8px 8px;
+    }
+
+    .mobile-map-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
     }
 
     .mobile-nav-panel ul {
@@ -274,24 +360,35 @@ const isActive = (href: string) => {
 
     .mobile-primary {
         display: grid;
-        margin: var(--space-4) 0 var(--space-6);
-        border-top: 1px solid var(--color-border);
+        margin: var(--space-5) 0 var(--space-6);
+        border-top: 2px solid var(--color-border);
     }
 
     .mobile-primary a {
-        display: flex;
-        min-height: 52px;
+        display: grid;
+        min-height: 60px;
+        grid-template-columns: 40px 1fr auto;
         align-items: center;
-        justify-content: space-between;
-        border-bottom: 1px solid var(--color-border);
+        gap: var(--space-3);
+        border-bottom: 2px solid var(--color-border);
         color: var(--color-text);
         font-family: var(--font-display);
         font-size: var(--text-xl);
-        font-weight: 600;
     }
 
     .mobile-primary a[aria-current="page"] {
+        background: var(--color-accent-subtle);
         color: var(--color-accent);
+    }
+
+    .mobile-node {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border: 2px solid currentColor;
+        font-family: var(--font-pixel);
+        font-size: 0.5625rem;
     }
 
     .mobile-secondary-label {
@@ -300,7 +397,7 @@ const isActive = (href: string) => {
 
     .mobile-secondary {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: var(--space-2);
     }
 
@@ -308,24 +405,32 @@ const isActive = (href: string) => {
         display: flex;
         min-height: 44px;
         align-items: center;
+        padding: var(--space-2);
+        border: 1px solid var(--color-border);
         color: var(--color-text-muted);
         font-size: var(--text-sm);
     }
 
+    .mobile-secondary a[aria-current="page"] {
+        border-color: var(--color-accent);
+        color: var(--color-accent);
+    }
+
     .mobile-repository {
         display: flex;
-        min-height: 48px;
+        min-height: 52px;
         align-items: center;
         justify-content: space-between;
         gap: var(--space-3);
         margin-top: var(--space-5);
-        padding-top: var(--space-4);
-        border-top: 1px solid var(--color-border);
+        padding: var(--space-3);
+        border: 2px solid var(--color-border);
+        background: var(--color-surface);
         font-size: var(--text-sm);
         font-weight: 600;
     }
 
-    @media (max-width: 1180px) {
+    @media (max-width: 1280px) {
         .desktop-nav {
             display: none;
         }
@@ -335,22 +440,24 @@ const isActive = (href: string) => {
         }
     }
 
+    @media (min-width: 1281px) {
+        .more-nav {
+            display: none;
+        }
+    }
+
     @media (max-width: 700px) {
         .header-inner {
             gap: var(--space-2);
         }
 
-        .github-link span {
-            display: none;
-        }
-
-        .github-link {
-            width: 42px;
-            padding: 0;
-        }
-
         .header-actions {
-            gap: var(--space-1);
+            gap: 6px;
+        }
+
+        .more-nav,
+        .github-link {
+            display: none;
         }
 
         .mobile-nav-panel {
@@ -359,8 +466,8 @@ const isActive = (href: string) => {
     }
 
     @media (max-width: 390px) {
-        .github-link {
-            display: none;
+        .header-actions {
+            gap: 4px;
         }
     }
 </style>

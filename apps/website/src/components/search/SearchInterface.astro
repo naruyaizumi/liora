@@ -1,0 +1,758 @@
+---
+import Icon from "../Icon.astro";
+import { searchCategories } from "../../lib/search/categories.js";
+import { searchIntents } from "../../lib/search/intents.js";
+
+const exampleQueries: Record<string, string> = {
+    release: "Show me the latest release.",
+    environment: "Where is the environment configuration?",
+    installation: "How do I install Liora?",
+    plugin: "How do I create a plugin?",
+    events: "How does the event system work?",
+    database: "How do I configure the database?",
+};
+---
+
+<div class="search-interface" data-search-interface>
+    <form class="search-form" role="search" method="get" action="/search" data-search-form>
+        <label for="liora-search-input">Search Liora</label>
+        <div class="search-controls">
+            <div class="search-input-wrap">
+                <Icon name="search" size={22} />
+                <input
+                    id="liora-search-input"
+                    name="q"
+                    type="search"
+                    role="combobox"
+                    aria-haspopup="listbox"
+                    placeholder="Try “env”, “create a plugin”, or “latest release”"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    maxlength="200"
+                    aria-describedby="search-help search-status"
+                    aria-autocomplete="list"
+                    aria-controls="search-suggestions"
+                    aria-expanded="false"
+                    data-search-input
+                />
+            </div>
+            <button class="btn btn-primary search-submit" type="submit">
+                Search <Icon name="arrow-right" size={17} />
+            </button>
+        </div>
+        <ul
+            id="search-suggestions"
+            class="search-suggestions"
+            role="listbox"
+            aria-label="Search suggestions"
+            data-search-suggestions
+            hidden
+        >
+        </ul>
+        <p id="search-help" class="search-help">
+            Token-aware ranking, prefixes, typo tolerance, and natural-language intents. Press <kbd
+                >/</kbd
+            > or <kbd>Ctrl K</kbd> to focus. Use arrow keys to move through suggestions and results.
+        </p>
+    </form>
+
+    <fieldset class="search-filters">
+        <legend>Filter by destination</legend>
+        <div class="search-filter-options">
+            <label>
+                <input type="radio" name="search-category" value="All" checked />
+                <span>All</span>
+            </label>
+            {
+                searchCategories.map((category) => (
+                    <label>
+                        <input type="radio" name="search-category" value={category} />
+                        <span>{category}</span>
+                    </label>
+                ))
+            }
+        </div>
+    </fieldset>
+
+    <section class="search-intents" aria-labelledby="search-intents-title">
+        <div class="search-section-heading">
+            <div>
+                <p class="eyebrow">Query shortcuts</p>
+                <h2 id="search-intents-title">Start with an intent.</h2>
+            </div>
+            <p>
+                Natural-language examples route to a relevant explanation and a ranked set of
+                source-aligned pages.
+            </p>
+        </div>
+        <div class="search-intent-grid">
+            {
+                searchIntents.map((intent) => (
+                    <button
+                        type="button"
+                        class="search-intent-button"
+                        data-intent-query={exampleQueries[intent.id]}
+                    >
+                        <span>{intent.label}</span>
+                        <Icon name="arrow-right" size={17} />
+                    </button>
+                ))
+            }
+        </div>
+    </section>
+
+    <aside class="search-intent-card pixel-panel" data-search-intent hidden>
+        <div>
+            <p class="eyebrow">Matched intent</p>
+            <h2 data-search-intent-title></h2>
+            <p data-search-intent-description></p>
+        </div>
+        <a class="btn btn-secondary" href="/docs" data-search-intent-link>Open destination</a>
+    </aside>
+
+    <section class="search-recent" aria-labelledby="search-recent-title">
+        <div class="search-recent-heading">
+            <h2 id="search-recent-title">Recent searches</h2>
+            <button type="button" class="search-clear" data-search-clear-recent hidden>
+                <Icon name="trash" size={15} /> Clear history
+            </button>
+        </div>
+        <p class="search-recent-empty" data-search-recent-empty>
+            Recent queries stay in this browser only.
+        </p>
+        <ul class="search-recent-list" data-search-recent></ul>
+    </section>
+
+    <div class="search-feedback">
+        <p class="search-index-meta" data-search-index-meta>Preparing the local index…</p>
+        <p
+            id="search-status"
+            class="search-status"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            data-search-status
+        >
+            Loading the search index…
+        </p>
+    </div>
+
+    <section
+        class="search-message pixel-panel"
+        data-search-error
+        hidden
+        aria-labelledby="search-error-title"
+    >
+        <p class="eyebrow">Index connection failed</p>
+        <h2 id="search-error-title">Search is temporarily unavailable.</h2>
+        <p>
+            The documentation and repository links remain available. Retry loading the index, or
+            browse the documentation directly.
+        </p>
+        <div class="search-message-actions">
+            <button type="button" class="btn btn-primary" data-search-retry hidden
+                ><Icon name="refresh" size={16} /> Retry</button
+            >
+            <a class="btn btn-secondary" href="/docs">Browse documentation</a>
+        </div>
+    </section>
+
+    <section
+        class="search-message search-empty"
+        data-search-empty
+        aria-labelledby="search-empty-title"
+    >
+        <p class="eyebrow">Explore the index</p>
+        <h2 id="search-empty-title">Search by need, not just keywords.</h2>
+        <p>
+            Ask how to install Liora, configure a database, or create a plugin. Exact titles and
+            phrases rank above incidental body matches; fuzzy matches never overpower exact ones.
+        </p>
+        <div class="search-message-actions">
+            <a class="text-link" href="/docs"
+                >Documentation index <Icon name="arrow-right" size={15} /></a
+            >
+            <a class="text-link" href="/activity"
+                >Repository activity <Icon name="arrow-right" size={15} /></a
+            >
+            <a class="text-link" href="/playground"
+                >Developer playground <Icon name="arrow-right" size={15} /></a
+            >
+        </div>
+    </section>
+
+    <section
+        class="search-message"
+        data-search-no-results
+        hidden
+        aria-labelledby="search-no-results-title"
+    >
+        <p class="eyebrow">No ranked matches</p>
+        <h2 id="search-no-results-title">Try a broader term or another category.</h2>
+        <p>
+            Check the spelling, use a shorter technical term, or select All destinations. You can
+            also inspect the source repository for implementation details.
+        </p>
+        <div class="search-message-actions">
+            <a class="text-link" href="/docs"
+                >Browse documentation <Icon name="arrow-right" size={15} /></a
+            >
+            <a
+                class="text-link"
+                href="https://github.com/naruyaizumi/liora"
+                target="_blank"
+                rel="noopener noreferrer">Open GitHub <Icon name="arrow-up-right" size={15} /></a
+            >
+        </div>
+    </section>
+
+    <ol class="search-results" aria-label="Ranked search results" data-search-results hidden></ol>
+
+    <noscript>
+        <div class="search-message pixel-panel">
+            <h2>JavaScript is required for ranked search.</h2>
+            <p>
+                Use the <a href="/docs">documentation index</a> or browse the <a
+                    href="https://github.com/naruyaizumi/liora">GitHub repository</a
+                >. Pagefind remains part of the production build for compatibility.
+            </p>
+        </div>
+    </noscript>
+</div>
+
+<script>
+    import { initializeSearchInterface } from "../../lib/search/client.js";
+
+    document.querySelectorAll<HTMLElement>("[data-search-interface]").forEach((root) => {
+        initializeSearchInterface(root);
+    });
+</script>
+
+<style>
+    .search-interface {
+        --search-border: 2px solid var(--color-border);
+        display: grid;
+        gap: var(--space-7);
+    }
+
+    .search-interface [hidden] {
+        display: none !important;
+    }
+
+    .search-form {
+        display: grid;
+        gap: var(--space-3);
+    }
+
+    .search-form > label,
+    .search-filters legend {
+        color: var(--color-text);
+        font-family: var(--font-pixel);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+    }
+
+    .search-controls {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--space-3);
+    }
+
+    .search-input-wrap {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: var(--space-3);
+        border: var(--search-border);
+        background: var(--color-code-bg);
+        color: var(--color-accent);
+        box-shadow: var(--hard-shadow);
+    }
+
+    .search-input-wrap > :global(.icon) {
+        margin-left: var(--space-4);
+    }
+
+    .search-input-wrap input {
+        width: 100%;
+        min-width: 0;
+        min-height: 60px;
+        border: 0;
+        outline-offset: -4px !important;
+        background: transparent;
+        color: var(--color-code-text);
+        font-family: var(--font-mono);
+        font-size: var(--text-base);
+    }
+
+    .search-input-wrap input::placeholder {
+        color: var(--color-text-subtle);
+        opacity: 1;
+    }
+
+    .search-input-wrap:focus-within {
+        border-color: var(--color-amber);
+    }
+
+    .search-submit {
+        padding-inline: var(--space-5);
+    }
+
+    .search-help {
+        max-width: 88ch;
+        margin: 0;
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+        line-height: 1.7;
+    }
+
+    .search-help kbd {
+        display: inline-block;
+        padding: 0 var(--space-1);
+        font-size: 0.625rem;
+    }
+
+    .search-suggestions {
+        display: grid;
+        margin: 0;
+        padding: var(--space-2);
+        border: var(--search-border);
+        background: var(--color-bg-elevated);
+        list-style: none;
+        box-shadow: var(--hard-shadow);
+    }
+
+    .search-suggestions :global(li) {
+        padding: var(--space-3) var(--space-4);
+        color: var(--color-text-muted);
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+        cursor: pointer;
+    }
+
+    .search-suggestions :global(li.is-active),
+    .search-suggestions :global(li:hover) {
+        background: var(--color-accent-subtle);
+        color: var(--color-accent);
+    }
+
+    .search-filters {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .search-filters legend {
+        margin-bottom: var(--space-3);
+    }
+
+    .search-filter-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+
+    .search-filter-options label {
+        position: relative;
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-3);
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        color: var(--color-text-muted);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        cursor: pointer;
+    }
+
+    .search-filter-options label:has(input:checked) {
+        border-color: var(--color-accent);
+        background: var(--color-accent-subtle);
+        color: var(--color-accent);
+    }
+
+    .search-filter-options label:has(input:focus-visible) {
+        outline: 3px solid var(--color-amber);
+        outline-offset: 3px;
+    }
+
+    .search-filter-options input {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: var(--color-accent);
+    }
+
+    .search-intents {
+        display: grid;
+        gap: var(--space-4);
+        padding-top: var(--space-5);
+        border-top: 1px solid var(--color-border);
+    }
+
+    .search-section-heading {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(260px, 0.7fr);
+        gap: var(--space-6);
+        align-items: end;
+    }
+
+    .search-section-heading h2,
+    .search-recent-heading h2 {
+        margin: var(--space-2) 0 0;
+        font-size: var(--text-xl);
+    }
+
+    .search-section-heading > p {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+        line-height: 1.65;
+    }
+
+    .search-intent-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-3);
+    }
+
+    .search-intent-button {
+        display: flex;
+        min-height: 64px;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: var(--space-4);
+        border: 1px solid var(--color-border);
+        background: transparent;
+        color: var(--color-text-muted);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        line-height: 1.5;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .search-intent-button:hover {
+        border-color: var(--color-accent);
+        background: var(--color-accent-subtle);
+        color: var(--color-accent);
+    }
+
+    .search-intent-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-5);
+        padding: var(--space-5);
+        border-left: 4px solid var(--color-amber);
+    }
+
+    .search-intent-card h2 {
+        margin: var(--space-2) 0;
+        font-size: var(--text-xl);
+    }
+
+    .search-intent-card p:not(.eyebrow) {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .search-intent-card .btn {
+        flex: 0 0 auto;
+    }
+
+    .search-recent {
+        padding-block: var(--space-4);
+        border-top: 1px solid var(--color-border-subtle);
+        border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .search-recent-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+    }
+
+    .search-recent-heading h2 {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        letter-spacing: 0;
+        text-transform: uppercase;
+    }
+
+    .search-clear {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        gap: var(--space-2);
+        border: 0;
+        background: transparent;
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+        cursor: pointer;
+    }
+
+    .search-clear:hover {
+        color: var(--color-error);
+    }
+
+    .search-recent-empty {
+        margin: var(--space-2) 0 0;
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+    }
+
+    .search-recent-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        margin: var(--space-3) 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .search-recent-list:empty {
+        display: none;
+    }
+
+    .search-recent-list :global(button) {
+        min-height: 40px;
+        padding: var(--space-2) var(--space-3);
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        color: var(--color-text-muted);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        cursor: pointer;
+    }
+
+    .search-recent-list :global(button:hover) {
+        border-color: var(--color-accent);
+        color: var(--color-accent);
+    }
+
+    .search-feedback {
+        display: grid;
+        gap: var(--space-2);
+    }
+
+    .search-index-meta,
+    .search-status {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        line-height: 1.6;
+    }
+
+    .search-index-meta {
+        color: var(--color-text-subtle);
+    }
+
+    .search-status {
+        color: var(--color-text);
+    }
+
+    .search-message {
+        padding: var(--space-6);
+        border: 1px solid var(--color-border);
+        background: var(--color-bg-elevated);
+    }
+
+    .search-message h2 {
+        max-width: 24ch;
+        margin: var(--space-3) 0;
+        font-size: var(--text-2xl);
+    }
+
+    .search-message > p:not(.eyebrow) {
+        max-width: 75ch;
+        color: var(--color-text-muted);
+        line-height: 1.7;
+    }
+
+    .search-message-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+        align-items: center;
+        margin-top: var(--space-5);
+    }
+
+    .search-message-actions .text-link {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        gap: var(--space-2);
+    }
+
+    .search-results {
+        display: grid;
+        margin: 0;
+        padding: 0;
+        border-top: 2px solid var(--color-border);
+        list-style: none;
+        counter-reset: results;
+    }
+
+    .search-results :global(.search-result-item) {
+        border-bottom: 1px solid var(--color-border);
+        counter-increment: results;
+    }
+
+    .search-results :global(.search-result-card) {
+        position: relative;
+        display: grid;
+        gap: var(--space-3);
+        padding: var(--space-6) var(--space-5) var(--space-6) var(--space-12);
+    }
+
+    .search-results :global(.search-result-card)::before {
+        position: absolute;
+        top: var(--space-6);
+        left: var(--space-3);
+        color: var(--color-text-subtle);
+        content: counter(results, decimal-leading-zero);
+        font-family: var(--font-pixel);
+        font-size: 0.625rem;
+    }
+
+    .search-results :global(.search-result-card:hover) {
+        background: var(--color-accent-subtle);
+    }
+
+    .search-results :global(.search-result-meta),
+    .search-results :global(.search-result-flags) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-4);
+        align-items: center;
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+    }
+
+    .search-results :global(.search-result-card h3) {
+        margin: 0;
+        font-size: var(--text-xl);
+        line-height: 1.2;
+    }
+
+    .search-results :global(.search-result-card h3 a) {
+        color: var(--color-text);
+        text-decoration: none;
+    }
+
+    .search-results :global(.search-result-card h3 a:hover) {
+        color: var(--color-accent);
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+    }
+
+    .search-results :global(.search-result-flags:empty) {
+        display: none;
+    }
+
+    .search-results :global(.search-result-flags span) {
+        padding: 2px var(--space-2);
+        border: 1px solid var(--color-accent-border);
+        color: var(--color-accent);
+        font-family: var(--font-pixel);
+        font-size: 0.5625rem;
+        text-transform: uppercase;
+    }
+
+    .search-results :global(.search-result-description),
+    .search-results :global(.search-result-excerpt),
+    .search-results :global(.search-result-path) {
+        max-width: 88ch;
+        margin: 0;
+        line-height: 1.65;
+    }
+
+    .search-results :global(.search-result-description) {
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .search-results :global(.search-result-excerpt) {
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+    }
+
+    .search-results :global(.search-result-path) {
+        overflow-wrap: anywhere;
+        color: var(--color-accent);
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+    }
+
+    .search-results :global(mark) {
+        padding: 0 2px;
+        background: var(--color-amber);
+        color: #172033;
+    }
+
+    @media (max-width: 900px) {
+        .search-intent-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .search-section-heading {
+            grid-template-columns: 1fr;
+            gap: var(--space-3);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .search-interface {
+            gap: var(--space-5);
+        }
+
+        .search-controls {
+            grid-template-columns: 1fr;
+        }
+
+        .search-submit {
+            width: 100%;
+        }
+
+        .search-input-wrap input {
+            min-height: 56px;
+            font-size: 0.875rem;
+        }
+
+        .search-intent-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .search-intent-card {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .search-intent-card .btn {
+            width: 100%;
+        }
+
+        .search-message {
+            padding: var(--space-5);
+        }
+
+        .search-results :global(.search-result-card) {
+            padding: var(--space-5) var(--space-3) var(--space-5) var(--space-9);
+        }
+
+        .search-results :global(.search-result-card)::before {
+            left: var(--space-2);
+        }
+    }
+</style>

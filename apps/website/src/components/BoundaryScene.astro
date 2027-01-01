@@ -1,0 +1,388 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<section class="boundary-scene" id="end" data-mascot-context="bottom" data-boundary-scene>
+    <div class="container boundary-grid">
+        <div class="boundary-copy">
+            <p class="eyebrow">End of the mapped route</p>
+            <h2>The footer is not the edge.</h2>
+            <p>
+                Every system has boundaries worth inspecting. This one is a piece of the website: a
+                small departure scene, an optional discovery, and a route back to the message gate.
+            </p>
+            <div class="boundary-actions">
+                <button class="btn btn-primary" type="button" data-boundary-rocket
+                    >Launch Lio’s rocket <Icon name="release" size={17} /></button
+                >
+                <a class="btn btn-secondary" href="#journey"
+                    >Re-enter at the message gate <Icon name="message" size={17} /></a
+                >
+            </div>
+            <p class="boundary-status" data-boundary-status role="status" aria-live="polite">
+                Rocket motion is a local visualization. Nothing external is launched.
+            </p>
+        </div>
+        <div class="boundary-visual pixel-scene">
+            <div class="boundary-stars" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <div class="boundary-moon" aria-hidden="true"></div>
+            <div class="boundary-platform" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+            </div>
+            <img
+                class="boundary-lio pixel-canvas"
+                src="/sprites/liora-idle.png"
+                width="16"
+                height="16"
+                alt=""
+            />
+            <div class="boundary-rocket" aria-hidden="true">
+                <span class="rocket-nose"></span>
+                <span class="rocket-body"></span>
+                <span class="rocket-window"></span>
+                <span class="rocket-fin fin-left"></span>
+                <span class="rocket-fin fin-right"></span>
+                <span class="rocket-flame"></span>
+            </div>
+            <button
+                class="crawlspace-pixel"
+                type="button"
+                data-crawlspace
+                aria-label="Inspect the maintenance crawlspace"
+                tabindex="0"></button>
+        </div>
+    </div>
+</section>
+
+<script>
+    (() => {
+        const scene = document.querySelector<HTMLElement>("[data-boundary-scene]");
+        const status = scene?.querySelector<HTMLElement>("[data-boundary-status]");
+        scene?.querySelector("[data-boundary-rocket]")?.addEventListener("click", () => {
+            scene.dataset.launched = "true";
+            if (status)
+                status.textContent =
+                    "Departure sequence started locally. This is a sprite visualization, not an external launch.";
+            window.dispatchEvent(
+                new CustomEvent("liora:mascot-command", { detail: { command: "rocket" } })
+            );
+            window.setTimeout(() => {
+                if (scene) scene.dataset.launched = "false";
+            }, 3600);
+        });
+        scene?.querySelector("[data-crawlspace]")?.addEventListener("click", () => {
+            scene.dataset.crawlspace = "found";
+            if (status)
+                status.textContent =
+                    "Maintenance crawlspace found. Essential navigation never depends on hidden objects.";
+            window.dispatchEvent(
+                new CustomEvent("liora:mascot-command", { detail: { command: "crawlspace" } })
+            );
+        });
+    })();
+</script>
+
+<style>
+    .boundary-scene {
+        position: relative;
+        overflow: hidden;
+        padding: var(--space-16) 0 var(--space-10);
+        border-top: 2px solid var(--color-border);
+        background: var(--color-bg-elevated);
+    }
+
+    .boundary-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(400px, 1.1fr);
+        align-items: center;
+        gap: var(--space-12);
+    }
+
+    .boundary-copy h2 {
+        max-width: 12ch;
+        margin: var(--space-4) 0 var(--space-5);
+        font-size: var(--text-4xl);
+    }
+
+    .boundary-copy > p:not(.eyebrow):not(.boundary-status) {
+        max-width: 58ch;
+        color: var(--color-text-muted);
+        font-size: var(--text-lg);
+    }
+
+    .boundary-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+        margin-top: var(--space-6);
+    }
+
+    .boundary-status {
+        max-width: 62ch;
+        margin-top: var(--space-4);
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .boundary-visual {
+        height: 360px;
+        background: #0b0f17;
+    }
+
+    .boundary-stars i {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: #f4ebd8;
+        opacity: 0.6;
+    }
+
+    .boundary-stars i:nth-child(1) {
+        top: 12%;
+        left: 12%;
+    }
+    .boundary-stars i:nth-child(2) {
+        top: 20%;
+        left: 38%;
+    }
+    .boundary-stars i:nth-child(3) {
+        top: 10%;
+        right: 18%;
+    }
+    .boundary-stars i:nth-child(4) {
+        top: 36%;
+        right: 8%;
+    }
+    .boundary-stars i:nth-child(5) {
+        top: 44%;
+        left: 20%;
+    }
+    .boundary-stars i:nth-child(6) {
+        top: 28%;
+        left: 62%;
+    }
+    .boundary-stars i:nth-child(7) {
+        top: 52%;
+        right: 32%;
+    }
+    .boundary-stars i:nth-child(8) {
+        top: 8%;
+        left: 74%;
+    }
+
+    .boundary-moon {
+        position: absolute;
+        top: 42px;
+        right: 58px;
+        width: 48px;
+        height: 48px;
+        background: #f4ebd8;
+        box-shadow: 8px 8px 0 #38506b;
+    }
+
+    .boundary-moon::after {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        width: 12px;
+        height: 12px;
+        background: #b8b9ac;
+        box-shadow: 20px 16px 0 #b8b9ac;
+        content: "";
+    }
+
+    .boundary-platform {
+        position: absolute;
+        right: 8%;
+        bottom: 48px;
+        left: 8%;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        transform: skewY(-8deg);
+    }
+
+    .boundary-platform span {
+        height: 32px;
+        border: 2px solid #38506b;
+        background: #1d2d42;
+    }
+
+    .boundary-lio {
+        position: absolute;
+        bottom: 92px;
+        left: 18%;
+        width: 64px;
+        height: 64px;
+        max-width: none;
+    }
+
+    .boundary-rocket {
+        position: absolute;
+        right: 24%;
+        bottom: 92px;
+        width: 64px;
+        height: 128px;
+        transition: transform 1.2s steps(6, end);
+    }
+
+    .rocket-nose {
+        position: absolute;
+        top: 0;
+        left: 20px;
+        width: 24px;
+        height: 24px;
+        background: #ff7b72;
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+
+    .rocket-body {
+        position: absolute;
+        top: 22px;
+        left: 16px;
+        width: 32px;
+        height: 72px;
+        border: 4px solid #080d14;
+        background: #f4ebd8;
+    }
+
+    .rocket-window {
+        position: absolute;
+        top: 42px;
+        left: 24px;
+        width: 16px;
+        height: 16px;
+        border: 4px solid #080d14;
+        background: #64d8ff;
+    }
+
+    .rocket-fin {
+        position: absolute;
+        top: 72px;
+        width: 16px;
+        height: 32px;
+        background: #38506b;
+    }
+
+    .fin-left {
+        left: 0;
+        clip-path: polygon(0 100%, 100% 0, 100% 100%);
+    }
+    .fin-right {
+        right: 0;
+        clip-path: polygon(0 0, 100% 100%, 0 100%);
+    }
+
+    .rocket-flame {
+        position: absolute;
+        bottom: 0;
+        left: 24px;
+        width: 16px;
+        height: 28px;
+        background: #ffc857;
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+        animation: rocket-flame 160ms steps(2, end) infinite;
+    }
+
+    .boundary-scene[data-launched="true"] .boundary-rocket {
+        transform: translate(80px, -260px) rotate(8deg);
+    }
+
+    .boundary-scene[data-launched="true"] .boundary-lio {
+        animation: lio-watch 360ms steps(2, end) infinite;
+    }
+
+    .crawlspace-pixel {
+        position: absolute;
+        right: 12px;
+        bottom: 8px;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        pointer-events: auto;
+    }
+
+    .crawlspace-pixel::before {
+        position: absolute;
+        right: 16px;
+        bottom: 12px;
+        width: 8px;
+        height: 8px;
+        background: #38506b;
+        content: "";
+    }
+
+    .crawlspace-pixel:hover::before,
+    .crawlspace-pixel:focus-visible::before,
+    .boundary-scene[data-crawlspace="found"] .crawlspace-pixel::before {
+        background: #ffc857;
+        box-shadow: -8px -8px 0 #64d8ff;
+    }
+
+    @keyframes rocket-flame {
+        0% {
+            transform: scaleY(0.7);
+        }
+        100% {
+            transform: scaleY(1.15);
+        }
+    }
+
+    @keyframes lio-watch {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-4px);
+        }
+    }
+
+    @media (max-width: 900px) {
+        .boundary-grid {
+            grid-template-columns: 1fr;
+            gap: var(--space-8);
+        }
+
+        .boundary-visual {
+            height: 320px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .boundary-scene {
+            padding-top: var(--space-12);
+        }
+
+        .boundary-actions {
+            display: grid;
+        }
+
+        .boundary-actions .btn {
+            width: 100%;
+        }
+
+        .boundary-visual {
+            height: 280px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .boundary-rocket,
+        .rocket-flame,
+        .boundary-lio {
+            animation: none !important;
+            transition: none !important;
+        }
+
+        .boundary-scene[data-launched="true"] .boundary-rocket {
+            transform: translateY(-24px);
+        }
+    }
+</style>

@@ -1,36 +1,17 @@
+---
+import Icon from "./Icon.astro";
+---
+
 <button
-    class="theme-toggle"
+    class="theme-toggle icon-button"
     type="button"
     data-theme-toggle
-    aria-label="Switch to dark theme"
-    aria-pressed="false"
+    aria-label="Switch to light theme"
+    aria-pressed="true"
 >
-    <svg
-        class="theme-icon theme-icon-sun"
-        aria-hidden="true"
-        width="17"
-        height="17"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.7"
-    >
-        <circle cx="12" cy="12" r="3.5"></circle>
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
-    </svg>
-    <svg
-        class="theme-icon theme-icon-moon"
-        aria-hidden="true"
-        width="17"
-        height="17"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.7"
-    >
-        <path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"></path>
-    </svg>
-    <span data-theme-label>Dark</span>
+    <span class="theme-icon theme-icon-sun"><Icon name="sun" size={18} /></span>
+    <span class="theme-icon theme-icon-moon"><Icon name="moon" size={18} /></span>
+    <span class="sr-only" data-theme-label>Light theme</span>
 </button>
 
 <script>
@@ -43,7 +24,7 @@
             button.setAttribute("aria-label", label);
             button.setAttribute("title", label);
             const text = button.querySelector<HTMLElement>("[data-theme-label]");
-            if (text) text.textContent = dark ? "Light" : "Dark";
+            if (text) text.textContent = dark ? "Light theme" : "Dark theme";
         };
 
         buttons.forEach((button) => {
@@ -53,13 +34,14 @@
                 document.documentElement.dataset.theme = theme;
                 document
                     .querySelector("[data-theme-color]")
-                    ?.setAttribute("content", theme === "dark" ? "#101315" : "#f5f5f0");
+                    ?.setAttribute("content", theme === "dark" ? "#0b0f17" : "#f3eddf");
                 try {
                     localStorage.setItem("liora-theme", theme);
                 } catch {
                     return;
                 } finally {
                     buttons.forEach(sync);
+                    document.dispatchEvent(new CustomEvent("liora:theme", { detail: { theme } }));
                 }
             });
         });
@@ -69,29 +51,14 @@
 <style>
     .theme-toggle {
         display: none;
-        min-width: 44px;
-        min-height: 42px;
-        align-items: center;
-        justify-content: center;
-        gap: var(--space-2);
-        padding: var(--space-2) var(--space-3);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-md);
-        background: transparent;
-        color: var(--color-text-muted);
-        cursor: pointer;
-        font-family: var(--font-mono);
-        font-size: var(--text-xs);
     }
 
     :global(html.js) .theme-toggle {
         display: inline-flex;
     }
 
-    .theme-toggle:hover {
-        border-color: var(--color-accent-border);
-        background: var(--color-surface);
-        color: var(--color-text);
+    .theme-icon {
+        display: inline-flex;
     }
 
     .theme-icon-moon {
@@ -103,17 +70,6 @@
     }
 
     :global(:root[data-theme="dark"]) .theme-icon-moon {
-        display: block;
-    }
-
-    @media (max-width: 700px) {
-        .theme-toggle span {
-            display: none;
-        }
-
-        .theme-toggle {
-            width: 42px;
-            padding: 0;
-        }
+        display: inline-flex;
     }
 </style>

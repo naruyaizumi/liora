@@ -1,0 +1,312 @@
+---
+import Icon from "../Icon.astro";
+---
+
+<section id="message-path" class="playground-section" aria-labelledby="message-path-title">
+    <div class="container">
+        <header class="playground-section-header">
+            <div>
+                <p class="eyebrow">03 / Message-path model</p>
+                <h2 id="message-path-title">Follow one command without connecting a bot.</h2>
+                <p>
+                    Test the documented prefix and command expression against local input. The model
+                    uses only the fixed <code>example-ping</code> contract and its literal <code
+                        >PONG</code
+                    > response.
+                </p>
+            </div>
+            <span class="pixel-label">Available · local demonstration</span>
+        </header>
+
+        <div class="simulation-boundary" role="note">
+            <Icon name="message" size={20} />
+            <p>
+                <strong>Local simulation only.</strong> No socket, WhatsApp session, authentication database,
+                plugin import, network request, or submitted-code execution is involved.
+            </p>
+        </div>
+
+        <div class="simulation-lab playground-panel" data-message-simulator>
+            <form class="simulation-form" data-simulation-form>
+                <label for="simulation-input">Command input</label>
+                <div class="simulation-input-row">
+                    <input
+                        id="simulation-input"
+                        type="text"
+                        value=".example-ping"
+                        maxlength="120"
+                        autocomplete="off"
+                        autocapitalize="off"
+                        spellcheck="false"
+                        aria-describedby="simulation-help simulation-status"
+                        data-simulation-input
+                    />
+                    <button type="submit" class="btn btn-primary"
+                        >Simulate local path <Icon name="arrow-right" size={16} /></button
+                    >
+                </div>
+                <p id="simulation-help">
+                    Try a matching command with ., !, or /, then compare a missing prefix or unknown
+                    command.
+                </p>
+                <div class="simulation-examples" aria-label="Example inputs">
+                    <button type="button" data-simulation-example=".example-ping"
+                        >.example-ping</button
+                    >
+                    <button type="button" data-simulation-example="!EXAMPLE-PING"
+                        >!EXAMPLE-PING</button
+                    >
+                    <button type="button" data-simulation-example="example-ping"
+                        >example-ping</button
+                    >
+                    <button type="button" data-simulation-example="/.menu">/.menu</button>
+                </div>
+                <p
+                    id="simulation-status"
+                    class="playground-status"
+                    role="status"
+                    aria-live="polite"
+                    data-simulation-status
+                >
+                    Preparing the local model…
+                </p>
+            </form>
+
+            <div class="simulation-results" data-simulation-results hidden>
+                <ol class="simulation-steps" data-simulation-steps></ol>
+                <div class="simulation-response">
+                    <span data-simulation-response-label>Local literal response</span>
+                    <output data-simulation-response>PONG</output>
+                    <p>Demonstration output only. Nothing was sent to WhatsApp.</p>
+                </div>
+            </div>
+
+            <noscript
+                ><p class="playground-status">
+                    JavaScript is required for the local path model. The documented result of <code
+                        >.example-ping</code
+                    > is <code>PONG</code>; no connection is made either way.
+                </p></noscript
+            >
+        </div>
+    </div>
+</section>
+
+<script>
+    import { initializeMessageSimulator } from "../../lib/playground/simulation-client.js";
+
+    document.querySelectorAll<HTMLElement>("[data-message-simulator]").forEach((root) => {
+        initializeMessageSimulator(root);
+    });
+</script>
+
+<style>
+    .simulation-boundary {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        margin-bottom: var(--space-5);
+        padding: var(--space-4) var(--space-5);
+        border-left: 4px solid var(--color-accent);
+        background: var(--color-accent-subtle);
+        color: var(--color-accent);
+    }
+
+    .simulation-boundary p {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+        line-height: 1.6;
+    }
+
+    .simulation-boundary strong {
+        color: var(--color-text);
+    }
+
+    .simulation-lab {
+        display: grid;
+        gap: var(--space-6);
+    }
+
+    .simulation-form {
+        display: grid;
+        gap: var(--space-3);
+    }
+
+    .simulation-form > label {
+        font-family: var(--font-pixel);
+        font-size: 0.6875rem;
+        text-transform: uppercase;
+    }
+
+    .simulation-input-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: var(--space-3);
+    }
+
+    .simulation-input-row input {
+        min-width: 0;
+        min-height: 52px;
+        padding: var(--space-3) var(--space-4);
+        border: 2px solid var(--color-border);
+        border-radius: 0;
+        background: var(--color-code-bg);
+        color: var(--color-code-text);
+        font-family: var(--font-mono);
+        font-size: var(--text-base);
+    }
+
+    .simulation-input-row input:focus {
+        border-color: var(--color-amber);
+    }
+
+    .simulation-form > p:not(.playground-status) {
+        margin: 0;
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+    }
+
+    .simulation-examples {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+
+    .simulation-examples button {
+        min-height: 40px;
+        padding: var(--space-2) var(--space-3);
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        color: var(--color-text-muted);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        cursor: pointer;
+    }
+
+    .simulation-examples button:hover {
+        border-color: var(--color-accent);
+        color: var(--color-accent);
+    }
+
+    .simulation-results {
+        display: grid;
+        gap: var(--space-5);
+    }
+
+    .simulation-results[hidden] {
+        display: none;
+    }
+
+    .simulation-steps {
+        display: grid;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-top: 2px solid var(--color-border);
+    }
+
+    .simulation-steps :global(li) {
+        position: relative;
+        display: grid;
+        grid-template-columns: 44px minmax(150px, 0.35fr) minmax(0, 1fr) 64px;
+        gap: var(--space-4);
+        align-items: center;
+        padding: var(--space-4) 0;
+        border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .simulation-steps :global(.simulation-step-number) {
+        color: var(--color-text-subtle);
+        font-family: var(--font-pixel);
+        font-size: 0.625rem;
+    }
+
+    .simulation-steps :global(li h3) {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .simulation-steps :global(li p) {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: var(--text-xs);
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .simulation-steps :global(.simulation-step-state) {
+        font-family: var(--font-pixel);
+        font-size: 0.5625rem;
+        text-align: right;
+    }
+
+    .simulation-steps :global(li[data-status="pass"]) :global(.simulation-step-state) {
+        color: var(--color-success);
+    }
+
+    .simulation-steps :global(li[data-status="fail"]) :global(.simulation-step-state) {
+        color: var(--color-error);
+    }
+
+    .simulation-steps :global(li[data-status="idle"]) :global(.simulation-step-state) {
+        color: var(--color-text-subtle);
+    }
+
+    .simulation-response {
+        display: grid;
+        justify-items: start;
+        gap: var(--space-2);
+        padding: var(--space-5);
+        border: 2px solid var(--color-border);
+        background: var(--color-code-bg);
+    }
+
+    .simulation-results[data-matched="true"] .simulation-response {
+        border-color: var(--color-success);
+    }
+
+    .simulation-response > span {
+        color: var(--color-text-subtle);
+        font-family: var(--font-pixel);
+        font-size: 0.625rem;
+        text-transform: uppercase;
+    }
+
+    .simulation-response output {
+        color: var(--color-code-text);
+        font-family: var(--font-mono);
+        font-size: var(--text-xl);
+        overflow-wrap: anywhere;
+    }
+
+    .simulation-results[data-matched="true"] .simulation-response output {
+        color: var(--color-success);
+    }
+
+    .simulation-response p {
+        margin: 0;
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+    }
+
+    @media (max-width: 700px) {
+        .simulation-input-row {
+            grid-template-columns: 1fr;
+        }
+
+        .simulation-input-row .btn {
+            width: 100%;
+        }
+
+        .simulation-steps :global(li) {
+            grid-template-columns: 36px minmax(0, 1fr) 52px;
+            gap: var(--space-3);
+        }
+
+        .simulation-steps :global(li p) {
+            grid-column: 2 / -1;
+        }
+    }
+</style>

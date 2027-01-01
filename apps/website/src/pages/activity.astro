@@ -1,0 +1,76 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import GitHubDashboard from "../components/GitHubDashboard.astro";
+import Icon from "../components/Icon.astro";
+import { getBuildGithubSnapshot } from "../lib/github/build.js";
+
+const snapshot = await getBuildGithubSnapshot();
+const site = Astro.site ?? new URL("https://liora-4vv.pages.dev");
+const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: "Liora repository activity",
+    description:
+        "Normalized GitHub repository activity with explicit source and freshness metadata.",
+    url: new URL("/activity", site).href,
+    mainEntity: {
+        "@type": "SoftwareSourceCode",
+        name: "Liora",
+        codeRepository: "https://github.com/naruyaizumi/liora",
+    },
+};
+---
+
+<SiteLayout
+    title="Repository Activity · Liora"
+    description="Explore Liora's normalized GitHub activity: commits, releases, pull requests, issues, contributors, workflows, and explicit synchronization freshness."
+    structuredData={structuredData}
+>
+    <main id="main-content" data-pagefind-body>
+        <PageHero
+            eyebrow="Live source layer / GitHub"
+            title="See what changed. Know how fresh it is."
+            description="An explorable presentation of real repository data, not a wall of decorative counters. Every value links back to GitHub and carries its retrieval state."
+        >
+            <div class="hero-actions">
+                <a href="#commits" class="btn btn-primary"
+                    >Explore activity <Icon name="activity" size={17} /></a
+                >
+                <a
+                    href="https://github.com/naruyaizumi/liora"
+                    class="btn btn-secondary"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Open GitHub <Icon name="arrow-up-right" size={16} /></a
+                >
+            </div>
+            <div slot="aside" class="activity-hero-note pixel-panel">
+                <p class="eyebrow">Synchronization contract</p>
+                <p>
+                    Signed webhooks refresh shared cache when configured. On-request refresh and
+                    scheduled builds are fallbacks, not instantaneous claims.
+                </p>
+                <span class="pixel-label">Missing data stays unavailable</span>
+            </div>
+        </PageHero>
+        <div class="container activity-container">
+            <GitHubDashboard snapshot={snapshot} />
+        </div>
+    </main>
+</SiteLayout>
+
+<style>
+    .activity-container {
+        padding-top: var(--space-8);
+    }
+
+    .activity-hero-note {
+        padding: var(--space-5);
+    }
+
+    .activity-hero-note p:not(.eyebrow) {
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+</style>

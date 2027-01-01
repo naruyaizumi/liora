@@ -1,9 +1,10 @@
 ---
 import { documentationSections, getCurrentSection, normalizePath } from "../lib/navigation.js";
+import Icon from "./Icon.astro";
 
 const currentPath = normalizePath(Astro.url.pathname);
 const currentSection = getCurrentSection(currentPath);
-const hashFor = (href: string) => href.includes("#") ? `#${href.split("#")[1]}` : "";
+const hashFor = (href: string) => (href.includes("#") ? `#${href.split("#")[1]}` : "");
 ---
 
 <nav class="sidebar-nav" aria-label="Documentation sections" data-pagefind-ignore>
@@ -13,50 +14,67 @@ const hashFor = (href: string) => href.includes("#") ? `#${href.split("#")[1]}` 
     </div>
 
     <div class="nav-sections">
-        {documentationSections.map((section) => {
-            const sectionActive = currentSection?.id === section.id;
-            const links = section.links.filter((link) => link.href !== section.href);
-            return (
-                <details class:list={["nav-section", { "is-current": sectionActive }]} open={sectionActive || section.id === "start" ? true : undefined} data-section-path={section.href}>
-                    <summary>
-                        <span>{section.title}</span>
-                        <span class="nav-section-count" aria-hidden="true">{links.length + 1}</span>
-                    </summary>
-                    <div class="nav-section-content">
-                        <a
-                            href={section.href}
-                            class="nav-overview"
-                            data-nav-link
-                            data-nav-path={section.href}
-                            data-nav-hash=""
-                            aria-current={currentPath === section.href ? "page" : undefined}
-                        >
-                            Overview
-                        </a>
-                        <ul>
-                            {links.map((link) => (
-                                <li>
-                                    <a
-                                        href={link.href}
-                                        data-nav-link
-                                        data-nav-path={link.href.split("#")[0]}
-                                        data-nav-hash={hashFor(link.href)}
-                                    >
-                                        {link.label}
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                </details>
-            );
-        })}
+        {
+            documentationSections.map((section) => {
+                const sectionActive = currentSection?.id === section.id;
+                const links = section.links.filter((link) => link.href !== section.href);
+                return (
+                    <details
+                        class:list={["nav-section", { "is-current": sectionActive }]}
+                        open={sectionActive || section.id === "start" ? true : undefined}
+                        data-section-path={section.href}
+                    >
+                        <summary>
+                            <span>{section.title}</span>
+                            <span class="nav-section-count" aria-hidden="true">
+                                {links.length + 1}
+                            </span>
+                            <span class="nav-section-toggle" aria-hidden="true">
+                                <Icon name="chevron-down" size={14} />
+                            </span>
+                        </summary>
+                        <div class="nav-section-content">
+                            <a
+                                href={section.href}
+                                class="nav-overview"
+                                data-nav-link
+                                data-nav-path={section.href}
+                                data-nav-hash=""
+                                aria-current={currentPath === section.href ? "page" : undefined}
+                            >
+                                Overview
+                            </a>
+                            <ul>
+                                {links.map((link) => (
+                                    <li>
+                                        <a
+                                            href={link.href}
+                                            data-nav-link
+                                            data-nav-path={link.href.split("#")[0]}
+                                            data-nav-hash={hashFor(link.href)}
+                                        >
+                                            {link.label}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </details>
+                );
+            })
+        }
     </div>
 
     <div class="nav-external">
         <p class="eyebrow">Source</p>
-        <a href="https://github.com/naruyaizumi/liora" rel="noopener noreferrer" target="_blank">GitHub repository <span aria-hidden="true">↗</span></a>
-        <a href="https://github.com/naruyaizumi/liora/blob/main/PROJECT.md" rel="noopener noreferrer" target="_blank">Project charter <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/naruyaizumi/liora" rel="noopener noreferrer" target="_blank"
+            >GitHub repository <Icon name="arrow-up-right" size={14} /></a
+        >
+        <a
+            href="https://github.com/naruyaizumi/liora/blob/main/PROJECT.md"
+            rel="noopener noreferrer"
+            target="_blank">Project charter <Icon name="arrow-up-right" size={14} /></a
+        >
     </div>
 </nav>
 
@@ -67,7 +85,10 @@ const hashFor = (href: string) => href.includes("#") ? `#${href.split("#")[1]}` 
             const hash = window.location.hash;
             document.querySelectorAll("[data-section-path]").forEach((section) => {
                 const sectionPath = section.getAttribute("data-section-path") || "";
-                section.classList.toggle("is-current", path === sectionPath || path.startsWith(`${sectionPath}/`));
+                section.classList.toggle(
+                    "is-current",
+                    path === sectionPath || path.startsWith(`${sectionPath}/`)
+                );
             });
             document.querySelectorAll("[data-nav-link]").forEach((link) => {
                 const linkPath = link.getAttribute("data-nav-path") || "";
@@ -131,15 +152,14 @@ const hashFor = (href: string) => href.includes("#") ? `#${href.split("#")[1]}` 
         display: none;
     }
 
-    .nav-section summary::after {
+    .nav-section-toggle {
+        display: inline-flex;
         color: var(--color-text-subtle);
-        content: "+";
-        font-size: var(--text-base);
-        font-weight: 400;
+        transition: transform var(--transition-fast);
     }
 
-    .nav-section[open] summary::after {
-        content: "−";
+    .nav-section[open] .nav-section-toggle {
+        transform: rotate(180deg);
     }
 
     .nav-section.is-current summary {
@@ -154,19 +174,37 @@ const hashFor = (href: string) => href.includes("#") ? `#${href.split("#")[1]}` 
     }
 
     .nav-section-content {
-        padding: 0 var(--space-2) var(--space-3) var(--space-3);
+        position: relative;
+        margin-left: 7px;
+        padding: 0 var(--space-2) var(--space-3) var(--space-4);
+        border-left: 2px solid var(--color-border-subtle);
     }
 
     .nav-section-content a {
+        position: relative;
         display: flex;
-        min-height: 36px;
+        min-height: 40px;
         align-items: center;
         padding: var(--space-2) var(--space-3);
-        border-left: 2px solid transparent;
-        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        border: 2px solid transparent;
         color: var(--color-text-muted);
         line-height: 1.35;
-        transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+        transition:
+            color var(--transition-fast),
+            background-color var(--transition-fast),
+            border-color var(--transition-fast);
+    }
+
+    .nav-section-content a::before {
+        position: absolute;
+        top: 50%;
+        left: calc(var(--space-4) * -1 - 5px);
+        width: 8px;
+        height: 8px;
+        border: 2px solid var(--color-border);
+        background: var(--color-bg);
+        content: "";
+        transform: translateY(-50%);
     }
 
     .nav-section-content a:hover {
@@ -176,9 +214,15 @@ const hashFor = (href: string) => href.includes("#") ? `#${href.split("#")[1]}` 
 
     .nav-section-content a[aria-current="page"],
     .nav-section-content a[aria-current="location"] {
-        border-left-color: var(--color-accent);
+        border-color: var(--color-accent);
         background: var(--color-accent-subtle);
         color: var(--color-accent);
+    }
+
+    .nav-section-content a[aria-current="page"]::before,
+    .nav-section-content a[aria-current="location"]::before {
+        border-color: var(--color-accent);
+        background: var(--color-accent);
     }
 
     .nav-overview {

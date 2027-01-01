@@ -1,5 +1,6 @@
 ---
 import Brand from "./Brand.astro";
+import Icon from "./Icon.astro";
 
 const year = new Date().getFullYear();
 const groups: Array<{
@@ -10,6 +11,9 @@ const groups: Array<{
         title: "Explore",
         links: [
             { label: "Product", href: "/product" },
+            { label: "Activity", href: "/activity" },
+            { label: "Playground", href: "/playground" },
+            { label: "Search", href: "/search" },
             { label: "Ecosystem", href: "/ecosystem" },
             { label: "Engineering", href: "/engineering" },
             { label: "Project", href: "/project" },
@@ -61,30 +65,32 @@ const groups: Array<{
                 rel="noopener noreferrer"
                 target="_blank"
             >
-                View the repository <span aria-hidden="true">↗</span>
+                View the repository <Icon name="arrow-up-right" size={15} />
             </a>
         </div>
 
         <nav class="footer-nav" aria-label="Footer navigation">
-            {groups.map((group) => (
-                <div>
-                    <h2>{group.title}</h2>
-                    <ul>
-                        {group.links.map((link) => (
-                            <li>
-                                <a
-                                    href={link.href}
-                                    rel={link.external ? "noopener noreferrer" : undefined}
-                                    target={link.external ? "_blank" : undefined}
-                                >
-                                    {link.label}
-                                    {link.external && <span aria-hidden="true"> ↗</span>}
-                                </a>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            ))}
+            {
+                groups.map((group) => (
+                    <div>
+                        <h2>{group.title}</h2>
+                        <ul>
+                            {group.links.map((link) => (
+                                <li>
+                                    <a
+                                        href={link.href}
+                                        rel={link.external ? "noopener noreferrer" : undefined}
+                                        target={link.external ? "_blank" : undefined}
+                                    >
+                                        {link.label}
+                                        {link.external && <Icon name="arrow-up-right" size={13} />}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))
+            }
         </nav>
     </div>
 
@@ -174,6 +180,7 @@ const groups: Array<{
         display: inline-flex;
         min-height: 32px;
         align-items: center;
+        gap: var(--space-2);
         color: var(--color-text-muted);
         font-size: var(--text-sm);
     }

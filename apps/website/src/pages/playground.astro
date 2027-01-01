@@ -1,0 +1,62 @@
+---
+import "../styles/playground.css";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import CanvasLab from "../components/playground/CanvasLab.astro";
+import PluginContractLab from "../components/playground/PluginContractLab.astro";
+import MessageSimulator from "../components/playground/MessageSimulator.astro";
+import Icon from "../components/Icon.astro";
+
+const site = Astro.site ?? new URL("https://liora-4vv.pages.dev");
+const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: "Liora developer playground",
+    description:
+        "Local Canvas rendering experiments, static plugin-contract checks, and a fixed message-path demonstration.",
+    url: new URL("/playground", site).href,
+};
+---
+
+<SiteLayout
+    title="Developer Playground · Liora"
+    description="Experiment with Liora's pixel-rendering system, run static plugin-contract checks without executing source, and explore a clearly local example-ping message-path model."
+    structuredData={structuredData}
+>
+    <main id="main-content" class="playground-page" data-pagefind-body>
+        <PageHero
+            eyebrow="Playground / Local-first engineering"
+            title="Inspect the system. Play with the pixels."
+            description="A focused set of interactive engineering tools built on Liora's actual graphics code and documented bot contract. Every experience states its boundary: local rendering, static analysis, or fixed simulation."
+        >
+            <div class="hero-actions">
+                <a href="#canvas" class="btn btn-primary"
+                    >Open Canvas lab <Icon name="gamepad" size={17} /></a
+                >
+                <a href="#plugin-contract" class="btn btn-secondary"
+                    >Check a plugin contract <Icon name="code" size={17} /></a
+                >
+            </div>
+            <aside slot="aside" class="playground-hero-note pixel-panel">
+                <p class="eyebrow">Lab safety contract</p>
+                <ul>
+                    <li>
+                        <strong>Render locally</strong>Canvas pixels and PNG export stay in the
+                        browser.
+                    </li>
+                    <li>
+                        <strong>Never execute submissions</strong>Plugin checks use bounded static
+                        patterns only.
+                    </li>
+                    <li>
+                        <strong>Simulate without a socket</strong>The message model has no WhatsApp
+                        connection.
+                    </li>
+                </ul>
+            </aside>
+        </PageHero>
+        <CanvasLab />
+        <PluginContractLab />
+        <MessageSimulator />
+    </main>
+</SiteLayout>
