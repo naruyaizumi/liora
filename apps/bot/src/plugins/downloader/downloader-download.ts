@@ -7,7 +7,6 @@
 
 import { generateWAMessage, generateWAMessageFromContent } from "baileys";
 import type { AnyMessageContent, MessageGenerationOptions } from "baileys";
-import { randomBytes } from "node:crypto";
 import { ext, tt, ig, pin, fb, tw, vd, mf, th, mg, sc, sp, yt, sf } from "#lib/downloader";
 import type { LioraSocket, PluginHandler, SerializedMessage } from "../../types/index.ts";
 
@@ -41,7 +40,7 @@ const sendAlbum = async (
                 expectedImageCount: count("image"),
                 expectedVideoCount: count("video"),
             },
-            messageContextInfo: { messageSecret: randomBytes(32) },
+            messageContextInfo: { messageSecret: crypto.getRandomValues(new Uint8Array(32)) },
         },
         { userJid: sock.user!.id, quoted: m, ephemeralExpiration }
     );
@@ -57,7 +56,7 @@ const sendAlbum = async (
         } as MessageGenerationOptions);
 
         child.message!.messageContextInfo = {
-            messageSecret: randomBytes(32),
+            messageSecret: crypto.getRandomValues(new Uint8Array(32)),
             messageAssociation: { associationType: 1, parentMessageKey: parent.key },
         };
 

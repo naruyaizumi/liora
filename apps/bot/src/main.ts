@@ -14,7 +14,6 @@ import type { BaileysEventMap } from "baileys";
 import { mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
 import { loadPlugins, reloadAllPlugins, cleanupPlugins, reloadSinglePlugin } from "#core/plugins";
 import { EventManager, cleanupReconnect } from "#core/socket/lifecycle";
@@ -28,8 +27,7 @@ import type { LioraSocket, MessageStore } from "./types/index.ts";
 const pairNum = global.config.pairingNumber;
 const pairCode = global.config.pairingCode;
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = import.meta.dir;
 
 const databaseDir = (() => {
     const current = join(__dirname, "database");
@@ -261,7 +259,7 @@ async function LIORA(): Promise<void> {
     const server = startWebhook(() => global.sock);
 
     if (server) {
-        server.once("listening", () => global.logger.info("[webhook] listening on port 3000"));
+        global.logger.info(`[webhook] listening on port ${server.port}`);
     } else {
         global.logger.warn("[webhook] disabled: GITHUB_WEBHOOK_SECRET is not set");
     }

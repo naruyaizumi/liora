@@ -5,7 +5,6 @@
  * @author Naruya Izumi
  */
 
-import { fileURLToPath, pathToFileURL } from "node:url";
 import { DisconnectReason } from "baileys";
 import type { LioraSocket } from "../../../types/index.ts";
 
@@ -108,14 +107,14 @@ export class EventManager {
     async createReloadHandler(
         saveCreds?: SaveCreds
     ): Promise<(restartSock?: boolean) => Promise<boolean>> {
-        const handlerPath = fileURLToPath(new URL("../../../handler.ts", import.meta.url));
+        const handlerPath = Bun.fileURLToPath(new URL("../../../handler.ts", import.meta.url));
 
         return async (restartSock = false): Promise<boolean> => {
             let handler = this.currentHandler;
 
             try {
                 const HandlerModule = (await import(
-                    `${pathToFileURL(handlerPath).href}?update=${Date.now()}`
+                    `${Bun.pathToFileURL(handlerPath).href}?update=${Date.now()}`
                 )) as HandlerModule;
                 if (HandlerModule && typeof HandlerModule.handler === "function") {
                     handler = HandlerModule;

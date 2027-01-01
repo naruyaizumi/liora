@@ -7,7 +7,6 @@
 
 import { readdir, stat } from "node:fs/promises";
 import { join, relative, normalize } from "node:path";
-import { pathToFileURL } from "node:url";
 import type { PluginModule, PluginRegistry } from "../../types/index.ts";
 
 export async function getAllPlugins(dir: string): Promise<string[]> {
@@ -90,7 +89,9 @@ async function loadAll(pluginFolder: string): Promise<{ success: number; failed:
         const filename = normalize(relative(pluginFolder, filepath)).replace(/\\/g, "/");
 
         try {
-            const module = (await import(`${pathToFileURL(filepath).href}?init=${Date.now()}`)) as {
+            const module = (await import(
+                `${Bun.pathToFileURL(filepath).href}?init=${Date.now()}`
+            )) as {
                 default?: PluginModule;
                 init?: () => Promise<void> | void;
             };
@@ -126,7 +127,9 @@ async function reloadOne(filepath: string, pluginFolder: string): Promise<boolea
     const registry: PluginRegistry = global.plugins || {};
 
     try {
-        const module = (await import(`${pathToFileURL(filepath).href}?reload=${Date.now()}`)) as {
+        const module = (await import(
+            `${Bun.pathToFileURL(filepath).href}?reload=${Date.now()}`
+        )) as {
             default?: PluginModule;
             init?: () => Promise<void> | void;
         };
