@@ -29,8 +29,11 @@ jq -c -n --arg kind "$KIND" --arg version "$VERSION" --argjson needs "$NEEDS" \
     timing: [$jobs[0].jobs[] | select(.conclusion != null) | {name, seconds: ((.completed_at | fromdate) - (.started_at | fromdate)), failed: [.steps[]? | select(.conclusion == "failure") | .name]}],
     release: $release[0]
 }' > payload.json
-install -m 600 /dev/null key
-printf '%s\n' "$KEY" > key
-printf '%s\n' "$HOSTS" > known_hosts
-SIG="sha256=$(openssl dgst -sha256 -hmac "$SECRET" < payload.json | awk '{print $NF}')"
-ssh -i key -o UserKnownHostsFile=known_hosts root@"$HOST" "$SIG" < payload.json
+dispatch=$(jq -c -n --arg event_type "liora_notification" --slurpfile client_payload payload.json \
+    '{event_type: $event_type, client_payload: {notification: $client_payload[0]}}')
+dispatch_size=$(printf '%s' "$dispatch" | wc -c)
+if [ "$dispatch_size" -ge 65536 ]; then
+    echo "Notification payload exceeds GitHub's 64KB repository_dispatch limit" >&2
+    exit 1
+fi
+printf '%s' "$dispatch" | gh api --method POST "repos/$GITHUB_REPOSITORY/dispatches" --input -

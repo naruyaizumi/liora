@@ -71,7 +71,7 @@ jobs:
         needs: [check-version, verify, create-release]
         if: always() && needs.check-version.outputs.should_release == 'true' && github.repository == 'naruyaizumi/liora'
         permissions:
-            contents: read
+            contents: write
             actions: read
         uses: ./.github/workflows/notify.yml
         with:

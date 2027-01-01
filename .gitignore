@@ -26,7 +26,6 @@ known_hosts
 # WEBHOOK & API TEMPORARY DATA
 # ============================================
 payload.json
-apps/bot/src/lib/webhook.*
 
 # ============================================
 # DATABASE & PERSISTENT STORAGE

@@ -229,7 +229,7 @@ jobs:
             - codeql
         if: always() && github.event_name == 'push' && github.repository == 'naruyaizumi/liora'
         permissions:
-            contents: read
+            contents: write
             actions: read
         uses: ./.github/workflows/notify.yml
         with:

@@ -5,7 +5,7 @@ module.exports = {
             name: "not-to-unresolvable",
             severity: "error",
             from: {},
-            to: { couldNotResolve: true, pathNot: "webhook" },
+            to: { couldNotResolve: true },
         },
         {
             name: "lib-not-to-plugins",

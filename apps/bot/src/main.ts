@@ -22,6 +22,7 @@ import { naruyaizumi } from "#core/socket/client";
 import { openStore } from "#core/store/database";
 import { socketConfig } from "#core/socket/options";
 import { destroyCalls, getCalls } from "#lib/calls";
+import { startWebhook } from "#lib/webhook";
 import type { LioraSocket, MessageStore } from "./types/index.ts";
 
 const pairNum = global.config.pairingNumber;
@@ -257,20 +258,12 @@ async function LIORA(): Promise<void> {
         });
     }
 
-    try {
-        const webhookPath = "./lib/webhook.ts";
-        const { startWebhook } = await import(webhookPath);
-        const server = startWebhook(() => global.sock);
+    const server = startWebhook(() => global.sock);
 
-        if (server) {
-            server.once("listening", () => global.logger.info("[webhook] listening on port 3000"));
-        } else {
-            global.logger.warn("[webhook] disabled: GITHUB_WEBHOOK_SECRET is not set");
-        }
-    } catch (e) {
-        if ((e as NodeJS.ErrnoException).code !== "ERR_MODULE_NOT_FOUND") {
-            global.logger.error({ error: (e as Error).message }, "[webhook] failed to start");
-        }
+    if (server) {
+        server.once("listening", () => global.logger.info("[webhook] listening on port 3000"));
+    } else {
+        global.logger.warn("[webhook] disabled: GITHUB_WEBHOOK_SECRET is not set");
     }
 }
 
