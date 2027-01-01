@@ -1,6 +1,5 @@
 ---
 import DocsLayout from "../layouts/DocsLayout.astro";
-import SidebarNav from "../components/SidebarNav.astro";
 
 const breadcrumbs = [{ label: "Development" }];
 
@@ -13,9 +12,7 @@ const headings = [
 ];
 ---
 
-<DocsLayout title="Development" description="Development setup, coding conventions, testing procedures, and contribution guidelines for Liora." breadcrumbs={breadcrumbs} headings={headings}>
-    <SidebarNav slot="sidebar" />
-
+<DocsLayout title="Development" description="Development setup, coding conventions, testing procedures, and contribution guidelines for Liora." breadcrumbs={breadcrumbs} headings={headings} editHref="https://github.com/naruyaizumi/liora/blob/main/.github/CONTRIBUTING.md">
     <h2 id="setup">Development Setup</h2>
     <p>
         Liora requires Bun <code>&gt;=1.5.0</code>.
@@ -35,12 +32,12 @@ bun run start</code></pre>
         <li>Four-space indentation</li>
         <li>Double quotes for strings</li>
         <li>Semicolons required</li>
-        <li>Core modules use concise lowercase names; plugins use <code>&lt;category&gt;-&lt;name&gt;.js</code></li>
+        <li>Core modules use concise lowercase names; plugins use <code>&lt;category&gt;-&lt;name&gt;.ts</code></li>
     </ul>
     <p>
         Import aliases are defined in <code>package.json</code>:
-        <code>#core/*</code> maps to <code>src/lib/core/*</code>, and
-        <code>#lib/*</code> maps to <code>src/lib/*</code>.
+        <code>#core/*</code> maps to <code>apps/bot/src/lib/core/*</code>, and
+        <code>#lib/*</code> maps to <code>apps/bot/src/lib/*</code>.
     </p>
 
     <h2 id="testing">Testing Procedures</h2>

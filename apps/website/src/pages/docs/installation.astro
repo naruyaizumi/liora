@@ -1,0 +1,88 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+
+const headings = [
+    { id: "requirements", level: 2, text: "Requirements" },
+    { id: "manual", level: 2, text: "Manual installation" },
+    { id: "configuration", level: 2, text: "Configuration" },
+    { id: "operation", level: 2, text: "Service operation" },
+    { id: "pairing", level: 2, text: "Pairing and first run" },
+];
+---
+
+<DocsLayout
+    title="Installation & configuration"
+    description="Install Liora with Bun, configure its environment, and prepare a controlled WhatsApp account for pairing."
+    headings={headings}
+    breadcrumbs={[{ label: "Documentation", href: "/docs" }, { label: "Installation & configuration" }]}
+    editHref="https://github.com/naruyaizumi/liora/blob/main/docs/INSTALLATION.md"
+>
+    <h2 id="requirements">Requirements</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead><tr><th>Component</th><th>Requirement</th></tr></thead>
+            <tbody>
+                <tr><td>Bun</td><td><code>&gt;=1.5.0</code>, matching the repository engine and package manager configuration</td></tr>
+                <tr><td>Git</td><td>Required to clone the repository and use installer updates</td></tr>
+                <tr><td>FFmpeg</td><td>Required for media conversion features</td></tr>
+                <tr><td>Native build tools</td><td>May be required by dependencies with native binaries</td></tr>
+                <tr><td>WhatsApp account</td><td>Required for live use; use an account you control</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p>CI validates Ubuntu with Bun 1.5.0. Other operating systems and Bun releases are not verified by that job. Check dependency installation output rather than assuming a host is ready.</p>
+
+    <h2 id="manual">Manual installation</h2>
+    <p>Install a compatible Bun release, then clone the repository and install exactly the committed dependency graph.</p>
+    <pre><code class="language-bash">curl -fsSL https://bun.sh/install | bash
+bun --version
+
+git clone https://github.com/naruyaizumi/liora.git
+cd liora
+bun install --frozen-lockfile</code></pre>
+    <p>Use the version recorded in <code>package.json</code> rather than an unrelated latest release. Keep <code>bun.lock</code> as the reproducible lockfile.</p>
+
+    <h3>Create the environment file</h3>
+    <pre><code class="language-bash">cp .env.example .env</code></pre>
+    <p>Edit <code>.env</code> and review at least <code>OWNERS</code>, <code>PAIRING_NUMBER</code>, <code>PAIRING_CODE</code>, and <code>SELF</code>. Keep the file private: it is git-ignored and can contain account configuration.</p>
+    <div class="callout callout-warning">
+        <p><strong>Protect account data.</strong> Never commit <code>.env</code>, authentication databases, session files, or user messages. Do not delete the authentication database unless you intentionally want to unlink and pair again.</p>
+    </div>
+
+    <h3>Start Liora</h3>
+    <pre><code class="language-bash">bun apps/bot/src/main.ts</code></pre>
+    <p>Run this command from the repository root so Bun loads the root <code>.env</code> automatically. Alternatively, export the variables or configure a service manager to load the file.</p>
+
+    <h2 id="configuration">Configuration</h2>
+    <p>The complete commented template is <code>.env.example</code>. Boolean values use lowercase <code>true</code> or <code>false</code> where the implementation expects them. Restart the process after changing configuration.</p>
+    <div class="table-wrapper">
+        <table>
+            <thead><tr><th>Variable</th><th>Purpose</th></tr></thead>
+            <tbody>
+                <tr><td><code>OWNERS</code></td><td>Owner identities allowed to use owner commands; empty disables owner commands.</td></tr>
+                <tr><td><code>PAIRING_NUMBER</code></td><td>Phone number without <code>+</code> or spaces for code-based pairing when applicable.</td></tr>
+                <tr><td><code>PAIRING_CODE</code></td><td>Replace the example with your own 8-character code, or leave it empty to generate one.</td></tr>
+                <tr><td><code>SELF</code></td><td><code>true</code> restricts commands to owners; owner and admin restrictions still apply in public mode.</td></tr>
+                <tr><td><code>LOG_LEVEL</code></td><td>Controls application logging; use <code>debug</code> temporarily when diagnosing a problem.</td></tr>
+                <tr><td><code>CALLS_ENABLED</code></td><td>Defaults to <code>false</code>; call support is experimental.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p>Read the full variable reference in <a href="https://github.com/naruyaizumi/liora/blob/main/docs/INSTALLATION.md#variable-reference" rel="noopener noreferrer" target="_blank">the installation guide ↗</a> before changing less common settings.</p>
+
+    <h2 id="operation">Service operation</h2>
+    <p>The installer can create a service and a <code>bot</code> CLI, but it can also modify the host and may require elevated privileges. Review <code>install.sh</code> and the scripts it invokes before running it.</p>
+    <pre><code class="language-bash">bash install.sh --help
+bash install.sh --pm bun</code></pre>
+    <p>When the CLI is installed, common commands include <code>bot status</code>, <code>bot restart</code>, <code>bot log</code>, <code>bot run</code>, and <code>bot doctor</code>. The CLI is generated by the installer; it is not available after every manual clone.</p>
+    <p>Run only one Liora process against the same authentication or store database. The repository does not include maintained Docker, PM2, or Pterodactyl configuration.</p>
+
+    <h2 id="pairing">Pairing and first run</h2>
+    <p>When no registered session exists, Liora requests a pairing code when <code>PAIRING_NUMBER</code> and a non-desktop browser identity are configured; otherwise it displays a QR code.</p>
+    <ol>
+        <li>Open WhatsApp on your phone and go to <strong>Linked devices</strong>.</li>
+        <li>Follow the pairing code or QR method shown by Liora.</li>
+        <li>After linking, try <code>.menu</code>, <code>.help</code>, and <code>.ping</code> if those plugins are installed.</li>
+    </ol>
+    <p>Command availability depends on installed plugins and configuration. For symptom-led checks, continue to <a href="/docs/troubleshooting">troubleshooting</a>.</p>
+</DocsLayout>

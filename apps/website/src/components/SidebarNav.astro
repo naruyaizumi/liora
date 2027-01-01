@@ -1,141 +1,214 @@
 ---
-interface NavSection {
-    title: string;
-    items: Array<{ label: string; href: string }>;
-}
+import { documentationSections, getCurrentSection, normalizePath } from "../lib/navigation.js";
 
-const currentPath = Astro.url.pathname;
-
-const navSections: NavSection[] = [
-    {
-        title: "Overview",
-        items: [
-            { label: "Home", href: "/" },
-        ],
-    },
-    {
-        title: "Engineering",
-        items: [
-            { label: "Architecture", href: "/engineering#architecture" },
-            { label: "Technology Stack", href: "/engineering#stack" },
-            { label: "Standards", href: "/engineering#standards" },
-            { label: "Security", href: "/engineering#security" },
-            { label: "Testing", href: "/engineering#testing" },
-        ],
-    },
-    {
-        title: "Development",
-        items: [
-            { label: "Setup", href: "/development#setup" },
-            { label: "Conventions", href: "/development#conventions" },
-            { label: "Contributing", href: "/development#contributing" },
-            { label: "Pull Requests", href: "/development#pull-requests" },
-        ],
-    },
-    {
-        title: "Operations",
-        items: [
-            { label: "Releases", href: "/operations#releases" },
-            { label: "Dependencies", href: "/operations#dependencies" },
-        ],
-    },
-    {
-        title: "Governance",
-        items: [
-            { label: "Ownership", href: "/governance#ownership" },
-            { label: "AI Boundaries", href: "/governance#ai-boundaries" },
-            { label: "Permissions", href: "/governance#permissions" },
-        ],
-    },
-];
-
-function isActive(href: string): boolean {
-    const [path, hash] = href.split("#");
-    if (hash) return currentPath === path;
-    return currentPath === path || currentPath.startsWith(path + "/");
-}
+const currentPath = normalizePath(Astro.url.pathname);
+const currentSection = getCurrentSection(currentPath);
+const hashFor = (href: string) => href.includes("#") ? `#${href.split("#")[1]}` : "";
 ---
 
-<nav class="sidebar-nav">
-    {navSections.map((section) => (
-        <div class="nav-section">
-            <h2 class="nav-section-title">{section.title}</h2>
-            <ul>
-                {section.items.map((item) => (
-                    <li>
+<nav class="sidebar-nav" aria-label="Documentation sections" data-pagefind-ignore>
+    <div class="nav-intro">
+        <p class="eyebrow">Liora manual</p>
+        <p>Find a task, then follow the source-aligned guide.</p>
+    </div>
+
+    <div class="nav-sections">
+        {documentationSections.map((section) => {
+            const sectionActive = currentSection?.id === section.id;
+            const links = section.links.filter((link) => link.href !== section.href);
+            return (
+                <details class:list={["nav-section", { "is-current": sectionActive }]} open={sectionActive || section.id === "start" ? true : undefined} data-section-path={section.href}>
+                    <summary>
+                        <span>{section.title}</span>
+                        <span class="nav-section-count" aria-hidden="true">{links.length + 1}</span>
+                    </summary>
+                    <div class="nav-section-content">
                         <a
-                            href={item.href}
-                            class:list={[{ active: isActive(item.href) }]}
-                            aria-current={isActive(item.href) ? "page" : undefined}
+                            href={section.href}
+                            class="nav-overview"
+                            data-nav-link
+                            data-nav-path={section.href}
+                            data-nav-hash=""
+                            aria-current={currentPath === section.href ? "page" : undefined}
                         >
-                            {item.label}
+                            Overview
                         </a>
-                    </li>
-                ))}
-            </ul>
-        </div>
-    ))}
-    <div class="nav-section">
-        <h2 class="nav-section-title">External</h2>
-        <ul>
-            <li>
-                <a href="https://github.com/naruyaizumi/liora" rel="noopener noreferrer" target="_blank">
-                    GitHub Repository ↗
-                </a>
-            </li>
-            <li>
-                <a href="https://github.com/naruyaizumi/liora/blob/main/PROJECT.md" rel="noopener noreferrer" target="_blank">
-                    Project Charter ↗
-                </a>
-            </li>
-        </ul>
+                        <ul>
+                            {links.map((link) => (
+                                <li>
+                                    <a
+                                        href={link.href}
+                                        data-nav-link
+                                        data-nav-path={link.href.split("#")[0]}
+                                        data-nav-hash={hashFor(link.href)}
+                                    >
+                                        {link.label}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </details>
+            );
+        })}
+    </div>
+
+    <div class="nav-external">
+        <p class="eyebrow">Source</p>
+        <a href="https://github.com/naruyaizumi/liora" rel="noopener noreferrer" target="_blank">GitHub repository <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/naruyaizumi/liora/blob/main/PROJECT.md" rel="noopener noreferrer" target="_blank">Project charter <span aria-hidden="true">↗</span></a>
     </div>
 </nav>
+
+<script>
+    (() => {
+        const updateNavigation = () => {
+            const path = window.location.pathname.replace(/\/+$/, "") || "/";
+            const hash = window.location.hash;
+            document.querySelectorAll("[data-section-path]").forEach((section) => {
+                const sectionPath = section.getAttribute("data-section-path") || "";
+                section.classList.toggle("is-current", path === sectionPath || path.startsWith(`${sectionPath}/`));
+            });
+            document.querySelectorAll("[data-nav-link]").forEach((link) => {
+                const linkPath = link.getAttribute("data-nav-path") || "";
+                const linkHash = link.getAttribute("data-nav-hash") || "";
+                const active = linkPath === path && (linkHash ? linkHash === hash : !hash);
+                if (active) link.setAttribute("aria-current", linkHash ? "location" : "page");
+                else link.removeAttribute("aria-current");
+            });
+        };
+        updateNavigation();
+        window.addEventListener("hashchange", updateNavigation);
+    })();
+</script>
 
 <style>
     .sidebar-nav {
         font-size: var(--text-sm);
     }
 
-    .nav-section {
-        margin-bottom: var(--space-5);
+    .nav-intro {
+        padding: 0 var(--space-3) var(--space-5);
+        border-bottom: 1px solid var(--color-border-subtle);
     }
 
-    .nav-section-title {
+    .nav-intro p:last-child {
+        max-width: 25ch;
+        margin: var(--space-2) 0 0;
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+        line-height: 1.55;
+    }
+
+    .nav-sections {
+        display: grid;
+        gap: var(--space-2);
+        padding: var(--space-4) 0;
+    }
+
+    .nav-section {
+        border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .nav-section summary {
+        display: flex;
+        min-height: 40px;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-3);
+        color: var(--color-text-muted);
+        cursor: pointer;
+        font-family: var(--font-mono);
         font-size: var(--text-xs);
         font-weight: 600;
-        color: var(--color-text-subtle);
+        letter-spacing: 0.06em;
+        list-style: none;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
-        margin-bottom: var(--space-2);
-        padding-left: var(--space-2);
     }
 
-    .nav-section ul {
+    .nav-section summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .nav-section summary::after {
+        color: var(--color-text-subtle);
+        content: "+";
+        font-size: var(--text-base);
+        font-weight: 400;
+    }
+
+    .nav-section[open] summary::after {
+        content: "−";
+    }
+
+    .nav-section.is-current summary {
+        color: var(--color-accent);
+    }
+
+    .nav-section-count {
+        margin-left: auto;
+        color: var(--color-text-subtle);
+        font-size: 0.68rem;
+        letter-spacing: 0;
+    }
+
+    .nav-section-content {
+        padding: 0 var(--space-2) var(--space-3) var(--space-3);
+    }
+
+    .nav-section-content a {
+        display: flex;
+        min-height: 36px;
+        align-items: center;
+        padding: var(--space-2) var(--space-3);
+        border-left: 2px solid transparent;
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        color: var(--color-text-muted);
+        line-height: 1.35;
+        transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .nav-section-content a:hover {
+        background: var(--color-surface);
+        color: var(--color-text);
+    }
+
+    .nav-section-content a[aria-current="page"],
+    .nav-section-content a[aria-current="location"] {
+        border-left-color: var(--color-accent);
+        background: var(--color-accent-subtle);
+        color: var(--color-accent);
+    }
+
+    .nav-overview {
+        margin-bottom: var(--space-1);
+        color: var(--color-text) !important;
+        font-weight: 600;
+    }
+
+    .nav-section-content ul {
+        display: grid;
+        gap: 1px;
         list-style: none;
     }
 
-    .nav-section li {
-        margin-bottom: 1px;
+    .nav-external {
+        display: grid;
+        gap: var(--space-2);
+        padding: var(--space-4) var(--space-3);
+        border-top: 1px solid var(--color-border);
     }
 
-    .nav-section a {
-        display: block;
-        padding: var(--space-2) var(--space-3);
+    .nav-external a {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-2);
         color: var(--color-text-muted);
-        border-radius: var(--radius-sm);
-        border-left: 2px solid transparent;
-        transition: all var(--transition-fast);
+        font-size: var(--text-xs);
     }
 
-    .nav-section a:hover {
-        color: var(--color-text);
-        background: var(--color-surface);
-    }
-
-    .nav-section a.active {
+    .nav-external a:hover {
         color: var(--color-accent);
-        background: var(--color-accent-subtle);
-        border-left-color: var(--color-accent);
     }
 </style>

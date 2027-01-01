@@ -6,53 +6,67 @@ interface Props {
     description?: string;
     image?: string;
     type?: "website" | "article";
+    noindex?: boolean;
+    structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
 const {
     title,
-    description = "Liora — Knowledge & Operations Hub. Where Automation Evolves. Open-source WhatsApp automation framework.",
+    description = "Liora is an open-source, plugin-based WhatsApp automation framework built with Bun and Baileys.",
     image = "/og-image.png",
     type = "website",
+    noindex = false,
+    structuredData,
 } = Astro.props;
 
-const site = Astro.site ?? new URL("https://liora.pages.dev");
-const canonicalURL = new URL(Astro.url.pathname, site);
+const site = Astro.site ?? new URL("https://liora-4vv.pages.dev");
+const pathname = Astro.url.pathname;
+const canonicalPath = pathname === "/" ? "/" : `${pathname.replace(/\/+$/, "")}/`;
+const canonicalURL = new URL(canonicalPath, site);
 const socialImageURL = new URL(image, site);
+const robots = noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large";
 ---
 
 <!doctype html>
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
         <meta name="generator" content={Astro.generator} />
+        <script is:inline>document.documentElement.classList.add("js");</script>
+        <meta name="theme-color" content="#0c1210" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#f4f7f2" media="(prefers-color-scheme: light)" />
 
         <title>{title}</title>
         <meta name="description" content={description} />
+        <meta name="robots" content={robots} />
         <link rel="canonical" href={canonicalURL} />
 
-        <!-- Open Graph -->
         <meta property="og:type" content={type} />
         <meta property="og:url" content={canonicalURL} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:image" content={socialImageURL} />
+        <meta property="og:image:alt" content="Liora documentation" />
         <meta property="og:site_name" content="Liora" />
+        <meta property="og:locale" content="en_US" />
 
-        <!-- Twitter -->
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:url" content={canonicalURL} />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={socialImageURL} />
 
-        <!-- Icons -->
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="sitemap" href="/sitemap-index.xml" />
-
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="Liora documentation index" />
         <slot name="head" />
+        {structuredData && (
+            <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+        )}
     </head>
     <body>
+        <a class="skip-link" href="#main-content">Skip to content</a>
         <slot />
     </body>
 </html>

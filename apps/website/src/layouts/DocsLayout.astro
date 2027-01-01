@@ -2,6 +2,8 @@
 import BaseLayout from "./BaseLayout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import SidebarNav from "../components/SidebarNav.astro";
+import { getAdjacentDocumentation, getCurrentSection, normalizePath } from "../lib/navigation.js";
 
 interface Props {
     title: string;
@@ -10,119 +12,264 @@ interface Props {
     breadcrumbs?: Array<{ label: string; href?: string }>;
     prevPage?: { title: string; href: string } | null;
     nextPage?: { title: string; href: string } | null;
+    updated?: string;
+    editHref?: string;
+    noindex?: boolean;
 }
 
 const {
     title,
     description,
     headings = [],
-    breadcrumbs = [],
-    prevPage = null,
-    nextPage = null,
+    breadcrumbs = [{ label: "Documentation", href: "/docs" }, { label: title }],
+    prevPage: prevOverride,
+    nextPage: nextOverride,
+    updated,
+    editHref,
+    noindex = false,
 } = Astro.props;
+
+const currentPath = normalizePath(Astro.url.pathname);
+const section = getCurrentSection(currentPath);
+const sectionLabel = section?.title ?? "Documentation";
+const adjacent = getAdjacentDocumentation(currentPath);
+const prevPage = prevOverride === undefined ? adjacent.prevPage : prevOverride;
+const nextPage = nextOverride === undefined ? adjacent.nextPage : nextOverride;
+const site = Astro.site ?? new URL("https://liora-4vv.pages.dev");
+const canonicalURL = new URL(currentPath === "/" ? "/" : `${currentPath}/`, site);
+const formattedUpdated = updated
+    ? new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(updated))
+    : null;
+const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", site).href },
+        ...breadcrumbs.map((crumb, index) => ({
+            "@type": "ListItem",
+            position: index + 2,
+            name: crumb.label,
+            ...(crumb.href ? { item: new URL(crumb.href, site).href } : {}),
+        })),
+    ],
+};
+const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: title,
+    description: description || `Liora documentation: ${title}`,
+    url: canonicalURL.href,
+    mainEntityOfPage: canonicalURL.href,
+    inLanguage: "en",
+    publisher: { "@type": "Organization", name: "Liora", url: new URL("/", site).href },
+};
 ---
 
-<BaseLayout title={`${title} — Liora`} description={description}>
+<BaseLayout title={`${title} · Liora Docs`} description={description} type="article" noindex={noindex} structuredData={[articleSchema, breadcrumbSchema]}>
     <Header />
 
-    <div class="docs-layout">
-        <div class="container docs-container">
-            <aside class="docs-sidebar" aria-label="Documentation navigation">
-                <slot name="sidebar" />
-            </aside>
+    <div class="docs-shell container">
+        <aside class="docs-sidebar" aria-label="Documentation navigation" data-docs-sidebar>
+            <div class="docs-sidebar-inner" data-docs-sidebar-inner>
+                <SidebarNav />
+            </div>
+        </aside>
 
-            <main class="docs-main">
-                <nav class="breadcrumbs" aria-label="Breadcrumb">
-                    <ol>
-                        <li><a href="/">Home</a></li>
-                        {breadcrumbs.map((crumb) => (
-                            <li>
-                                <span aria-hidden="true">/</span>
-                                {crumb.href ? <a href={crumb.href}>{crumb.label}</a> : <span aria-current="page">{crumb.label}</span>}
+        <main class="docs-main" id="main-content">
+            <div class="docs-mobile-toolbar">
+                <button type="button" class="docs-menu-button" data-docs-nav-open aria-haspopup="dialog" aria-expanded="false" aria-controls="docs-navigation-drawer">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M4 7h16M4 12h16M4 17h16"></path>
+                    </svg>
+                    Documentation menu
+                </button>
+                <span>{sectionLabel}</span>
+            </div>
+
+            <nav class="breadcrumbs" aria-label="Breadcrumb">
+                <ol>
+                    <li><a href="/">Home</a></li>
+                    {breadcrumbs.map((crumb) => (
+                        <li>
+                            <span aria-hidden="true">/</span>
+                            {crumb.href ? <a href={crumb.href}>{crumb.label}</a> : <span aria-current="page">{crumb.label}</span>}
+                        </li>
+                    ))}
+                </ol>
+            </nav>
+
+            <article class="docs-content">
+                <header class="docs-header">
+                    <p class="eyebrow">{sectionLabel} / Technical documentation</p>
+                    <h1>{title}</h1>
+                    {description && <p class="docs-description">{description}</p>}
+                    <div class="docs-meta">
+                        <span>Source-aligned guide</span>
+                        {formattedUpdated && <time datetime={updated}>Updated {formattedUpdated}</time>}
+                        {editHref && <a href={editHref} rel="noopener noreferrer" target="_blank">Edit source <span aria-hidden="true">↗</span></a>}
+                    </div>
+                </header>
+
+                <div class="docs-body" data-pagefind-body>
+                    <slot />
+                </div>
+
+                {(prevPage || nextPage) && (
+                    <nav class="docs-pagination" aria-label="Documentation pages">
+                        {prevPage ? (
+                            <a href={prevPage.href} class="pagination-prev">
+                                <span class="pagination-label">← Previous</span>
+                                <span class="pagination-title">{prevPage.title}</span>
+                            </a>
+                        ) : <span />}
+                        {nextPage ? (
+                            <a href={nextPage.href} class="pagination-next">
+                                <span class="pagination-label">Next →</span>
+                                <span class="pagination-title">{nextPage.title}</span>
+                            </a>
+                        ) : <span />}
+                    </nav>
+                )}
+            </article>
+        </main>
+
+        {headings.length > 0 && (
+            <aside class="docs-toc" aria-label="On this page">
+                <nav data-docs-toc>
+                    <p class="toc-title">On this page</p>
+                    <ul>
+                        {headings.map((heading) => (
+                            <li class:list={[`toc-level-${heading.level}`]}>
+                                <a href={`#${heading.id}`} data-toc-link>{heading.text}</a>
                             </li>
                         ))}
-                    </ol>
+                    </ul>
                 </nav>
-
-                <article class="docs-content">
-                    <header class="docs-header">
-                        <h1>{title}</h1>
-                        {description && <p class="docs-description">{description}</p>}
-                    </header>
-
-                    <div class="docs-body">
-                        <slot />
-                    </div>
-
-                    {(prevPage || nextPage) && (
-                        <nav class="docs-pagination" aria-label="Pagination">
-                            {prevPage ? (
-                                <a href={prevPage.href} class="pagination-prev">
-                                    <span class="pagination-label">Previous</span>
-                                    <span class="pagination-title">← {prevPage.title}</span>
-                                </a>
-                            ) : <span />}
-                            {nextPage ? (
-                                <a href={nextPage.href} class="pagination-next">
-                                    <span class="pagination-label">Next</span>
-                                    <span class="pagination-title">{nextPage.title} →</span>
-                                </a>
-                            ) : <span />}
-                        </nav>
-                    )}
-                </article>
-            </main>
-
-            {headings.length > 0 && (
-                <aside class="docs-toc" aria-label="Table of contents">
-                    <nav>
-                        <h2 class="toc-title">On this page</h2>
-                        <ul>
-                            {headings.map((h) => (
-                                <li class:list={[`toc-level-${h.level}`]}>
-                                    <a href={`#${h.id}`}>{h.text}</a>
-                                </li>
-                            ))}
-                        </ul>
-                    </nav>
-                </aside>
-            )}
-        </div>
+                <div class="toc-note">
+                    <span class="toc-note-mark" aria-hidden="true">L</span>
+                    <p>Verify commands against the current repository before running them.</p>
+                </div>
+            </aside>
+        )}
     </div>
 
     <Footer />
+
+    <dialog class="docs-drawer" id="docs-navigation-drawer" data-docs-drawer aria-label="Documentation navigation">
+        <div class="drawer-header">
+            <div>
+                <p class="eyebrow">Liora manual</p>
+                <h2>Documentation</h2>
+            </div>
+            <button type="button" data-docs-nav-close aria-label="Close documentation navigation">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="m6 6 12 12M18 6 6 18"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="drawer-nav" data-docs-drawer-content></div>
+    </dialog>
+
+    <script>
+        (() => {
+            const drawer = document.querySelector<HTMLDialogElement>("[data-docs-drawer]");
+            const openButton = document.querySelector<HTMLButtonElement>("[data-docs-nav-open]");
+            const closeButton = document.querySelector<HTMLButtonElement>("[data-docs-nav-close]");
+            const sidebar = document.querySelector<HTMLElement>("[data-docs-sidebar]");
+            const sidebarInner = document.querySelector<HTMLElement>("[data-docs-sidebar-inner]");
+            const drawerContent = document.querySelector<HTMLElement>("[data-docs-drawer-content]");
+            if (!drawer || !openButton || !sidebar || !sidebarInner || !drawerContent) return;
+            let returnFocus: HTMLElement | null = null;
+
+            const returnNavigation = () => {
+                if (sidebarInner.parentElement !== sidebar) sidebar.append(sidebarInner);
+            };
+            const close = () => {
+                if (typeof drawer.close === "function" && drawer.open) drawer.close();
+                else {
+                    drawer.removeAttribute("open");
+                    returnNavigation();
+                }
+            };
+            openButton.addEventListener("click", () => {
+                if (drawer.open) return;
+                returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+                drawerContent.append(sidebarInner);
+                if (typeof drawer.showModal === "function") drawer.showModal();
+                else drawer.setAttribute("open", "");
+                openButton.setAttribute("aria-expanded", "true");
+                window.requestAnimationFrame(() => closeButton?.focus());
+            });
+            closeButton?.addEventListener("click", close);
+            drawer.addEventListener("click", (event) => {
+                if (event.target === drawer || (event.target instanceof Element && event.target.closest("a"))) close();
+            });
+            drawer.addEventListener("close", () => {
+                returnNavigation();
+                openButton.setAttribute("aria-expanded", "false");
+                if (returnFocus instanceof HTMLElement) returnFocus.focus();
+            });
+            const mobile = window.matchMedia("(max-width: 900px)");
+            mobile.addEventListener("change", () => {
+                if (!mobile.matches && drawer.open) close();
+            });
+
+            const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"));
+            const tocHeadings = tocLinks
+                .map((link) => document.getElementById(link.getAttribute("href")?.slice(1) || ""))
+                .filter((heading): heading is HTMLElement => Boolean(heading));
+            if ("IntersectionObserver" in window && tocHeadings.length) {
+                const observer = new IntersectionObserver((entries) => {
+                    const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+                    if (!visible.length) return;
+                    const id = visible[0].target.id;
+                    tocLinks.forEach((link) => {
+                        if (link.getAttribute("href") === `#${id}`) link.setAttribute("aria-current", "location");
+                        else link.removeAttribute("aria-current");
+                    });
+                }, { rootMargin: "-10% 0px -70% 0px", threshold: [0, 1] });
+                tocHeadings.forEach((heading) => observer.observe(heading));
+            }
+        })();
+    </script>
 </BaseLayout>
 
 <style>
-    .docs-layout {
-        min-height: calc(100vh - var(--header-height));
-    }
-
-    .docs-container {
+    .docs-shell {
         display: grid;
-        grid-template-columns: var(--sidebar-width) 1fr;
-        gap: var(--space-8);
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--toc-width);
+        gap: clamp(var(--space-5), 3vw, var(--space-8));
         padding-top: var(--space-6);
-        padding-bottom: var(--space-6);
+        padding-bottom: var(--space-8);
     }
 
     .docs-sidebar {
+        min-width: 0;
+    }
+
+    .docs-sidebar-inner {
         position: sticky;
-        top: calc(var(--header-height) + var(--space-4));
-        align-self: start;
-        max-height: calc(100vh - var(--header-height) - var(--space-8));
+        top: calc(var(--header-height) + var(--space-5));
+        max-height: calc(100dvh - var(--header-height) - var(--space-8));
         overflow-y: auto;
-        padding-right: var(--space-4);
-        border-right: 1px solid var(--color-border);
+        padding-right: var(--space-3);
+        scrollbar-color: var(--color-border) transparent;
     }
 
     .docs-main {
         min-width: 0;
-        max-width: var(--container-narrow);
+    }
+
+    .docs-mobile-toolbar {
+        display: none;
+    }
+
+    .docs-menu-button {
+        display: none;
     }
 
     .breadcrumbs {
-        margin-bottom: var(--space-4);
+        margin-bottom: var(--space-6);
     }
 
     .breadcrumbs ol {
@@ -130,15 +277,16 @@ const {
         flex-wrap: wrap;
         align-items: center;
         gap: var(--space-2);
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
         list-style: none;
-        font-size: var(--text-sm);
     }
 
     .breadcrumbs li {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         gap: var(--space-2);
-        color: var(--color-text-subtle);
     }
 
     .breadcrumbs a {
@@ -153,50 +301,103 @@ const {
         color: var(--color-text);
     }
 
+    .docs-content {
+        width: 100%;
+        max-width: var(--reading-width);
+    }
+
     .docs-header {
-        margin-bottom: var(--space-6);
-        padding-bottom: var(--space-4);
+        margin-bottom: var(--space-8);
+        padding-bottom: var(--space-6);
         border-bottom: 1px solid var(--color-border);
     }
 
     .docs-header h1 {
+        max-width: 18ch;
+        margin: var(--space-3) 0 var(--space-4);
         font-size: var(--text-3xl);
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        margin-bottom: var(--space-2);
+        letter-spacing: -0.045em;
     }
 
     .docs-description {
-        font-size: var(--text-lg);
+        max-width: 62ch;
+        margin-bottom: var(--space-5);
         color: var(--color-text-muted);
+        font-size: var(--text-lg);
+        line-height: 1.6;
+    }
+
+    .docs-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2) var(--space-4);
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .docs-meta a {
+        color: var(--color-text-muted);
+        text-decoration: underline;
+        text-decoration-color: var(--color-border);
+    }
+
+    .docs-meta a:hover {
+        color: var(--color-accent);
     }
 
     .docs-body {
+        color: var(--color-text-muted);
         font-size: var(--text-base);
-        line-height: 1.75;
+        line-height: 1.78;
+    }
+
+    .docs-body :global(p) {
+        max-width: 72ch;
+        margin-bottom: var(--space-5);
+        color: var(--color-text-muted);
+    }
+
+    .docs-body :global(h1),
+    .docs-body :global(h2),
+    .docs-body :global(h3),
+    .docs-body :global(h4) {
+        scroll-margin-top: calc(var(--header-height) + var(--space-5));
+        color: var(--color-text);
+    }
+
+    .docs-body :global(h1) {
+        margin: var(--space-8) 0 var(--space-4);
+        font-size: var(--text-2xl);
     }
 
     .docs-body :global(h2) {
-        font-size: var(--text-2xl);
-        margin-top: var(--space-8);
-        padding-top: var(--space-4);
+        margin: var(--space-10) 0 var(--space-4);
+        padding-top: var(--space-5);
         border-top: 1px solid var(--color-border-subtle);
+        font-size: var(--text-2xl);
     }
 
     .docs-body :global(h2:first-child) {
         margin-top: 0;
         padding-top: 0;
-        border-top: none;
+        border-top: 0;
     }
 
     .docs-body :global(h3) {
+        margin: var(--space-8) 0 var(--space-3);
         font-size: var(--text-xl);
-        margin-top: var(--space-6);
+    }
+
+    .docs-body :global(h4) {
+        margin: var(--space-6) 0 var(--space-3);
     }
 
     .docs-body :global(ul),
     .docs-body :global(ol) {
-        margin: var(--space-4) 0;
+        max-width: 72ch;
+        margin: 0 0 var(--space-5);
         padding-left: var(--space-5);
     }
 
@@ -209,134 +410,313 @@ const {
         color: var(--color-accent);
     }
 
+    .docs-body :global(a) {
+        color: var(--color-accent);
+        text-decoration: underline;
+        text-decoration-color: var(--color-accent-border);
+        text-underline-offset: 0.18em;
+    }
+
+    .docs-body :global(a:hover) {
+        text-decoration-color: currentColor;
+    }
+
+    .docs-body :global(strong) {
+        color: var(--color-text);
+    }
+
+    .docs-body :global(hr) {
+        margin: var(--space-8) 0;
+    }
+
     .docs-pagination {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: var(--space-4);
-        margin-top: var(--space-8);
-        padding-top: var(--space-4);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-5);
+        margin-top: var(--space-10);
+        padding-top: var(--space-5);
         border-top: 1px solid var(--color-border);
     }
 
     .pagination-prev,
     .pagination-next {
         display: flex;
+        min-height: 76px;
         flex-direction: column;
+        justify-content: center;
         gap: var(--space-1);
-        padding: var(--space-4);
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-md);
-        text-decoration: none;
-        transition: all var(--transition-fast);
-    }
-
-    .pagination-prev:hover,
-    .pagination-next:hover {
-        border-color: var(--color-accent-border);
-        background: var(--color-surface-hover);
+        color: var(--color-text);
     }
 
     .pagination-next {
-        text-align: right;
         align-items: flex-end;
+        text-align: right;
     }
 
     .pagination-label {
-        font-size: var(--text-xs);
         color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        letter-spacing: 0.06em;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
     }
 
     .pagination-title {
-        font-size: var(--text-sm);
-        font-weight: 500;
         color: var(--color-accent);
+        font-size: var(--text-sm);
+        font-weight: 600;
+    }
+
+    .pagination-prev:hover .pagination-title,
+    .pagination-next:hover .pagination-title {
+        color: var(--color-accent-hover);
     }
 
     .docs-toc {
+        min-width: 0;
+    }
+
+    .docs-toc nav {
         position: sticky;
-        top: calc(var(--header-height) + var(--space-4));
-        align-self: start;
-        max-height: calc(100vh - var(--header-height) - var(--space-8));
+        top: calc(var(--header-height) + var(--space-5));
+        max-height: calc(100dvh - var(--header-height) - var(--space-8));
         overflow-y: auto;
         padding-left: var(--space-4);
         border-left: 1px solid var(--color-border);
-        font-size: var(--text-sm);
+        scrollbar-color: var(--color-border) transparent;
     }
 
     .toc-title {
-        font-size: var(--text-xs);
-        font-weight: 600;
-        color: var(--color-text-subtle);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
         margin-bottom: var(--space-3);
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
     }
 
     .docs-toc ul {
+        display: grid;
+        gap: var(--space-1);
         list-style: none;
     }
 
-    .docs-toc li {
-        margin-bottom: var(--space-2);
-    }
-
     .docs-toc a {
-        color: var(--color-text-muted);
         display: block;
-        padding: var(--space-1) 0;
+        padding: var(--space-1) 0 var(--space-1) var(--space-3);
         border-left: 2px solid transparent;
-        padding-left: var(--space-3);
-        margin-left: calc(-1 * var(--space-3) - 1px);
-        transition: all var(--transition-fast);
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+        line-height: 1.45;
+        transition: color var(--transition-fast), border-color var(--transition-fast);
     }
 
-    .docs-toc a:hover {
-        color: var(--color-accent);
+    .docs-toc a:hover,
+    .docs-toc a[aria-current="location"] {
         border-left-color: var(--color-accent);
-    }
-
-    .docs-toc .toc-level-2 a {
-        padding-left: var(--space-5);
-        margin-left: calc(-1 * var(--space-5) - 1px);
+        color: var(--color-accent);
     }
 
     .docs-toc .toc-level-3 a {
         padding-left: var(--space-6);
-        margin-left: calc(-1 * var(--space-6) - 1px);
+    }
+
+    .toc-note {
+        display: flex;
+        gap: var(--space-3);
+        margin-top: var(--space-8);
+        padding: var(--space-4) 0 0 var(--space-4);
+        border-top: 1px solid var(--color-border-subtle);
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+        line-height: 1.5;
+    }
+
+    .toc-note-mark {
+        display: grid;
+        width: 24px;
+        height: 24px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-sm);
+        color: var(--color-accent);
+        font-family: var(--font-mono);
+    }
+
+    .docs-drawer {
+        width: min(360px, calc(100% - var(--space-5) * 2));
+        max-width: none;
+        height: 100dvh;
+        max-height: none;
+        margin: 0 0 0 auto;
+        padding: var(--space-5);
+        overflow-y: auto;
+        border: 0;
+        border-left: 1px solid var(--color-border);
+        background: var(--color-bg-elevated);
+        color: var(--color-text);
+        box-shadow: -20px 0 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .docs-drawer::backdrop {
+        background: rgba(3, 8, 5, 0.68);
+        backdrop-filter: blur(4px);
+    }
+
+    .docs-drawer[open] {
+        animation: drawer-enter var(--transition-normal) var(--ease-out);
+    }
+
+    .drawer-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-4);
+        margin-bottom: var(--space-5);
+        padding-bottom: var(--space-5);
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .drawer-header h2 {
+        margin-top: var(--space-1);
+        font-size: var(--text-2xl);
+    }
+
+    .drawer-header button {
+        display: grid;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background: transparent;
+        color: var(--color-text-muted);
+        cursor: pointer;
+    }
+
+    .docs-drawer .docs-sidebar-inner {
+        position: static;
+        max-height: none;
+        overflow: visible;
+        padding: 0;
+    }
+
+    @keyframes drawer-enter {
+        from {
+            opacity: 0;
+            transform: translateX(16px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
     }
 
     @media (max-width: 1200px) {
-        .docs-container {
-            grid-template-columns: var(--sidebar-width) 1fr;
+        .docs-shell {
+            grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
         }
+
         .docs-toc {
             display: none;
         }
     }
 
-    @media (max-width: 768px) {
-        .docs-container {
+    @media (max-width: 900px) {
+        .docs-shell {
+            display: block;
+            padding-top: var(--space-4);
+        }
+
+        .docs-sidebar {
+            display: block;
+            margin-bottom: var(--space-5);
+        }
+
+        .docs-sidebar-inner {
+            position: static;
+            max-height: none;
+            overflow: visible;
+            padding: 0 0 var(--space-4);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        :global(html.js) .docs-sidebar {
+            display: none;
+        }
+
+        :global(html.js) .docs-menu-button {
+            display: inline-flex;
+        }
+
+        .docs-mobile-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-3);
+            margin-bottom: var(--space-5);
+            color: var(--color-text-subtle);
+            font-family: var(--font-mono);
+            font-size: var(--text-xs);
+        }
+
+        .docs-menu-button {
+            min-height: 42px;
+            align-items: center;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-3);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            background: var(--color-surface);
+            color: var(--color-text);
+            cursor: pointer;
+            font-family: var(--font-sans);
+            font-size: var(--text-sm);
+        }
+
+        .docs-content {
+            max-width: 78ch;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .docs-header {
+            margin-bottom: var(--space-6);
+            padding-bottom: var(--space-5);
+        }
+
+        .docs-header h1 {
+            max-width: none;
+        }
+
+        .docs-description {
+            font-size: var(--text-base);
+        }
+
+        .docs-body :global(h2) {
+            margin-top: var(--space-8);
+        }
+
+        .docs-pagination {
             grid-template-columns: 1fr;
             gap: var(--space-4);
         }
-        .docs-sidebar {
-            position: static;
-            max-height: none;
-            border-right: none;
-            border-bottom: 1px solid var(--color-border);
-            padding-right: 0;
-            padding-bottom: var(--space-4);
-            margin-bottom: var(--space-4);
-        }
-        .docs-pagination {
-            grid-template-columns: 1fr;
-        }
+
         .pagination-next {
-            text-align: left;
             align-items: flex-start;
+            text-align: left;
+        }
+
+        .docs-mobile-toolbar > span {
+            display: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .docs-drawer[open] {
+            animation: none;
         }
     }
 </style>
