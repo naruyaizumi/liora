@@ -4,18 +4,17 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 ---
 
-<BaseLayout title="Page Not Found — Liora" description="The page you are looking for could not be found.">
+<BaseLayout title="Page not found · Liora Docs" description="The requested Liora documentation page could not be found." noindex={true}>
     <Header />
-    <main class="not-found">
+    <main class="not-found" id="main-content" data-pagefind-ignore>
         <div class="container-narrow">
-            <p class="not-found-code">404</p>
-            <h1>Page not found</h1>
-            <p class="not-found-message">
-                The page you are looking for does not exist or may have been moved.
-            </p>
+            <p class="eyebrow">Error / 404</p>
+            <p class="not-found-code" aria-hidden="true">404</p>
+            <h1>This page is not in the manual.</h1>
+            <p class="not-found-message">The address may be moved, mistyped, or no longer published. Return to the documentation index to find a current guide.</p>
             <div class="not-found-actions">
-                <a href="/" class="btn btn-primary">Go Home</a>
-                <a href="/engineering" class="btn btn-secondary">Browse Documentation</a>
+                <a href="/docs" class="btn btn-primary">Browse documentation</a>
+                <a href="/" class="btn btn-secondary">Go home</a>
             </div>
         </div>
     </main>
@@ -24,34 +23,57 @@ import Footer from "../components/Footer.astro";
 
 <style>
     .not-found {
+        display: grid;
+        min-height: calc(100dvh - var(--header-height) - 300px);
+        align-items: center;
         padding: var(--space-12) 0;
-        text-align: center;
     }
 
     .not-found-code {
-        font-size: 6rem;
-        font-weight: 700;
+        margin: var(--space-5) 0;
         color: var(--color-accent);
-        line-height: 1;
-        margin-bottom: var(--space-4);
-        opacity: 0.3;
+        font-family: var(--font-mono);
+        font-size: clamp(5rem, 18vw, 10rem);
+        letter-spacing: -0.1em;
+        line-height: 0.9;
+        opacity: 0.22;
     }
 
     .not-found h1 {
+        max-width: 15ch;
+        margin-bottom: var(--space-5);
         font-size: var(--text-3xl);
-        margin-bottom: var(--space-4);
     }
 
     .not-found-message {
+        max-width: 58ch;
+        margin-bottom: var(--space-6);
         color: var(--color-text-muted);
         font-size: var(--text-lg);
-        margin-bottom: var(--space-6);
     }
 
     .not-found-actions {
         display: flex;
-        gap: var(--space-3);
-        justify-content: center;
         flex-wrap: wrap;
+        gap: var(--space-3);
+    }
+
+    .not-found-actions .btn {
+        width: auto;
+    }
+
+    @media (max-width: 600px) {
+        .not-found {
+            min-height: calc(100dvh - var(--header-height) - 250px);
+            padding: var(--space-10) 0;
+        }
+
+        .not-found-actions {
+            flex-direction: column;
+        }
+
+        .not-found-actions .btn {
+            width: 100%;
+        }
     }
 </style>

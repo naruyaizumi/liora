@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://liora.pages.dev/sitemap-index.xml

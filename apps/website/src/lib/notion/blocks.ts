@@ -71,7 +71,7 @@ export function renderRichText(richText: NotionRichText[]): string {
  * Render a single Notion block to safe HTML.
  * Returns null for unsupported blocks (caller decides whether to warn).
  */
-export function renderBlock(block: NotionBlock): string | null {
+export function renderBlock(block: NotionBlock, id?: string, levelOffset = 0): string | null {
     const data = block as unknown as Record<string, unknown>;
     const type = block.type;
 
@@ -86,19 +86,28 @@ export function renderBlock(block: NotionBlock): string | null {
             const content = renderRichText(
                 (data.heading_1 as { rich_text: NotionRichText[] })?.rich_text ?? []
             );
-            return content ? `<h1>${content}</h1>` : null;
+            const level = 1 + levelOffset;
+            return content
+                ? `<h${level}${id ? ` id="${escapeHtml(id)}"` : ""}>${content}</h${level}>`
+                : null;
         }
         case "heading_2": {
             const content = renderRichText(
                 (data.heading_2 as { rich_text: NotionRichText[] })?.rich_text ?? []
             );
-            return content ? `<h2>${content}</h2>` : null;
+            const level = 2 + levelOffset;
+            return content
+                ? `<h${level}${id ? ` id="${escapeHtml(id)}"` : ""}>${content}</h${level}>`
+                : null;
         }
         case "heading_3": {
             const content = renderRichText(
                 (data.heading_3 as { rich_text: NotionRichText[] })?.rich_text ?? []
             );
-            return content ? `<h3>${content}</h3>` : null;
+            const level = 3 + levelOffset;
+            return content
+                ? `<h${level}${id ? ` id="${escapeHtml(id)}"` : ""}>${content}</h${level}>`
+                : null;
         }
         case "bulleted_list_item": {
             const content = renderRichText(
@@ -213,11 +222,65 @@ export function renderBlock(block: NotionBlock): string | null {
     }
 }
 
-/**
- * Render a list of blocks, grouping list items together.
- */
-export function renderBlocks(blocks: NotionBlock[]): string {
+interface HeadingDetails {
+    block: NotionBlock;
+    id: string;
+    level: number;
+    text: string;
+}
+
+function isHeading(block: NotionBlock): boolean {
+    return block.type === "heading_1" || block.type === "heading_2" || block.type === "heading_3";
+}
+
+function headingText(block: NotionBlock): string {
+    const data = block as unknown as Record<string, unknown>;
+    const richText = (data[block.type] as { rich_text: NotionRichText[] })?.rich_text ?? [];
+    return richText.map((item) => item.plain_text || item.text?.content || "").join("");
+}
+
+function slugifyHeading(text: string): string {
+    return text
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, "")
+        .replace(/\s+/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "");
+}
+
+function collectHeadings(blocks: NotionBlock[], levelOffset: number): HeadingDetails[] {
+    const used = new Set<string>();
+    const headings: HeadingDetails[] = [];
+
+    for (const block of blocks) {
+        if (!isHeading(block)) continue;
+        const text = headingText(block);
+        const base = slugifyHeading(text) || `section-${headings.length + 1}`;
+        let id = base;
+        let suffix = 2;
+        while (used.has(id)) {
+            id = `${base}-${suffix}`;
+            suffix += 1;
+        }
+        used.add(id);
+        headings.push({
+            block,
+            id,
+            level: parseInt(block.type.split("_")[1], 10) + levelOffset,
+            text,
+        });
+    }
+
+    return headings;
+}
+
+export function renderBlocks(blocks: NotionBlock[], levelOffset = 0): string {
     const parts: string[] = [];
+    const headingIds = new Map(
+        collectHeadings(blocks, levelOffset).map((heading) => [heading.block.id, heading.id])
+    );
     let listBuffer: string[] = [];
     let listType: "ul" | "ol" | null = null;
 
@@ -244,7 +307,9 @@ export function renderBlocks(blocks: NotionBlock[]): string {
         }
 
         flushList();
-        const html = renderBlock(block);
+        const html = isHeading(block)
+            ? renderBlock(block, headingIds.get(block.id), levelOffset)
+            : renderBlock(block);
         if (html) {
             parts.push(html);
         }
@@ -254,29 +319,9 @@ export function renderBlocks(blocks: NotionBlock[]): string {
     return parts.join("\n");
 }
 
-/**
- * Extract headings from blocks for table-of-contents generation.
- */
 export function extractHeadings(
-    blocks: NotionBlock[]
+    blocks: NotionBlock[],
+    levelOffset = 0
 ): Array<{ id: string; level: number; text: string }> {
-    const headings: Array<{ id: string; level: number; text: string }> = [];
-    let counter = 0;
-
-    for (const block of blocks) {
-        const data = block as unknown as Record<string, unknown>;
-        if (
-            block.type === "heading_1" ||
-            block.type === "heading_2" ||
-            block.type === "heading_3"
-        ) {
-            const level = parseInt(block.type.split("_")[1], 10);
-            const richText = (data[block.type] as { rich_text: NotionRichText[] })?.rich_text ?? [];
-            const text = richText.map((t) => t.plain_text).join("");
-            const id = `heading-${counter++}`;
-            headings.push({ id, level, text });
-        }
-    }
-
-    return headings;
+    return collectHeadings(blocks, levelOffset).map(({ id, level, text }) => ({ id, level, text }));
 }

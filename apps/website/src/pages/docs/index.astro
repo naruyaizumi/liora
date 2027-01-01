@@ -1,0 +1,120 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+
+const headings = [
+    { id: "start", level: 2, text: "Start with a task" },
+    { id: "identity", level: 2, text: "What Liora is" },
+    { id: "map", level: 2, text: "Documentation map" },
+];
+---
+
+<DocsLayout
+    title="Documentation"
+    description="Task-oriented guides for installing, configuring, extending, and operating Liora."
+    headings={headings}
+    breadcrumbs={[{ label: "Documentation" }]}
+    editHref="https://github.com/naruyaizumi/liora/blob/main/docs/README.md"
+>
+    <div class="callout">
+        <p><strong>New to Liora?</strong> Start with installation and configuration, then pair an account you control. The guides below distinguish current behavior from experimental features.</p>
+    </div>
+
+    <h2 id="start">Start with a task</h2>
+    <p>Choose the path that matches what you need to do. Each guide links back to the repository source when you need the complete reference.</p>
+    <div class="path-list">
+        <a href="/docs/installation">
+            <span class="path-number">01</span>
+            <span><strong>Install and configure</strong><small>Requirements, environment variables, pairing, and service operation.</small></span>
+            <span aria-hidden="true">→</span>
+        </a>
+        <a href="/docs/plugins">
+            <span class="path-number">02</span>
+            <span><strong>Build a plugin</strong><small>Handler contracts, permissions, events, lifecycle, and safe examples.</small></span>
+            <span aria-hidden="true">→</span>
+        </a>
+        <a href="/docs/api">
+            <span class="path-number">03</span>
+            <span><strong>Inspect internal APIs</strong><small>Network, media, identity, store, and plugin lifecycle helpers.</small></span>
+            <span aria-hidden="true">→</span>
+        </a>
+        <a href="/docs/troubleshooting">
+            <span class="path-number">04</span>
+            <span><strong>Resolve a problem</strong><small>Symptom-led checks for startup, pairing, media, and databases.</small></span>
+            <span aria-hidden="true">→</span>
+        </a>
+    </div>
+
+    <h2 id="identity">What Liora is</h2>
+    <p>Liora is an open-source, plugin-based WhatsApp automation framework built with Bun ES modules and Baileys. It routes messages and events to plugins and keeps authentication and message data in separate SQLite databases.</p>
+    <p>It is an unofficial WhatsApp client integration, not an official WhatsApp Business Platform API or a sandboxed plugin runtime. Plugins can have host-level capabilities when owners enable them, so review permissions before use.</p>
+
+    <h2 id="map">Documentation map</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr><th>Audience</th><th>Start here</th><th>Then explore</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>New user</td><td><a href="/docs/installation">Installation</a></td><td><a href="/docs/troubleshooting">Troubleshooting</a></td></tr>
+                <tr><td>Plugin developer</td><td><a href="/docs/plugins">Plugin guide</a></td><td><a href="/docs/api">Internal API</a></td></tr>
+                <tr><td>Contributor</td><td><a href="/development">Development</a></td><td><a href="/engineering#standards">Engineering standards</a></td></tr>
+                <tr><td>Maintainer</td><td><a href="/operations">Operations</a></td><td><a href="/governance#permissions">Permissions</a></td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p>Repository implementation and configuration remain authoritative. Historical changelog entries and agent-only operational notes are not presented as current public functionality.</p>
+</DocsLayout>
+
+<style>
+    .path-list {
+        margin: var(--space-5) 0 var(--space-8);
+        border-top: 1px solid var(--color-border);
+    }
+
+    .path-list a {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr) auto;
+        gap: var(--space-4);
+        align-items: center;
+        min-height: 88px;
+        padding: var(--space-4) var(--space-2);
+        border-bottom: 1px solid var(--color-border);
+        color: var(--color-text);
+        transition: background-color var(--transition-fast), padding-left var(--transition-fast);
+    }
+
+    .path-list a:hover {
+        padding-left: var(--space-4);
+        background: var(--color-surface);
+        color: var(--color-text);
+    }
+
+    .path-number {
+        color: var(--color-accent);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .path-list strong,
+    .path-list small {
+        display: block;
+    }
+
+    .path-list small {
+        margin-top: var(--space-1);
+        color: var(--color-text-subtle);
+        font-size: var(--text-sm);
+        line-height: 1.5;
+    }
+
+    @media (max-width: 600px) {
+        .path-list a {
+            grid-template-columns: 28px minmax(0, 1fr);
+            gap: var(--space-3);
+        }
+
+        .path-list a > span:last-child {
+            display: none;
+        }
+    }
+</style>

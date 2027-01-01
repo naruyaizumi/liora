@@ -1,6 +1,5 @@
 ---
 import DocsLayout from "../layouts/DocsLayout.astro";
-import SidebarNav from "../components/SidebarNav.astro";
 
 const breadcrumbs = [{ label: "Engineering" }];
 
@@ -15,18 +14,16 @@ const headings = [
 ];
 ---
 
-<DocsLayout title="Engineering" description="Architecture, technology stack, engineering standards, and development practices for the Liora project." breadcrumbs={breadcrumbs} headings={headings}>
-    <SidebarNav slot="sidebar" />
-
+<DocsLayout title="Engineering" description="Architecture, technology stack, engineering standards, and development practices for the Liora project." breadcrumbs={breadcrumbs} headings={headings} editHref="https://github.com/naruyaizumi/liora/blob/main/docs/agents/engineering/architecture.md">
     <h2 id="architecture">Architecture</h2>
     <p>
-        Liora is an open-source, plugin-based WhatsApp automation framework written in JavaScript
-        ES modules. It runs on Bun and Baileys, organizes commands under <code>src/plugins/</code>,
+        Liora is an open-source, plugin-based WhatsApp automation framework written in TypeScript
+        ES modules. It runs on Bun and Baileys, organizes commands under <code>apps/bot/src/plugins/</code>,
         and keeps authentication and message data in separate SQLite databases.
     </p>
     <p>
-        The entry point is <code>src/main.js</code>, with message routing handled by
-        <code>src/handler.js</code>. Core modules live under <code>src/lib/core/</code>.
+        The entry point is <code>apps/bot/src/main.ts</code>, with message routing handled by
+        <code>apps/bot/src/handler.ts</code>. Core modules live under <code>apps/bot/src/lib/core/</code>.
         Socket, message, plugin-loading, and store responsibilities are kept separated.
     </p>
 

@@ -2,176 +2,156 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+
+const site = Astro.site ?? new URL("https://liora-4vv.pages.dev");
+const structuredData = [
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        name: "Liora",
+        applicationCategory: "DeveloperApplication",
+        operatingSystem: "Bun",
+        description: "An open-source, plugin-based WhatsApp automation framework built with Bun and Baileys.",
+        codeRepository: "https://github.com/naruyaizumi/liora",
+        license: "https://www.apache.org/licenses/LICENSE-2.0",
+        isAccessibleForFree: true,
+        author: { "@type": "Person", name: "Naruya Izumi" },
+    },
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: "Liora Docs",
+        url: new URL("/", site).href,
+        inLanguage: "en",
+    },
+];
+
+const paths = [
+    { number: "01", title: "Install & configure", description: "Requirements, environment variables, pairing, and service operation.", href: "/docs/installation" },
+    { number: "02", title: "Build a plugin", description: "Handler contracts, permissions, events, lifecycle, and safety boundaries.", href: "/docs/plugins" },
+    { number: "03", title: "Understand the architecture", description: "Message flow, module boundaries, storage, security, and testing.", href: "/engineering#architecture" },
+    { number: "04", title: "Operate & maintain", description: "Releases, dependencies, CI/CD, and project decision boundaries.", href: "/operations" },
+];
+
+const sections = [
+    { title: "Start here", description: "Installation, plugins, internal APIs, and troubleshooting.", href: "/docs" },
+    { title: "Engineering", description: "Architecture, stack, standards, security, testing, and errors.", href: "/engineering" },
+    { title: "Contribute", description: "Development setup, conventions, testing, and pull requests.", href: "/development" },
+    { title: "Operate", description: "Releases, dependencies, CI/CD, and versioning.", href: "/operations" },
+    { title: "Project", description: "Ownership, AI autonomy boundaries, permissions, and decisions.", href: "/governance" },
+];
 ---
 
-<BaseLayout title="Liora — Knowledge & Operations Hub" description="Liora is an open-source, plugin-based WhatsApp automation framework built with Bun, TypeScript, and Baileys. Where Automation Evolves.">
+<BaseLayout
+    title="Liora — Documentation for programmable WhatsApp systems"
+    description="Explore Liora's source-aligned documentation for installation, plugin development, architecture, operations, and contribution."
+    structuredData={structuredData}
+>
     <Header />
 
-    <main>
-        <!-- Hero -->
+    <main id="main-content" data-pagefind-body>
         <section class="hero">
-            <div class="container">
-                <div class="hero-content">
-                    <p class="hero-eyebrow">Open Source · WhatsApp Automation</p>
-                    <h1 class="hero-title">
-                        Where <span class="accent">Automation</span> Evolves.
-                    </h1>
-                    <p class="hero-description">
-                        Liora is a plugin-based WhatsApp automation framework built with Bun and
-                        Baileys. Reliable, maintainable, and designed for long-term development.
-                    </p>
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <p class="eyebrow">Open source / Bun + Baileys</p>
+                    <h1>Build with Liora.<br /><span>Read the source of truth.</span></h1>
+                    <p class="hero-description">A technical manual for a plugin-based WhatsApp automation framework. Follow a task, inspect the architecture, and verify the details against the current repository.</p>
                     <div class="hero-actions">
-                        <a href="/engineering" class="btn btn-primary">Explore Engineering</a>
-                        <a
-                            href="https://github.com/naruyaizumi/liora"
-                            class="btn btn-secondary"
-                            rel="noopener noreferrer"
-                            target="_blank"
-                        >
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
-                            </svg>
-                            View on GitHub
+                        <a href="/docs" class="btn btn-primary">Start with the docs <span aria-hidden="true">→</span></a>
+                        <a href="https://github.com/naruyaizumi/liora" class="btn btn-secondary" rel="noopener noreferrer" target="_blank">View source <span aria-hidden="true">↗</span></a>
+                    </div>
+                    <div class="hero-facts" aria-label="Project facts">
+                        <span>Apache-2.0</span>
+                        <span>Bun &gt;=1.5.0</span>
+                        <span>Unofficial integration</span>
+                    </div>
+                </div>
+
+                <div class="quickstart" aria-label="Quickstart commands">
+                    <div class="quickstart-header">
+                        <span class="quickstart-dot" aria-hidden="true"></span>
+                        <span>quickstart.sh</span>
+                        <span class="quickstart-label">manual</span>
+                    </div>
+                    <pre><code class="language-bash"><span class="code-muted">$</span> bun install --frozen-lockfile
+<span class="code-muted">$</span> cp .env.example .env
+<span class="code-muted">$</span> bun apps/bot/src/main.ts</code></pre>
+                    <div class="quickstart-footer">
+                        <span><span class="status-dot" aria-hidden="true"></span> Static documentation</span>
+                        <a href="/docs/installation">Full guide <span aria-hidden="true">→</span></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="home-section">
+            <div class="container">
+                <div class="section-heading">
+                    <p class="eyebrow">Choose your path</p>
+                    <h2>Start with the work, not the menu.</h2>
+                    <p>Each route is organized around a task you can complete.</p>
+                </div>
+                <div class="path-grid">
+                    {paths.map((path) => (
+                        <a href={path.href} class="path-item">
+                            <span class="path-number">{path.number}</span>
+                            <span class="path-copy"><strong>{path.title}</strong><small>{path.description}</small></span>
+                            <span class="path-arrow" aria-hidden="true">↗</span>
                         </a>
-                    </div>
+                    ))}
                 </div>
             </div>
         </section>
 
-        <!-- Philosophy -->
-        <section class="section">
-            <div class="container">
-                <div class="section-header">
-                    <p class="section-eyebrow">Philosophy</p>
-                    <h2>Built for clarity, not complexity</h2>
+        <section class="home-section architecture-section">
+            <div class="container architecture-grid">
+                <div class="section-heading">
+                    <p class="eyebrow">System map</p>
+                    <h2>Small boundaries.<br />Predictable flow.</h2>
+                    <p>Liora separates socket, message, plugin-loading, and store responsibilities so each part can be understood and operated independently.</p>
+                    <a href="/engineering#architecture" class="text-link">Read the architecture <span aria-hidden="true">→</span></a>
                 </div>
-                <div class="bento-grid">
-                    <div class="bento-item bento-large">
-                        <h3>Reliable by design</h3>
-                        <p>
-                            Liora prioritizes predictable behavior, graceful error handling, and
-                            bounded resource usage. Software one maintainer can understand and operate.
-                        </p>
+                <ol class="flow-list">
+                    <li><span class="flow-index">01</span><div><strong>Baileys socket</strong><p>Connects to WhatsApp Web and emits events.</p></div></li>
+                    <li><span class="flow-index">02</span><div><strong>Message router</strong><p>Wraps, filters, and routes messages to plugins.</p></div></li>
+                    <li><span class="flow-index">03</span><div><strong>Plugin lifecycle</strong><p>Loads ES modules recursively and cleans up resources.</p></div></li>
+                    <li><span class="flow-index">04</span><div><strong>Separate SQLite stores</strong><p>Keeps authentication and message data apart.</p></div></li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="home-section">
+            <div class="container">
+                <div class="section-heading section-heading-row">
+                    <div>
+                        <p class="eyebrow">Manual index</p>
+                        <h2>Every layer of the project.</h2>
                     </div>
-                    <div class="bento-item">
-                        <h3>Plugin architecture</h3>
-                        <p>
-                            Commands load recursively from <code>src/plugins/</code> using ESM modules
-                            with cleanup and reload support.
-                        </p>
-                    </div>
-                    <div class="bento-item">
-                        <h3>Security conscious</h3>
-                        <p>
-                            Owner and admin identity checks use server-provided identities. No secrets
-                            in source, no sandboxed assumptions.
-                        </p>
-                    </div>
-                    <div class="bento-item">
-                        <h3>Human guided</h3>
-                        <p>
-                            Humans define direction. AI agents execute assigned work through
-                            reviewable changes. Autonomy never overrides permissions.
-                        </p>
-                    </div>
-                    <div class="bento-item bento-wide">
-                        <h3>Open source, Apache 2.0</h3>
-                        <p>
-                            Fully open source. Inspect the code, contribute improvements, or fork for
-                            your own needs. The project charter (<code>PROJECT.md</code>) documents
-                            engineering standards and decision boundaries.
-                        </p>
-                    </div>
+                    <a href="/docs" class="text-link">Open documentation index <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="section-list">
+                    {sections.map((section) => (
+                        <a href={section.href}>
+                            <span><strong>{section.title}</strong><small>{section.description}</small></span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    ))}
                 </div>
             </div>
         </section>
 
-        <!-- Sections -->
-        <section class="section section-alt">
-            <div class="container">
-                <div class="section-header">
-                    <p class="section-eyebrow">Explore</p>
-                    <h2>Knowledge & Operations Hub</h2>
-                </div>
-                <div class="section-grid">
-                    <a href="/engineering" class="section-card card card-hover">
-                        <div class="section-card-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-                            </svg>
-                        </div>
-                        <h3>Engineering</h3>
-                        <p>Architecture, technology stack, engineering standards, security, and testing practices.</p>
-                        <span class="section-card-link">Read more →</span>
-                    </a>
-
-                    <a href="/development" class="section-card card card-hover">
-                        <div class="section-card-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="16 18 22 12 16 6"/>
-                                <polyline points="8 6 2 12 8 18"/>
-                            </svg>
-                        </div>
-                        <h3>Development</h3>
-                        <p>Contribution guidelines, development setup, coding conventions, and pull request workflows.</p>
-                        <span class="section-card-link">Read more →</span>
-                    </a>
-
-                    <a href="/operations" class="section-card card card-hover">
-                        <div class="section-card-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="3"/>
-                                <path d="M12 1v4m0 14v4M4.22 4.22l2.83 2.83m9.9 9.9l2.83 2.83M1 12h4m14 0h4M4.22 19.78l2.83-2.83m9.9-9.9l2.83-2.83"/>
-                            </svg>
-                        </div>
-                        <h3>Operations</h3>
-                        <p>Release information, dependency management, and public operational documentation.</p>
-                        <span class="section-card-link">Read more →</span>
-                    </a>
-
-                    <a href="/governance" class="section-card card card-hover">
-                        <div class="section-card-icon">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                            </svg>
-                        </div>
-                        <h3>Governance</h3>
-                        <p>Project ownership, AI autonomy boundaries, permissions, and decision-making principles.</p>
-                        <span class="section-card-link">Read more →</span>
-                    </a>
-                </div>
+        <section class="principles-section">
+            <div class="container principles-grid">
+                <div><p class="eyebrow">Reliability</p><h3>Bounded by default.</h3><p>Resource use, asynchronous work, and cleanup are explicit engineering concerns.</p></div>
+                <div><p class="eyebrow">Security</p><h3>Trust is verified.</h3><p>Owner identity comes from server-provided data, not message text or display names.</p></div>
+                <div><p class="eyebrow">Governance</p><h3>Humans set direction.</h3><p>Agents work inside assigned permissions; releases and risky changes need human approval.</p></div>
             </div>
         </section>
 
-        <!-- Tech stack -->
-        <section class="section">
-            <div class="container">
-                <div class="section-header">
-                    <p class="section-eyebrow">Technology</p>
-                    <h2>Built with proven tools</h2>
-                </div>
-                <div class="tech-list">
-                    <div class="tech-item">
-                        <span class="tech-name">Bun</span>
-                        <span class="tech-desc">TypeScript, ESM, &gt;=1.5.0</span>
-                    </div>
-                    <div class="tech-item">
-                        <span class="tech-name">Baileys</span>
-                        <span class="tech-desc">WhatsApp Web protocol</span>
-                    </div>
-                    <div class="tech-item">
-                        <span class="tech-name">SQLite</span>
-                        <span class="tech-desc">Separate auth & message stores</span>
-                    </div>
-                    <div class="tech-item">
-                        <span class="tech-name">bun</span>
-                        <span class="tech-desc">Monorepo package management</span>
-                    </div>
-                </div>
-                <p class="tech-note">
-                    Liora is an unofficial WhatsApp client integration. It is not affiliated with
-                    WhatsApp or Meta, and does not use the official WhatsApp Business Platform API.
-                </p>
+        <section class="disclaimer-section">
+            <div class="container disclaimer-inner">
+                <p class="eyebrow">Scope</p>
+                <p>Liora is an unofficial WhatsApp client integration. It is not affiliated with WhatsApp or Meta and does not use the official WhatsApp Business Platform API.</p>
             </div>
         </section>
     </main>
@@ -181,221 +161,401 @@ import Footer from "../components/Footer.astro";
 
 <style>
     .hero {
-        padding: var(--space-12) 0;
+        padding: clamp(var(--space-10), 8vw, var(--space-16)) 0;
         border-bottom: 1px solid var(--color-border);
     }
 
-    .hero-content {
-        max-width: 720px;
+    .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+        gap: clamp(var(--space-8), 7vw, var(--space-16));
+        align-items: center;
     }
 
-    .hero-eyebrow {
-        font-size: var(--text-sm);
-        font-weight: 500;
-        color: var(--color-accent);
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        margin-bottom: var(--space-4);
+    .hero-copy h1 {
+        max-width: 13ch;
+        margin: var(--space-4) 0 var(--space-5);
+        font-size: var(--text-4xl);
+        letter-spacing: -0.065em;
+        line-height: 1.02;
     }
 
-    .hero-title {
-        font-size: var(--text-5xl);
-        font-weight: 700;
-        line-height: 1.1;
-        letter-spacing: -0.03em;
-        margin-bottom: var(--space-5);
-    }
-
-    .hero-title .accent {
+    .hero-copy h1 span {
         color: var(--color-accent);
     }
 
     .hero-description {
-        font-size: var(--text-lg);
-        color: var(--color-text-muted);
-        line-height: 1.6;
+        max-width: 58ch;
         margin-bottom: var(--space-6);
-        max-width: 560px;
+        color: var(--color-text-muted);
+        font-size: var(--text-lg);
+        line-height: 1.65;
     }
 
     .hero-actions {
         display: flex;
-        gap: var(--space-3);
         flex-wrap: wrap;
+        gap: var(--space-3);
     }
 
-    .section {
-        padding: var(--space-12) 0;
+    .hero-actions .btn {
+        width: auto;
     }
 
-    .section-alt {
-        background: var(--color-bg-elevated);
-        border-top: 1px solid var(--color-border);
+    .hero-facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-4);
+        margin-top: var(--space-6);
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .hero-facts span + span::before {
+        margin-right: var(--space-4);
+        color: var(--color-border);
+        content: "/";
+    }
+
+    .quickstart {
+        overflow: hidden;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        background: var(--color-code-bg);
+        box-shadow: 12px 12px 0 var(--color-accent-subtle);
+    }
+
+    .quickstart-header,
+    .quickstart-footer {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-3) var(--space-4);
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .quickstart-header {
         border-bottom: 1px solid var(--color-border);
     }
 
-    .section-header {
+    .quickstart-dot,
+    .status-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--color-accent);
+    }
+
+    .quickstart-label {
+        margin-left: auto;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    .quickstart pre {
+        margin: 0;
+        padding: var(--space-6) var(--space-4);
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .quickstart code {
+        font-size: var(--text-sm);
+    }
+
+    .code-muted {
+        color: var(--color-accent);
+    }
+
+    .quickstart-footer {
+        justify-content: space-between;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .quickstart-footer > span {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+    }
+
+    .quickstart-footer a {
+        color: var(--color-accent);
+    }
+
+    .home-section {
+        padding: clamp(var(--space-10), 7vw, var(--space-16)) 0;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .section-heading {
+        max-width: 660px;
         margin-bottom: var(--space-8);
     }
 
-    .section-eyebrow {
-        font-size: var(--text-sm);
-        font-weight: 500;
-        color: var(--color-accent);
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        margin-bottom: var(--space-2);
-    }
-
-    .section-header h2 {
+    .section-heading h2 {
+        margin: var(--space-3) 0 var(--space-4);
         font-size: var(--text-3xl);
-        font-weight: 600;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.045em;
     }
 
-    .bento-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: var(--space-4);
-    }
-
-    .bento-item {
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-lg);
-        padding: var(--space-5);
-    }
-
-    .bento-item h3 {
-        font-size: var(--text-lg);
-        font-weight: 600;
-        margin-bottom: var(--space-2);
-    }
-
-    .bento-item p {
-        font-size: var(--text-sm);
+    .section-heading > p:last-child,
+    .section-heading > div > p:last-child {
         color: var(--color-text-muted);
-        line-height: 1.6;
     }
 
-    .bento-large {
-        grid-column: span 2;
+    .section-heading-row {
+        display: flex;
+        max-width: none;
+        align-items: end;
+        justify-content: space-between;
+        gap: var(--space-5);
     }
 
-    .bento-wide {
-        grid-column: span 4;
-    }
-
-    .section-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: var(--space-4);
-    }
-
-    .section-card {
-        display: block;
-        text-decoration: none;
-    }
-
-    .section-card-icon {
-        color: var(--color-accent);
-        margin-bottom: var(--space-3);
-    }
-
-    .section-card h3 {
-        font-size: var(--text-xl);
+    .text-link {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        font-size: var(--text-sm);
         font-weight: 600;
-        color: var(--color-text);
-        margin-bottom: var(--space-2);
     }
 
-    .section-card p {
-        font-size: var(--text-sm);
-        color: var(--color-text-muted);
-        line-height: 1.6;
-        margin-bottom: var(--space-3);
-    }
-
-    .section-card-link {
-        font-size: var(--text-sm);
-        font-weight: 500;
-        color: var(--color-accent);
-    }
-
-    .tech-list {
+    .path-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: var(--space-4);
-        margin-bottom: var(--space-6);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 var(--space-8);
+        border-top: 1px solid var(--color-border);
     }
 
-    .tech-item {
-        padding: var(--space-4);
+    .path-item {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr) auto;
+        gap: var(--space-4);
+        align-items: start;
+        padding: var(--space-5) var(--space-2);
+        border-bottom: 1px solid var(--color-border);
+        color: var(--color-text);
+        transition: background-color var(--transition-fast), padding-left var(--transition-fast);
+    }
+
+    .path-item:hover {
+        padding-left: var(--space-4);
         background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-md);
-        text-align: center;
-    }
-
-    .tech-name {
-        display: block;
-        font-weight: 600;
         color: var(--color-text);
-        margin-bottom: var(--space-1);
     }
 
-    .tech-desc {
+    .path-number {
+        color: var(--color-accent);
+        font-family: var(--font-mono);
         font-size: var(--text-xs);
-        color: var(--color-text-subtle);
     }
 
-    .tech-note {
+    .path-copy strong,
+    .path-copy small {
+        display: block;
+    }
+
+    .path-copy small {
+        margin-top: var(--space-2);
+        color: var(--color-text-subtle);
         font-size: var(--text-sm);
+        line-height: 1.55;
+    }
+
+    .path-arrow {
+        color: var(--color-accent);
+    }
+
+    .architecture-section {
+        background: var(--color-bg-elevated);
+    }
+
+    .architecture-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: clamp(var(--space-8), 8vw, var(--space-16));
+    }
+
+    .architecture-grid .section-heading {
+        margin-bottom: 0;
+    }
+
+    .flow-list {
+        list-style: none;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .flow-list li {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: var(--space-4);
+        padding: var(--space-4) 0;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .flow-index {
+        color: var(--color-accent);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+    }
+
+    .flow-list p {
+        margin: var(--space-1) 0 0;
         color: var(--color-text-subtle);
-        text-align: center;
-        max-width: 560px;
-        margin: 0 auto;
+        font-size: var(--text-sm);
     }
 
-    @media (max-width: 968px) {
-        .bento-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-        .bento-large {
-            grid-column: span 2;
-        }
-        .bento-wide {
-            grid-column: span 2;
-        }
-        .tech-list {
-            grid-template-columns: repeat(2, 1fr);
-        }
+    .section-list {
+        border-top: 1px solid var(--color-border);
     }
 
-    @media (max-width: 640px) {
-        .hero {
-            padding: var(--space-8) 0;
-        }
-        .hero-title {
-            font-size: var(--text-3xl);
-        }
-        .section {
-            padding: var(--space-8) 0;
-        }
-        .bento-grid,
-        .section-grid,
-        .tech-list {
+    .section-list a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-5);
+        padding: var(--space-5) var(--space-2);
+        border-bottom: 1px solid var(--color-border);
+        color: var(--color-text);
+    }
+
+    .section-list a:hover {
+        padding-left: var(--space-4);
+        background: var(--color-surface);
+        color: var(--color-text);
+    }
+
+    .section-list strong,
+    .section-list small {
+        display: block;
+    }
+
+    .section-list small {
+        margin-top: var(--space-1);
+        color: var(--color-text-subtle);
+        font-size: var(--text-sm);
+    }
+
+    .section-list a > span:last-child {
+        color: var(--color-accent);
+    }
+
+    .principles-section {
+        padding: var(--space-10) 0;
+        background: var(--color-accent-subtle);
+    }
+
+    .principles-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-8);
+    }
+
+    .principles-grid h3 {
+        margin: var(--space-3) 0 var(--space-2);
+        font-size: var(--text-xl);
+    }
+
+    .principles-grid p:last-child {
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+    }
+
+    .disclaimer-section {
+        padding: var(--space-8) 0;
+    }
+
+    .disclaimer-inner {
+        display: grid;
+        grid-template-columns: 120px minmax(0, 1fr);
+        gap: var(--space-5);
+        align-items: start;
+    }
+
+    .disclaimer-inner p:last-child {
+        max-width: 75ch;
+        color: var(--color-text-subtle);
+        font-size: var(--text-sm);
+    }
+
+    @media (max-width: 900px) {
+        .hero-grid,
+        .architecture-grid {
             grid-template-columns: 1fr;
         }
-        .bento-large,
-        .bento-wide {
-            grid-column: span 1;
+
+        .hero-copy h1 {
+            max-width: 15ch;
         }
+
+        .quickstart {
+            max-width: 620px;
+        }
+
+        .principles-grid {
+            grid-template-columns: 1fr;
+            gap: var(--space-6);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .hero {
+            padding: var(--space-10) 0;
+        }
+
+        .hero-copy h1 {
+            font-size: var(--text-3xl);
+        }
+
+        .hero-description {
+            font-size: var(--text-base);
+        }
+
         .hero-actions {
             flex-direction: column;
         }
+
         .hero-actions .btn {
-            justify-content: center;
+            width: 100%;
+        }
+
+        .hero-facts {
+            display: grid;
+            gap: var(--space-2);
+        }
+
+        .hero-facts span + span::before {
+            display: none;
+        }
+
+        .quickstart {
+            box-shadow: 6px 6px 0 var(--color-accent-subtle);
+        }
+
+        .quickstart pre {
+            padding: var(--space-5) var(--space-3);
+        }
+
+        .path-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-heading-row {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .section-list a {
+            align-items: flex-start;
+        }
+
+        .disclaimer-inner {
+            grid-template-columns: 1fr;
+            gap: var(--space-2);
         }
     }
 </style>

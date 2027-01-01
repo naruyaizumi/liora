@@ -1,0 +1,53 @@
+---
+import DocsLayout from "../../layouts/DocsLayout.astro";
+
+const headings = [
+    { id: "start", level: 2, text: "Start with the symptom" },
+    { id: "startup", level: 2, text: "Startup and configuration" },
+    { id: "pairing", level: 2, text: "Pairing and authentication" },
+    { id: "media", level: 2, text: "Media and native dependencies" },
+    { id: "database", level: 2, text: "Database safety" },
+];
+---
+
+<DocsLayout
+    title="Troubleshooting"
+    description="Diagnose common Liora startup, configuration, pairing, media, and database problems without exposing account data."
+    headings={headings}
+    breadcrumbs={[{ label: "Documentation", href: "/docs" }, { label: "Troubleshooting" }]}
+    editHref="https://github.com/naruyaizumi/liora/blob/main/docs/INSTALLATION.md#troubleshooting"
+>
+    <h2 id="start">Start with the symptom</h2>
+    <p>Check the process user, working directory, environment loading, and current logs before changing configuration. Redact private data before sharing output.</p>
+    <div class="callout callout-warning">
+        <p><strong>Do not delete databases to make a problem disappear.</strong> Authentication and message-store files contain sensitive state. Back up first and use the repository's recovery guidance.</p>
+    </div>
+
+    <h2 id="startup">Startup and configuration</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead><tr><th>Problem</th><th>Check</th></tr></thead>
+            <tbody>
+                <tr><td><code>bun: command not found</code></td><td>Install or activate Bun 1.5.0 or newer and ensure its executable is on <code>PATH</code>.</td></tr>
+                <tr><td><code>.env</code> changes have no effect</td><td>Run from the repository root so Bun loads <code>.env</code>, or configure the service/environment to load the file explicitly.</td></tr>
+                <tr><td>Native module installation fails</td><td>Install the required platform build tools and retry <code>bun install --frozen-lockfile</code>.</td></tr>
+                <tr><td>More logs are needed</td><td>Set <code>LOG_LEVEL=debug</code> or <code>BAILEYS_LOG_LEVEL=debug</code> temporarily and redact private data.</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 id="pairing">Pairing and authentication</h2>
+    <ul>
+        <li><strong>No QR or pairing code:</strong> check for an existing session, <code>PAIRING_NUMBER</code>, the selected browser identity, and startup logs.</li>
+        <li><strong>Authentication fails:</strong> review the linking method and logs. Deleting the auth database requires pairing again.</li>
+        <li><strong>Duplicate session:</strong> stop duplicate instances using the same authentication or store database.</li>
+    </ul>
+    <p>Use an account you control. Live testing on a real number requires maintainer approval and should use a spare account.</p>
+
+    <h2 id="media">Media and native dependencies</h2>
+    <p>If media commands fail, run <code>ffmpeg -version</code> as the same user that runs Liora. Native dependencies may require Python, a C/C++ toolchain, or platform-specific packages; inspect the installation output rather than assuming support.</p>
+
+    <h2 id="database">Database safety</h2>
+    <p>If a database is locked, stop duplicate instances using the same database. Do not delete WAL, SHM, authentication, or store files while Liora is running.</p>
+    <p>For installation paths, service operation, and the complete troubleshooting table, continue to <a href="/docs/installation">installation &amp; configuration</a> or the <a href="https://github.com/naruyaizumi/liora/blob/main/docs/INSTALLATION.md" rel="noopener noreferrer" target="_blank">source guide ↗</a>.</p>
+</DocsLayout>

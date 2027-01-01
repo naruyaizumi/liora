@@ -45,6 +45,9 @@ export async function ingestNotionContent(
         depth: number,
         parentPath: string
     ): Promise<NotionPageNode | null> {
+        if (page.archived || page.in_trash) {
+            return null;
+        }
         if (depth > maxDepth) {
             logger.warn(`Max depth ${maxDepth} reached at page ${page.id}, skipping`);
             return null;

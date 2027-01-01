@@ -5,7 +5,8 @@
     "type": "module",
     "scripts": {
         "dev": "astro dev",
-        "build": "astro build",
+        "build": "astro build && pagefind --site dist --output-subdir pagefind",
+        "search:index": "pagefind --site dist --output-subdir pagefind",
         "preview": "astro preview",
         "check": "astro check",
         "test": "bun test",

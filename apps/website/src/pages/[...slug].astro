@@ -1,7 +1,7 @@
 ---
 import DocsLayout from "../layouts/DocsLayout.astro";
-import SidebarNav from "../components/SidebarNav.astro";
 import { renderBlocks, extractHeadings } from "../lib/notion/blocks.js";
+import { getPageDescription } from "../lib/notion/metadata.js";
 import type { NotionPageNode } from "../lib/notion/types.js";
 
 export async function getStaticPaths() {
@@ -34,10 +34,12 @@ export async function getStaticPaths() {
 
 const { node } = Astro.props as { node: NotionPageNode };
 
-const headings = extractHeadings(node.blocks);
-const contentHtml = renderBlocks(node.blocks);
+const headings = extractHeadings(node.blocks, 1);
+const contentHtml = renderBlocks(node.blocks, 1);
+const description = getPageDescription(node);
 
 const breadcrumbs = [
+    { label: "Documentation", href: "/docs" },
     { label: node.title },
 ];
 
@@ -55,10 +57,11 @@ if (node.path.includes("/")) {
 
 <DocsLayout
     title={node.title}
-    description={`Liora documentation: ${node.title}`}
+    description={description}
     breadcrumbs={breadcrumbs}
     headings={headings}
+    updated={node.page.last_edited_time}
+    noindex={node.page.archived || node.page.in_trash}
 >
-    <SidebarNav slot="sidebar" />
     <Fragment set:html={contentHtml} />
 </DocsLayout>
