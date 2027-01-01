@@ -532,13 +532,28 @@ bun_candidates() {
     for p in "${fixed[@]}"; do printf '%s\n' "$p"; done
 }
 
+bun_runtime_version() {
+    [ -n "$1" ] && [ -x "$1" ] && "$1" --version 2>/dev/null
+}
+
+bun_shim_exec_path() (
+    # Keep the shim's working directory for version selection, but isolate Bun's eval.
+    local dir config_dir
+    dir="$(mktemp -d "${TMPDIR:-/tmp}/liora-bun.XXXXXX")" || return 1
+    trap 'unlink "$dir/bunfig.toml"; rmdir "$dir"' EXIT
+    : >"$dir/bunfig.toml" || return 1
+    config_dir="$(cd -- "$dir" >/dev/null && pwd -P)" || return 1
+    if has_cmd cygpath; then config_dir="$(cygpath -m "$config_dir")" || return 1; fi
+    XDG_CONFIG_HOME="$config_dir" "$1" --cwd="$config_dir" --config="$config_dir/bunfig.toml" --no-env-file \
+        -e 'process.stdout.write(process.execPath)'
+)
+
 select_bun() {
     BUN_PREV="${BUN_BIN:-}"
     BUN_BIN=""
-    local c real
+    local c real version
     while IFS= read -r c; do
-        if [ -z "$c" ] || [ ! -x "$c" ]; then continue; fi
-        if "$c" -e 0 >/dev/null 2>&1; then
+        if version="$(bun_runtime_version "$c")"; then
             BUN_BIN="$c"
             break
         fi
@@ -548,13 +563,13 @@ select_bun() {
 
     case "$BUN_BIN" in
         */shims/*)
-            real="$("$BUN_BIN" -e 'process.stdout.write(process.execPath)' 2>/dev/null || true)"
+            real="$(bun_shim_exec_path "$BUN_BIN" 2>/dev/null)" || real=""
             if [ -n "$real" ] && has_cmd cygpath && [[ "$real" =~ ^[A-Za-z]: ]]; then real="$(cygpath -u "$real")"; fi
-            if [ -n "$real" ] && [ -x "$real" ]; then BUN_BIN="$real"; fi
+            if [ -n "$real" ] && [ "$(bun_runtime_version "$real")" = "$version" ]; then BUN_BIN="$real"; fi
             ;;
     esac
 
-    BUN_VERSION="$("$BUN_BIN" --version 2>/dev/null || echo unknown)"
+    BUN_VERSION="$version"
     BUN_MAJOR="${BUN_VERSION#v}"
     BUN_MAJOR="${BUN_MAJOR%%.*}"
     if ! [[ "$BUN_MAJOR" =~ ^[0-9]+$ ]]; then BUN_MAJOR=0; fi
