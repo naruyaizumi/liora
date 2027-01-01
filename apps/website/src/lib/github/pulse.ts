@@ -85,14 +85,20 @@ function isPulseData(value: unknown): value is GithubPulseData {
     );
 }
 
-function safeGithubUrl(value: string | null | undefined, fallback: string): string {
-    if (!value) return fallback;
+function isAllowedGithubUrl(value: string): string | null {
     try {
         const url = new URL(value);
-        return url.protocol === "https:" && url.hostname === "github.com" ? url.href : fallback;
+        return url.protocol === "https:" && url.hostname === "github.com" ? url.href : null;
     } catch {
-        return fallback;
+        return null;
     }
+}
+
+function safeGithubUrl(value: string | null | undefined, fallback: string): string {
+    const safeDefault = "https://github.com/";
+    const safeFallback = isAllowedGithubUrl(fallback) ?? safeDefault;
+    if (!value) return safeFallback;
+    return isAllowedGithubUrl(value) ?? safeFallback;
 }
 
 export function initGithubPulse(root: HTMLElement): () => void {
