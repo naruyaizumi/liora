@@ -185,6 +185,7 @@ jobs:
                   format: json
                   output: trivy-config-results.json
                   exit-code: "0"
+            - uses: ./.github/actions/setup
             - id: report
               run: bun apps/bot/scripts/ci/trivy.mjs
     codeql:
@@ -207,6 +208,8 @@ jobs:
                   languages: javascript-typescript,actions
                   queries: security-extended,security-and-quality
             - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+            - uses: ./.github/actions/setup
+              if: github.event_name == 'push'
             - id: report
               if: github.event_name == 'push'
               env:

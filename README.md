@@ -31,7 +31,7 @@ Open-source, plugin-based WhatsApp automation framework built with **TypeScript*
 
 Liora connects to WhatsApp through Baileys, routes messages and events to plugins, and keeps authentication and message data in separate SQLite databases. Commands are organized by category under `apps/bot/src/plugins/`.
 
-The current package is `12.0.0-rc.2`, a release candidate. See [CHANGELOG.md](CHANGELOG.md) for historical release records and [PROJECT.md](PROJECT.md) for the project's engineering direction.
+The current package is `0.0.1`. See [CHANGELOG.md](CHANGELOG.md) for historical release records and [PROJECT.md](PROJECT.md) for the project's engineering direction.
 
 Liora is an independent, unofficial client project — not a WhatsApp or Meta product. See [Disclaimer](#disclaimer).
 
@@ -159,7 +159,7 @@ Tests are organized under `apps/bot/tests/unit`, `apps/bot/tests/integration`, a
 | Package manager | bun 1.5.0 with `bun.lock` |
 | Baileys | `^7.3.1` in `package.json`; verify the installed version in the lockfile |
 | Storage | `bun:sqlite`; separate auth and message-store databases |
-| Package version | `12.0.0-rc.2` (release candidate) |
+| Package version | `0.0.1` |
 
 Behavior can change between versions. Review release notes and test your configuration before upgrading.
 
