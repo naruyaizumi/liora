@@ -2,9 +2,12 @@
 import SiteLayout from "../layouts/SiteLayout.astro";
 import PageHero from "../components/PageHero.astro";
 import SectionHeading from "../components/SectionHeading.astro";
-import ProjectActivity from "../components/ProjectActivity.astro";
+import GitHubPulse from "../components/GitHubPulse.astro";
 import Status from "../components/Status.astro";
+import { getBuildGithubSnapshot } from "../lib/github/build.js";
 import botPackage from "../../../bot/package.json";
+
+const snapshot = await getBuildGithubSnapshot();
 
 const site = Astro.site ?? new URL("https://liora-4vv.pages.dev");
 const breadcrumbSchema = {
@@ -166,8 +169,8 @@ const breadcrumbSchema = {
                     </div>
                     <p class="direction-note">
                         No dated public roadmap or ecosystem-wide release commitment is invented
-                        here. Follow <a href="/operations">Operations</a> for actual release
-                        mechanics and <a href="/governance">Governance</a> for decision authority.
+                        here. Follow <a href="/operations">Operations</a> for actual release mechanics
+                        and <a href="/governance">Governance</a> for decision authority.
                     </p>
                 </div>
             </div>
@@ -175,7 +178,7 @@ const breadcrumbSchema = {
 
         <section class="project-section releases-section" id="releases">
             <div class="container">
-                <ProjectActivity />
+                <GitHubPulse snapshot={snapshot} />
                 <div class="release-links" data-reveal>
                     <a
                         href="https://github.com/naruyaizumi/liora/releases"
