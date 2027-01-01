@@ -82,7 +82,7 @@ export function validatePluginSource(source: string): PluginCheckResult {
             : "Add a handler.tags array for menu grouping."
     );
     const command =
-        /handler\.command\s*=\s*(?:\/(?:\\.|\[(?:\\.|[^\]])*\]|[^\/\n])+\/[a-z]*|["'][^"'\n]+["']|\[[^\]]*\])/s.test(
+        /handler\.command\s*=\s*(?:\/(?:\\.|\[(?:\\.|[^\\\]])*\]|[^\/\n])+\/[a-z]*|["'][^"'\n]+["']|\[[^\]]*\])/s.test(
             source
         );
     add(
