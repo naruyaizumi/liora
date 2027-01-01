@@ -1,0 +1,80 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import SearchInterface from "../components/search/SearchInterface.astro";
+import Icon from "../components/Icon.astro";
+
+const site = Astro.site ?? new URL("https://liora-4vv.pages.dev");
+const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: "Search Liora",
+    description:
+        "Ranked search across Liora documentation, product capabilities, repository activity, and developer resources.",
+    url: new URL("/search", site).href,
+};
+---
+
+<SiteLayout
+    title="Intelligent Search · Liora"
+    description="Search Liora documentation and project destinations with intent routing, exact-match prioritization, prefix matching, typo tolerance, filters, and keyboard navigation."
+    structuredData={structuredData}
+>
+    <main id="main-content" data-pagefind-body data-pagefind-ignore>
+        <PageHero
+            eyebrow="Search / Ranked project index"
+            title="Find the signal. Skip the noise."
+            description="Search the actual website structure by technical term or natural-language need. Results link to pages and anchored sections, with exact matches prioritized over incidental substrings."
+        >
+            <div class="hero-actions">
+                <a href="/docs" class="btn btn-secondary"
+                    >Documentation index <Icon name="book" size={17} /></a
+                >
+                <a href="/activity" class="btn btn-secondary"
+                    >Repository activity <Icon name="activity" size={17} /></a
+                >
+            </div>
+            <aside slot="aside" class="search-ranking-note pixel-panel">
+                <p class="eyebrow">Ranking contract</p>
+                <ol>
+                    <li>Exact title and phrase</li>
+                    <li>Headings and curated keywords</li>
+                    <li>Description and body tokens</li>
+                    <li>Prefix and bounded fuzzy matches</li>
+                </ol>
+                <p>Intent routing supports navigation; it does not claim semantic understanding.</p>
+            </aside>
+        </PageHero>
+        <section class="container search-page-section" aria-label="Search Liora">
+            <SearchInterface />
+        </section>
+    </main>
+</SiteLayout>
+
+<style>
+    .search-page-section {
+        padding-top: var(--space-9);
+    }
+
+    .search-ranking-note {
+        padding: var(--space-5);
+    }
+
+    .search-ranking-note ol {
+        display: grid;
+        gap: var(--space-2);
+        margin: var(--space-4) 0;
+        padding-left: var(--space-5);
+        color: var(--color-text-muted);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        line-height: 1.5;
+    }
+
+    .search-ranking-note > p:last-child {
+        margin-bottom: 0;
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+        line-height: 1.6;
+    }
+</style>
