@@ -18,6 +18,8 @@ Within a level, take confirmed problems before suspected ones.
 - Keep a short log: what was checked, changed, tested and left open.
 - One agent owns a branch. Check for others' work before editing.
 - Stop when the goal is met. Do not keep polishing.
+- Respect component boundaries. Do not make repository-wide changes when a component-scoped change suffices.
+- Do not require unrelated applications to be built or tested unless a genuine dependency requires it.
 
 ## Escalation Policy
 
@@ -28,11 +30,14 @@ Escalate when:
 - two fix attempts failed
 - the cause is outside the repository (WhatsApp, upstream library, server)
 - you find a security or data problem
+- documentation positioning conflicts with actual implementation status
+- a proposed technology or shared interface affects multiple components
 
 Escalation message:
 
 ```
 Priority:
+Component and boundary:
 What happened:
 Evidence:
 What I tried:

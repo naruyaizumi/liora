@@ -11,12 +11,16 @@ const headings = [
 ---
 
 <DocsLayout
-    title="Troubleshooting"
-    description="Diagnose common Liora startup, configuration, pairing, media, and database problems without exposing account data."
+    title="Bot troubleshooting"
+    description="Diagnose common Liora bot startup, configuration, pairing, media, and database problems without exposing account data."
     headings={headings}
     breadcrumbs={[{ label: "Documentation", href: "/docs" }, { label: "Troubleshooting" }]}
     editHref="https://github.com/naruyaizumi/liora/blob/main/docs/INSTALLATION.md#troubleshooting"
 >
+    <div class="callout">
+        <p><strong>Bot component guide.</strong> These checks apply to <code>apps/bot</code>. For website and general contributor setup, see <a href="/development">Development</a>.</p>
+    </div>
+
     <h2 id="start">Start with the symptom</h2>
     <p>Check the process user, working directory, environment loading, and current logs before changing configuration. Redact private data before sharing output.</p>
     <div class="callout callout-warning">

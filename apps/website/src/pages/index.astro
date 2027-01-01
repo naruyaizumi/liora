@@ -7,11 +7,9 @@ const site = Astro.site ?? new URL("https://liora-4vv.pages.dev");
 const structuredData = [
     {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
+        "@type": "SoftwareSourceCode",
         name: "Liora",
-        applicationCategory: "DeveloperApplication",
-        operatingSystem: "Bun",
-        description: "An open-source, plugin-based WhatsApp automation framework built with Bun and Baileys.",
+        description: "An evolving open-source technology ecosystem with independent applications, shared engineering infrastructure, and component-specific implementations.",
         codeRepository: "https://github.com/naruyaizumi/liora",
         license: "https://www.apache.org/licenses/LICENSE-2.0",
         isAccessibleForFree: true,
@@ -27,24 +25,24 @@ const structuredData = [
 ];
 
 const paths = [
-    { number: "01", title: "Install & configure", description: "Requirements, environment variables, pairing, and service operation.", href: "/docs/installation" },
-    { number: "02", title: "Build a plugin", description: "Handler contracts, permissions, events, lifecycle, and safety boundaries.", href: "/docs/plugins" },
-    { number: "03", title: "Understand the architecture", description: "Message flow, module boundaries, storage, security, and testing.", href: "/engineering#architecture" },
-    { number: "04", title: "Operate & maintain", description: "Releases, dependencies, CI/CD, and project decision boundaries.", href: "/operations" },
+    { number: "01", title: "Explore the ecosystem", description: "Identity, components, engineering principles, and current versus planned work.", href: "/engineering" },
+    { number: "02", title: "Build the website", description: "Astro setup, Notion content ingestion, search, and static deployment.", href: "/development" },
+    { number: "03", title: "Work on the bot", description: "Unofficial WhatsApp integration, plugins, storage, and operating guides.", href: "/docs/installation" },
+    { number: "04", title: "Contribute by specialty", description: "Component-specific setup, tests, interfaces, and contribution workflows.", href: "/development" },
 ];
 
 const sections = [
-    { title: "Start here", description: "Installation, plugins, internal APIs, and troubleshooting.", href: "/docs" },
-    { title: "Engineering", description: "Architecture, stack, standards, security, testing, and errors.", href: "/engineering" },
-    { title: "Contribute", description: "Development setup, conventions, testing, and pull requests.", href: "/development" },
-    { title: "Operate", description: "Releases, dependencies, CI/CD, and versioning.", href: "/operations" },
+    { title: "Bot guides", description: "Bot installation, plugins, internal APIs, and troubleshooting.", href: "/docs" },
+    { title: "Engineering", description: "Ecosystem architecture, component boundaries, stack, standards, and maturity.", href: "/engineering" },
+    { title: "Contribute", description: "Component-specific setup, conventions, testing, and pull requests.", href: "/development" },
+    { title: "Operate", description: "Component releases, dependencies, CI/CD, and versioning.", href: "/operations" },
     { title: "Project", description: "Ownership, AI autonomy boundaries, permissions, and decisions.", href: "/governance" },
 ];
 ---
 
 <BaseLayout
-    title="Liora — Documentation for programmable WhatsApp systems"
-    description="Explore Liora's source-aligned documentation for installation, plugin development, architecture, operations, and contribution."
+    title="Liora — Where Curiosity Meets Engineering"
+    description="Explore Liora's open-source technology ecosystem, independent components, engineering philosophy, and source-aligned documentation."
     structuredData={structuredData}
 >
     <Header />
@@ -53,32 +51,31 @@ const sections = [
         <section class="hero">
             <div class="container hero-grid">
                 <div class="hero-copy">
-                    <p class="eyebrow">Open source / Bun + Baileys</p>
-                    <h1>Build with Liora.<br /><span>Read the source of truth.</span></h1>
-                    <p class="hero-description">A technical manual for a plugin-based WhatsApp automation framework. Follow a task, inspect the architecture, and verify the details against the current repository.</p>
+                    <p class="eyebrow">Open source / Independent components</p>
+                    <h1>Build with Liora.<br /><span>Explore with curiosity.</span></h1>
+                    <p class="hero-description">An evolving open-source technology ecosystem and shared engineering environment. Choose a component, follow a task, and verify the details against the current repository.</p>
                     <div class="hero-actions">
                         <a href="/docs" class="btn btn-primary">Start with the docs <span aria-hidden="true">→</span></a>
                         <a href="https://github.com/naruyaizumi/liora" class="btn btn-secondary" rel="noopener noreferrer" target="_blank">View source <span aria-hidden="true">↗</span></a>
                     </div>
                     <div class="hero-facts" aria-label="Project facts">
                         <span>Apache-2.0</span>
-                        <span>Bun &gt;=1.5.0</span>
-                        <span>Unofficial integration</span>
+                        <span>Independent components</span>
+                        <span>Current workspace: Bun</span>
                     </div>
                 </div>
 
                 <div class="quickstart" aria-label="Quickstart commands">
                     <div class="quickstart-header">
                         <span class="quickstart-dot" aria-hidden="true"></span>
-                        <span>quickstart.sh</span>
-                        <span class="quickstart-label">manual</span>
+                        <span>component-commands.sh</span>
+                        <span class="quickstart-label">choose your path</span>
                     </div>
                     <pre><code class="language-bash"><span class="code-muted">$</span> bun install --frozen-lockfile
-<span class="code-muted">$</span> cp .env.example .env
-<span class="code-muted">$</span> bun apps/bot/src/main.ts</code></pre>
+<span class="code-muted">$</span> bun run --filter @liora/website dev</code></pre>
                     <div class="quickstart-footer">
-                        <span><span class="status-dot" aria-hidden="true"></span> Static documentation</span>
-                        <a href="/docs/installation">Full guide <span aria-hidden="true">→</span></a>
+                        <span><span class="status-dot" aria-hidden="true"></span> Website workspace</span>
+                        <a href="/development">Component guides <span aria-hidden="true">→</span></a>
                     </div>
                 </div>
             </div>
@@ -106,16 +103,16 @@ const sections = [
         <section class="home-section architecture-section">
             <div class="container architecture-grid">
                 <div class="section-heading">
-                    <p class="eyebrow">System map</p>
-                    <h2>Small boundaries.<br />Predictable flow.</h2>
-                    <p>Liora separates socket, message, plugin-loading, and store responsibilities so each part can be understood and operated independently.</p>
+                    <p class="eyebrow">Ecosystem map</p>
+                    <h2>Shared foundation.<br />Independent components.</h2>
+                    <p>Liora connects engineering domains through clear boundaries and integration contracts without requiring a uniform stack or a central runtime.</p>
                     <a href="/engineering#architecture" class="text-link">Read the architecture <span aria-hidden="true">→</span></a>
                 </div>
                 <ol class="flow-list">
-                    <li><span class="flow-index">01</span><div><strong>Baileys socket</strong><p>Connects to WhatsApp Web and emits events.</p></div></li>
-                    <li><span class="flow-index">02</span><div><strong>Message router</strong><p>Wraps, filters, and routes messages to plugins.</p></div></li>
-                    <li><span class="flow-index">03</span><div><strong>Plugin lifecycle</strong><p>Loads ES modules recursively and cleans up resources.</p></div></li>
-                    <li><span class="flow-index">04</span><div><strong>Separate SQLite stores</strong><p>Keeps authentication and message data apart.</p></div></li>
+                    <li><span class="flow-index">01</span><div><strong>Component workspaces</strong><p>Independent applications and packages with their own responsibilities.</p></div></li>
+                    <li><span class="flow-index">02</span><div><strong>Explicit contracts</strong><p>Documented interfaces and integration points where components connect.</p></div></li>
+                    <li><span class="flow-index">03</span><div><strong>Component-owned checks</strong><p>Development, tests, and validation scoped to the work being changed.</p></div></li>
+                    <li><span class="flow-index">04</span><div><strong>Shared standards</strong><p>Security, review, and governance without unnecessary uniformity.</p></div></li>
                 </ol>
             </div>
         </section>
@@ -142,16 +139,16 @@ const sections = [
 
         <section class="principles-section">
             <div class="container principles-grid">
-                <div><p class="eyebrow">Reliability</p><h3>Bounded by default.</h3><p>Resource use, asynchronous work, and cleanup are explicit engineering concerns.</p></div>
-                <div><p class="eyebrow">Security</p><h3>Trust is verified.</h3><p>Owner identity comes from server-provided data, not message text or display names.</p></div>
-                <div><p class="eyebrow">Governance</p><h3>Humans set direction.</h3><p>Agents work inside assigned permissions; releases and risky changes need human approval.</p></div>
+                <div><p class="eyebrow">Specialization</p><h3>Work within your domain.</h3><p>Contributors can focus on their component without mastering unrelated implementations.</p></div>
+                <div><p class="eyebrow">Evidence</p><h3>Verify before claiming.</h3><p>Commands, tests, compatibility, and maturity are reported from actual evidence.</p></div>
+                <div><p class="eyebrow">Exploration</p><h3>Curiosity with boundaries.</h3><p>Experiments remain transparent and separated from stable implementations.</p></div>
             </div>
         </section>
 
         <section class="disclaimer-section">
             <div class="container disclaimer-inner">
                 <p class="eyebrow">Scope</p>
-                <p>Liora is an unofficial WhatsApp client integration. It is not affiliated with WhatsApp or Meta and does not use the official WhatsApp Business Platform API.</p>
+                <p>The WhatsApp bot is one unofficial component within Liora. It is not affiliated with WhatsApp or Meta and does not use the official WhatsApp Business Platform API. Its stability and compatibility are not guaranteed.</p>
             </div>
         </section>
     </main>

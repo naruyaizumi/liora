@@ -2,9 +2,9 @@
 
 # Plugin development
 
+This guide covers the plugin system of the Liora WhatsApp bot (`apps/bot`), one application within the Liora open-source technology ecosystem. Start with [the bot component README](../apps/bot/README.md); this plugin contract is bot-specific and is not mandatory for unrelated components.
 
-
-Liora loads JavaScript ES modules recursively from `apps/bot/src/plugins/`. Each plugin contributes a default-exported handler and optional metadata, lifecycle hooks, and event hooks.
+Liora loads TypeScript ES modules recursively from `apps/bot/src/plugins/`. Each plugin contributes a default-exported handler and optional metadata, lifecycle hooks, and event hooks.
 
 ## Layout
 
@@ -94,7 +94,7 @@ The supported event list is defined in `apps/bot/src/lib/core/socket/events.ts`.
 
 The plugin loader:
 
-1. Recursively discovers `.js` files.
+1. Recursively discovers `.ts` files.
 2. Imports each module with a cache-busting query during load/reload.
 3. Calls `init` when provided.
 4. Stores the default export, or the module namespace when there is no default.
@@ -147,10 +147,10 @@ Use `owner: true` instead when only configured owners may run a command. Permiss
 
 ## Subcommand plugins
 
-Use `subcommandPlugin` from `#lib/subcommand.js` for a command with named subcommands:
+Use `subcommandPlugin` from `#lib/subcommand` for a command with named subcommands:
 
 ```javascript
-import { subcommandPlugin } from "#lib/subcommand.js";
+import { subcommandPlugin } from "#lib/subcommand";
 
 const commands = [
     {
@@ -211,9 +211,9 @@ See [API.md](API.md) for the actual helper interfaces and [INSTALLATION.md](INST
 Use Bun's test runner (`bun:test`) with the repository's stubbed socket and temporary database helpers. Do not use a live account or live `apps/bot/src/database/` files for routine tests. Live testing on a real number requires maintainer approval and should use a spare account.
 
 ```bash
-bun run check
-bun run lint
-bun run test
+bun run --filter liora check
+bun run --filter liora lint
+bun run --filter liora test
 ```
 
 Label any additional manual or live validation explicitly in the pull request.

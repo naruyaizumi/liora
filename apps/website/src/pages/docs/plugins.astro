@@ -12,14 +12,18 @@ const headings = [
 ---
 
 <DocsLayout
-    title="Plugin development"
-    description="Learn the current Liora plugin contract, permission model, event hooks, lifecycle, and security boundaries."
+    title="Bot plugin development"
+    description="Learn the current Liora bot plugin contract, permission model, event hooks, lifecycle, and security boundaries."
     headings={headings}
     breadcrumbs={[{ label: "Documentation", href: "/docs" }, { label: "Plugin development" }]}
     editHref="https://github.com/naruyaizumi/liora/blob/main/docs/PLUGINS.md"
 >
+    <div class="callout">
+        <p><strong>Bot component guide.</strong> This plugin contract belongs to <code>apps/bot</code>. It is not a mandatory interface for unrelated Liora components. See <a href="/development">Development</a> for component-independent contribution guidance.</p>
+    </div>
+
     <h2 id="layout">Plugin layout</h2>
-    <p>Liora loads JavaScript ES modules recursively from <code>apps/bot/src/plugins/</code>. Each plugin contributes a default-exported handler and optional metadata, lifecycle hooks, and event hooks.</p>
+    <p>Liora loads TypeScript ES modules recursively from <code>apps/bot/src/plugins/</code>. Each plugin contributes a default-exported handler and optional metadata, lifecycle hooks, and event hooks.</p>
     <pre><code class="language-text">apps/bot/src/plugins/
 ├── downloader/
 ├── group/
@@ -78,7 +82,7 @@ handler.tags = ["info"];
 handler.command = /^(example-ping)$/i;
 
 export default handler;</code></pre>
-    <p>For commands with named subcommands, use <code>subcommandPlugin</code> from <code>#lib/subcommand.js</code>. See the complete examples and owner-only file management reference in <a href="https://github.com/naruyaizumi/liora/blob/main/docs/PLUGINS.md" rel="noopener noreferrer" target="_blank">the plugin guide ↗</a>.</p>
+    <p>For commands with named subcommands, use <code>subcommandPlugin</code> from <code>#lib/subcommand</code>. See the complete examples and owner-only file management reference in <a href="https://github.com/naruyaizumi/liora/blob/main/docs/PLUGINS.md" rel="noopener noreferrer" target="_blank">the plugin guide ↗</a>.</p>
 
     <h2 id="safety">Safety boundaries</h2>
     <ul>

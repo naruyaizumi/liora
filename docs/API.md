@@ -2,9 +2,9 @@
 
 # Internal APIs and utilities
 
+This document records the internal TypeScript interfaces of the Liora WhatsApp bot (`apps/bot`), one application within the Liora open-source technology ecosystem. Start with [the bot component README](../apps/bot/README.md); these interfaces are bot-specific implementation details.
 
-
-Liora does not expose a public HTTP API or a stable plugin SDK. This document records the internal JavaScript interfaces that are present in the current source tree. Treat these modules as implementation details: verify signatures against the source and installed dependencies before changing or extending them.
+Liora does not expose a public HTTP API or a stable plugin SDK. This document records the internal TypeScript interfaces that are present in the current source tree. Treat these modules as implementation details: verify signatures against the source and installed dependencies before changing or extending them.
 
 There is no `#lib/api/*` namespace in the current repository. Import aliases are declared in `package.json`:
 
@@ -16,7 +16,7 @@ There is no `#lib/api/*` namespace in the current repository. Import aliases are
 ### `apps/bot/src/lib/fetch.ts`
 
 ```javascript
-import { isBlockedAddress, safeFetch } from "#lib/fetch.js";
+import { isBlockedAddress, safeFetch } from "#lib/fetch";
 ```
 
 | Export | Interface |
@@ -52,7 +52,7 @@ Do not replace this helper with an unrestricted `fetch` when handling untrusted 
 ### `apps/bot/src/lib/uploader.ts`
 
 ```javascript
-import { providers, upload, uploader } from "#lib/uploader.js";
+import { providers, upload, uploader } from "#lib/uploader";
 ```
 
 - `providers` is the current provider table.
@@ -118,7 +118,7 @@ This module provides `subcommandPlugin`, `createRouter`, `permitted`, target par
 ### `apps/bot/src/lib/core/store/database.ts`
 
 ```javascript
-import { openStore } from "#core/store/database.js";
+import { openStore } from "#core/store/database";
 
 const store = openStore(path, { retentionDays: 14, maxMessages: 100_000 });
 ```
@@ -142,9 +142,9 @@ Call support is experimental and depends on `baileys-voip`. It is disabled at st
 Use the repository's tests and checks for changes to these interfaces:
 
 ```bash
-bun run check
-bun run lint
-bun run test
+bun run --filter liora check
+bun run --filter liora lint
+bun run --filter liora test
 ```
 
 For network, media, store, or lifecycle changes, add focused tests and state whether validation was simulated or performed against a live service. Do not infer live WhatsApp compatibility from the automated suite.

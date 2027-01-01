@@ -10,7 +10,7 @@ export const GET: APIRoute = ({ site }) => {
         )
         .map((page) => `- [${page.title}](${new URL(page.href, `${baseUrl}/`).href})`)
         .join("\n");
-    const body = `# Liora\n\n> Liora is an open-source, plugin-based WhatsApp automation framework built with Bun and Baileys. This file indexes the public documentation; it does not imply AI search visibility.\n\n## Documentation\n${links}\n\n## Source\n- [Liora repository](https://github.com/naruyaizumi/liora)\n`;
+    const body = `# Liora\n\n> Liora is an evolving open-source technology ecosystem with independent applications, shared engineering infrastructure, and component-specific implementations. This file indexes the public documentation; it does not imply AI search visibility.\n\n## Documentation\n${links}\n\n## Source\n- [Liora repository](https://github.com/naruyaizumi/liora)\n`;
     return new Response(body, {
         headers: { "Content-Type": "text/plain; charset=utf-8" },
     });

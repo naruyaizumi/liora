@@ -2,6 +2,8 @@
 
 # Code of Conduct
 
+This Code of Conduct applies to Liora, an evolving, free and open-source technology ecosystem and shared engineering environment. The monorepo encompasses independent applications, infrastructure, shared packages, tooling, web platforms, experimental implementations, and community contributions across different technical domains.
+
 
 
 ## Our Commitment

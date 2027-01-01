@@ -14,77 +14,96 @@ const headings = [
 ];
 ---
 
-<DocsLayout title="Engineering" description="Architecture, technology stack, engineering standards, and development practices for the Liora project." breadcrumbs={breadcrumbs} headings={headings} editHref="https://github.com/naruyaizumi/liora/blob/main/docs/agents/engineering/architecture.md">
+<DocsLayout title="Engineering" description="Ecosystem architecture, component boundaries, technology adoption, engineering standards, and validation practices for Liora." breadcrumbs={breadcrumbs} headings={headings} editHref="https://github.com/naruyaizumi/liora/blob/main/PROJECT.md">
     <h2 id="architecture">Architecture</h2>
     <p>
-        Liora is an open-source, plugin-based WhatsApp automation framework written in TypeScript
-        ES modules. It runs on Bun and Baileys, organizes commands under <code>apps/bot/src/plugins/</code>,
-        and keeps authentication and message data in separate SQLite databases.
+        Liora is an evolving open-source technology ecosystem and shared engineering environment.
+        The current repository is a Bun workspaces monorepo containing independent bot and website
+        applications. The ecosystem is not defined by one application, language, runtime, or framework.
     </p>
     <p>
-        The entry point is <code>apps/bot/src/main.ts</code>, with message routing handled by
-        <code>apps/bot/src/handler.ts</code>. Core modules live under <code>apps/bot/src/lib/core/</code>.
-        Socket, message, plugin-loading, and store responsibilities are kept separated.
+        Components have clear responsibilities, explicit interfaces where they connect, minimal
+        unnecessary coupling, and independent development and testing where practical. Shared
+        infrastructure coordinates collaboration without requiring a central runtime or uniform stack.
+    </p>
+    <ul>
+        <li><strong>Bot:</strong> <code>apps/bot</code>, an unofficial WhatsApp integration using TypeScript, Bun, and Baileys.</li>
+        <li><strong>Website:</strong> <code>apps/website</code>, a static documentation site using TypeScript, Astro, Notion, and Pagefind.</li>
+        <li><strong>Root tooling:</strong> current workspace configuration, formatting, and repository automation.</li>
+    </ul>
+    <p>
+        The current root CI workflow primarily validates the bot and repository-wide concerns; the
+        website has a separate workflow. Do not assume that every component already has independent CI.
     </p>
 
     <h2 id="stack">Technology Stack</h2>
     <ul>
-        <li><strong>Runtime:</strong> Bun <code>&gt;=1.5.0</code>, ESM only</li>
-        <li><strong>WhatsApp protocol:</strong> Baileys (<code>^7.3.1</code>)</li>
-        <li><strong>Storage:</strong> SQLite via <code>bun:sqlite</code> — separate auth and message databases</li>
-        <li><strong>Package management:</strong> bun <code>1.5.0</code></li>
-        <li><strong>Testing:</strong> bun:test</li>
-        <li><strong>Linting:</strong> ESLint, Prettier</li>
+        <li><strong>Current workspace:</strong> Bun <code>&gt;=1.5.0</code> workspaces with <code>bun.lock</code></li>
+        <li><strong>Bot:</strong> TypeScript ES modules, Baileys <code>^7.4.0</code>, and <code>bun:sqlite</code></li>
+        <li><strong>Website:</strong> TypeScript, Astro <code>^7.5.8</code>, Notion build-time ingestion, and Pagefind</li>
+        <li><strong>Testing:</strong> component-specific runners and commands</li>
+        <li><strong>Formatting and linting:</strong> follow the relevant component configuration</li>
     </ul>
+    <p>
+        Rust, Go, Python, Node.js, other runtimes, other frontend frameworks, different databases,
+        edge computing, and distributed systems are exploration areas, not claims of existing support.
+        Technology decisions must be made according to actual engineering requirements.
+    </p>
 
     <h2 id="standards">Engineering Standards</h2>
     <p>
-        All contributions prioritize reliability and correctness, maintainability and simplicity,
-        security and privacy, performance and resource efficiency, extensibility and compatibility,
-        and consistency across the codebase.
+        Liora combines production-grade engineering with curiosity and exploration. Prefer
+        interoperability over uniformity, and appropriate technology over adoption for its own sake.
     </p>
     <ul>
-        <li>ES modules, <code>async</code>/<code>await</code>, four-space indentation, double quotes, semicolons</li>
-        <li>Smallest change that solves the demonstrated problem</li>
-        <li>No unnecessary abstractions, dependencies, or complexity</li>
-        <li>Preserve backward compatibility where practical</li>
+        <li>Separation of concerns and domain-oriented component boundaries</li>
+        <li>Explicit ownership, stable interfaces, and clear dependency direction</li>
+        <li>Minimal unnecessary coupling and independent testing where practical</li>
+        <li>Technology adoption assessed for compatibility, security, maintenance, and meaningful value</li>
+        <li>Evidence before claims; performance measured rather than invented</li>
+        <li>Production, Beta, Experimental, Prototype, Planned, and Deprecated maturity kept distinct</li>
     </ul>
 
     <h2 id="security">Security</h2>
     <p>
-        Owner and admin identity checks are critical security code. Server-provided sender identities
-        and LID/phone mappings are used — never message text or display names as proof of identity.
+        Security requirements apply across the ecosystem, while sensitive implementation details are
+        component-specific. Bot owner and admin identity checks use server-provided identities and
+        LID/phone mappings, never message text or display names as proof of identity.
     </p>
     <ul>
         <li>Never expose, commit, copy, or delete <code>.env</code>, authentication databases, session files, or user data</li>
         <li>Validate external input and use parameterized store operations</li>
-        <li>Use <code>safeFetch</code> for untrusted outbound URLs with timeout, redirect, address, and size protections</li>
-        <li>Plugins are not sandboxed — owner evaluation, shell, file, and call features require explicit human review</li>
+        <li>Use the bot's <code>safeFetch</code> for untrusted outbound URLs with timeout, redirect, address, and size protections</li>
+        <li>Bot plugins are not sandboxed — owner evaluation, shell, file, and call features require explicit human review</li>
+        <li>Keep website Notion credentials build-time only and sanitize rendered content</li>
     </ul>
 
     <h2 id="testing">Testing</h2>
     <p>
-        The baseline checks are <code>bun run check</code> (syntax), <code>bun run lint</code> (ESLint),
-        and <code>bun run test</code> (bun:test). Additional checks include formatting, dependency
-        analysis, and security scanning.
+        Run the checks for the component you changed. The current bot baseline is
+        <code>bun run --filter liora check</code>, <code>bun run --filter liora lint</code>, and
+        <code>bun run --filter liora test</code>. The website uses
+        <code>bun run --filter @liora/website check</code>, <code>test</code>, and <code>build</code>.
     </p>
     <ul>
-        <li><code>bun run test:unit</code> — unit tests</li>
-        <li><code>bun run test:integration</code> — integration tests</li>
-        <li><code>bun run test:regression</code> — regression tests</li>
-        <li><code>bun run coverage</code> — coverage report</li>
+        <li>Bot tests use temporary directories and databases with stubbed WhatsApp interactions</li>
+        <li>Website tests use mock Notion responses for routine testing</li>
+        <li>Label results as simulated or live; never present a simulation as a live-account test</li>
+        <li>Report component-level and repository-wide checks separately</li>
     </ul>
 
     <h2 id="performance">Performance</h2>
     <p>
-        Memory, queues, downloads, temporary files, and background work are bounded. Large media
-        is streamed to disk instead of buffered. <code>bun:sqlite</code> is synchronous — batch
-        related writes in transactions and avoid unbounded queries.
+        Performance requirements are component-specific. In the bot, memory, queues, downloads,
+        temporary files, and background work are bounded. Large media is streamed to disk instead of
+        buffered, and <code>bun:sqlite</code> writes are batched where appropriate. Measure before
+        optimizing and report the command and environment.
     </p>
 
     <h2 id="errors">Error Handling</h2>
     <p>
         Errors are handled where context or recovery is possible. Failures are never hidden with
-        empty or misleading catches. Asynchronous replies and sends are awaited or returned.
+        empty or misleading catches. Follow the component's logging and asynchronous error-handling
+        conventions, and never claim recovery or validation that was not verified.
     </p>
 </DocsLayout>

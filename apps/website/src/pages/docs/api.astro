@@ -11,12 +11,15 @@ const headings = [
 ---
 
 <DocsLayout
-    title="Internal API reference"
-    description="Inspect the internal Liora helpers for safe network access, media workspaces, identity checks, stores, and plugin lifecycle."
+    title="Bot internal API reference"
+    description="Inspect the internal Liora bot helpers for safe network access, media workspaces, identity checks, stores, and plugin lifecycle."
     headings={headings}
     breadcrumbs={[{ label: "Documentation", href: "/docs" }, { label: "Internal API reference" }]}
     editHref="https://github.com/naruyaizumi/liora/blob/main/docs/API.md"
 >
+    <div class="callout">
+        <p><strong>Bot component guide.</strong> These interfaces belong to <code>apps/bot</code> and are not mandatory for unrelated Liora components.</p>
+    </div>
     <div class="callout">
         <p><strong>This is not a public HTTP API or stable SDK.</strong> These modules are implementation details. Verify signatures against the current source and installed dependencies before changing or extending them.</p>
     </div>
@@ -31,7 +34,7 @@ const headings = [
     <h2 id="network">Network and upload helpers</h2>
     <h3><code>apps/bot/src/lib/fetch.ts</code></h3>
     <p><code>safeFetch(rawUrl, options)</code> downloads an HTTP(S) URL with redirect, address, timeout, and size checks. <code>isBlockedAddress(address)</code> identifies blocked private, loopback, and link-local ranges.</p>
-    <pre><code class="language-javascript">import &#123; isBlockedAddress, safeFetch &#125; from "#lib/fetch.js";
+    <pre><code class="language-javascript">import &#123; isBlockedAddress, safeFetch &#125; from "#lib/fetch";
 
 const result = await safeFetch("https://example.com/file.bin", &#123;
     maxBytes: 1024 * 1024,
