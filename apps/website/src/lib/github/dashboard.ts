@@ -264,7 +264,8 @@ export function initGithubDashboard(root: HTMLElement): () => void {
                 const row = element("tr");
                 const week = element("td");
                 const link = element("a", "", formatDate(point.week));
-                link.href = href ?? snapshot.links.commits;
+                const commitsHref = safeGithubUrl(href) ?? safeGithubUrl(snapshot.links.commits);
+                if (commitsHref) link.href = commitsHref;
                 link.target = "_blank";
                 link.rel = "noopener noreferrer";
                 week.append(link);
