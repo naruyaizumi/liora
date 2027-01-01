@@ -5,7 +5,7 @@ import { writeSnapshotCache } from "../../../functions/_lib/cache.js";
 import { verifyGithubSignature } from "../../../functions/_lib/signature.js";
 import { emptySnapshot } from "../src/lib/github/normalize.js";
 
-const secret = "0123456789abcdef0123456789abcdef";
+const secret = "liora-unit-test-key";
 
 class MemoryKV {
     readonly values = new Map<string, string>();
