@@ -2,14 +2,7 @@
 
 # Installation and operation
 
-<div align="center">
 
-[![EN](../.github/assets/badge-lang-en.svg)](INSTALLATION.md)
-[![ID](../.github/assets/badge-lang-id.svg)](INSTALLATION.id.md)
-
-</div>
-
-<img src="../.github/assets/readme-signal.svg" alt="" width="100%">
 
 This guide describes the installation paths implemented by the current repository. It does not assert support for platforms or deployment tools that are not configured here.
 
@@ -222,9 +215,6 @@ After linking, try `.menu` or `.help` and `.ping`. Command availability depends 
 You remain responsible for protecting `.env` and `apps/bot/src/database/`, reviewing plugins, keeping one instance per database, making backups, applying updates, and verifying the service after changes. Automation can install and restart components, but it does not transfer those responsibilities to the project or to an AI agent.
 
 <p align="center">
-  <a href="#top"><img src="../.github/assets/badge-back-to-top.svg" alt="Back to top"></a>
-  <a href="INSTALLATION.md"><img src="../.github/assets/badge-lang-en.svg" alt="English"></a>
-  <a href="INSTALLATION.id.md"><img src="../.github/assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
+  <a href="#top">Back to top</a>
 </p>
 
-<img src="../.github/assets/readme-footer.svg" alt="Animated Liora footer" width="100%">

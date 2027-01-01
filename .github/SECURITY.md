@@ -2,14 +2,7 @@
 
 # Security Policy
 
-<div align="center">
 
-[![EN](assets/badge-lang-en.svg)](SECURITY.md)
-[![ID](assets/badge-lang-id.svg)](SECURITY.id.md)
-
-</div>
-
-<img src="assets/readme-signal.svg" alt="" width="100%">
 
 ## Scope and supported versions
 
@@ -91,9 +84,6 @@ Security reports: [sexystyle088@gmail.com](mailto:sexystyle088@gmail.com).
 Do not open a public issue for a vulnerability. Include only information that is safe to share and follow the maintainer's coordinated-disclosure instructions.
 
 <p align="center">
-  <a href="#top"><img src="assets/badge-back-to-top.svg" alt="Back to top"></a>
-  <a href="SECURITY.md"><img src="assets/badge-lang-en.svg" alt="English"></a>
-  <a href="SECURITY.id.md"><img src="assets/badge-lang-id.svg" alt="Bahasa Indonesia"></a>
+  <a href="#top">Back to top</a>
 </p>
 
-<img src="assets/readme-footer.svg" alt="Animated Liora footer" width="100%">
