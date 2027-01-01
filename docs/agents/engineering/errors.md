@@ -6,10 +6,11 @@
 - Do not add empty `catch` blocks. If ignoring an error is intentional, use a comment and log at `debug` where appropriate.
 - User-facing messages say what to do. They do not include stack traces or internal paths.
 - `apps/bot/src/main.ts` uses exit code 78 for selected terminal disconnects. Verify the service manager's restart policy before changing that behavior; do not assume a particular systemd directive is present.
+- Follow the error and logging conventions of the component you are changing; do not impose bot-specific behavior on unrelated components.
 
 ## Logging
 
-Use `global.logger`.
+Use the component's configured logger. The bot uses `global.logger`.
 
 | Level | Use |
 | --- | --- |
@@ -19,4 +20,4 @@ Use `global.logger`.
 | `info` | Lifecycle milestones. |
 | `debug`, `trace` | Diagnosis only. |
 
-Log structured fields (`{ id, error }`) rather than concatenated strings, and never log credentials or private message content at `info` level.
+Log structured fields (`{ id, error }`) rather than concatenated strings where supported, and never log credentials or private message content at `info` level.

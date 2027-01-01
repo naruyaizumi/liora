@@ -2,11 +2,9 @@
 
 # Contributing to Liora
 
+Thank you for contributing. Liora is a free and open-source technology ecosystem and shared engineering environment. Contributions are welcome across technical domains and are not restricted to one language, framework, runtime, or application.
 
-
-Thank you for contributing. Liora is a free and open-source technology ecosystem organized as a monorepo. Contributions are welcome across all technical domains — not restricted to any single application.
-
-This guide covers the repository's development and pull-request workflow. Project direction is in [PROJECT.md](../PROJECT.md); technical installation, plugin, and internal API references are in [the documentation index](../docs/README.md).
+This guide covers the repository's development and pull-request workflow. Project direction is in [PROJECT.md](../PROJECT.md); component entry points are in [apps/bot/README.md](../apps/bot/README.md) and [apps/website/README.md](../apps/website/README.md); technical references are indexed in [the documentation index](../docs/README.md).
 
 ## Code of Conduct
 
@@ -14,17 +12,38 @@ Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md). Be respe
 
 Report conduct concerns to [liora.bot.official@gmail.com](mailto:liora.bot.official@gmail.com). Do not use public issues for private reports.
 
+## Choose your contribution path
+
+You do not need to understand or maintain the entire ecosystem before contributing. Start with the component and domain that match your expertise.
+
+| Specialization | Expected responsibility | Start here | Not required |
+| --- | --- | --- | --- |
+| Frontend | UI, UX, accessibility, web applications | [apps/website/README.md](../apps/website/README.md), [Development](#development-setup) | Baileys internals |
+| Backend / application development | APIs, services, business logic | The relevant component README | Every frontend framework |
+| WhatsApp integration | Messaging lifecycle and protocol integration | [apps/bot/README.md](../apps/bot/README.md), [docs/PLUGINS.md](../docs/PLUGINS.md) | Website implementation |
+| Rust, Go, Python, or another language | A component or integration that genuinely uses that language | The relevant component documentation and an approved design discussion | The entire TypeScript application |
+| Documentation | Technical writing, developer guides, and knowledge management | [docs/README.md](../docs/README.md) | Internal runtime implementation |
+| Infrastructure / DevOps | Build, CI/CD, deployment, observability | [docs/INSTALLATION.md](../docs/INSTALLATION.md), [.github/workflows](../.github/workflows) | Every application's business logic |
+| Security | Security reviews and vulnerability analysis | [.github/SECURITY.md](SECURITY.md), [docs/agents/engineering/security.md](../docs/agents/engineering/security.md) | Full ownership of every component |
+| Research / experimentation | Prototypes, compatibility investigations, benchmarks | [PROJECT.md](../PROJECT.md) and the proposed component's documentation | Production ownership of unrelated components |
+
+Shared standards preserve interoperability, security, review quality, and clear ownership. They do not require a uniform implementation stack.
+
 ## Getting started
 
 ### Prerequisites
 
-- Git.
-- Bun `>=1.5.0`, matching `engines` and the `packageManager` field in `package.json`.
-- FFmpeg for bot media conversion and related tests.
-- Native build tools if a dependency requires them.
-- JavaScript/TypeScript ES module basics. WhatsApp/Baileys basics for bot-related work.
+Requirements depend on the component you choose:
 
-CI uses Ubuntu with Bun 1.5.0. Other platforms and Bun releases are not verified by that job.
+- Git for cloning and updating the repository.
+- For the current Bun workspaces, Bun `>=1.5.0`, matching `engines` and the `packageManager` field in `package.json`.
+- FFmpeg only for bot media conversion and related tests.
+- Native build tools if a dependency requires them.
+- Notion credentials only when building website content that requires Notion ingestion.
+- JavaScript/TypeScript ES module basics for the current workspaces, or the language and runtime documented by another component.
+- WhatsApp/Baileys basics only for bot-related work.
+
+The current CI configuration uses Ubuntu with Bun 1.5.0 for its configured checks. Other platforms, runtimes, and Bun releases are not verified by that job.
 
 ### Fork and clone
 
@@ -48,54 +67,61 @@ AI agents working in the provided development environment should follow the bran
 
 ## Development setup
 
-### Install dependencies
+### Install current workspace dependencies
+
+For the current Bun workspaces:
 
 ```bash
 bun install --frozen-lockfile
 ```
 
-The committed `bun.lock` is the canonical lockfile. Do not add another package manager's lockfile or change dependency versions as part of an unrelated change.
+The committed `bun.lock` is the canonical lockfile for these workspaces. Do not add another package manager's lockfile or change dependency versions as part of an unrelated change. A future component with different tooling must document its own approved setup.
 
-### Configure and run
+### Configure and run by component
 
-For the WhatsApp bot:
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env`, then start with the environment file loaded:
-
-```bash
-bun apps/bot/src/main.ts
-```
-
-Run `bun apps/bot/src/main.ts` from the repository root — Bun loads `.env` from the working directory automatically. Alternatively, export the variables or configure a service manager to load them. See [INSTALLATION.md](../docs/INSTALLATION.md) for pairing and service operation.
-
-For the website:
+#### Website
 
 ```bash
 cp apps/website/.env.example apps/website/.env
-# Edit apps/website/.env with your Notion credentials
+# Edit apps/website/.env if Notion ingestion is required
 bun run --filter @liora/website dev
 ```
 
-See [apps/website/README.md](../apps/website/README.md) for website development details.
+Useful website commands:
+
+```bash
+bun run --filter @liora/website check
+bun run --filter @liora/website test
+bun run --filter @liora/website build
+bun run --filter @liora/website preview
+```
+
+See [apps/website/README.md](../apps/website/README.md) for Notion, search, build, and deployment details.
+
+#### WhatsApp bot
+
+```bash
+cp .env.example .env
+# Edit .env with your configuration
+bun apps/bot/src/main.ts
+```
+
+Run `bun apps/bot/src/main.ts` from the repository root so Bun loads the root `.env` automatically. Alternatively, export the variables or configure a service manager to load them. See [docs/INSTALLATION.md](../docs/INSTALLATION.md) for pairing, installation, and service operation.
 
 ### Project structure
 
 ```text
 apps/
-├── bot/              # WhatsApp bot application
+├── bot/              # Unofficial WhatsApp bot component
 │   ├── src/
 │   │   ├── main.ts   # Startup, socket, databases, and shutdown
 │   │   ├── handler.ts # Command routing and permissions
 │   │   ├── config.ts  # Environment configuration and global helpers
-│   │   ├── lib/       # Core modules and shared utilities
+│   │   ├── lib/       # Core modules and shared bot utilities
 │   │   └── plugins/   # Recursively loaded command plugins
 │   ├── scripts/       # CI, release, badge, and installer scripts
 │   └── tests/         # Unit, integration, and regression tests
-└── website/          # Astro documentation website
+└── website/          # Astro documentation website component
     ├── src/
     ├── tests/
     └── ...
@@ -103,49 +129,51 @@ apps/
 
 `apps/bot/src/database/` contains runtime SQLite files and is not tracked source code. Never commit it, `.env`, or other credentials.
 
-Liora is an open-ended ecosystem. New applications, packages, and tooling can be added under `apps/` or other appropriate locations as the project evolves. Each addition should demonstrate architectural value and integrate cleanly with the existing ecosystem.
+Liora is an open-ended ecosystem. New applications, packages, and tooling may be added when they demonstrate architectural value and integrate cleanly with existing components. Their documentation must define their own boundaries, commands, tests, dependencies, maturity, and contribution entry point.
 
 ## Contribution areas
 
 Liora welcomes contributions across different technical domains:
 
-- **Application development** — new apps, services, or features
-- **Infrastructure and backend engineering** — APIs, databases, deployment
-- **Frontend development and UI/UX** — interfaces, design, accessibility
-- **Documentation and knowledge management** — guides, wikis, API references
-- **Developer experience and tooling** — CLIs, build systems, automation
-- **Automation and integrations** — CI/CD, scripts, third-party integrations
-- **Performance optimization** — profiling, caching, resource management
-- **Security and reliability** — audits, hardening, testing
-- **Research and experimental implementations** — prototypes, evaluations
-- **New applications, packages, and ecosystem extensions**
+- Application development and backend engineering.
+- Frontend development and UI/UX.
+- Infrastructure and DevOps.
+- Libraries and shared packages.
+- New programming languages and runtime integrations.
+- Performance optimization.
+- Security and reliability.
+- Developer experience, tooling, and automation.
+- Documentation and knowledge sharing.
+- Research, prototypes, and experimental technologies.
+- New applications, packages, and ecosystem extensions.
 
-Contributors participate according to their interests, expertise, and ideas. Not all contributions are automatically accepted, and not every experimental project becomes part of the production ecosystem. Contribution standards, review requirements, and licensing consistency are maintained.
+Contributors participate according to their interests, expertise, and ideas. Not all contributions are automatically accepted, and not every experimental project becomes part of the production ecosystem. Contribution standards, review requirements, licensing consistency, and architectural expectations are maintained.
 
 ## Contribution workflow
 
-1. Check existing issues and choose one logical change.
-2. Read the affected source, tests, and documentation before editing.
+1. Check existing issues and choose one logical change within a component or a clearly documented integration boundary.
+2. Read the affected source, tests, component documentation, and relevant shared standards before editing.
 3. Make the smallest change that addresses the problem.
 4. Add or update regression coverage when the behavior can be tested safely.
 5. Update documentation in the same change when behavior or interfaces change.
-6. Run the relevant validation and inspect the complete diff.
-7. Push your task branch and open a pull request with actual validation results.
+6. Run only the relevant component checks and any repository-wide checks genuinely required by the change.
+7. Inspect the complete diff and push your task branch with actual validation results.
+8. Open a pull request that identifies component boundaries and integration impact.
 
 Do not revert or reformat unrelated work. Stage files explicitly rather than using `git add .` when generated files or local artifacts are present.
 
 ## Coding and formatting
 
-Follow the surrounding source style: ES modules, `async`/`await`, four-space indentation, double quotes, and semicolons. Preserve existing file headers where present and keep names specific.
+Follow the surrounding component's source style. The current bot uses ES modules, `async`/`await`, four-space indentation, double quotes, and semicolons; the website follows its own Astro and TypeScript conventions. Do not impose one component's syntax or runtime requirements on an unrelated component.
 
-Use the repository's Prettier configuration for changed files:
+Use the repository's Prettier configuration for changed files when applicable:
 
 ```bash
 bun x prettier --write <changed-files>
 bun x prettier --check <changed-files>
 ```
 
-Avoid running a repository-wide formatter as part of a focused change because it can modify unrelated files. CI checks formatting for changed files using `apps/bot/scripts/ci/format.sh`.
+Avoid running a repository-wide formatter as part of a focused change because it can modify unrelated files. CI checks formatting for changed files using `apps/bot/scripts/ci/format.sh` for the current bot workflow.
 
 ## Commit guidelines
 
@@ -155,7 +183,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) with a concise 
 <type>(<scope>): <subject>
 ```
 
-Common types include `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, and `chore`. Use a scope only when it is useful. Include a body or footer for breaking changes, migration notes, or issue references when needed.
+Common types include `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, and `chore`. Use a scope only when it is useful. Include a body or footer for breaking changes, migration notes, integration impact, or issue references when needed.
 
 Before committing, check `git status` and the staged diff. Confirm that no `.env`, database, session, log, coverage, or temporary file is staged.
 
@@ -164,61 +192,62 @@ Before committing, check `git status` and the staged diff. Confirm that no `.env
 1. Push the task branch to your fork.
 2. Open a pull request against `main` using [.github/PULL_REQUEST_TEMPLATE.md](PULL_REQUEST_TEMPLATE.md).
 3. Link related issues with `Closes #<number>` when applicable.
-4. List the exact commands and results you actually ran. Mark unrun or live checks explicitly.
-5. Respond to review feedback with focused commits and update the documentation if needed.
+4. Identify the affected component and any integration impact.
+5. List the exact commands and results you actually ran. Mark unrun, simulated, or live checks explicitly.
+6. Respond to review feedback with focused commits and update the documentation if needed.
 
-A maintainer reviews and merges the change. Do not claim that a maintainer review, live test, benchmark, or production deployment occurred unless it actually did.
+A maintainer reviews and merges the change. Do not claim that a maintainer review, live test, benchmark, production deployment, or unrelated component check occurred unless it actually did.
 
 ## Testing
 
-Tests use Bun's built-in test runner (`bun:test`). The bot application organizes tests as:
+Run tests for the component you changed. Unrelated applications are not mandatory development or test prerequisites unless a genuine dependency requires them.
+
+### Bot
+
+Tests use Bun's built-in test runner (`bun:test`) and are organized as:
 
 - `apps/bot/tests/unit`
 - `apps/bot/tests/integration`
 - `apps/bot/tests/regression`
 
-The website has its own tests under `apps/website/tests/`.
-
-Run the baseline checks from the repository root:
-
 ```bash
-bun run check
-bun run lint
-bun run test
-```
-
-Useful focused commands include:
-
-```bash
-bun run test:unit
-bun run test:integration
-bun run test:regression
-bun run coverage
-bun run knip
-bun run deps:check
-```
-
-For the website:
-
-```bash
-bun run --filter @liora/website test
-bun run --filter @liora/website check
+bun run --filter liora check
+bun run --filter liora lint
+bun run --filter liora test
+bun run --filter liora test:unit
+bun run --filter liora test:integration
+bun run --filter liora test:regression
+bun run --filter liora coverage
 ```
 
 `bun run check` validates script syntax only. Use temporary directories and databases with stubbed WhatsApp interactions. Do not test against live `apps/bot/src/database/` files. Live testing on a real account requires maintainer approval and should use a spare account.
 
 For media changes, run the relevant real FFmpeg test when available and report whether it was executed. For network or upload changes, distinguish simulated tests from tests against third-party services.
 
+### Website
+
+```bash
+bun run --filter @liora/website check
+bun run --filter @liora/website test
+bun run --filter @liora/website build
+```
+
+Website tests use mock Notion responses and do not require production API credentials for routine testing.
+
+### Current CI scope
+
+The root `.github/workflows/ci.yml` primarily validates the bot and repository-wide concerns. The website has a separate `.github/workflows/website.yml` with path-scoped triggers. Do not describe these as comprehensive component-level CI for every possible future component. Report exactly which jobs and commands you ran.
+
 ## Documentation
 
-- Public project documentation belongs in `README.md`, `PROJECT.md`, and `docs/`.
-- Technical guides belong in `docs/`, not in `.github/`.
-- GitHub-recognized community files remain in `.github/`.
-- Agent-only operational references remain under `docs/agents/`.
-- Application-specific documentation lives with the application (e.g., `apps/website/README.md`).
-- `CHANGELOG.md` and `docs/changes/` are historical records; do not rewrite old entries to match current behavior.
+- **Root:** `README.md` and `PROJECT.md` define ecosystem identity, scope, principles, and decision boundaries.
+- **Components:** application READMEs define individual responsibilities, technologies, commands, interfaces, tests, maturity, limitations, and contribution entry points.
+- **Developer guides:** `docs/` contains technical references and practical guides; GitHub-recognized community files remain in `.github/`.
+- **Agent instructions:** `docs/agents/` contains operational references for AI-assisted work, not public governance policies.
+- **Website:** `apps/website/` contains public content and should link to authoritative documentation rather than duplicate it.
+- `CHANGELOG.md` and, if present, `docs/changes/` are historical records; do not rewrite old entries to match current behavior.
 - Update affected links when files move and verify commands, environment variables, and code examples against the implementation.
-- Use consistent ecosystem-wide terminology. Do not describe Liora as merely a WhatsApp bot.
+- Use consistent ecosystem-wide terminology. Do not describe Liora as merely a WhatsApp bot or claim planned capabilities already exist.
 
 Run the documentation link check described in the final validation report for your change, and use Markdown formatting consistent with the surrounding documents.
 

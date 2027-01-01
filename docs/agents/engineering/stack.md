@@ -1,24 +1,25 @@
 # Technology Stack and Dependencies
 
-`package.json` and `bun.lock` are the source of truth. Update this file only when the stack itself changes.
+The relevant `package.json`, lockfile, installed packages, and component documentation are the source of truth. Update this file only when the current stack itself changes.
 
-Liora is a Bun monorepo. Each application under `apps/` may use different technologies based on its actual requirements. Technology adoption is evaluated against architectural value, compatibility, security, maintenance implications, and long-term sustainability — not adopted for novelty alone.
+Liora does not impose one programming language or runtime across the ecosystem. The current repository uses Bun workspaces, while each component may use technologies appropriate to its responsibilities. Technology adoption is evaluated for suitability, compatibility, security, maintenance, developer experience, sustainability, integration value, and meaningful improvement — not novelty alone.
 
-## Workspace stack
+## Current workspace stack
 
 | Area | Current choice |
 | --- | --- |
-| Runtime | Bun `>=1.5.0`, ESM only |
-| CI job | Bun 1.5.0 on Ubuntu; this is configured validation, not a universal compatibility claim |
+| Runtime | Bun `>=1.5.0` for the current workspaces |
+| CI job | Bun 1.5.0 on Ubuntu for configured checks; not a universal compatibility claim |
 | Package manager | bun 1.5.0 with committed `bun.lock` |
-| Script runtime | `bunfig.toml` sets `[run] bun = true`; package scripts execute under Bun |
+| Script runtime | `bunfig.toml` sets `[run] bun = true`; current package scripts execute under Bun |
 | Monorepo | Bun workspaces with `apps/*` |
+| Module system | Current packages use ESM; this is not an ecosystem-wide mandate |
 
 ## Bot application stack (`apps/bot`)
 
 | Area | Current choice |
 | --- | --- |
-| Language | TypeScript, ESM only |
+| Language | TypeScript, ESM |
 | WhatsApp | npm dependency `baileys` `^7.4.0`; verify the installed version and APIs |
 | Calls | Experimental `baileys-voip` and `node-datachannel`, loaded only when needed |
 | Storage | `bun:sqlite`, with separate auth and message-store databases |
@@ -29,22 +30,27 @@ Liora is a Bun monorepo. Each application under `apps/` may use different techno
 
 | Area | Current choice |
 | --- | --- |
-| Framework | Astro `^7.5.8` (static output) |
+| Framework | Astro `^7.5.8` with static output |
 | Language | TypeScript |
 | Styling | Custom CSS with design tokens |
-| Content | Notion API (build-time ingestion only) |
-| Search | Pagefind (static index) |
-| Hosting | Cloudflare Pages |
+| Content | Notion API, build-time ingestion only |
+| Search | Pagefind static index |
+| Deployment | Static output; Cloudflare Pages configuration is a maintainer reference |
+
+## Exploration areas, not current support claims
+
+Rust, Go, Python, Node.js, other runtimes, other frontend frameworks, different database systems, different build and package systems, edge computing, and distributed systems may be evaluated for future components. Their mention here does not mean they are implemented, supported, or compatible with the current workspace without assessment.
 
 ## Dependency management
 
-- Prefer a Bun built-in over a new package.
+- For the current Bun workspaces, prefer a Bun built-in over a new package when it provides equivalent functionality.
 - Adding, removing, or upgrading a dependency requires human approval.
-- Respect the ranges in `package.json` and the resolved versions in `bun.lock`; do not invent exact pins or switch to a Git dependency without authorization.
-- Install with `bun install --frozen-lockfile`. Do not hide conflicts with `--force` or add another package manager's lockfile as a routine change.
+- Respect the ranges in the relevant `package.json` and resolved versions in `bun.lock`; do not invent exact pins or switch to a Git dependency without authorization.
+- Install the current workspaces with `bun install --frozen-lockfile`. Do not hide conflicts with `--force` or add another package manager's lockfile as a routine change.
+- A future component with different tooling must document its approved setup and lockfile rather than silently imposing the current Bun workspace.
 - Before proposing a package, check its maintainer, license, install scripts, native binaries, and release history.
-- Evaluate both internal implementations and external dependencies for architectural value, API compatibility, runtime and language compatibility, dependency conflicts, performance, security, maintenance implications, and long-term sustainability.
-- Prefer native capabilities and existing infrastructure when they provide equivalent functionality without unnecessary complexity.
+- Evaluate both internal implementations and external dependencies for architectural value, API compatibility, runtime and language compatibility, dependency conflicts, performance, security, maintenance implications, developer experience, and long-term sustainability.
+- Prefer interoperability over uniformity and appropriate technology over adoption for its own sake.
 - Avoid redundant dependencies, overlapping abstractions, unnecessary wrappers, and implementations that create architectural fragmentation.
 - After a Baileys upgrade, re-check event names, socket options, and method signatures against the installed `.d.ts` files.
 - FFmpeg and native dependencies may require platform build tools; document unverified host requirements rather than assuming them.

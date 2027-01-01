@@ -11,32 +11,30 @@ const headings = [
 ];
 ---
 
-<DocsLayout title="Operations" description="Release information, dependency management, CI/CD workflows, and operational documentation for Liora." breadcrumbs={breadcrumbs} headings={headings} editHref="https://github.com/naruyaizumi/liora/blob/main/apps/bot/package.json">
+<DocsLayout title="Operations" description="Component-specific release information, dependency management, CI/CD workflows, and operational documentation for Liora." breadcrumbs={breadcrumbs} headings={headings} editHref="https://github.com/naruyaizumi/liora/blob/main/.github/workflows/release.yml">
     <h2 id="releases">Releases</h2>
     <p>
-        Releases are created by GitHub Actions when changes are pushed to <code>main</code>.
-        The release workflow checks the version, runs verification (<code>bun run check && bun run lint && bun run test</code>),
-        and creates a GitHub release with release notes and an SBOM.
-    </p>
-    <p>
-        Human approval is required for merges, pushes to <code>main</code>, tags, releases,
+        The release workflow runs on pushes to <code>main</code>. When its version check indicates a
+        release, it runs the configured bot verification and creates a GitHub release with release notes
+        and an SBOM. Human approval is required for merges, pushes to <code>main</code>, tags, releases,
         version changes, and deployments.
     </p>
     <p>
-        Current version: <code>0.0.1</code>.
+        Current bot version: <code>0.0.1</code>, read from <code>apps/bot/package.json</code>.
         See the <a href="https://github.com/naruyaizumi/liora/blob/main/CHANGELOG.md" rel="noopener noreferrer" target="_blank">changelog</a>
-        for historical release records.
+        for historical release records. There is no ecosystem-wide release or version guarantee.
     </p>
 
     <h2 id="dependencies">Dependencies</h2>
     <p>
-        Dependencies are managed with bun and locked in <code>bun.lock</code>.
-        Installation uses <code>bun install --frozen-lockfile</code> for reproducibility.
+        The current workspaces use <code>bun.lock</code> and <code>bun install --frozen-lockfile</code>.
+        Each component owns its manifest and dependency choices. Adding, removing, or upgrading a
+        dependency requires human approval and must not be hidden in an unrelated task.
     </p>
-    <h3>Runtime dependencies</h3>
+    <h3>Current bot runtime dependencies</h3>
     <ul>
-        <li><code>baileys</code> — WhatsApp Web protocol</li>
-        <li><code>baileys-voip</code> — VoIP support</li>
+        <li><code>baileys</code> — unofficial WhatsApp Web protocol integration</li>
+        <li><code>baileys-voip</code> — experimental VoIP support</li>
         <li><code>sharp</code> — image processing</li>
         <li><code>node-datachannel</code> — WebRTC data channels</li>
         <li><code>qrcode</code> — QR code generation</li>
@@ -46,33 +44,40 @@ const headings = [
         <li><code>node-webpmux</code> — WebP muxing</li>
     </ul>
     <p>
-        Adding, removing, or upgrading a dependency requires human approval.
-        Do not change versions or lockfiles as part of an unrelated task.
+        The website has its own Astro and Pagefind dependencies in <code>apps/website/package.json</code>.
+        Future components may use different package managers, runtimes, and lockfiles when approved and
+        documented; the current Bun workspace is not a mandatory central runtime.
     </p>
 
     <h2 id="ci-cd">CI/CD</h2>
     <p>
-        The repository uses GitHub Actions for continuous integration and release automation.
-        All actions are pinned to full commit SHAs for supply chain security.
+        The repository uses GitHub Actions for continuous integration and release automation. Actions
+        are pinned to full commit SHAs for supply chain security.
     </p>
-    <h3>Workflows</h3>
+    <h3>Current workflows</h3>
     <ul>
-        <li><strong>CI</strong> — ESLint, syntax and type checks, formatting, module boundaries, Bun 1.5.0 tests, ShellCheck, workflow lint, and security scans</li>
-        <li><strong>Release</strong> — version check, verification, GitHub release with SBOM</li>
+        <li><strong>CI</strong> — primarily bot-focused static checks, tests, formatting, dependency analysis, and repository-wide security or workflow checks</li>
+        <li><strong>Website</strong> — path-scoped website type check, test, and build jobs</li>
+        <li><strong>Release</strong> — version check, configured verification, GitHub release with SBOM</li>
         <li><strong>Badges</strong> — token count badge updates</li>
-        <li><strong>Scorecard</strong> — OpenSSF Scorecard analysis (scheduled)</li>
-        <li><strong>Notify</strong> — WhatsApp notifications for CI/release events</li>
+        <li><strong>Scorecard</strong> — OpenSSF Scorecard analysis</li>
+        <li><strong>Notify</strong> — CI and release notification workflow</li>
     </ul>
+    <p>
+        These workflows do not prove that every component has independent CI. Component-level checks and
+        repository-wide checks must be reported separately, and changes to CI behavior require separate
+        authorization.
+    </p>
 
     <h2 id="versioning">Versioning</h2>
     <p>
-        The project uses semantic versioning. The current version is read from
-        <code>apps/bot/package.json</code>: <code>0.0.1</code>. Release tags use a
-        <code>v</code> prefix; prerelease suffixes and workflow behavior must be read from
-        the actual configuration rather than assumed.
+        The current bot package version is read from <code>apps/bot/package.json</code>: <code>0.0.1</code>.
+        Release tags use a <code>v</code> prefix; prerelease suffixes and workflow behavior must be read
+        from the actual configuration rather than assumed. Do not infer an ecosystem-wide versioning policy
+        from the bot package.
     </p>
     <p>
-        The version check script at <code>apps/bot/scripts/release/version.mjs</code> determines
-        whether a release should be created based on changes since the last release.
+        The version check script at <code>apps/bot/scripts/release/version.mjs</code> determines whether
+        a bot release should be created based on changes since the last release.
     </p>
 </DocsLayout>

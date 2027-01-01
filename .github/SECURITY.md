@@ -2,11 +2,11 @@
 
 # Security Policy
 
-This security policy applies to the Liora open-source technology ecosystem monorepo, including all applications under `apps/`.
+This security policy applies to the Liora open-source technology ecosystem monorepo, including the current applications under `apps/`. Component-specific risks are identified below.
 
 ## Scope and supported versions
 
-Check [`package.json`](../package.json) and the relevant `apps/*/package.json` for current package versions. This repository does not publish a supported-version matrix or a backport guarantee. Do not assume that an older release receives security fixes; review the available release notes and fixes for the version you operate.
+Check the root [`package.json`](../package.json) and the relevant `apps/*/package.json` for current package versions. This repository does not publish a supported-version matrix or a backport guarantee. Do not assume that an older release receives security fixes; review the available release notes and fixes for the version you operate.
 
 The current release workflow can mark version suffixes such as `-rc.2` as prereleases. A release or CI result is not, by itself, a production-readiness or security guarantee.
 
@@ -16,14 +16,14 @@ Do not report security vulnerabilities through public GitHub issues or pull requ
 
 Email [sexystyle088@gmail.com](mailto:sexystyle088@gmail.com?subject=Security%20Vulnerability%20Report) with:
 
-- The affected Liora version and commit, if known.
-- Bun version and operating system.
+- The affected component, Liora version, and commit, if known.
+- Runtime, package manager, and operating system for that component.
 - Affected component and a clear description of the issue.
 - Reproduction steps and the expected versus actual behavior.
 - Potential impact and any preconditions.
 - A proof of concept only when it can be shared safely.
 
-Remove passwords, pairing codes, session data, private messages, tokens, and other secrets from the report. Use a controlled test account and do not test systems you do not own or have permission to test.
+Remove passwords, pairing codes, session data, private messages, tokens, Notion credentials, and other secrets from the report. Use a controlled test account and do not test systems you do not own or have permission to test.
 
 The repository does not guarantee a fixed acknowledgment, patch, or disclosure timeline. Coordinate any disclosure privately with the maintainer and follow their instructions.
 
@@ -31,44 +31,58 @@ The repository does not guarantee a fixed acknowledgment, patch, or disclosure t
 
 | Area | Why it matters |
 | --- | --- |
-| `src/lib/owner.js` and permission checks | Owners can invoke commands with substantial host access. |
-| `owner-eval`, `owner-exec`, and `owner-file` | These features can execute code, run shell commands, or access files. |
-| `src/lib/fetch.js` | Outbound URL handling includes SSRF protections; callers must preserve them. |
-| `src/database/session.db` and `src/database/store.db` | Authentication and message data are sensitive and must not be committed or exposed. |
-| Plugin loader and plugins | Plugins run with the bot process's privileges and are not sandboxed. |
-| Downloader and uploader helpers | Third-party services can receive content and have independent availability and retention terms. |
-| Experimental call features | Call handling and recording require careful account and consent review. |
+| `apps/bot/src/lib/owner.ts` and permission checks | Owners can invoke commands with substantial host access. |
+| Bot `owner-eval`, `owner-exec`, and `owner-file` features | These features can execute code, run shell commands, or access files. |
+| `apps/bot/src/lib/fetch.ts` | Outbound URL handling includes SSRF protections; callers must preserve them. |
+| `apps/bot/src/database/session.db` and `apps/bot/src/database/store.db` | Authentication and message data are sensitive and must not be committed or exposed. |
+| Bot plugin loader and plugins | Plugins run with the bot process's privileges and are not sandboxed. |
+| Bot downloader and uploader helpers | Third-party services can receive content and have independent availability and retention terms. |
+| Experimental bot call features | Call handling and recording require careful account and consent review. |
+| Website Notion integration | Build-time credentials and content ingestion must remain private and sanitized. |
 
-Changes to authorization, owner identity matching, evaluation/shell/file access, call handling, credential storage, or database migrations require explicit human review.
+Changes to authorization, owner identity matching, evaluation/shell/file access, call handling, credential storage, database migrations, or website content-ingestion security require explicit human review.
 
 ## Operational security checklist
 
-Before deployment:
+Before deployment, follow the checklist for the component you are operating:
 
-- [ ] Use a compatible Bun version and the committed lockfile.
+### Bot
+
+- [ ] Use a compatible Bun version and the committed lockfile for the current bot workspace.
 - [ ] Review `.env` and replace example credentials or pairing codes.
 - [ ] Limit `OWNERS` to trusted people.
 - [ ] Review every installed plugin and disable features you do not need.
-- [ ] Run Liora as a dedicated non-root user where the platform permits it.
-- [ ] Protect `.env`, `src/database/`, backups, and logs with appropriate permissions.
-- [ ] Ensure only one Liora instance uses a given authentication or store database.
+- [ ] Run the bot as a dedicated non-root user where the platform permits it.
+- [ ] Protect `.env`, `apps/bot/src/database/`, backups, and logs with appropriate permissions.
+- [ ] Ensure only one bot instance uses a given authentication or store database.
+
+### Website
+
+- [ ] Keep Notion credentials build-time only and out of browser bundles.
+- [ ] Review rendered Notion content and media handling.
+- [ ] Protect deployment secrets and use least-privilege CI permissions.
+
+For every component:
+
 - [ ] Review the repository's CI security jobs and any available security advisories.
-
-After deployment:
-
-- [ ] Verify pairing and owner-only access on a controlled account.
+- [ ] Verify pairing and owner-only access on a controlled account when the bot is in scope.
 - [ ] Review logs without exposing private message content or credentials.
 - [ ] Test backups and restore procedures without weakening their permissions.
-- [ ] Recheck third-party upload/download behavior and external data exposure.
+- [ ] Recheck third-party upload/download behavior and external data exposure when applicable.
 
 ## Known limitations
 
-- The WhatsApp bot (`apps/bot`) uses an unofficial WhatsApp client library (Baileys), not the official WhatsApp Business Platform API. It is not affiliated with WhatsApp or Meta. Account restriction remains possible. Its behavior, compatibility, availability, and stability may vary depending on external platforms and changes outside Liora's control. Liora does not guarantee 100% stability, permanent compatibility, or suitability for every production environment.
-- Plugins are not isolated from the host. Owner commands can have full process privileges.
+- The WhatsApp bot (`apps/bot`) is an unofficial integration. It uses the third-party Baileys library, not the official WhatsApp Business Platform API, and is not affiliated with WhatsApp or Meta. Account restriction remains possible.
+- The bot's stability is not guaranteed to be 100%. Compatibility and availability may change because of external platforms, protocol changes, upstream libraries, dependencies, and third-party services. Liora does not guarantee permanent compatibility or suitability for every production environment.
+- Some bot functionality may be experimental or unverified. Live behavior must not be claimed as tested without actual verification. External limitations must be distinguished from defects in Liora's own implementation.
+- Bot plugins are not isolated from the host. Owner commands can have full process privileges.
 - `bun:sqlite` databases are local files; the repository does not claim encryption at rest or a particular backup retention policy.
 - External upload and downloader providers have their own privacy, availability, and retention policies.
 - `safeFetch` reduces specific SSRF risks but does not make every third-party response or destination trustworthy.
-- Automated tests use simulated WhatsApp interactions; they do not prove live-account compatibility.
+- Automated tests use simulated interactions; they do not prove live-account compatibility.
+- The website's static build and Notion ingestion do not, by themselves, verify a live deployment or content availability.
+
+See [the root disclaimer](../README.md#disclaimer) for the authoritative WhatsApp integration disclaimer.
 
 ## Resources
 
@@ -86,4 +100,3 @@ Do not open a public issue for a vulnerability. Include only information that is
 <p align="center">
   <a href="#top">Back to top</a>
 </p>
-

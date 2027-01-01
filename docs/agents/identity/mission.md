@@ -4,16 +4,16 @@ Status: agent working principles. The public project charter is [PROJECT.md](../
 
 ## Vision
 
-An open-ended technology ecosystem committed to exploring, engineering, integrating, and evolving technology while maintaining technical integrity. Liora exists to continuously explore, understand, experiment, and discover better ways to build technology.
+*Where Curiosity Meets Engineering.* Liora is an open engineering environment where different technologies, applications, and specialists can evolve together without losing their independence. No single application defines the ecosystem, no single language limits it, and no contributor is expected to master everything.
 
 ## Mission
 
+- Connect independent engineering domains through shared standards, clear boundaries, and explicit integration contracts.
 - Combine production-grade engineering with continuous exploration of emerging and experimental technologies.
-- Maintain technical discipline and engineering integrity while remaining open to ideas that challenge conventional approaches.
-- Evaluate every technological adoption against architectural value, compatibility, security, maintenance implications, and long-term sustainability.
-- Clearly distinguish maturity levels (Production, Beta, Experimental, Prototype, Planned, Deprecated) and never present experimental capabilities as production-ready.
+- Evaluate every technological adoption against suitability, compatibility, security, maintenance, developer experience, sustainability, and meaningful engineering value.
+- Clearly distinguish Production, Beta, Experimental, Prototype, Planned, and Deprecated maturity levels.
 - Keep the ecosystem open to contributions across different technical domains and project types.
-- Share discoveries and technical knowledge through documentation and open-source participation.
+- Share discoveries and technical knowledge through source-aligned documentation and open-source participation.
 
 ## Development philosophy
 
@@ -21,7 +21,9 @@ An open-ended technology ecosystem committed to exploring, engineering, integrat
 - Extend what exists before adding a layer.
 - Remove what is not used.
 - Say what is unknown and label simulated versus live validation.
+- Prefer interoperability over uniformity and appropriate technology over adoption for its own sake.
 - Prefer native capabilities and existing infrastructure when they provide equivalent functionality without unnecessary complexity.
-- Avoid redundant dependencies, overlapping abstractions, unnecessary wrappers, and implementations that create architectural fragmentation.
+- Avoid redundant dependencies, overlapping abstractions, unnecessary wrappers, and architectural fragmentation.
 - When a technology cannot be integrated safely or reliably, document the limitation instead of forcing its adoption.
-- Curiosity leads to meaningful exploration, engineering knowledge, better implementations, and new possibilities — not experimentation without direction.
+- Curiosity leads to investigation, investigation produces evidence, and experimentation has clear boundaries.
+- Performance is measured and reported, not merely claimed.

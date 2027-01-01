@@ -10,7 +10,7 @@ Status: agent operational guidance. The human owner can adjust the workflow for 
 
 ## Commits
 
-Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`, with a concise imperative subject.
+Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`, with a concise imperative subject. Use a component scope when it helps identify the affected domain.
 
 ## Before committing
 
@@ -18,6 +18,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): 
 - Confirm no database, session, `.env`, log, coverage, or temporary file is staged.
 - Stage task files explicitly; do not use `git add .` when generated artifacts are present.
 - Do not revert or reformat changes you did not make.
+- Confirm the change is limited to the assigned component or documented integration boundary.
 
 ## Pull request
 
@@ -25,8 +26,9 @@ Include:
 
 1. Problem and evidence.
 2. What changed and why this approach was chosen.
-3. Exact commands and results, marked simulated or live.
-4. Risks, migration steps, and rollback where relevant.
-5. What was not verified.
+3. Affected component and integration impact.
+4. Exact commands and results, marked simulated or live.
+5. Risks, migration steps, and rollback where relevant.
+6. What was not verified.
 
 Open a draft pull request unless the task explicitly asks for ready-for-review delivery. A human reviews and merges. Keep the change small enough to review in one sitting.

@@ -17,13 +17,13 @@ export const documentationSections: NavigationSection[] = [
         id: "start",
         title: "Start here",
         href: "/docs",
-        description: "Install, configure, and extend Liora.",
+        description: "Install, configure, and extend the WhatsApp bot component.",
         links: [
             { label: "Documentation overview", href: "/docs" },
-            { label: "Installation & configuration", href: "/docs/installation" },
-            { label: "Plugin development", href: "/docs/plugins" },
-            { label: "Internal API reference", href: "/docs/api" },
-            { label: "Troubleshooting", href: "/docs/troubleshooting" },
+            { label: "Bot installation & configuration", href: "/docs/installation" },
+            { label: "Bot plugin development", href: "/docs/plugins" },
+            { label: "Bot internal API reference", href: "/docs/api" },
+            { label: "Bot troubleshooting", href: "/docs/troubleshooting" },
         ],
     },
     {

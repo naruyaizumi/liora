@@ -1,23 +1,26 @@
 # Testing and Validation
 
-Tests use Bun's built-in test runner (`bun:test`). Each application under `apps/` organizes its own tests. Lint uses ESLint.
+Tests and validation are component-specific. Each application under `apps/` organizes and runs its own tests. Do not require unrelated applications to be built or tested unless a genuine dependency requires it.
 
-## Baseline for code changes
+## Bot baseline
 
 ```bash
-bun run check
-bun run lint
-bun run test
+bun run --filter liora check
+bun run --filter liora lint
+bun run --filter liora test
 ```
 
-`bun run check` validates syntax only. Add a regression test for a fixed bug when the behavior can be tested safely, in the most appropriate suite.
+The bot uses Bun's test runner (`bun:test`) with `tests/unit`, `tests/integration`, and `tests/regression`. `bun run check` validates syntax only. Add a regression test for a fixed bug when the behavior can be tested safely.
 
-For the website application:
+## Website baseline
 
 ```bash
-bun run --filter @liora/website test
 bun run --filter @liora/website check
+bun run --filter @liora/website test
+bun run --filter @liora/website build
 ```
+
+Website tests use mock Notion responses for routine testing.
 
 ## Required by change type
 
@@ -30,13 +33,15 @@ bun run --filter @liora/website check
 | Media or upload | Relevant real FFmpeg or third-party test when feasible, clearly labeled. |
 | Dependency | Clean install and boot when authorized. |
 | Documentation | Link, command, environment-variable, and example checks described in the task. |
+| Cross-component interface | Integration-impact assessment and validation of every genuinely affected component. |
 
 ## Rules
 
-- Use a throwaway directory and database. Never test against live `apps/bot/src/database/` files.
+- Use a throwaway directory and database for bot tests. Never test against live `apps/bot/src/database/` files.
 - Simulate WhatsApp with a stubbed socket while keeping the real Baileys package where the tests require it.
 - Label every result as simulated or live.
 - Live tests on a real number need human approval. Use a spare number.
 - Do not claim a check passed unless you executed it and observed its result.
-- Each application has its own test suite. Run the tests relevant to the component you changed.
-- Do not present experimental capabilities as production-ready. Distinguish maturity levels accurately.
+- Run the tests relevant to the component you changed; report repository-wide checks separately.
+- The current root CI workflow is primarily bot-focused and repository-wide; the website has a separate workflow. Do not claim comprehensive component-level CI for every future component.
+- Do not present experimental or planned capabilities as production-ready. Distinguish maturity levels accurately.

@@ -16,37 +16,37 @@ const headings = [
     editHref="https://github.com/naruyaizumi/liora/blob/main/docs/README.md"
 >
     <div class="callout">
-        <p><strong>New to Liora?</strong> Start with installation and configuration, then pair an account you control. The guides below distinguish current behavior from experimental features.</p>
+        <p><strong>New to Liora?</strong> Choose the component and task that match your work. The guides below distinguish current behavior, component-specific requirements, and experimental features.</p>
     </div>
 
     <h2 id="start">Start with a task</h2>
     <p>Choose the path that matches what you need to do. Each guide links back to the repository source when you need the complete reference.</p>
     <div class="path-list">
-        <a href="/docs/installation">
+        <a href="/engineering">
             <span class="path-number">01</span>
-            <span><strong>Install and configure</strong><small>Requirements, environment variables, pairing, and service operation.</small></span>
+            <span><strong>Explore the ecosystem</strong><small>Identity, component boundaries, engineering principles, and maturity.</small></span>
+            <span aria-hidden="true">→</span>
+        </a>
+        <a href="/development">
+            <span class="path-number">02</span>
+            <span><strong>Build or contribute</strong><small>Component-specific setup, conventions, testing, and pull requests.</small></span>
+            <span aria-hidden="true">→</span>
+        </a>
+        <a href="/docs/installation">
+            <span class="path-number">03</span>
+            <span><strong>Install the bot</strong><small>Unofficial WhatsApp integration requirements, configuration, and operation.</small></span>
             <span aria-hidden="true">→</span>
         </a>
         <a href="/docs/plugins">
-            <span class="path-number">02</span>
-            <span><strong>Build a plugin</strong><small>Handler contracts, permissions, events, lifecycle, and safe examples.</small></span>
-            <span aria-hidden="true">→</span>
-        </a>
-        <a href="/docs/api">
-            <span class="path-number">03</span>
-            <span><strong>Inspect internal APIs</strong><small>Network, media, identity, store, and plugin lifecycle helpers.</small></span>
-            <span aria-hidden="true">→</span>
-        </a>
-        <a href="/docs/troubleshooting">
             <span class="path-number">04</span>
-            <span><strong>Resolve a problem</strong><small>Symptom-led checks for startup, pairing, media, and databases.</small></span>
+            <span><strong>Build a bot plugin</strong><small>Handler contracts, permissions, events, lifecycle, and safe examples.</small></span>
             <span aria-hidden="true">→</span>
         </a>
     </div>
 
     <h2 id="identity">What Liora is</h2>
-    <p>Liora is an open-source, plugin-based WhatsApp automation framework built with Bun ES modules and Baileys. It routes messages and events to plugins and keeps authentication and message data in separate SQLite databases.</p>
-    <p>It is an unofficial WhatsApp client integration, not an official WhatsApp Business Platform API or a sandboxed plugin runtime. Plugins can have host-level capabilities when owners enable them, so review permissions before use.</p>
+    <p>Liora is an evolving, free and open-source technology ecosystem and shared engineering environment. It is not defined by one application, language, runtime, framework, or product category.</p>
+    <p>The current repository contains independent bot and website workspaces. The bot is an unofficial WhatsApp integration, not an official WhatsApp Business Platform API or a sandboxed plugin runtime. Its plugins can have host-level capabilities when owners enable them, so review permissions before use. Other components and future technologies are documented according to their actual status.</p>
 
     <h2 id="map">Documentation map</h2>
     <div class="table-wrapper">
@@ -55,10 +55,10 @@ const headings = [
                 <tr><th>Audience</th><th>Start here</th><th>Then explore</th></tr>
             </thead>
             <tbody>
-                <tr><td>New user</td><td><a href="/docs/installation">Installation</a></td><td><a href="/docs/troubleshooting">Troubleshooting</a></td></tr>
-                <tr><td>Plugin developer</td><td><a href="/docs/plugins">Plugin guide</a></td><td><a href="/docs/api">Internal API</a></td></tr>
-                <tr><td>Contributor</td><td><a href="/development">Development</a></td><td><a href="/engineering#standards">Engineering standards</a></td></tr>
-                <tr><td>Maintainer</td><td><a href="/operations">Operations</a></td><td><a href="/governance#permissions">Permissions</a></td></tr>
+                <tr><td>Ecosystem explorer</td><td><a href="/engineering">Engineering overview</a></td><td><a href="/governance">Governance</a></td></tr>
+                <tr><td>Website or frontend contributor</td><td><a href="/development">Development setup</a></td><td><a href="https://github.com/naruyaizumi/liora/blob/main/apps/website/README.md">Website guide ↗</a></td></tr>
+                <tr><td>Bot or plugin contributor</td><td><a href="/docs/installation">Bot installation</a></td><td><a href="/docs/plugins">Plugin guide</a></td></tr>
+                <tr><td>Infrastructure, documentation, or security contributor</td><td><a href="/development">Contribution paths</a></td><td><a href="/operations">Operations</a></td></tr>
             </tbody>
         </table>
     </div>

@@ -5,7 +5,7 @@ Status: proposed. The owner can loosen or tighten any row.
 ## Allowed Without Asking
 
 - Read the repository and documentation.
-- Create a branch, edit files within the task, run tests in isolation.
+- Create a branch, edit files within the assigned component or task, run relevant tests in isolation.
 - Draft documentation, changelog entries and pull requests.
 
 ## Human Approval Required
@@ -19,7 +19,9 @@ Status: proposed. The owner can loosen or tighten any row.
 - Sending WhatsApp messages or placing calls on a real account
 - Posting outside the repository (issues, comments, documentation feedback)
 - Adding a new application or ecosystem component
-- Changing the project's identity, positioning, or public documentation strategy
+- Changing cross-component interfaces, dependency direction, or shared infrastructure
+- Changing the project's identity, positioning, or public website content strategy
+- Changing CI behavior or claiming component-level coverage that does not exist
 
 ## Never
 
@@ -28,8 +30,9 @@ Status: proposed. The owner can loosen or tighten any row.
 - Rewrite shared Git history
 - Build spam, covert surveillance or ban-evasion features
 - Present a guess or a simulated result as verified
-- Present experimental capabilities as production-ready
-- Invent applications, capabilities, or implementation statuses that do not exist
+- Present experimental or planned capabilities as production-ready
+- Invent applications, capabilities, technologies, benchmarks, or implementation statuses that do not exist
+- Impose one language or runtime on unrelated components without approval
 
 ## Asking for Approval
 

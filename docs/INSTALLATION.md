@@ -2,21 +2,19 @@
 
 # Installation and operation
 
-This guide describes the installation paths for the Liora WhatsApp bot (`apps/bot`), one application within the Liora open-source technology ecosystem. It does not assert support for platforms or deployment tools that are not configured here.
-
-For the ecosystem-wide identity and engineering philosophy, see [README.md](../README.md) and [PROJECT.md](../PROJECT.md).
+This guide describes the installation paths for the Liora WhatsApp bot (`apps/bot`), one application within the Liora open-source technology ecosystem. Start with [the bot component README](../apps/bot/README.md) for its purpose, commands, tests, and limitations. It does not assert support for platforms or deployment tools that are not configured here. Ecosystem-wide identity and principles are in [PROJECT.md](../PROJECT.md).
 
 ## Requirements
 
 | Component | Requirement |
 | --- | --- |
-| Bun | `>=1.5.0`, from `engines` and `packageManager` in `package.json` |
+| Bun | `>=1.5.0`, from `engines` in `apps/bot/package.json` and `packageManager` in the root `package.json` |
 | Git | Required for cloning and installer updates |
 | FFmpeg | Required for media conversion features |
 | Native build tools | May be needed by dependencies with native binaries |
 | WhatsApp account | Required for live use; use an account you control |
 
-CI runs on Ubuntu with Bun 1.5.0. Other operating systems and Bun releases are not verified by that job. Native modules can require Python, a C/C++ toolchain, or platform-specific packages; check the dependency installation output rather than assuming a host is ready.
+The current bot and repository CI runs on Ubuntu with Bun 1.5.0; the website has a separate workflow. Other operating systems, runtimes, and Bun releases are not verified by those jobs. Native modules can require Python, a C/C++ toolchain, or platform-specific packages; check the dependency installation output rather than assuming a host is ready.
 
 ## Manual installation
 
@@ -162,7 +160,7 @@ Type=simple
 User=youruser
 WorkingDirectory=/path/to/liora
 EnvironmentFile=/path/to/liora/.env
-ExecStart=/usr/bin/node /path/to/liora/apps/bot/src/main.ts
+ExecStart=/path/to/bun /path/to/liora/apps/bot/src/main.ts
 Restart=on-failure
 RestartSec=10
 
@@ -202,7 +200,7 @@ After linking, try `.menu` or `.help` and `.ping`. Command availability depends 
 | --- | --- |
 | `node: command not found` | Install a compatible Bun version and ensure its executable is on `PATH`. |
 | `bun: command not found` | Install or activate bun 1.5.0, or use the installer's package-manager detection. |
-| `.env` changes have no effect | Use `node --env-file=.env apps/bot/src/main.ts` or configure the service/environment to load the file. |
+| `.env` changes have no effect | Run from the repository root so Bun loads `.env`, or configure the service/environment to load the file explicitly. |
 | No QR or pairing code | Check for an existing session, `PAIRING_NUMBER`, browser identity, and startup logs. |
 | Media commands fail | Run `ffmpeg -version` as the same user that runs Liora. |
 | Native module installation fails | Install the required platform build tools and retry `bun install --frozen-lockfile`. |

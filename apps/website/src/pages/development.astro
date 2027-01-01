@@ -12,45 +12,59 @@ const headings = [
 ];
 ---
 
-<DocsLayout title="Development" description="Development setup, coding conventions, testing procedures, and contribution guidelines for Liora." breadcrumbs={breadcrumbs} headings={headings} editHref="https://github.com/naruyaizumi/liora/blob/main/.github/CONTRIBUTING.md">
+<DocsLayout title="Development" description="Component-specific development setup, coding conventions, testing procedures, and contribution guidelines for Liora." breadcrumbs={breadcrumbs} headings={headings} editHref="https://github.com/naruyaizumi/liora/blob/main/.github/CONTRIBUTING.md">
     <h2 id="setup">Development Setup</h2>
     <p>
-        Liora requires Bun <code>&gt;=1.5.0</code>.
-        FFmpeg is required for media conversion.
+        The current repository uses Bun workspaces. Component requirements are documented in each
+        application's README. Bun is current repository tooling, not a mandatory runtime for every
+        future Liora component.
     </p>
     <pre><code class="language-bash">git clone https://github.com/naruyaizumi/liora.git
 cd liora
-bun install --frozen-lockfile
+bun install --frozen-lockfile</code></pre>
+    <p>Then choose the component you are working on:</p>
+    <pre><code class="language-bash"># Website
+cp apps/website/.env.example apps/website/.env
+bun run --filter @liora/website dev
+
+# Bot
 cp .env.example .env
-# Edit .env with your configuration
-bun run start</code></pre>
+bun apps/bot/src/main.ts</code></pre>
+    <p>
+        FFmpeg is required only for bot media conversion. Notion credentials are needed only when
+        building website content that requires Notion ingestion. You do not need to configure or test
+        unrelated applications.
+    </p>
 
     <h2 id="conventions">Coding Conventions</h2>
     <ul>
-        <li>ES modules (<code>type: "module"</code>) — the project is ESM-only</li>
-        <li><code>async</code>/<code>await</code> for asynchronous code</li>
-        <li>Four-space indentation</li>
-        <li>Double quotes for strings</li>
-        <li>Semicolons required</li>
-        <li>Core modules use concise lowercase names; plugins use <code>&lt;category&gt;-&lt;name&gt;.ts</code></li>
+        <li>Follow the surrounding component's language, runtime, formatting, and naming conventions</li>
+        <li>The current bot uses ES modules, <code>async</code>/<code>await</code>, four-space indentation, double quotes, and semicolons</li>
+        <li>The website follows its own Astro and TypeScript conventions</li>
+        <li>Bot import aliases <code>#core/*</code> and <code>#lib/*</code> are defined in <code>apps/bot/package.json</code></li>
+        <li>Do not impose one component's syntax or runtime requirements on an unrelated component</li>
     </ul>
-    <p>
-        Import aliases are defined in <code>package.json</code>:
-        <code>#core/*</code> maps to <code>apps/bot/src/lib/core/*</code>, and
-        <code>#lib/*</code> maps to <code>apps/bot/src/lib/*</code>.
-    </p>
 
     <h2 id="testing">Testing Procedures</h2>
-    <p>Run the checks appropriate to your change:</p>
-    <pre><code class="language-bash">bun run check         # Syntax check
-bun run lint          # ESLint
-bun run format:check  # Prettier check
-bun run test          # All tests (bun:test)
-bun run test:unit     # Unit tests only
-bun run coverage      # Coverage report</code></pre>
+    <p>Run the checks appropriate to your component and change:</p>
+    <pre><code class="language-bash"># Bot
+bun run --filter liora check
+bun run --filter liora lint
+bun run --filter liora test
+
+# Website
+bun run --filter @liora/website check
+bun run --filter @liora/website test
+bun run --filter @liora/website build</code></pre>
     <p>
-        Tests use temporary directories and databases with stubbed WhatsApp interactions.
-        Results are labeled as simulated or live — never present a simulation as a live-account test.
+        Bot tests use temporary directories and databases with stubbed WhatsApp interactions. Website
+        tests use mock Notion responses for routine testing. Label results as simulated or live — never
+        present a simulation as a live-account test.
+    </p>
+    <p>
+        The root scripts currently delegate several checks to the bot. The root CI workflow is primarily
+        bot-focused and repository-wide; the website has a separate workflow. Report exactly which
+        component checks you ran.
     </p>
 
     <h2 id="contributing">Contributing</h2>
@@ -60,10 +74,12 @@ bun run coverage      # Coverage report</code></pre>
         for the full workflow. Key principles:
     </p>
     <ul>
+        <li>Start with the component and domain that match your expertise</li>
         <li>Keep changes focused — one logical change per branch</li>
-        <li>Read a module and its callers before changing it</li>
+        <li>Read a module, its callers, and its component documentation before changing it</li>
         <li>Keep documentation, tests, and implementation synchronized</li>
         <li>Preserve unrelated work — do not revert changes you did not make</li>
+        <li>Document cross-component integration impact when a genuine dependency exists</li>
     </ul>
 
     <h2 id="pull-requests">Pull Requests</h2>
@@ -74,7 +90,7 @@ bun run coverage      # Coverage report</code></pre>
     <ul>
         <li>Description of the problem, change, and approach</li>
         <li>Type of change classification</li>
-        <li>List of focused changes</li>
+        <li>List of focused changes and affected component</li>
         <li>Validation performed with exact commands and results</li>
         <li>Documentation checklist</li>
         <li>Security and operational impact assessment</li>
@@ -82,6 +98,6 @@ bun run coverage      # Coverage report</code></pre>
     </ul>
     <p>
         CI runs the repository's configured checks. Review their actual results — the PR template
-        does not replace CI validation.
+        does not replace CI validation, and a CI result is not a production-readiness guarantee.
     </p>
 </DocsLayout>

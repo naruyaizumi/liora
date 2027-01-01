@@ -2,184 +2,205 @@
 
 # Project Charter and Engineering Standards
 
-
-
 ## Purpose
 
-This document records Liora's identity, engineering expectations, and decision boundaries. It is a project charter, not a public governance policy, release commitment, or substitute for the task-specific instructions in [AGENTS.md](AGENTS.md) and the contributor workflow in [CONTRIBUTING.md](.github/CONTRIBUTING.md).
+This document is the canonical project charter for Liora. It records the ecosystem's identity, engineering expectations, component boundaries, and decision boundaries. It is not a release commitment, a public governance policy, or a substitute for task-specific instructions in [AGENTS.md](AGENTS.md) and the contributor workflow in [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
 ## Identity and direction
 
-Liora is a free and open-source technology ecosystem organized as a monorepo. It is an open-ended commitment to exploring, engineering, integrating, and evolving technology while maintaining technical integrity. The ecosystem is not defined by any single application — it encompasses applications and services, core infrastructure and shared packages, developer tooling and automation, web platforms, backend and frontend systems, multi-language and polyglot development, runtime integrations, experimental implementations, research, prototypes, and independent community contributions.
+Liora is an evolving, free and open-source technology ecosystem and shared engineering environment. It is not defined by a single application, programming language, runtime, framework, product category, or commercial service.
 
-The ecosystem currently includes:
+The ecosystem may contain independent applications and services, backend systems and frontend applications, shared libraries and packages, internal tooling, developer infrastructure and automation, web platforms and knowledge systems, integrations between technologies, research and prototypes, experimental implementations, polyglot development, and edge-oriented systems. These are possible directions for exploration, not claims that every capability is already implemented.
 
-- **WhatsApp Bot** (`apps/bot`) — An unofficial, plugin-based WhatsApp automation framework built with TypeScript, Bun, and Baileys. This is one application within the ecosystem.
-- **Website / Wiki** (`apps/website`) — The Liora documentation website and knowledge hub, built with Astro and statically generated with Notion as the CMS.
+The current repository is a Bun workspaces monorepo with two independent applications:
 
-Liora's engineering direction combines production-grade architecture and maintainability with continuous exploration of emerging and experimental technologies. The project favors software that maintainers can understand and operate: reliable behavior, clear module boundaries, bounded resource use, security-conscious defaults, and incremental change.
+- **WhatsApp Bot** (`apps/bot`) — an unofficial, plugin-based WhatsApp integration built with TypeScript, Bun, and Baileys.
+- **Website** (`apps/website`) — a public documentation and knowledge site built with TypeScript, Astro, Notion-based build-time content ingestion, and Pagefind.
 
-The owner, Naruya Izumi, directs the project. Contributors and AI agents perform assigned work through reviewable changes; they do not acquire release, production, or security decision authority by participating.
+The owner, Naruya Izumi, directs the project. Contributors and AI agents perform assigned work through reviewable changes; they do not acquire release, production, security, or architectural decision authority by participating.
 
-## Engineering Philosophy: Production-Grade Innovation
+## Core principles
 
-Liora combines production-grade engineering with continuous exploration of emerging and experimental technologies. Its engineering direction emphasizes:
+### Specialized contributions, independent components
 
-- **Production-grade architecture and maintainability** — reliable behavior, clear module boundaries, bounded resource use, security-conscious defaults
-- **Performance and resource optimization** — efficient memory management, streaming large data to disk, bounded queues and caches
-- **Modern developer experience and tooling** — Bun runtime, TypeScript, ESLint, Prettier, comprehensive test coverage
-- **UI/UX quality, usability, and accessibility** — consistent design tokens, keyboard navigation, semantic HTML
-- **Emerging languages, runtimes, and frameworks** — evaluated against actual project requirements, not adopted for novelty alone
-- **Edge computing and edge-oriented architectures** — exploration of distributed and edge-native patterns
-- **Experimental capabilities** — clearly labeled by maturity level and never presented as production-ready
-- **Cross-language interoperability** — technological flexibility without architectural fragmentation
+Liora's infrastructure connects different engineering domains without forcing every contributor to understand or work on every domain. A contributor should be able to work effectively within their area of expertise without learning unrelated implementations.
 
-Every technological adoption is evaluated against architectural value, API compatibility, runtime and language compatibility, dependency conflicts and version constraints, performance and resource consumption, security and maintenance implications, architectural consistency, build and deployment compatibility, and long-term sustainability.
+Components should have:
 
-## Technology Maturity Levels
+- Separation of concerns and domain-oriented boundaries.
+- Explicit ownership and responsibilities.
+- Stable interfaces and documented integration contracts where they are shared.
+- Minimal unnecessary coupling and clear dependency direction.
+- Independent development and testing where practical.
+- Shared standards without unnecessary implementation restrictions.
 
-Liora distinguishes between maturity levels to communicate actual implementation status accurately:
+A frontend contributor does not need Baileys internals to work on the website. A WhatsApp integration contributor does not need to understand the website implementation. Documentation, infrastructure, security, research, and other specialists can contribute within their own domains.
 
-| Level | Meaning |
-| --- | --- |
-| **Production** | Implemented, maintained, and sufficiently validated for its intended use |
-| **Beta** | Implemented and available for broader evaluation, with known limitations |
-| **Experimental** | Under active exploration, potentially unstable, or subject to architectural changes |
-| **Prototype** | A limited implementation intended to validate an idea or technical approach |
-| **Planned** | Proposed but not yet implemented |
-| **Deprecated** | No longer recommended or maintained |
+### Polyglot and technology-agnostic direction
 
-Experimental capabilities are never presented as production-ready. Compatibility boundaries are clearly documented. Technological ambition is not confused with verified implementation.
+Liora does not impose one programming language or runtime across the ecosystem. Different components may use different technologies when those technologies are appropriate for their responsibilities. TypeScript and JavaScript, Rust, Go, Python, Node.js, Bun, Astro and other frontend frameworks, SQL and different database systems, and different build, package, and deployment environments are examples of possible domains, not mandatory selections or claims of existing support.
 
-## Mission and Philosophy: Curiosity
+The current Bun workspace is shared repository tooling. It is not a mandatory central runtime for every future component.
 
-Curiosity is central to Liora's identity. The project exists to continuously explore, understand, experiment, and discover better ways to build technology. It values:
+### Curiosity, exploration, and evolution
 
-- Continuous learning and technical curiosity
-- Independent experimentation and questioning existing assumptions
-- Exploring unfamiliar technologies and approaches
-- Learning through implementation and validation
-- Sharing discoveries and technical knowledge
-- Improving existing approaches through experimentation
+Liora is driven by continuous curiosity and technical exploration. It encourages investigating new ideas, experimenting with technologies, questioning assumptions, and discovering better engineering approaches.
 
-This is not experimentation without direction. Curiosity leads to meaningful exploration, engineering knowledge, better implementations, and new possibilities — while maintaining technical discipline and engineering integrity.
+The ecosystem provides room for research and experimentation, new languages and runtimes, emerging frameworks and infrastructure, performance-oriented engineering, edge computing and distributed systems, new interaction models and user experiences, experimental applications and prototypes, and technical improvements that may eventually become production implementations.
 
-## Open-Source Mission and Community
-
-Liora is a free and open-source project, not a commercial product or paid service. The ecosystem remains open to contributions across different technical domains and project types:
-
-- Application development
-- Infrastructure and backend engineering
-- Frontend development and UI/UX
-- Documentation and knowledge management
-- Developer experience and tooling
-- Automation and integrations
-- Performance optimization
-- Security and reliability
-- Research and experimental implementations
-- New applications, packages, and ecosystem extensions
-
-Contributors participate according to their interests, expertise, and ideas. Contribution standards, review requirements, licensing consistency, and architectural expectations are maintained. Not all contributions are automatically accepted, and not every experimental project becomes part of the production ecosystem.
+Curiosity should lead to investigation; investigation should produce evidence; experimentation should have clear boundaries; adoption should be justified by engineering value; and innovation should not compromise technical integrity.
 
 ## Architectural expectations
-
-Liora is a Bun monorepo using workspaces. The root holds workspace configuration, documentation, and repo-wide tooling; each application lives under `apps/`.
 
 ### Current structure
 
 ```text
 apps/
-  bot/               WhatsApp bot package (workspace "liora")
+  bot/               WhatsApp bot workspace "liora" — unofficial integration
     src/
       main.ts        startup, shutdown, signals, login, database initialization
       handler.ts     command routing and permissions
       config.ts      environment and global configuration
-      lib/
-        core/        socket, message, plugin-loading, and store modules
-        ...          media, download, fetch, upload, owner, subcommand, call helpers
+      lib/           core modules and shared bot utilities
       plugins/       recursively loaded command plugins by category
       database/      runtime SQLite files; never committed
     scripts/         CI, release, badge, and installer scripts
     tests/           unit, integration, and regression tests
-  website/           Astro documentation site (workspace "@liora/website")
+  website/           documentation website workspace "@liora/website"
+    src/             Astro components, layouts, pages, styles, and Notion integration
+    tests/           website tests
 ```
+
+The root `package.json` holds workspace configuration and repo-wide tooling. The committed `bun.lock` is the canonical lockfile for the current Bun workspaces.
 
 ### Component boundaries
 
 - Each application under `apps/` is a separate workspace with its own dependencies, scripts, and tests.
 - Changes must respect component boundaries and ownership. Repository-wide assumptions must not be derived from a single application.
-- Different applications may have different runtimes, languages, dependencies, and engineering requirements.
-- Experimental work must not silently affect production components.
-- Existing tests, linting, type checking, and build requirements must be respected for each component.
+- Different applications may use different runtimes, languages, dependencies, and engineering requirements.
+- Experimental work must not silently affect stable or production components.
+- Existing component tests, linting, type checking, and build requirements must be respected.
+- A contributor working on one application should not be forced to build, install, or test unrelated applications unless a genuine dependency requires it.
+- Shared components should be introduced only when there is a meaningful engineering reason. Do not create artificial abstractions or shared packages simply to make the architecture appear more sophisticated.
 
-### Bot-specific invariants
+### Current integration contracts
 
-For the WhatsApp bot application (`apps/bot`):
+The bot exposes internal module contracts documented in [docs/PLUGINS.md](docs/PLUGINS.md) and [docs/API.md](docs/API.md). These are implementation details, not a public HTTP API or stable SDK. The website integrates with Notion at build time and generates static routes and a Pagefind index. There is no current dependency between the bot and the website.
 
-- Preserve the entry point and responsibilities of `src/main.ts`, `src/handler.ts`, and the modules under `src/lib/core/`.
-- Keep socket, message, plugin-loading, and store responsibilities separated. Do not collapse them into a single framework layer without a demonstrated need.
-- Load plugins recursively from `src/plugins/` using the existing ESM contract. Preserve cleanup and reload behavior so listeners and timers do not accumulate.
-- Keep the Baileys authentication database separate from the message store. Runtime files belong under `src/database/` and must not be committed.
-- Respect the import aliases in `apps/bot/package.json`: `#core/*` maps to `src/lib/core/*`, and `#lib/*` maps to `src/lib/*`.
-- Keep `src` independent of tests and tooling. Follow the existing dependency-cruiser boundaries.
+Future cross-component interfaces must be documented with their owners, dependency direction, compatibility expectations, and integration impact.
 
-### General principles
+### Current CI boundary
 
-- Prefer the smallest change that solves the demonstrated problem. Do not introduce abstractions, features, or dependencies merely to make the codebase look larger.
-- Prefer native capabilities and existing infrastructure when they provide equivalent functionality without unnecessary complexity.
-- Avoid redundant dependencies, overlapping abstractions, unnecessary wrappers, and implementations that create architectural fragmentation.
-- When a technology cannot be integrated safely or reliably, document the limitation instead of forcing its adoption.
+The current `.github/workflows/ci.yml` primarily runs bot-focused static checks, tests, formatting, dependency analysis, and repository-wide security or workflow checks. The website has a separate `.github/workflows/website.yml` with path-scoped triggers and website check, test, and build jobs. Root scripts currently delegate several checks to the bot workspace.
+
+This is a current tooling limitation, not a claim that every component already has independent CI. Component-level CI for future components must be defined explicitly and should be reviewed separately from repository-wide checks. Changing CI behavior is outside a documentation-only task.
+
+## Engineering philosophy
+
+### Production quality and experimental innovation
+
+Production-oriented development emphasizes reliability, performance, resource efficiency, security, maintainability, observability, scalability where justified, developer experience, user experience and accessibility, and clear operational boundaries.
+
+Experimental development emphasizes technical exploration, reproducible experiments, compatibility investigations, benchmarking and validation, transparent limitations, and clear separation from stable implementations.
+
+Do not force every experiment into production standards prematurely. Equally, do not use the word experimental to excuse poor engineering practices. The maturity of each component determines the requirements that apply to it.
+
+### Technology maturity
+
+| Level | Meaning |
+| --- | --- |
+| Production | Established and maintained for production use, with appropriate validation |
+| Beta | Functional but still undergoing validation, with known limitations |
+| Experimental | Actively exploring an approach or technology |
+| Prototype | Early proof of concept intended to validate an idea or technical approach |
+| Planned | Proposed but not yet implemented |
+| Deprecated | No longer recommended or maintained |
+
+Never describe an experimental, planned, or unverified feature as production-ready. Technological ambition is not verified implementation.
+
+### Technology adoption principles
+
+Every meaningful adoption should consider:
+
+1. Technical suitability and actual use cases.
+2. Runtime, API, and language compatibility.
+3. Dependency conflicts and ecosystem compatibility.
+4. Performance and resource consumption.
+5. Security and maintenance implications.
+6. Build, testing, and deployment compatibility.
+7. Developer experience and contribution accessibility.
+8. Long-term sustainability and migration complexity.
+9. Integration with existing components.
+10. Whether the technology provides a meaningful improvement.
+
+Prefer interoperability over uniformity and appropriate technology over adoption for its own sake. Prefer native capabilities and existing infrastructure when they provide equivalent functionality without unnecessary complexity. Avoid redundant dependencies, overlapping abstractions, unnecessary wrappers, and architectural fragmentation. When a technology cannot be integrated safely or reliably, document the limitation instead of forcing adoption.
+
+## Component documentation requirements
+
+For every significant component, its documentation should identify where applicable:
+
+- Purpose, domain, and responsibility.
+- Supported technologies and dependencies.
+- Public or internal interfaces and integration points.
+- Development, build, and test commands.
+- Testing strategy and validation scope.
+- Maturity, compatibility boundaries, and limitations.
+- Contribution entry point and required expertise.
+
+Component documentation should not repeat the entire ecosystem philosophy. Link to this charter or the root documentation for shared principles.
 
 ## Maintainability and code quality
 
-- Use ES modules, `async`/`await`, four-space indentation, double quotes, and semicolons, following nearby files.
-- Preserve existing file headers where present and use clear, specific names. Core modules generally use concise lowercase names; plugin files use `<category>-<name>.js`.
+- Follow the surrounding component's language, runtime, formatting, naming, error handling, and test conventions.
+- The current bot uses TypeScript ES modules, `async`/`await`, four-space indentation, double quotes, and semicolons. These are component conventions, not a mandate for unrelated future components.
+- Preserve existing file headers where present and use clear, specific names.
 - Read a module and its callers before changing it. Keep one logical change per branch.
-- Await or return asynchronous replies and sends. Handle errors where context or recovery is possible; do not hide failures with empty or misleading catches.
+- Await or return asynchronous operations where required by the component. Handle errors where context or recovery is possible; do not hide failures with empty or misleading catches.
 - Keep public documentation, tests, and implementation synchronized when behavior or interfaces change.
-- Document each component according to its actual responsibility, maturity, dependencies, and architectural boundaries.
+- Prefer the smallest change that solves the demonstrated problem. Do not introduce abstractions, features, or dependencies merely to make the codebase look larger.
 
 ## Security-conscious development
 
-- Treat owner and admin identity checks as critical security code. Use server-provided sender identities and LID/phone mappings, never message text or display names as proof of identity.
+- Treat owner and admin identity checks in the bot as critical security code. Use server-provided sender identities and LID/phone mappings, never message text or display names as proof of identity.
 - Never expose, commit, copy, or delete `.env`, authentication databases, session files, or user data. Report suspected exposure immediately.
 - Validate external input and use parameterized store operations. Do not pass untrusted input to a shell; use an argument array where a process must be spawned.
-- Use `safeFetch` for untrusted outbound URLs and preserve its timeout, redirect, address, and size protections.
-- Remember that plugins are not sandboxed. Owner evaluation, shell, file, and call features can have host-level impact and require explicit human review.
+- Use `safeFetch` for untrusted outbound URLs in the bot and preserve its timeout, redirect, address, and size protections.
+- Remember that bot plugins are not sandboxed. Owner evaluation, shell, file, and call features can have host-level impact and require explicit human review.
 - External upload and downloader services are trust boundaries. Do not describe them as private, encrypted, or guaranteed to retain data for a particular period without evidence.
-- The WhatsApp bot is an unofficial integration. Account restriction remains possible. Do not imply guaranteed stability or permanent compatibility.
+- The WhatsApp bot is an unofficial integration. Account restriction remains possible. Do not imply guaranteed stability, permanent compatibility, or official affiliation with WhatsApp or Meta. See [README.md#disclaimer](README.md#disclaimer) and [.github/SECURITY.md](.github/SECURITY.md).
 
 ## Performance and resource discipline
 
-- Bound memory, queues, downloads, temporary files, and background work. Stream large media to disk instead of buffering it.
-- Use the existing workspace and job helpers for media work, including `runJob`, `withWorkspace`, and `saveTo` where appropriate.
-- Remember that `bun:sqlite` is synchronous. Batch related writes in transactions and avoid unbounded queries.
+- Bound memory, queues, downloads, temporary files, and background work where those resources are used. Stream large media to disk instead of buffering it in the bot.
+- Use the existing bot workspace and job helpers for media work, including `runJob`, `withWorkspace`, and `saveTo` where appropriate.
+- Remember that `bun:sqlite` is synchronous in the bot. Batch related writes in transactions and avoid unbounded queries.
 - Load optional heavy modules on demand and clean up timers, listeners, processes, and temporary directories.
 - Measure before optimizing. Report the command, environment, and result; do not invent benchmarks.
 
 ## Dependency and runtime management
 
-- Use the Bun range in `package.json` and the bun version and lockfile recorded there. Manual and CI installation uses `bun install --frozen-lockfile`.
-- The project is ESM-only. Verify library APIs against the installed package and its type declarations before using them.
-- FFmpeg is required for media conversion in the bot application. Native dependencies may require platform build tools; document that requirement instead of assuming every host can install them.
+- For the current Bun workspaces, use the range in the root `package.json` and the bun version and lockfile recorded there. Manual and CI installation uses `bun install --frozen-lockfile`.
+- The current bot and website packages use ES modules. Verify library APIs against the installed package and its type declarations before using them.
+- FFmpeg is required for bot media conversion. Native dependencies may require platform build tools; document that requirement instead of assuming every host can install them.
 - Adding, removing, or upgrading a dependency requires human approval. Do not change versions or lockfiles as part of an unrelated task.
-- The installer uses Bun; the committed bun lockfile remains the reproducible development and CI reference.
-- Evaluate both internal implementations and external dependencies for architectural value, compatibility, security, and long-term sustainability.
+- Future components may use other runtimes, languages, package managers, or lockfiles when their requirements justify it and the change is approved. Do not silently impose the current Bun workspace on unrelated components.
+- The installer uses Bun for the current bot; the committed bun lockfile remains the reproducible development and CI reference for the current workspaces.
 
 ## Testing and validation
 
-- Run the checks appropriate to the change: `bun run check`, `bun run lint`, and `bun run test` are the baseline; use the other configured checks when the affected area warrants them.
-- `bun run check` is a syntax check, not a substitute for behavioral tests. Use `bun:test` unit, integration, and regression tests as appropriate.
-- Use temporary directories and databases with stubbed WhatsApp interactions. Label results as simulated or live; never present a simulation as a live-account test.
+- Run the checks appropriate to the component and change. Current bot baseline commands are `bun run --filter liora check`, `bun run --filter liora lint`, and `bun run --filter liora test`.
+- Current website commands are `bun run --filter @liora/website check`, `bun run --filter @liora/website test`, and `bun run --filter @liora/website build`.
+- `bun run check` is a syntax check, not a substitute for behavioral tests. Use the component's unit, integration, regression, or other appropriate tests.
+- Use temporary directories and databases with stubbed WhatsApp interactions for bot tests. Label results as simulated or live; never present a simulation as a live-account test.
 - Add a regression test for a fixed bug when the behavior can be tested safely. For permissions, cover allowed and denied cases.
-- Do not claim production readiness, live WhatsApp compatibility, security, or performance without supporting evidence.
-- Each application under `apps/` has its own test suite. Run the tests relevant to the component you changed.
+- Do not claim production readiness, live WhatsApp compatibility, security, performance, or cross-component compatibility without supporting evidence.
+- Distinguish component-level checks from repository-wide checks in validation reports and CI documentation.
 
 ## Compatibility and reliability
 
 - Preserve backward compatibility where practical and document breaking changes, migration steps, and rollback implications.
-- Keep the socket and event listeners stable across reconnects and plugin reloads. Shutdown should drain work and clean up resources.
-- Preserve the separation and permissions of the authentication and message-store databases. Do not perform migrations or destructive database operations without approval.
+- Keep the bot socket and event listeners stable across reconnects and plugin reloads. Shutdown should drain work and clean up resources.
+- Preserve the separation and permissions of the bot authentication and message-store databases. Do not perform migrations or destructive database operations without approval.
 - CI's Bun 1.5.0 job describes configured validation, not a guarantee for every runtime or platform.
 - The current bot package version is defined in `apps/bot/package.json`. Release suffixes and workflow behavior must be read from the actual configuration rather than assumed.
 - Document each component's compatibility boundaries and maturity level accurately.
@@ -189,27 +210,30 @@ For the WhatsApp bot application (`apps/bot`):
 - Keep `main` reviewable and deployable. Human approval is required for merges, pushes to `main`, tags, releases, version changes, and deployments.
 - Preserve historical changelog entries. Add new user-visible changes without rewriting old records to match current behavior.
 - Release automation runs the repository's configured verification and creates release artifacts according to the workflow. It does not remove the maintainer's responsibility to review the result.
-- Do not invent a support window, backport commitment, compatibility promise, or maintenance guarantee.
+- Do not invent a support window, backport commitment, compatibility promise, maintenance guarantee, or ecosystem-wide release policy.
 
 ## Human ownership and AI-assisted development
 
 Humans own architecture, dependencies, releases, production operation, security-sensitive changes, and acceptance of risk. AI agents may investigate, propose, implement assigned changes, run isolated checks, and prepare documentation or pull requests within the task's authorization.
 
+AI assistance, authorization, and ownership are distinct. An agent's ability to edit or propose a change does not authorize merging, deployment, dependency changes, real-account interactions, or external posts.
+
 Agents must ask before actions with irreversible or externally visible impact, including real-account messages or calls, credential or database operations, dependency changes, production service changes, and external posts. They must stop and escalate when requirements conflict or evidence is insufficient.
 
-Agents must understand that Liora is a multi-component monorepo. Different applications may have different runtimes, languages, dependencies, and engineering requirements. Changes must respect component boundaries and ownership. Repository-wide assumptions must not be derived from a single application. Technology adoption requires compatibility and integration assessment. Experimental work must not silently affect production components. Existing tests, linting, type checking, and build requirements must be respected. Documentation must accurately represent actual implementation status. No agent should claim verification that has not actually occurred.
+Agents must respect component boundaries and the relevant instructions for the domain they modify. They must inspect actual repository implementations and installed APIs instead of inventing interfaces or assuming compatibility. They must not claim that a command, test, workflow, or integration succeeded unless it was actually executed and verified.
 
-Agent-specific instructions and modular references live in [AGENTS.md](AGENTS.md) and [`docs/agents/`](docs/agents/). Public contributor workflow is separate in [CONTRIBUTING.md](.github/CONTRIBUTING.md).
+Agent-specific instructions and modular references live in [AGENTS.md](AGENTS.md) and [`docs/agents/`](docs/agents/). Public contributor workflow is separate in [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
-## Documentation ownership
+## Documentation ownership and hierarchy
 
-- `README.md` and `docs/` contain public project and technical documentation.
-- `.github/` contains GitHub-recognized community files and repository automation configuration.
-- `docs/agents/` contains agent-only operational references; these are not public governance policies.
-- `CHANGELOG.md` and `docs/changes/` are historical records, not current implementation references.
-- `apps/website/` contains the public documentation website and its content.
+- **Root documentation:** `README.md` explains identity, scope, current components, and navigation. `PROJECT.md` is the canonical charter for engineering principles and decision boundaries.
+- **Component documentation:** `apps/bot/README.md` and `apps/website/README.md` explain individual applications, their technologies, commands, interfaces, tests, maturity, limitations, and contribution entry points.
+- **Developer documentation:** `.github/CONTRIBUTING.md` and `docs/` provide practical setup, development, testing, technical reference, and contribution instructions organized around actual responsibilities.
+- **Agent instructions:** `AGENTS.md` and `docs/agents/` define repository-wide rules and component-specific boundaries for AI-assisted work. They are operational references, not public governance policies.
+- **Website content:** `apps/website/` contains the public documentation website and its content. Public pages should link to authoritative repository documentation rather than duplicate it.
+- **Historical records:** `CHANGELOG.md` and, if present, `docs/changes/` are historical records, not current implementation references.
 
-Documentation changes must describe verifiable behavior, preserve useful history, avoid duplicating the charter, contributor guide, or agent references, and use consistent ecosystem-wide terminology. Do not unnecessarily duplicate identical disclaimers across every Markdown file — establish authoritative documentation and link to it where appropriate.
+Documentation changes must describe verifiable behavior, preserve useful history, avoid duplicating the charter, contributor guide, component guides, or agent references, and use consistent ecosystem-wide terminology. Do not unnecessarily duplicate identical disclaimers across every file; establish authoritative documentation and link to it where appropriate.
 
 <p align="center">
   <a href="#top">Back to top</a>

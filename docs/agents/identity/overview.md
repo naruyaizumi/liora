@@ -3,44 +3,53 @@
 | Item | Value |
 | --- | --- |
 | Name | Liora |
-| Type | Free and open-source technology ecosystem organized as a monorepo |
+| Type | Evolving, free and open-source technology ecosystem and shared engineering environment |
 | Owner | Naruya Izumi ([@naruyaizumi](https://github.com/naruyaizumi)) |
 | License | Apache-2.0 |
-| Runtime | Bun, ES modules (monorepo with workspaces) |
+| Current repository tooling | Bun workspaces and ES modules; not a mandatory runtime for future components |
 | Current applications | WhatsApp bot (`apps/bot`, unofficial Baileys integration), Website (`apps/website`, Astro) |
-| Scope | Applications, infrastructure, tooling, web platforms, experimental implementations, research, community contributions |
-| Deployment | Component-dependent; bot installer supports systemd, launchd, or a native supervisor where detected |
-| Automated tests | Simulated interactions and temporary databases; no live account is required |
+| Scope and direction | Independent applications, infrastructure, shared packages, tooling, web platforms, integrations, research, prototypes, polyglot development, and edge-oriented systems |
+| Deployment | Component-dependent; the bot installer supports systemd, launchd, or a native supervisor where detected |
+| Automated tests | Component-specific; bot tests use simulated interactions and temporary databases |
 
 ## What Liora Is
 
-Liora is a free and open-source technology ecosystem organized as a monorepo. It is an open-ended commitment to exploring, engineering, integrating, and evolving technology while maintaining technical integrity. The ecosystem is not defined by any single application — it encompasses:
+Liora is an open engineering environment where independent applications, technologies, and specialists can collaborate without being constrained by one application, language, runtime, framework, or technical domain. Its infrastructure connects engineering domains through clear boundaries, explicit interfaces, and shared standards rather than forcing a uniform stack.
 
-- Applications and services
-- Core infrastructure and shared packages
-- Developer tooling and automation
-- Web platforms (including the Liora Wiki and documentation website)
-- Backend and frontend systems
-- Multi-language and polyglot development
-- Runtime integrations and cross-platform compatibility
-- Experimental implementations and emerging technologies
-- Research, prototypes, and independent community contributions
+The ecosystem may contain:
 
-The ecosystem currently includes two applications:
+- Independent applications and services.
+- Backend systems and frontend applications.
+- Shared libraries, packages, and internal tooling.
+- Developer infrastructure and automation.
+- Web platforms, documentation, and knowledge systems.
+- Integrations between different technologies and environments.
+- Research, prototypes, and experimental implementations.
+- Polyglot development and edge-oriented systems.
 
-- **WhatsApp Bot** (`apps/bot`) — An unofficial, plugin-based WhatsApp automation framework built with TypeScript, Bun, and Baileys. Handles WhatsApp messages, events, and chat state. Runs plugin commands for information, downloads, media conversion, stickers, groups, communities, calls, and owner tools. Keeps a local message store so retries, polls, and history work across restarts.
-- **Website / Wiki** (`apps/website`) — The Liora documentation website and knowledge hub, built with Astro and statically generated, with Notion as the content management system.
+These are scope and direction, not claims that every capability already exists.
+
+The current repository contains two independent applications:
+
+- **WhatsApp Bot** (`apps/bot`) — an unofficial, plugin-based WhatsApp integration built with TypeScript, Bun, and Baileys. It handles messaging events, plugin commands, media, groups, owner tools, and separate authentication and message stores.
+- **Website / Wiki** (`apps/website`) — the public documentation and knowledge site built with TypeScript, Astro, Notion build-time content ingestion, and Pagefind.
 
 ## What Liora Is Not
 
-- Not an official WhatsApp product or a sandboxed plugin runtime. The WhatsApp bot is an unofficial integration; account restriction is a real risk.
+- Not an official WhatsApp product or a sandboxed plugin runtime. The bot is an unofficial integration; account restriction is a real risk.
 - Not a bulk messaging or surveillance tool. Do not build features for spam, mass unsolicited messaging, or covert monitoring.
-- Not automatically production-ready. Live-account compatibility and deployment behavior require separate verification.
-- Not defined by any single application or technology. Liora is an open-ended ecosystem, not a monolithic product.
-- Not a commercial product or paid service. It is a free and open-source project.
+- Not automatically production-ready. Live compatibility, deployment behavior, and production readiness require component-specific evidence.
+- Not defined by one application, language, runtime, or framework.
+- Not a commercial SaaS platform or a collection of unrelated repositories without shared engineering standards.
 
-## Engineering Philosophy
+## Independent specialization
 
-Liora combines production-grade engineering with continuous exploration of emerging and experimental technologies. Every technological adoption is evaluated against architectural value, compatibility, security, maintenance implications, and long-term sustainability. Curiosity drives meaningful exploration — not experimentation without direction.
+Contributors should be able to work within their area of expertise without understanding unrelated components. Frontend work does not require Baileys internals; bot work does not require the website content pipeline; documentation, infrastructure, security, and research contributors can work within their own domains.
 
-Technology maturity levels are clearly distinguished: Production, Beta, Experimental, Prototype, Planned, Deprecated. Experimental capabilities are never presented as production-ready.
+Components should have clear ownership, stable interfaces where shared, minimal unnecessary coupling, independent development and testing where practical, and clear dependency direction. The monorepo coordinates collaboration; it does not require a tightly coupled architecture or a central runtime.
+
+## Engineering philosophy
+
+Liora combines production-grade engineering with continuous curiosity and exploration. Every technological adoption is evaluated for suitability, compatibility, dependency impact, performance, security, maintenance, developer experience, sustainability, integration value, and meaningful improvement.
+
+Technology maturity levels are Production, Beta, Experimental, Prototype, Planned, and Deprecated. Experimental or planned capabilities are never presented as production-ready.
