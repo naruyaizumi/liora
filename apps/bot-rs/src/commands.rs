@@ -274,4 +274,32 @@ mod concurrency_tests {
         }
         out
     }
+
+    #[tokio::test]
+    async fn drain_reports_zero_when_idle_and_counts_in_flight() {
+        let dir = tempfile::tempdir().unwrap();
+        let cold = Arc::new(ColdStore::open(&dir.path().join("liora.db"), 14, 100).unwrap());
+        let hot = Arc::new(HotStore::new(10, 1024));
+        let config = Arc::new(Config {
+            owners: vec![],
+            pairing_number: None,
+            pairing_code: None,
+            self_mode: false,
+            log_level: "info".into(),
+            database_dir: dir.path().to_path_buf(),
+            store_retention_days: 14,
+            store_max_messages: 100,
+            hot_max_entries: 10,
+            hot_max_bytes: 1024,
+        });
+        let router = Router::new(config, cold, hot);
+
+        assert_eq!(router.drain(std::time::Duration::from_millis(100)).await, 0);
+
+        let permit = router.in_flight.clone().acquire_owned().await.unwrap();
+        let drained = router.drain(std::time::Duration::from_millis(100)).await;
+        assert_eq!(drained, 1);
+        drop(permit);
+        assert_eq!(router.drain(std::time::Duration::from_secs(1)).await, 0);
+    }
 }
