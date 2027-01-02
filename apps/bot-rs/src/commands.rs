@@ -68,6 +68,43 @@ impl Router {
     }
 }
 
+/// JID identity format label, mirroring handler.ts `getIdFormat`.
+pub fn id_format(jid: &str) -> &'static str {
+    if jid.ends_with("@lid") {
+        "LID"
+    } else if jid.ends_with("@s.whatsapp.net") {
+        "PN"
+    } else if jid.starts_with('@') {
+        "Username"
+    } else {
+        "Unknown"
+    }
+}
+
+/// Chat context label, mirroring handler.ts `getChatContext`.
+pub fn chat_context(jid: &str) -> &'static str {
+    if jid.ends_with("@g.us") {
+        "Group"
+    } else if jid.ends_with("@broadcast") {
+        "Broadcast"
+    } else if jid.ends_with("@newsletter") {
+        "Channel"
+    } else if jid.ends_with("@lid") || jid.ends_with("@s.whatsapp.net") {
+        "Private"
+    } else {
+        "Unknown"
+    }
+}
+
+/// Structured command-execution log line, mirroring handler.ts `printMessage`.
+pub fn format_command_log(user: &str, sender: &str, chat: &str, cmd: &str) -> String {
+    format!(
+        "{cmd} executed | user={user} sender={sender} id={} chat={}",
+        id_format(sender),
+        chat_context(chat)
+    )
+}
+
 /// Pure permission-gate decision, mirroring the Bun bot's plugin gates.
 /// Returns Ok(()) when the command may run, otherwise a reason label.
 pub fn gate_check(
@@ -162,6 +199,15 @@ impl Router {
                     }
                     Err(_) => return,
                 }
+                tracing::info!(
+                    "{}",
+                    format_command_log(
+                        &msg.sender,
+                        &msg.sender,
+                        &msg.chat,
+                        &format!("{}{}", _p, _name)
+                    )
+                );
                 let arg_vec: Vec<String> = args.split_whitespace().map(str::to_string).collect();
                 let cctx = CommandCtx {
                     message: &msg,
@@ -205,6 +251,20 @@ mod tests {
     fn echo_alias_works() {
         let echo = PLUGINS.iter().find(|p| p.name == "echo").unwrap();
         assert!(parse_command(echo, ".msg hello world").is_some());
+    }
+
+    #[test]
+    fn command_log_formatting_matches_bun_labels() {
+        assert_eq!(id_format("6281@s.whatsapp.net"), "PN");
+        assert_eq!(id_format("999@lid"), "LID");
+        assert_eq!(chat_context("123@g.us"), "Group");
+        assert_eq!(chat_context("6281@s.whatsapp.net"), "Private");
+        assert_eq!(chat_context("x@newsletter"), "Channel");
+        assert_eq!(chat_context("status@broadcast"), "Broadcast");
+        let line = format_command_log("Alice", "6281@s.whatsapp.net", "123@g.us", ".ping");
+        assert!(line.contains(".ping executed"));
+        assert!(line.contains("id=PN"));
+        assert!(line.contains("chat=Group"));
     }
 
     #[test]
