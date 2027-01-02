@@ -29,18 +29,18 @@ WhatsApp account. Nothing here is claimed live-verified.
 | info-menu | `menu`, `help` | public | **Done** — registry-driven categories, offline-tested | — |
 | info-os | `os` | public | **Done** | — |
 | info-rrs | `rrs` | public | **Done** — RSS + `Client::memory_report`, byte formatting offline-tested | Live RSS under load |
-| tool-msg | subcommands (info/react/delete/pin/RSVP/poll…) | mixed owner/admin/manage | Partial — `poll_options` parser (#181), filters (#187), pin/RSVP/gate tables (`msgaction.rs`) offline-tested | Live react/delete/pin/RSVP/info calls |
+| tool-msg | `msg` subcommands (info/react/delete/pin/RSVP/poll…) | mixed owner/admin/manage | **Wired** — `msg` registered in router; subcommand table + gates (`msgaction.rs`) and routing/gates offline-tested (#208) | Live react/delete/pin/RSVP/info actions |
 | tool-stalk | `stalk` | public | Partial — `clean_username` offline-tested (`downloader.rs`) | External lookups — needs network + live |
 | tool-tool | `to`, `tool` | public | Not ported | Mostly live client ops (presence, block, etc.) |
 | tool-tourl | `tourl`, `url`, `upload` | public | Partial — upload-service response parsers offline-tested (#193, `uploader.rs`) | External upload HTTP calls — live/external only |
 | group-hidetag | `hidetag`, `ht`, `h` | group+admin | Partial — `hidetag_mentions` builder offline-tested (#181) | Group metadata + mention send (live) |
-| group-settings | `g`, `group` | group, subcommands | Partial — `toggle`/disappearing timers/`describe_group`/`resolve_community` offline-tested (`groupmeta.rs`) | Live group metadata ops |
-| group-community | `community`, `komunitas`, `cm` | group | Partial — `GROUP_JID`/`resolve_community`/`TIMERS` offline-tested (`groupmeta.rs`) | Live community ops |
+| group-settings | `g`, `group` | group, subcommands | **Wired** — `group` plugin registered (group-only gate tested, #208); helpers in `groupmeta.rs` offline-tested | Live group metadata ops |
+| group-community | `community`, `komunitas`, `cm` | group | **Wired** — `community` plugin registered (group-only gate tested, #208); helpers offline-tested | Live community ops |
 | maker-sticker | `s`, `sticker`, `stic` | public | Partial — EXIF pack metadata builder offline-tested (#185) | WebP conversion + media send (live) |
 | downloader-download | `download`, `dl` | public | Partial — URL classifier offline-tested (#183) | External API fetch + media send (live/external) |
 | downloader-ytplay | `play`, `p` | public | Partial — `extract_youtube_url` (YT_REGEX) offline-tested in `downloader.rs` | yt-dlp fetch + opus send (live/external) |
 | owner-call | `call` | owner | Not ported | voip feature; live only |
-| owner-chat | (chat privacy subcommands) | owner | Partial — PRIVACY table + `mute_ms` offline-tested (#186, `owner.rs`) | Live app-state calls |
+| owner-chat | `chat` subcommands | owner | **Wired** — `chat` plugin registered (owner gate tested, #208); PRIVACY/`mute_ms`/subcommand table offline-tested (`owner.rs`) | Live app-state calls |
 | owner-file | `file`, `f` | owner | Partial — pure analysis helpers offline-tested (`fileinspect.rs`: parse_target, split_parts, lang_of, format_size/mode, signature, ago, import_sources, js_insights, insights, text_stats, indent_style) | Rich-preview message build + fs ops + save/rollback — owner-gated, live |
 | owner-story | `st`, `story`, `sw` | owner | Not ported | Status broadcast; live only |
 | owner-eval | `=> ` / `> ` custom prefix | owner | **Intentionally not ported** | No message-triggered code execution (policy) |

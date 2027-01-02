@@ -1,6 +1,101 @@
 //! Owner command tables, ported from `plugins/owner/owner-chat.ts`: privacy
-//! setting maps and mute durations. Pure and offline-testable; the actual
-//! app-state calls need a live client.
+//! setting maps, mute durations, and the chat subcommand table. Pure and
+//! offline-testable; the actual app-state calls need a live client.
+
+use crate::subcommand::{Router, Subcommand};
+
+/// owner-chat (`chat`) subcommands; the plugin itself is owner-gated.
+pub static OWNER_CHAT_COMMANDS: &[Subcommand] = &[
+    Subcommand {
+        names: &["archive"],
+        usage: "[jid]",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["unarchive"],
+        usage: "[jid]",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["pin"],
+        usage: "[jid]",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["unpin"],
+        usage: "[jid]",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["read"],
+        usage: "[jid]",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["unread"],
+        usage: "[jid]",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["mute"],
+        usage: "<8h|1w|always> [jid]",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["unmute"],
+        usage: "[jid]",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["clear"],
+        usage: "[jid]",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["delete", "del"],
+        usage: "[jid]",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["timer"],
+        usage: "<off|24h|7d|90d> [jid]",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["block"],
+        usage: "[jid]",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["unblock"],
+        usage: "[jid]",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["blocklist"],
+        usage: "",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["presence"],
+        usage: "[jid]",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["privacy"],
+        usage: "<setting> <value>",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["info"],
+        usage: "[jid]",
+        need: "owner",
+    },
+];
+
+pub fn owner_chat_router() -> Router {
+    Router::new("Chat Commands", OWNER_CHAT_COMMANDS)
+}
 
 /// PRIVACY: subcommand → (app-state action, allowed values).
 pub const PRIVACY: &[(&str, &str, &[&str])] = &[
