@@ -46,6 +46,10 @@ impl ColdStore {
         let mut c = self.conn()?;
         diesel::sql_query("PRAGMA journal_mode = WAL").execute(&mut c)?;
         diesel::sql_query("PRAGMA foreign_keys = ON").execute(&mut c)?;
+        // WAL + synchronous=NORMAL: durable across app crashes, only a power
+        // loss can lose the last commits. The authoritative protocol state
+        // lives in the separate SqliteStore database, so this trade is safe.
+        diesel::sql_query("PRAGMA synchronous = NORMAL").execute(&mut c)?;
         diesel::sql_query(
             "CREATE TABLE IF NOT EXISTS messages (
                 chat TEXT NOT NULL,
@@ -278,6 +282,32 @@ mod tests {
             .unwrap();
         assert_eq!(row.name.as_deref(), Some("Group"));
         assert_eq!(row.unread, Some(3));
+    }
+
+    #[test]
+    fn soak_many_claims_then_prune_holds_cap() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = ColdStore::open(&dir.path().join("liora.db"), 14, 1_000).unwrap();
+        let now = now_secs();
+        let start = std::time::Instant::now();
+        let n = 50_000;
+        for i in 0..n {
+            store
+                .claim("c@g.us", &format!("soak-{i}"), false, now - (i % 100))
+                .unwrap();
+        }
+        let claim_secs = start.elapsed().as_secs_f64();
+        let (_, by_cap) = store.prune().unwrap();
+        let mut c = store.conn().unwrap();
+        let count: i64 = diesel::sql_query("SELECT COUNT(*) AS c FROM messages")
+            .load::<CountRow>(&mut c)
+            .unwrap()
+            .first()
+            .map(|r| r.c)
+            .unwrap_or(0);
+        assert!(count <= 1_000, "prune must hold the row cap, got {count}");
+        assert!(by_cap > 0);
+        eprintln!("soak: {n} claims in {claim_secs:.2}s, pruned {by_cap}, remaining {count}");
     }
 
     #[test]
