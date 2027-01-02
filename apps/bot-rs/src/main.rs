@@ -4,6 +4,7 @@
 mod commands;
 mod config;
 mod messaging;
+mod plugins;
 mod storage;
 mod transport;
 

@@ -38,7 +38,27 @@ Not verified (restricted — no real-account pairing/messaging in this environme
 actual connection, QR/pairing flow against WhatsApp, live message exchange,
 reconnect behavior. These require an authorized test account.
 
+## Stage 3 — command/plugin parity core: partially done
+
+- `src/plugins.rs`: plugin registry mirroring the Bun plugin contract
+  (name/aliases, Public/Owner gate, group_only, custom prefix, handler).
+  Ported: `ping`, `menu`/`help`, `os`, `echo`/`msg`. Router (`commands.rs`)
+  preserves `/` `!` `.` prefix semantics, self-mode, owner gating, and
+  dedup-before-dispatch.
+- Intentionally not ported: owner `eval`/`exec` (no message-triggered code
+  execution), media/sticker/downloader plugins, call handling, webhook server —
+  these need live-account verification and remain on the compatibility
+  matrix as pending.
+
+## Stage 4 — persistence verification: offline tests done
+
+- `claim_survives_reopen_stage4_restart_recovery`: dedup claims persist across
+  process restart (file-backed DB reopened, old id rejected, new id
+  accepted). Hot Store rebuilds lazily from the Cold Store on startup.
+- Live restart-with-connection recovery still requires an authorized test
+  account.
+
 ## Not started
 
-Stage 3 (plugin feature parity), Stage 4 (restart/persistence verification),
-Stage 5 (concurrency/performance soak + benchmarks).
+Stage 3 remainder (media/call/webhook plugins), Stage 5 (concurrency/performance
+soak, `memory_report`/`resource_report` integration, benchmarks).
