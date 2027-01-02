@@ -13,7 +13,7 @@ WhatsApp account. Nothing here is claimed live-verified.
 | Protocol persistence | `session.db` via Baileys | Done — `SqliteStore` (`whatsapp.db`) | Live restart test (restricted) |
 | App store | `store.db` (messages/contacts/chats, retention) | Done — `liora.db` Cold Store + bounded Hot Store | None offline |
 | Dedup | `store.state.claim` | Done — atomic `claim` + hot cache; restart-tested | None |
-| Stale filter | `isStale` (120s/600s) | Done — 600s `is_stale` | None |
+| Stale filter | `isStale` (120s/600s) | Done — 600s `is_stale`; `is_baileys_id` + `media_key_of` (MEDIA_TYPES) ported (#205) | None |
 | Reconnect / terminal codes | `handleDisconnect`, exit 78 | **Done (offline)** — `exit_code_for` maps terminal WS codes to 78 (#184) | Live reconnect test |
 | Graceful shutdown | bounded drains, SIGINT/SIGTERM/SIGHUP | Done — semaphore drain 10s + `Client::shutdown` 15s | Live test |
 | Command router | prefix `/ ! .`, custom prefixes, gates | **Done** — router, `gate_check`, subcommand `Router`, owner identity matching (#175/#182/#189) | Port all plugins (below) |
