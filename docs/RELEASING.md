@@ -24,7 +24,7 @@ the only system requirement is glibc. macOS binaries target macOS 10.13+
 
 ## How a release is published
 
-1. Maintainer pushes a version tag: `git tag v0.2.0 && git push origin v0.2.0`.
+1. Maintainer pushes a version tag: `git tag v0.0.2 && git push origin v0.0.2`.
 2. The workflow validates (fmt, clippy `-D warnings`, tests), creates a
    **draft** release, builds all four targets with `cargo build --release
    --locked`, smoke-tests the Linux x86_64 and macOS arm64 binaries with an

@@ -42,8 +42,20 @@ mod webhook;
 
 use std::sync::Arc;
 
+/// Crate version reported by `--version` and startup logs.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// Returns true when the first CLI argument asks for the version banner.
+fn wants_version(arg: Option<&str>) -> bool {
+    matches!(arg, Some("--version") | Some("-V"))
+}
+
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    if wants_version(std::env::args().nth(1).as_deref()) {
+        println!("liora {VERSION}");
+        return Ok(());
+    }
     let config = config::Config::from_env()?;
     tracing_subscriber::fmt()
         .with_env_filter(
@@ -53,7 +65,7 @@ async fn main() -> anyhow::Result<()> {
         )
         .init();
 
-    tracing::info!(?config.database_dir, self_mode = config.self_mode, "starting Liora (rust)");
+    tracing::info!(version = VERSION, ?config.database_dir, self_mode = config.self_mode, "starting Liora (rust)");
 
     let cold = Arc::new(storage::ColdStore::open(
         &config.app_db_path(),
@@ -142,5 +154,24 @@ async fn periodic_metrics(client: Arc<whatsapp_rust::prelude::Client>) {
         let res = client.resource_report().await;
         let stats = client.stats();
         tracing::info!(?mem, ?res, ?stats, "periodic resource report");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::wants_version;
+
+    #[test]
+    fn version_flag_recognized() {
+        assert!(wants_version(Some("--version")));
+        assert!(wants_version(Some("-V")));
+        assert!(!wants_version(Some("--help")));
+        assert!(!wants_version(None));
+    }
+
+    #[test]
+    fn version_matches_crate() {
+        assert_eq!(super::VERSION, env!("CARGO_PKG_VERSION"));
+        assert!(super::VERSION.starts_with("0.0.2"));
     }
 }
