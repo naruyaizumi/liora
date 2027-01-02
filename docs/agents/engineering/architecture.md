@@ -51,7 +51,7 @@ apps/
 
 ## Integration contracts
 
-The bot's plugin contract and module map are documented in [apps/bot-rs/README.md](../../../apps/bot-rs/README.md) and summarized on this page. They are implementation details, not a public API or stable SDK.
+The bot's plugin contract and module map are documented in [apps/bot/README.md](../../../apps/bot/README.md) and summarized on this page. They are implementation details, not a public API or stable SDK.
 
 The website integrates with Notion at build time, generates static routes, and creates a Pagefind index. There is no current dependency between the bot and the website.
 
@@ -63,9 +63,9 @@ Future cross-component interfaces must document their owners, dependency directi
 
 Do not claim that every component already has independent CI. Component-level CI for future components must be defined explicitly and reviewed separately from repository-wide checks. Changing CI behavior is outside a documentation-only task.
 
-## Bot application: message flow (Rust, `apps/bot-rs`)
+## Bot application: message flow (Rust, `apps/bot`)
 
-1. `apps/bot-rs/src/main.rs` loads configuration, opens the SQLite stores, builds the whatsapp-rust client, and registers the plugin registry.
+1. `apps/bot/src/main.rs` loads configuration, opens the SQLite stores, builds the whatsapp-rust client, and registers the plugin registry.
 2. `transport.rs` owns the whatsapp-rust connection lifecycle (connect, QR/pairing, reconnect, graceful shutdown) and normalizes inbound events.
 3. `messaging.rs`/`filter.rs` deduplicate and filter inbound messages; the router in `commands.rs`/`plugins.rs` dispatches matching commands with permission gates from `owner.rs`.
 4. `storage/` keeps protocol state (`whatsapp.db`) and application data (`liora.db`) in separate SQLite databases behind a bounded in-memory hot store.
@@ -89,7 +89,7 @@ not by modifying the router.
 
 ## Module map
 
-`apps/bot-rs/src/`: `main.rs` (entry/lifecycle), `transport.rs` (whatsapp-rust),
+`apps/bot/src/`: `main.rs` (entry/lifecycle), `transport.rs` (whatsapp-rust),
 `messaging.rs`/`filter.rs` (inbound normalization), `commands.rs`/`plugins.rs`/`subcommand.rs`
 (routing), `owner.rs` (permissions), `storage/` (SQLite), `media.rs`/`sticker.rs` (media),
 `ssrf.rs`/`webhook.rs`/`downloader.rs`/`uploader.rs` (external I/O safeguards).

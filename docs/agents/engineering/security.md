@@ -6,9 +6,9 @@ These guidelines apply across the Liora monorepo. Component-specific security ar
 
 | Area | Risk |
 | --- | --- |
-| `apps/bot-rs/src/owner.rs` permission checks | Owners can run commands with substantial host access. |
+| `apps/bot/src/owner.rs` permission checks | Owners can run commands with substantial host access. |
 | `owner-eval`, `owner-exec`, and `owner-file` (bot) | Remote code execution, shell access, or file access by design. |
-| `apps/bot-rs/src/ssrf.rs` and outbound downloads | SSRF and unsafe outbound downloads. |
+| `apps/bot/src/ssrf.rs` and outbound downloads | SSRF and unsafe outbound downloads. |
 | `whatsapp.db` and `liora.db` | Account takeover and private message exposure. |
 | Bot plugin loader and external upload/downloader helpers | Untrusted code or third-party data crosses process and network boundaries. |
 | Notion integration (`apps/website`) | Build-time credentials and content ingestion. |

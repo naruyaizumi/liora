@@ -7,15 +7,15 @@ until cutover is explicitly approved.
 
 ## Canonical identity
 
-- Canonical application: `apps/bot-rs` (Rust + whatsapp-rust 0.9), to be renamed to
+- Canonical application: `apps/bot` (Rust + whatsapp-rust 0.9), to be renamed to
   `apps/bot` only at production cutover (directory swap blocked while `apps/bot` is live).
 - Crate/binary: `liora`; systemd service: `liora` (`deploy/liora.service.in`).
-- Root workspace: `Cargo.toml` (member `apps/bot-rs`); `cargo test` / `clippy` / `fmt`
+- Root workspace: `Cargo.toml` (member `apps/bot`); `cargo test` / `clippy` / `fmt`
   from the repository root.
 - Official CI: `.github/workflows/rust.yml`. `ci.yml` is legacy Bun production support.
-- Official installation: `apps/bot-rs/install.sh` + `docs/INSTALLATION-RUST.md`.
+- Official installation: `install.sh` + `docs/INSTALLATION-RUST.md`.
 
-## Classification of remaining Bun/Node/pnpm/bot-rs references
+## Classification of remaining Bun/Node/pnpm references
 
 ### 1. Historical / migration provenance (intentionally retained)
 
@@ -47,14 +47,14 @@ until cutover is explicitly approved.
 - README badge/overview, `AGENTS.md`, `PROJECT.md`, `.github/CONTRIBUTING.md`,
   `.github/PULL_REQUEST_TEMPLATE.md`, `docs/INSTALLATION.md` header,
   `docs/agents/identity/overview.md`, `docs/agents/engineering/stack.md`,
-  `apps/bot-rs/README.md` — previously described Bun as the current bot runtime; now
+  `apps/bot/README.md` — previously described Bun as the current bot runtime; now
   describe Rust as canonical and Bun as legacy/production-only.
-- Workflow renamed `bot-rs.yml` → `rust.yml`; service/binary renamed to `liora`.
+- Workflow renamed `rust.yml` → `rust.yml`; service/binary renamed to `liora`.
 
 ## Verification
 
 - `cargo metadata` resolves the root workspace; `cargo test` (96 tests),
   `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check` all pass on the bot.
-- Installer test suite (`apps/bot-rs/scripts/test-install.sh`, stub binary, no systemd):
+- Installer test suite (`apps/bot/scripts/test-install.sh`, stub binary, no systemd):
   all checks pass; systemd rendering is validated by template only (no systemd in CI/sandbox).
 - No live WhatsApp connection, pairing, or production change performed.

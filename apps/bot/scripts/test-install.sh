@@ -14,7 +14,7 @@
 set -Eeuo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-INSTALLER="$HERE/../install.sh"
+INSTALLER="$HERE/../../../install.sh"
 CTL="$HERE/liora-ctl.sh"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -22,9 +22,11 @@ trap 'rm -rf "$WORK"' EXIT
 pass() { printf 'PASS: %s\n' "$*"; }
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 
+REPO_ROOT="$(cd "$HERE/../../.." && pwd)"
+
 run_installer() {
     LIORA_YES=1 LIORA_SKIP_DEPS=1 LIORA_BACKEND=native LIORA_FAKE_BIN=1 \
-        LIORA_DIR="$WORK/liora" bash "$INSTALLER" "$@"
+        LIORA_SRC_DIR="$REPO_ROOT" LIORA_DIR="$WORK/liora" bash "$INSTALLER" "$@"
 }
 
 cd "$WORK"

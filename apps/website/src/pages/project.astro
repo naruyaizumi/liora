@@ -5,7 +5,7 @@ import SectionHeading from "../components/SectionHeading.astro";
 import GitHubPulse from "../components/GitHubPulse.astro";
 import Status from "../components/Status.astro";
 import { getBuildGithubSnapshot } from "../lib/github/build.js";
-import botCrate from "../../../bot-rs/Cargo.toml?raw";
+import botCrate from "../../../bot/Cargo.toml?raw";
 
 const botPackage = { version: (botCrate.match(/^version = "([^"]+)"/m) ?? [])[1] ?? "0.1.0" };
 

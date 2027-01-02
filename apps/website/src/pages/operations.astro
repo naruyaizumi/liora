@@ -20,7 +20,7 @@ const headings = [
         version changes, and deployments.
     </p>
     <p>
-        Current bot version: <code>0.0.1</code>, read from <code>apps/bot-rs/package.json</code>.
+        Current bot version: <code>0.0.1</code>, read from <code>apps/bot/package.json</code>.
         See the <a href="https://github.com/naruyaizumi/liora/blob/main/CHANGELOG.md" rel="noopener noreferrer" target="_blank">changelog</a>
         for historical release records. There is no ecosystem-wide release or version guarantee.
     </p>
@@ -67,13 +67,13 @@ const headings = [
 
     <h2 id="versioning">Versioning</h2>
     <p>
-        The current bot package version is read from <code>apps/bot-rs/package.json</code>: <code>0.0.1</code>.
+        The current bot package version is read from <code>apps/bot/package.json</code>: <code>0.0.1</code>.
         Release tags use a <code>v</code> prefix; prerelease suffixes and workflow behavior must be read
         from the actual configuration rather than assumed. Do not infer an ecosystem-wide versioning policy
         from the bot package.
     </p>
     <p>
-        The version check script at <code>apps/bot-rs/scripts/release/version.mjs</code> determines whether
+        The version check script at <code>apps/bot/scripts/release/version.mjs</code> determines whether
         a bot release should be created based on changes since the last release.
     </p>
 </DocsLayout>

@@ -10,20 +10,20 @@ const headings = [
 
 <DocsLayout
     title="Bot internal module reference"
-    description="Inspect the internal module layout of the Rust Liora bot (apps/bot-rs)."
+    description="Inspect the internal module layout of the Rust Liora bot (apps/bot)."
     headings={headings}
     breadcrumbs={[{ label: "Documentation", href: "/docs" }, { label: "Internal module reference" }]}
-    editHref="https://github.com/naruyaizumi/liora/tree/main/apps/bot-rs/src"
+    editHref="https://github.com/naruyaizumi/liora/tree/main/apps/bot/src"
 >
     <div class="callout">
-        <p><strong>Bot component guide.</strong> These modules belong to <code>apps/bot-rs</code> and are not mandatory for unrelated Liora components.</p>
+        <p><strong>Bot component guide.</strong> These modules belong to <code>apps/bot</code> and are not mandatory for unrelated Liora components.</p>
     </div>
     <div class="callout">
         <p><strong>This is not a public HTTP API or stable SDK.</strong> These modules are implementation details. Verify signatures against the current source and the installed whatsapp-rust 0.9.0 crate before changing or extending them.</p>
     </div>
 
     <h2 id="scope">Scope</h2>
-    <p>The Rust bot has no TypeScript import aliases. Modules are plain Rust modules under <code>apps/bot-rs/src/</code> and are wired together in <code>main.rs</code>.</p>
+    <p>The Rust bot has no TypeScript import aliases. Modules are plain Rust modules under <code>apps/bot/src/</code> and are wired together in <code>main.rs</code>.</p>
 
     <h2 id="modules">Module map</h2>
     <ul>

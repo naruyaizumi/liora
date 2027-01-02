@@ -1,11 +1,11 @@
 # Stage 1+2 implementation status
 
 Branch: `vibe/stage1-2-rust-runtime-transport-74dfdf`. Scope: Stages 1–2 of
-`docs/architecture/migration-plan.md` (from PR #169), implemented in `apps/bot-rs`.
+`docs/architecture/migration-plan.md` (from PR #169), implemented in `apps/bot`.
 
 ## Stage 1 — Rust runtime foundation: done, verified offline
 
-- Crate `liora-bot-rs` (edition 2021, rust-version 1.95): whatsapp-rust 0.9, tokio 1
+- Crate `liora` (edition 2021, rust-version 1.95): whatsapp-rust 0.9, tokio 1
   (macros/rt-multi-thread/signal), tracing + tracing-subscriber, diesel 2.4 (sqlite,
   shares libsqlite3-sys with whatsapp-rust's SqliteStore), parking_lot.
 - `src/config.rs` — env config mirroring `.env.example` (OWNERS, PAIRING_NUMBER,
@@ -67,8 +67,8 @@ reconnect behavior. These require an authorized test account.
   concurrent puts.
 - Observability: `Client::memory_report()` / `resource_report()` logged at
   shutdown.
-- CI: `.github/workflows/bot-rs.yml` (build, test, fmt --check, clippy -D
-  warnings on Rust 1.95, path-scoped to `apps/bot-rs`).
+- CI: `.github/workflows/rust.yml` (build, test, fmt --check, clippy -D
+  warnings on Rust 1.95, path-scoped to `apps/bot`).
 - Verified locally: `cargo build` clean, `cargo fmt --check` clean,
   `cargo clippy --all-targets` 0 errors, `cargo test` 16/16.
 
@@ -86,7 +86,7 @@ authorized test WhatsApp account (restricted).
 - Prefix-parser edge-case tests (empty body, bare prefix, double prefix,
   leading space, case, trailing punctuation).
 - Also carries the stale-message filter, concurrency tests, and
-  `.github/workflows/bot-rs.yml` from the pre-merge branch tip (not in the
+  `.github/workflows/rust.yml` from the pre-merge branch tip (not in the
   #170 merge commit).
 Verified: cargo build clean, cargo fmt --check clean, clippy 0 errors,
 cargo test 17/17, LIORA_DRY_RUN smoke passes.

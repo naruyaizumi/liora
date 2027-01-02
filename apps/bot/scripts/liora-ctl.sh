@@ -160,11 +160,11 @@ do_update() {
     export PATH="$HOME/.cargo/bin:$PATH"
     command -v cargo >/dev/null 2>&1 || die "cargo not found; install the Rust toolchain first"
     do_backup
-    cargo build --release --locked --manifest-path "$src/apps/bot-rs/Cargo.toml"
+    cargo build --release --locked --manifest-path "$src/apps/bot/Cargo.toml"
     local bak="$BACKUP_DIR/bin-$(date -u +%Y%m%dT%H%M%SZ)"
     mkdir -p "$bak"
     [ -x "$BIN" ] && cp -a "$BIN" "$bak/liora"   # rollback copy
-    install -m 0755 "$src/apps/bot-rs/target/release/liora" "$BIN"
+    install -m 0755 "$src/apps/bot/target/release/liora" "$BIN"
     if LIORA_DRY_RUN=1 LIORA_DATABASE_DIR="$DATA_DIR" "$BIN" >/dev/null 2>&1; then
         log "update OK (previous binary kept at $bak for rollback)"
         do_start

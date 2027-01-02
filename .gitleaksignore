@@ -1,2 +1,2 @@
 60b5b54f123a4d550368c3d6808bb91e0f082cdf:apps/website/tests/webhook.test.ts:generic-api-key:8
-apps/bot-rs/Cargo.lock:generic-api-key:960
+apps/bot/Cargo.lock:generic-api-key:960

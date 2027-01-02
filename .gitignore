@@ -38,7 +38,7 @@ storage/
 session.db
 temp.db
 test.db
-apps/bot-rs/data/*.db*
+apps/bot/data/*.db*
 
 # ============================================
 # LOGS & PROCESS RUNTIME FILES
@@ -128,5 +128,5 @@ release-notes.md
 
 # Rust crate build output
 target/
-apps/bot-rs/target/
-!apps/bot-rs/src/storage/
+apps/bot/target/
+!apps/bot/src/storage/

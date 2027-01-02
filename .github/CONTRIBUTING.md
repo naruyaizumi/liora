@@ -4,7 +4,7 @@
 
 Thank you for contributing. Liora is a free and open-source technology ecosystem and shared engineering environment. Contributions are welcome across technical domains and are not restricted to one language, framework, runtime, or application.
 
-This guide covers the repository's development and pull-request workflow. Project direction is in [PROJECT.md](../PROJECT.md); component entry points are in [apps/bot-rs/README.md](../apps/bot-rs/README.md) and [apps/website/README.md](../apps/website/README.md); technical references are indexed in [the documentation index](../docs/README.md).
+This guide covers the repository's development and pull-request workflow. Project direction is in [PROJECT.md](../PROJECT.md); component entry points are in [apps/bot/README.md](../apps/bot/README.md) and [apps/website/README.md](../apps/website/README.md); technical references are indexed in [the documentation index](../docs/README.md).
 
 ## Code of Conduct
 
@@ -20,7 +20,7 @@ You do not need to understand or maintain the entire ecosystem before contributi
 | --- | --- | --- | --- |
 | Frontend | UI, UX, accessibility, web applications | [apps/website/README.md](../apps/website/README.md), [Development](#development-setup) | WhatsApp protocol internals |
 | Backend / application development | APIs, services, business logic | The relevant component README | Every frontend framework |
-| WhatsApp integration | Messaging lifecycle and protocol integration | [apps/bot-rs/README.md](../apps/bot-rs/README.md), [docs/architecture/feature-parity-matrix.md](../docs/architecture/feature-parity-matrix.md) | Website implementation |
+| WhatsApp integration | Messaging lifecycle and protocol integration | [apps/bot/README.md](../apps/bot/README.md), [docs/architecture/feature-parity-matrix.md](../docs/architecture/feature-parity-matrix.md) | Website implementation |
 | Rust, Go, Python, or another language | A component or integration that genuinely uses that language | The relevant component documentation and an approved design discussion | The entire TypeScript application |
 | Documentation | Technical writing, developer guides, and knowledge management | [docs/README.md](../docs/README.md) | Internal runtime implementation |
 | Infrastructure / DevOps | Build, CI/CD, deployment, observability | [docs/INSTALLATION.md](../docs/INSTALLATION.md), [.github/workflows](../.github/workflows) | Every application's business logic |
@@ -124,7 +124,7 @@ Configure the bot via its environment file (see [docs/INSTALLATION.md](../docs/I
 
 ```text
 apps/
-├── bot-rs/           # Canonical WhatsApp bot component (Rust, whatsapp-rust)
+├── bot/             # Canonical WhatsApp bot component (Rust, whatsapp-rust)
 │   └── src/
 │       ├── main.rs      # Startup, transport, databases, and shutdown
 │       ├── transport.rs # whatsapp-rust client lifecycle
@@ -213,7 +213,7 @@ Run tests for the component you changed. Unrelated applications are not mandator
 
 ### Bot
 
-The bot uses Rust's built-in test runner with tests colocated in `apps/bot-rs/src/`:
+The bot uses Rust's built-in test runner with tests colocated in `apps/bot/src/`:
 
 ```bash
 cargo test

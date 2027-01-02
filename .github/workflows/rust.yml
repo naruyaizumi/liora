@@ -4,13 +4,13 @@ on:
     push:
         branches: [main]
         paths:
-            - "apps/bot-rs/**"
+            - "apps/bot/**"
             - "Cargo.toml"
             - "Cargo.lock"
             - ".github/workflows/rust.yml"
     pull_request:
         paths:
-            - "apps/bot-rs/**"
+            - "apps/bot/**"
             - "Cargo.toml"
             - "Cargo.lock"
             - ".github/workflows/rust.yml"

@@ -1,6 +1,6 @@
 # Installing Liora (Rust runtime)
 
-This guide covers installing and managing the **Rust** Liora runtime (`apps/bot-rs`,
+This guide covers installing and managing the **Rust** Liora runtime (`apps/bot`,
 whatsapp-rust 0.9). The Bun bot (`apps/bot`) remains the production deployment until
 the migration is explicitly approved; see [INSTALLATION.md](INSTALLATION.md) for the
 Bun path, which is unchanged.
@@ -36,8 +36,8 @@ curl -fsSL <official-install-url> | bash
 Until then, install from a checkout:
 
 ```bash
-bash apps/bot-rs/install.sh            # interactive, sensible defaults
-LIORA_YES=1 LIORA_START=1 bash apps/bot-rs/install.sh   # unattended
+bash install.sh            # interactive, sensible defaults
+LIORA_YES=1 LIORA_START=1 bash install.sh   # unattended
 ```
 
 ### What the installer does
@@ -53,7 +53,7 @@ LIORA_YES=1 LIORA_START=1 bash apps/bot-rs/install.sh   # unattended
 4. Creates `/opt/liora` (root) or `~/liora` (user) with `bin/`, `data/`, `backups/`, `src/`.
 5. Creates `.env` from `.env.example` **only if absent** (mode 0600) — never overwritten.
 6. Creates the dedicated `liora` service user and sets ownership (system installs).
-7. Renders and installs the systemd unit from `apps/bot-rs/deploy/liora-bot-rs.service.in`, `daemon-reload`, `enable` (start only with `--start` or confirmation).
+7. Renders and installs the systemd unit from `apps/bot/deploy/liora.service.in`, `daemon-reload`, `enable` (start only with `--start` or confirmation).
 8. Verifies offline: runs the binary with `LIORA_DRY_RUN=1` so config, SQLite stores,
    and transport are constructed **without any WhatsApp connection**.
 
@@ -62,7 +62,7 @@ The installer is idempotent — re-running it is safe and resumes cleanly.
 ## Configuration
 
 Edit `/opt/liora/.env` (or `~/liora/.env`). Key variables (full list in
-`apps/bot-rs/.env.example`):
+`apps/bot/.env.example`):
 
 | Variable | Meaning |
 | --- | --- |
@@ -79,30 +79,30 @@ Keep `.env` private (0600). Never commit it.
 ## Managing the service
 
 ```bash
-apps/bot-rs/scripts/liora-ctl.sh start|stop|restart|status
-apps/bot-rs/scripts/liora-ctl.sh logs        # follow (journalctl or native log)
-apps/bot-rs/scripts/liora-ctl.sh tail 100
-apps/bot-rs/scripts/liora-ctl.sh doctor      # binary/config/data/service + dry-run check
-apps/bot-rs/scripts/liora-ctl.sh backup      # tar .env + data/ into backups/ (0600)
-apps/bot-rs/scripts/liora-ctl.sh restore <file>
-apps/bot-rs/scripts/liora-ctl.sh update [ref]   # backup → rebuild → verify → swap → rollback on failure
-apps/bot-rs/scripts/liora-ctl.sh uninstall [--purge-data]
+apps/bot/scripts/liora-ctl.sh start|stop|restart|status
+apps/bot/scripts/liora-ctl.sh logs        # follow (journalctl or native log)
+apps/bot/scripts/liora-ctl.sh tail 100
+apps/bot/scripts/liora-ctl.sh doctor      # binary/config/data/service + dry-run check
+apps/bot/scripts/liora-ctl.sh backup      # tar .env + data/ into backups/ (0600)
+apps/bot/scripts/liora-ctl.sh restore <file>
+apps/bot/scripts/liora-ctl.sh update [ref]   # backup → rebuild → verify → swap → rollback on failure
+apps/bot/scripts/liora-ctl.sh uninstall [--purge-data]
 ```
 
 With systemd installed, the same operations go through `systemctl` on the
-`liora-bot-rs` unit. Without systemd, a PID-file mode is used.
+`liora` unit. Without systemd, a PID-file mode is used.
 
 `uninstall` removes the binary/service but **never deletes databases, session
 credentials, or `.env`** unless `--purge-data` is explicitly confirmed.
 
 ## systemd unit
 
-Rendered from `apps/bot-rs/deploy/liora-bot-rs.service.in`:
+Rendered from `apps/bot/deploy/liora.service.in`:
 
 - dedicated `liora` user (never root), `WorkingDirectory=/opt/liora`, `EnvironmentFile=/opt/liora/.env`
 - `Type=exec`, `Restart=always`, `RestartSec=5`, start-limit burst 5/60s
 - `KillSignal=SIGTERM`, `TimeoutStopSec=30` (graceful shutdown drains in-flight handlers)
-- journald logging (`SyslogIdentifier=liora-bot-rs`)
+- journald logging (`SyslogIdentifier=liora`)
 - `TasksMax=4096`, `LimitNOFILE=262144`; memory/CPU limits are set from measured defaults only
 
 ## Upgrade and rollback
@@ -122,7 +122,7 @@ restoring.
 
 ## Clean-environment testing
 
-`apps/bot-rs/scripts/test-install.sh` simulates a first-time user in a fresh temp
+`apps/bot/scripts/test-install.sh` simulates a first-time user in a fresh temp
 directory (no Liora dirs, no `.env`, no databases, native backend, stub binary via
 `LIORA_FAKE_BIN=1`) and asserts: artifacts, permissions (0600/0700), idempotent
 re-run, doctor/status/backup contents, native start/stop, uninstall data
@@ -137,12 +137,12 @@ tested here.
 - `unsupported OS` — only Ubuntu/Debian are supported initially.
 - `dry-run verification failed` — check `.env` values and `LIORA_DATABASE_DIR` permissions.
 - Service exits 78 — terminal WhatsApp disconnect (logged out / replaced); re-pair deliberately.
-- `liora-ctl.sh status` inactive after start — check `journalctl -u liora-bot-rs` or `~/liora/liora.log`.
+- `liora-ctl.sh status` inactive after start — check `journalctl -u liora` or `~/liora/liora.log`.
 
 ## Uninstallation
 
 ```bash
-apps/bot-rs/scripts/liora-ctl.sh uninstall
+apps/bot/scripts/liora-ctl.sh uninstall
 ```
 
 Removes the binary, service unit, and scripts; keeps `.env`, databases, and
