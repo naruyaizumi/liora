@@ -327,18 +327,16 @@ mod concurrency_tests {
         let dir = tempfile::tempdir().unwrap();
         let cold = Arc::new(ColdStore::open(&dir.path().join("liora.db"), 14, 100).unwrap());
         let hot = Arc::new(HotStore::new(10, 1024));
-        let config = Arc::new(Config {
-            owners: vec![],
-            pairing_number: None,
-            pairing_code: None,
-            self_mode: false,
-            log_level: "info".into(),
-            database_dir: dir.path().to_path_buf(),
-            store_retention_days: 14,
-            store_max_messages: 100,
-            hot_max_entries: 10,
-            hot_max_bytes: 1024,
-        });
+        let config = Arc::new(
+            Config::from_vars(|k| match k {
+                "LIORA_DATABASE_DIR" => Some(dir.path().to_string_lossy().to_string()),
+                "HOT_STORE_MAX_ENTRIES" => Some("10".into()),
+                "HOT_STORE_MAX_BYTES" => Some("1024".into()),
+                "STORE_MAX_MESSAGES" => Some("100".into()),
+                _ => None,
+            })
+            .unwrap(),
+        );
         let router = Router::new(config, cold, hot);
 
         assert_eq!(router.drain(std::time::Duration::from_millis(100)).await, 0);
