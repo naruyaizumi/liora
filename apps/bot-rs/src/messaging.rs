@@ -72,6 +72,16 @@ impl InboundMessage {
     }
 }
 
+/// True when the message quotes (replies to) a message sent by the bot itself,
+/// mirroring the Bun handler's `quoted.fromMe` check. Pure.
+#[allow(dead_code)] // used by the group mention/reply gating in Stage 5 interaction work
+pub fn is_reply_to_bot(msg: &InboundMessage, bot_jid: &str) -> bool {
+    msg.quoted
+        .as_ref()
+        .map(|q| q.participant.as_deref() == Some(bot_jid))
+        .unwrap_or(false)
+}
+
 /// Outbound text message to a chat.
 #[allow(dead_code)]
 pub fn text_outbound(chat: &str, text: &str) -> anyhow::Result<(Jid, wa::Message)> {
@@ -152,6 +162,21 @@ mod tests {
         let m = InboundMessage::from_parts(&wa::Message::default(), &i);
         assert_eq!(m.sender, "999@lid");
         assert_eq!(m.sender_alt.as_deref(), Some("6281@s.whatsapp.net"));
+    }
+
+    #[test]
+    fn reply_to_bot_detection() {
+        let i = info("6281@s.whatsapp.net", "6281@s.whatsapp.net", false, "R1");
+        let m = InboundMessage::from_parts(&wa::Message::default(), &i);
+        assert!(!is_reply_to_bot(&m, "bot@s.whatsapp.net"));
+        let mut m2 = m.clone();
+        m2.quoted = Some(QuotedRef {
+            id: "X".into(),
+            participant: Some("bot@s.whatsapp.net".into()),
+            chat: None,
+        });
+        assert!(is_reply_to_bot(&m2, "bot@s.whatsapp.net"));
+        assert!(!is_reply_to_bot(&m2, "other@s.whatsapp.net"));
     }
 
     #[test]
