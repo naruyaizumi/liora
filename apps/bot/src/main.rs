@@ -172,6 +172,12 @@ mod tests {
     #[test]
     fn version_matches_crate() {
         assert_eq!(super::VERSION, env!("CARGO_PKG_VERSION"));
-        assert!(super::VERSION.starts_with("0.0.2"));
+        let mut parts = super::VERSION.split('.');
+        assert!(
+            parts.clone().count() == 3
+                && parts.all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit())),
+            "version must be numeric X.Y.Z, got {}",
+            super::VERSION
+        );
     }
 }
