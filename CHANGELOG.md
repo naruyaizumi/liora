@@ -19,6 +19,15 @@ All notable changes to Liora are documented in this file.
 
 - Set the bot package version to `0.0.2` and synchronized every authoritative reference (`apps/bot/Cargo.toml`, `Cargo.lock`, README, release docs); the release workflow builds the `v0.0.2` tag.
 
+# 0.0.3
+**Bot Version:** 0.0.3  
+**Tag:** `v0.0.3`  
+**Scope:** automated release.
+
+## Changed
+
+- Automated version bump to `0.0.3` (CI: .github/workflows/version.yml).
+
 # Unreleased
 
 **Bot Version:** 0.0.2
