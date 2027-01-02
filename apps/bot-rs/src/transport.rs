@@ -10,8 +10,16 @@ use std::sync::Arc;
 use whatsapp_rust::pair_code::PairCodeOptions;
 use whatsapp_rust::prelude::*;
 
+fn now_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0)
+}
+
 pub struct Transport {
     pub bot: Bot,
+    pub tracker: std::sync::Arc<crate::diag::ConnTracker>,
 }
 
 pub async fn build(config: &Config, router: Arc<Router>) -> anyhow::Result<Transport> {
@@ -19,6 +27,7 @@ pub async fn build(config: &Config, router: Arc<Router>) -> anyhow::Result<Trans
     if let Some(parent) = db_path.parent() {
         std::fs::create_dir_all(parent)?;
     }
+    let tracker = std::sync::Arc::new(crate::diag::ConnTracker::new());
     let backend = SqliteStore::open(db_path.to_string_lossy().as_ref()).await?;
     tracing::info!(path = %db_path.display(), "opened protocol store");
 
@@ -28,28 +37,61 @@ pub async fn build(config: &Config, router: Arc<Router>) -> anyhow::Result<Trans
             capacity: 256,
             max_concurrency: 8,
         })
-        .on_qr_code(|code, timeout| async move {
-            tracing::info!(?timeout, "pairing QR issued (render and scan it)");
-            println!("Scan to pair:\n{code}");
+        .on_qr_code({
+            let tracker = std::sync::Arc::clone(&tracker);
+            move |code, timeout| {
+                let tracker = std::sync::Arc::clone(&tracker);
+                async move {
+                    tracker.transition(crate::diag::ConnState::AwaitingQrScan {
+                        issued_at_ms: now_ms(),
+                    });
+                    tracing::info!(?timeout, "pairing QR issued (render and scan it)");
+                    println!("Scan to pair:\n{code}");
+                }
+            }
         })
-        .on_pair_code(|code, _timeout| async move {
-            let pretty = code
-                .chars()
-                .collect::<Vec<_>>()
-                .chunks(4)
-                .map(|c| c.iter().collect::<String>())
-                .collect::<Vec<_>>()
-                .join("-");
-            tracing::info!(pair_code = %pretty, "pairing code");
+        .on_pair_code({
+            let tracker = std::sync::Arc::clone(&tracker);
+            move |code, _timeout| {
+                let tracker = std::sync::Arc::clone(&tracker);
+                async move {
+                    tracker.transition(crate::diag::ConnState::AwaitingPairCode {
+                        issued_at_ms: now_ms(),
+                    });
+
+                    let pretty = code
+                        .chars()
+                        .collect::<Vec<_>>()
+                        .chunks(4)
+                        .map(|c| c.iter().collect::<String>())
+                        .collect::<Vec<_>>()
+                        .join("-");
+                    tracing::info!(pair_code = %pretty, "pairing code");
+                }
+            }
         })
         .on_pair_code_error(|err, _client| async move {
             tracing::warn!(rejection = ?err.rejection, "pairing code request failed");
         })
-        .on_connected(|_client| async move {
-            tracing::info!("connected to WhatsApp");
+        .on_connected({
+            let tracker = std::sync::Arc::clone(&tracker);
+            move |_client| {
+                let tracker = std::sync::Arc::clone(&tracker);
+                async move {
+                    tracker.transition(crate::diag::ConnState::Connected);
+                    tracing::info!("connected to WhatsApp");
+                }
+            }
         })
-        .on_logged_out(|_| async move {
-            tracing::error!("logged out / unlinked");
+        .on_logged_out({
+            let tracker = std::sync::Arc::clone(&tracker);
+            move |_| {
+                let tracker = std::sync::Arc::clone(&tracker);
+                async move {
+                    tracker.transition(crate::diag::ConnState::LoggedOut);
+                    tracing::error!("logged out / unlinked");
+                }
+            }
         })
         .on_message(move |ctx| {
             let router = Arc::clone(&router);
@@ -67,7 +109,7 @@ pub async fn build(config: &Config, router: Arc<Router>) -> anyhow::Result<Trans
     }
 
     let bot = builder.build().await?;
-    Ok(Transport { bot })
+    Ok(Transport { bot, tracker })
 }
 
 /// WS close codes that are terminal for the session, mirroring the Bun
