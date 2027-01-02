@@ -2,9 +2,30 @@
 
 # Installation and operation
 
-This guide describes the installation paths for the Liora WhatsApp bot (`apps/bot`), one application within the Liora open-source technology ecosystem. Start with [the bot component README](../apps/bot/README.md) for its purpose, commands, tests, and limitations. It does not assert support for platforms or deployment tools that are not configured here. Ecosystem-wide identity and principles are in [PROJECT.md](../PROJECT.md).
+## Official path: Rust runtime (`apps/bot-rs`)
 
-## Requirements
+Liora's canonical runtime is Rust. Install the WhatsApp bot from the repository with the
+Rust installer (no Bun, Node.js, or pnpm required):
+
+```bash
+bash apps/bot-rs/install.sh
+```
+
+See [docs/INSTALLATION-RUST.md](INSTALLATION-RUST.md) for the full clean-VPS workflow
+(systemd service `liora`, management CLI, backup/update/rollback) and
+[apps/bot-rs/README.md](../apps/bot-rs/README.md) for development commands. The
+installation system is being finalized in review; until a published release binary
+exists, the installer builds from source with the Rust toolchain.
+
+## Legacy path: Bun runtime (`apps/bot`) — production only
+
+The sections below describe the legacy Bun/Baileys implementation (`apps/bot`), which is
+retained **only** as the current production deployment until cutover to the Rust runtime
+is explicitly approved. Do not use it for new development. Start with [the legacy bot
+README](../apps/bot/README.md). Ecosystem-wide identity and principles are in
+[PROJECT.md](../PROJECT.md).
+
+## Legacy requirements
 
 | Component | Requirement |
 | --- | --- |
