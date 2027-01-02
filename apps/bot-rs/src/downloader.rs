@@ -4,6 +4,7 @@
 //! network services; documented in the parity matrix).
 
 use regex::Regex;
+use std::sync::LazyLock;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Service {
@@ -86,9 +87,59 @@ pub fn has_supported_url(text: &str) -> bool {
     !extract_urls(text).is_empty()
 }
 
+/// Port of `YT_REGEX` + `extractUrl` in downloader-ytplay.ts: returns the text
+/// itself when it is exactly a YouTube watch/shorts/live/youtu.be URL.
+pub fn extract_youtube_url(text: Option<&str>) -> Option<String> {
+    static RE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?i)^(https?://)?((www|m|music)\.)?(youtube(-nocookie)?\.com/(watch\?v=|shorts/|live/)|youtu\.be/)[\w-]+(\S+)?$").unwrap()
+    });
+    let text = text?;
+    if RE.is_match(text) {
+        Some(text.to_string())
+    } else {
+        None
+    }
+}
+
+/// Port of `cleanUsername` in tool-stalk.ts: strips one leading `@`.
+pub fn clean_username(username: &str) -> &str {
+    username.strip_prefix('@').unwrap_or(username)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn youtube_url_extraction() {
+        assert_eq!(
+            extract_youtube_url(Some("https://www.youtube.com/watch?v=abc123")).as_deref(),
+            Some("https://www.youtube.com/watch?v=abc123")
+        );
+        assert_eq!(
+            extract_youtube_url(Some("youtu.be/abc123")).as_deref(),
+            Some("youtu.be/abc123")
+        );
+        assert_eq!(
+            extract_youtube_url(Some("https://m.youtube.com/shorts/xyz-9")).as_deref(),
+            Some("https://m.youtube.com/shorts/xyz-9")
+        );
+        assert_eq!(
+            extract_youtube_url(Some("watch this https://youtu.be/abc")),
+            None
+        );
+        assert_eq!(extract_youtube_url(None), None);
+        assert_eq!(
+            extract_youtube_url(Some("https://example.com/watch?v=abc")),
+            None
+        );
+    }
+
+    #[test]
+    fn username_cleaning() {
+        assert_eq!(clean_username("@naraya"), "naraya");
+        assert_eq!(clean_username("naraya"), "naraya");
+    }
 
     #[test]
     fn classifies_each_service() {

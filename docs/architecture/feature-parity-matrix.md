@@ -38,7 +38,7 @@ WhatsApp account. Nothing here is claimed live-verified.
 | group-community | `community`, `komunitas`, `cm` | group | Partial — `GROUP_JID`/`resolve_community`/`TIMERS` offline-tested (`groupmeta.rs`) | Live community ops |
 | maker-sticker | `s`, `sticker`, `stic` | public | Partial — EXIF pack metadata builder offline-tested (#185) | WebP conversion + media send (live) |
 | downloader-download | `download`, `dl` | public | Partial — URL classifier offline-tested (#183) | External API fetch + media send (live/external) |
-| downloader-ytplay | `play`, `p` | public | Not ported | yt-dlp external; document only |
+| downloader-ytplay | `play`, `p` | public | Partial — `extract_youtube_url` (YT_REGEX) offline-tested in `downloader.rs` | yt-dlp fetch + opus send (live/external) |
 | owner-call | `call` | owner | Not ported | voip feature; live only |
 | owner-chat | (chat privacy subcommands) | owner | Not ported | Live app-state ops |
 | owner-file | `file`, `f` | owner | Partial — pure analysis helpers offline-tested (`fileinspect.rs`: parse_target, split_parts, lang_of, format_size/mode, signature, ago, import_sources, js_insights, insights, text_stats, indent_style) | Rich-preview message build + fs ops + save/rollback — owner-gated, live |
