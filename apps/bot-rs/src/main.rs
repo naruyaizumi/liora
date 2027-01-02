@@ -37,7 +37,6 @@ mod subcommand;
 mod transport;
 #[allow(dead_code)] // upload-service response parsers; HTTP upload is external
 mod uploader;
-#[allow(dead_code)] // HTTP listener wiring lands with the live send path
 mod webhook;
 
 use std::sync::Arc;
@@ -75,6 +74,22 @@ async fn main() -> anyhow::Result<()> {
         Arc::clone(&cold),
         hot,
     ));
+
+    if let Some(secret) = config.github_webhook_secret.clone() {
+        if !secret.trim().is_empty() {
+            let listener = tokio::net::TcpListener::bind(("0.0.0.0", 3000)).await?;
+            tracing::info!(port = 3000, "webhook listening");
+            tokio::spawn(webhook::serve(
+                listener,
+                secret,
+                Arc::new(webhook::DeliveryCache::new(webhook::DELIVERY_CACHE_SIZE)),
+            ));
+        } else {
+            tracing::warn!("webhook disabled: GITHUB_WEBHOOK_SECRET is empty");
+        }
+    } else {
+        tracing::warn!("webhook disabled: GITHUB_WEBHOOK_SECRET is not set");
+    }
 
     let transport = transport::build(&config, Arc::clone(&router)).await?;
 
