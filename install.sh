@@ -4,7 +4,7 @@
 #
 # Usage (after this script is published at an official URL):
 #   curl -fsSL <official-install-url> | bash
-# Local:  bash apps/bot-rs/install.sh [options]
+# Local:  bash install.sh [options]
 #
 # Modes:
 #   prod   (default) install a verified prebuilt release binary when
@@ -174,8 +174,8 @@ setup_env() {
         log ".env already exists — leaving it untouched"
     else
         local example
-        example="$(dirname "${BASH_SOURCE[0]}")/.env.example"
-        [ -f "$example" ] || example="$LIORA_DIR/src/apps/bot-rs/.env.example"
+        example="$(dirname "${BASH_SOURCE[0]}")/apps/bot/.env.example"
+        [ -f "$example" ] || example="$LIORA_DIR/src/apps/bot/.env.example"
         cp "$example" "$env_file"
         chmod 0600 "$env_file"
         log "created $env_file from .env.example (permissions 0600) — edit it before starting"
@@ -193,7 +193,11 @@ validate_env() {
 
 fetch_source() {
     local src="$LIORA_DIR/src"
-    if [ -d "$src/.git" ]; then
+    if [ -n "${LIORA_SRC_DIR:-}" ]; then
+        log "using local source checkout $LIORA_SRC_DIR"
+        mkdir -p "$src"
+        cp -a "$LIORA_SRC_DIR/." "$src/"
+    elif [ -d "$src/.git" ]; then
         log "updating existing source checkout in $src"
         git -C "$src" fetch --quiet origin
         git -C "$src" checkout --quiet "$LIORA_VERSION" 2>/dev/null || git -C "$src" checkout --quiet FETCH_HEAD
@@ -208,8 +212,8 @@ build_from_source() {
     fetch_source
     install_rust_toolchain
     log "building release binary from source (this takes a while)"
-    cargo build --release --locked --manifest-path "$LIORA_DIR/src/apps/bot-rs/Cargo.toml"
-    $SUDO install -m 0755 "$LIORA_DIR/src/apps/bot-rs/target/release/liora" "$LIORA_DIR/bin/liora"
+    cargo build --release --locked --manifest-path "$LIORA_DIR/src/apps/bot/Cargo.toml"
+    $SUDO install -m 0755 "$LIORA_DIR/src/apps/bot/target/release/liora" "$LIORA_DIR/bin/liora"
 }
 
 install_release_binary() {
@@ -267,7 +271,7 @@ init_databases() {
 render_systemd_unit() {
     local template unit
     template="$(dirname "${BASH_SOURCE[0]}")/deploy/liora.service.in"
-    [ -f "$template" ] || template="$LIORA_DIR/src/apps/bot-rs/deploy/liora.service.in"
+    [ -f "$template" ] || template="$LIORA_DIR/src/apps/bot/deploy/liora.service.in"
     local user group
     if is_root && id "$LIORA_USER" >/dev/null 2>&1; then user="$LIORA_USER"; group="$LIORA_USER"; else user="$(id -un)"; group="$(id -gn)"; fi
     sed -e "s|@WORK_DIR@|$LIORA_DIR|g" \
@@ -334,7 +338,7 @@ main() {
     log "  binary : $LIORA_DIR/bin/liora"
     log "  config : $LIORA_DIR/.env (edit before first real run)"
     log "  data   : $LIORA_DIR/data (whatsapp.db, liora.db)"
-    log "  manage : apps/bot-rs/scripts/liora-ctl.sh {start|stop|restart|status|logs|update|doctor|backup|uninstall}"
+    log "  manage : apps/bot/scripts/liora-ctl.sh {start|stop|restart|status|logs|update|doctor|backup|uninstall}"
 }
 
 main "$@"

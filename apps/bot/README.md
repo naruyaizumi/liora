@@ -13,7 +13,7 @@ implementation.
 ## Build and test
 
 ```bash
-cd apps/bot-rs
+cd apps/bot
 cargo build
 cargo test
 ```
@@ -35,8 +35,8 @@ Configuration is environment-based:
 | `LIORA_DRY_RUN` | `1` = build config/stores/transport and exit before connecting |
 
 ```bash
-LIORA_DRY_RUN=1 LIORA_DATABASE_DIR=/tmp/liora ./target/debug/liora-bot-rs   # offline smoke test
-OWNERS=6281... PAIRING_NUMBER=... ./target/debug/liora-bot-rs                # real run (test account only)
+LIORA_DRY_RUN=1 LIORA_DATABASE_DIR=/tmp/liora ./target/debug/liora   # offline smoke test
+OWNERS=6281... PAIRING_NUMBER=... ./target/debug/liora                # real run (test account only)
 ```
 
 No real-account pairing, messaging, or production deployment is authorized by this

@@ -13,14 +13,14 @@ const headings = [
     description="Understand the Rust Liora bot plugin contract, permissions, lifecycle, and safety rules."
     headings={headings}
     breadcrumbs={[{ label: "Documentation", href: "/docs" }, { label: "Plugin guide" }]}
-    editHref="https://github.com/naruyaizumi/liora/tree/main/apps/bot-rs/src"
+    editHref="https://github.com/naruyaizumi/liora/tree/main/apps/bot/src"
 >
     <div class="callout">
-        <p><strong>Bot component guide.</strong> This page covers the Rust bot in <code>apps/bot-rs</code> only. For website and general contributor setup, see <a href="/development">Development</a>.</p>
+        <p><strong>Bot component guide.</strong> This page covers the Rust bot in <code>apps/bot</code> only. For website and general contributor setup, see <a href="/development">Development</a>.</p>
     </div>
 
     <h2 id="contract">Plugin contract</h2>
-    <p>Plugins are Rust modules registered in <code>apps/bot-rs/src/plugins.rs</code>. Each plugin declares its commands, aliases, subcommands (via <code>subcommand.rs</code>), and permission requirements, and executes through the shared command context provided by the router in <code>commands.rs</code>.</p>
+    <p>Plugins are Rust modules registered in <code>apps/bot/src/plugins.rs</code>. Each plugin declares its commands, aliases, subcommands (via <code>subcommand.rs</code>), and permission requirements, and executes through the shared command context provided by the router in <code>commands.rs</code>.</p>
     <p>To add a plugin, register a new module in the plugin registry; do not modify the router or core dispatch logic for a single plugin.</p>
 
     <h2 id="permissions">Permissions</h2>

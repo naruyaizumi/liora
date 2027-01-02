@@ -1,9 +1,9 @@
 # Liora is a Rust-native project. This root workspace makes the canonical
-# application (apps/bot-rs) buildable/testable from the repository root:
+# application (apps/bot) buildable/testable from the repository root:
 #   cargo build --release / cargo test / cargo clippy / cargo fmt
 [workspace]
 resolver = "2"
-members = ["apps/bot-rs"]
+members = ["apps/bot"]
 
 [profile.release]
 opt-level = 3

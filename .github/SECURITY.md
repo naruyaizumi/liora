@@ -31,9 +31,9 @@ The repository does not guarantee a fixed acknowledgment, patch, or disclosure t
 
 | Area | Why it matters |
 | --- | --- |
-| `apps/bot-rs/src/` owner permission checks | Owners can invoke commands with substantial host access. |
+| `apps/bot/src/` owner permission checks | Owners can invoke commands with substantial host access. |
 | Bot `eval`/`exec` owner commands | These features can execute code or run shell commands and must remain strictly owner-gated. |
-| `apps/bot-rs/src/ssrf.rs` and outbound URL handling | SSRF protections must be preserved by all callers. |
+| `apps/bot/src/ssrf.rs` and outbound URL handling | SSRF protections must be preserved by all callers. |
 | `whatsapp.db` (protocol state) and `liora.db` (application data) | Authentication and message data are sensitive and must not be committed or exposed. |
 | Bot plugin loader and plugins | Plugins run with the bot process's privileges and are not sandboxed. |
 | Bot downloader and uploader helpers | Third-party services can receive content and have independent availability and retention terms. |
@@ -72,7 +72,7 @@ For every component:
 
 ## Known limitations
 
-- The WhatsApp bot (`apps/bot-rs`) is an unofficial integration. It uses the third-party whatsapp-rust library, not the official WhatsApp Business Platform API, and is not affiliated with WhatsApp or Meta. Account restriction remains possible.
+- The WhatsApp bot (`apps/bot`) is an unofficial integration. It uses the third-party whatsapp-rust library, not the official WhatsApp Business Platform API, and is not affiliated with WhatsApp or Meta. Account restriction remains possible.
 - The bot's stability is not guaranteed to be 100%. Compatibility and availability may change because of external platforms, protocol changes, upstream libraries, dependencies, and third-party services. Liora does not guarantee permanent compatibility or suitability for every production environment.
 - Some bot functionality may be experimental or unverified. Live behavior must not be claimed as tested without actual verification. External limitations must be distinguished from defects in Liora's own implementation.
 - Bot plugins are not isolated from the host. Owner commands can have full process privileges.

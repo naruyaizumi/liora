@@ -14,7 +14,7 @@ The ecosystem may contain independent applications and services, backend systems
 
 The current repository is a Rust-native monorepo with two applications:
 
-- **WhatsApp Bot** (`apps/bot-rs`) — the canonical, plugin-based WhatsApp integration built with Rust and whatsapp-rust 0.9. Rust is the sole bot runtime.
+- **WhatsApp Bot** (`apps/bot`) — the canonical, plugin-based WhatsApp integration built with Rust and whatsapp-rust 0.9. Rust is the sole bot runtime.
 - **Website** (`apps/website`) — a public documentation and knowledge site built with TypeScript, Astro, Notion-based build-time content ingestion, and Pagefind.
 
 The owner, Naruya Izumi, directs the project. Contributors and AI agents perform assigned work through reviewable changes; they do not acquire release, production, security, or architectural decision authority by participating.
@@ -71,7 +71,7 @@ apps/
     tests/           website tests
 ```
 
-The root `Cargo.toml` is the canonical workspace for the Rust bot (`apps/bot-rs`). The root `package.json`/`bun.lock` exist only for the website workspace.
+The root `Cargo.toml` is the canonical workspace for the Rust bot (`apps/bot`). The root `package.json`/`bun.lock` exist only for the website workspace.
 
 ### Component boundaries
 
@@ -85,7 +85,7 @@ The root `Cargo.toml` is the canonical workspace for the Rust bot (`apps/bot-rs`
 
 ### Current integration contracts
 
-The bot's plugin contract and module layout are documented in [apps/bot-rs/README.md](apps/bot-rs/README.md). These are implementation details, not a public API or stable SDK. The website integrates with Notion at build time and generates static routes and a Pagefind index. There is no current dependency between the bot and the website.
+The bot's plugin contract and module layout are documented in [apps/bot/README.md](apps/bot/README.md). These are implementation details, not a public API or stable SDK. The website integrates with Notion at build time and generates static routes and a Pagefind index. There is no current dependency between the bot and the website.
 
 Future cross-component interfaces must be documented with their owners, dependency direction, compatibility expectations, and integration impact.
 
@@ -202,7 +202,7 @@ Component documentation should not repeat the entire ecosystem philosophy. Link 
 - Keep the bot socket and event listeners stable across reconnects and plugin reloads. Shutdown should drain work and clean up resources.
 - Preserve the separation and permissions of the bot authentication and message-store databases. Do not perform migrations or destructive database operations without approval.
 - CI's Rust 1.95 job (`rust.yml`) describes configured bot validation, not a guarantee for every runtime or platform.
-- The current bot crate version is defined in `apps/bot-rs/Cargo.toml`. Release suffixes and workflow behavior must be read from the actual configuration rather than assumed.
+- The current bot crate version is defined in `apps/bot/Cargo.toml`. Release suffixes and workflow behavior must be read from the actual configuration rather than assumed.
 - Document each component's compatibility boundaries and maturity level accurately.
 
 ## Release and maintenance principles
@@ -227,7 +227,7 @@ Agent-specific instructions and modular references live in [AGENTS.md](AGENTS.md
 ## Documentation ownership and hierarchy
 
 - **Root documentation:** `README.md` explains identity, scope, current components, and navigation. `PROJECT.md` is the canonical charter for engineering principles and decision boundaries.
-- **Component documentation:** `apps/bot-rs/README.md` and `apps/website/README.md` explain individual applications, their technologies, commands, interfaces, tests, maturity, limitations, and contribution entry points.
+- **Component documentation:** `apps/bot/README.md` and `apps/website/README.md` explain individual applications, their technologies, commands, interfaces, tests, maturity, limitations, and contribution entry points.
 - **Developer documentation:** `.github/CONTRIBUTING.md` and `docs/` provide practical setup, development, testing, technical reference, and contribution instructions organized around actual responsibilities.
 - **Agent instructions:** `AGENTS.md` and `docs/agents/` define repository-wide rules and component-specific boundaries for AI-assisted work. They are operational references, not public governance policies.
 - **Website content:** `apps/website/` contains the public documentation website and its content. Public pages should link to authoritative repository documentation rather than duplicate it.

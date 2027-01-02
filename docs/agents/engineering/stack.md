@@ -2,20 +2,20 @@
 
 The relevant `package.json`, lockfile, installed packages, and component documentation are the source of truth. Update this file only when the current stack itself changes.
 
-Liora does not impose one programming language or runtime across the ecosystem. The canonical bot is Rust (`apps/bot-rs`, root Cargo workspace); Bun remains only as the website workspace toolchain. Technology adoption is evaluated for suitability, compatibility, security, maintenance, developer experience, sustainability, integration value, and meaningful improvement — not novelty alone.
+Liora does not impose one programming language or runtime across the ecosystem. The canonical bot is Rust (`apps/bot`, root Cargo workspace); Bun remains only as the website workspace toolchain. Technology adoption is evaluated for suitability, compatibility, security, maintenance, developer experience, sustainability, integration value, and meaningful improvement — not novelty alone.
 
 ## Current workspace stack
 
 | Area | Current choice |
 | --- | --- |
-| Bot runtime | Rust `>=1.95` (sole bot runtime, `apps/bot-rs`); Bun `>=1.5.0` only for the website workspace |
+| Bot runtime | Rust `>=1.95` (sole bot runtime, `apps/bot`); Bun `>=1.5.0` only for the website workspace |
 | CI job | Rust 1.95 on Ubuntu in `rust.yml` for the bot; Bun on Ubuntu in `website.yml`; not a universal compatibility claim |
 | Package manager | Cargo (bot); bun 1.5.0 with committed `bun.lock` (website only) |
 | Script runtime | Root `package.json` bot scripts invoke Cargo; `bunfig.toml` applies to the website workspace only |
 | Monorepo | Root Cargo workspace (bot) + Bun workspaces (`apps/website`) |
 | Module system | Current packages use ESM; this is not an ecosystem-wide mandate |
 
-## Bot application stack (`apps/bot-rs`)
+## Bot application stack (`apps/bot`)
 
 | Area | Current choice |
 | --- | --- |

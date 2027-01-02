@@ -2,10 +2,10 @@
 
 # Installation and operation — Liora WhatsApp bot (Rust)
 
-This guide describes how to install and operate the Liora WhatsApp bot (`apps/bot-rs`),
+This guide describes how to install and operate the Liora WhatsApp bot (`apps/bot`),
 the canonical and sole bot runtime. The bot is built with Rust and
 [whatsapp-rust](https://github.com/oxidezap/whatsapp-rust) 0.9. Start with
-[the bot component README](../apps/bot-rs/README.md) for its architecture, commands,
+[the bot component README](../apps/bot/README.md) for its architecture, commands,
 tests, and limitations. Ecosystem-wide identity and principles are in
 [PROJECT.md](../PROJECT.md).
 
@@ -20,6 +20,20 @@ tests, and limitations. Ecosystem-wide identity and principles are in
 
 The bot CI (`rust.yml`) runs on Ubuntu with Rust 1.95. The website has a separate
 workflow. Other platforms and toolchains are not verified by those jobs.
+
+## One-command installation
+
+From a fresh clone (or once the script is published at an official URL):
+
+```bash
+bash install.sh            # interactive; asks before enabling/starting the service
+LIORA_YES=1 LIORA_START=1 bash install.sh   # unattended
+```
+
+The installer detects the OS/arch, installs system dependencies, builds or fetches a
+verified release binary, creates `/opt/liora` (or `~/liora`), writes `.env` from
+`apps/bot/.env.example`, installs the systemd unit `liora`, and verifies the result.
+No Bun, Node.js, or pnpm is required. See [INSTALLATION-RUST.md](INSTALLATION-RUST.md) for the full reference.
 
 ## Manual installation
 
@@ -42,7 +56,7 @@ cargo build --release --locked
 Copy the bot's environment template and edit it:
 
 ```bash
-cp apps/bot-rs/.env.example apps/bot-rs/.env   # or .env at your runtime directory
+cp apps/bot/.env.example apps/bot/.env   # or .env at your runtime directory
 ```
 
 Never commit `.env`. Set `OWNERS` to trusted phone numbers only; owner commands have
@@ -65,11 +79,11 @@ SQLite and split by design:
 - `whatsapp.db` — whatsapp-rust protocol/session state (authoritative, never cached elsewhere).
 - `liora.db` — Liora application data (messages, sessions, settings).
 
-Both live under the configured data directory (default `apps/bot-rs/data/` in development).
+Both live under the configured data directory (default `apps/bot/data/` in development).
 
 ## Service operation (systemd)
 
-A systemd unit template is provided at `apps/bot-rs/deploy/liora.service.in`. Render it
+A systemd unit template is provided at `apps/bot/deploy/liora.service.in`. Render it
 with the installation directory, binary path, and a dedicated non-root service user, then:
 
 ```bash
