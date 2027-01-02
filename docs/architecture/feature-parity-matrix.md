@@ -30,7 +30,7 @@ WhatsApp account. Nothing here is claimed live-verified.
 | info-os | `os` | public | **Done** | — |
 | info-rrs | `rrs` | public | **Done** — RSS + `Client::memory_report`, byte formatting offline-tested | Live RSS under load |
 | tool-msg | subcommands (info/react/delete/pin/RSVP/poll…) | mixed owner/admin/manage | Partial — `poll_options` parser offline-tested (#181); filters ported (#187) | Live react/delete/pin/RSVP/info calls |
-| tool-stalk | `stalk` | public | Not ported | External lookups — needs network + live; document only |
+| tool-stalk | `stalk` | public | Partial — `clean_username` ported (`downloader.rs`) | External lookups — needs network + live; document only |
 | tool-tool | `to`, `tool` | public | Not ported | Mostly live client ops (presence, block, etc.) |
 | tool-tourl | `tourl`, `url`, `upload` | public | Not ported | External upload services — document only |
 | group-hidetag | `hidetag`, `ht`, `h` | group+admin | Partial — `hidetag_mentions` builder offline-tested (#181) | Group metadata + mention send (live) |
@@ -38,7 +38,7 @@ WhatsApp account. Nothing here is claimed live-verified.
 | group-community | `community`, `komunitas`, `cm` | group | Not ported | Live community ops |
 | maker-sticker | `s`, `sticker`, `stic` | public | Partial — EXIF pack metadata builder offline-tested (#185) | WebP conversion + media send (live) |
 | downloader-download | `download`, `dl` | public | Partial — URL classifier offline-tested (#183) | External API fetch + media send (live/external) |
-| downloader-ytplay | `play`, `p` | public | Not ported | yt-dlp external; document only |
+| downloader-ytplay | `play`, `p` | public | Partial — `extract_youtube_url` (YT_REGEX) offline-tested in `downloader.rs` | yt-dlp fetch + opus send (live/external) |
 | owner-call | `call` | owner | Not ported | voip feature; live only |
 | owner-chat | (chat privacy subcommands) | owner | Not ported | Live app-state ops |
 | owner-file | `file`, `f` | owner | Not ported | Server file manager; offline: path-safety helpers; live: fs ops — owner-gated |
