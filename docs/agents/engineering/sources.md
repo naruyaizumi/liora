@@ -12,8 +12,8 @@
 
 | Topic | Source |
 | --- | --- |
-| Baileys (bot) | Installed `node_modules/baileys` and the official repository/documentation for the installed version |
-| Bun (current workspaces) | [bun.sh/docs](https://bun.sh/docs) |
+| whatsapp-rust (bot) | Installed crate source (`~/.cargo/registry/.../whatsapp-rust-0.9.0`) and the official repository/documentation for the installed version |
+| Bun (website workspace only) | [bun.sh/docs](https://bun.sh/docs) |
 | Astro and Pagefind (website) | [astro.build](https://astro.build) and the installed Pagefind documentation |
 | Notion API (website) | [developers.notion.com](https://developers.notion.com) and the installed integration client |
 | GitHub | [docs.github.com](https://docs.github.com) |

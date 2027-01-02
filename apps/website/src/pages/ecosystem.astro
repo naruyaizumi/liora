@@ -21,12 +21,12 @@ const breadcrumbSchema = {
 
 const components = [
     {
-        path: "apps/bot",
+        path: "apps/bot-rs",
         title: "WhatsApp bot",
         status: "available" as const,
         description:
             "An unofficial, plugin-based WhatsApp integration with its own messaging lifecycle, storage, media helpers, owner permissions, and tests.",
-        technologies: ["TypeScript", "Bun", "Baileys", "bun:sqlite"],
+        technologies: ["Rust", "whatsapp-rust", "SQLite (rusqlite)"],
         href: "/product",
         link: "Explore the bot",
         boundary:
@@ -49,8 +49,8 @@ const components = [
         title: "Workspace & repository automation",
         status: "available" as const,
         description:
-            "Current Bun workspace configuration, formatting, documentation, and GitHub Actions. These tools coordinate the repository without defining every future component.",
-        technologies: ["Bun workspaces", "Prettier", "GitHub Actions"],
+            "Root Cargo workspace (bot) plus Bun workspace (website), formatting, documentation, and GitHub Actions. These tools coordinate the repository without defining every future component.",
+        technologies: ["Cargo workspaces", "Bun workspaces (website)", "Prettier", "GitHub Actions"],
         href: "/operations",
         link: "Explore operations",
         boundary:
@@ -61,7 +61,7 @@ const components = [
 const integrations = [
     {
         name: "WhatsApp",
-        via: "Baileys socket events",
+        via: "whatsapp-rust events",
         boundary: "Unofficial third-party integration; protocol and account restrictions apply.",
         status: "available" as const,
     },
@@ -265,7 +265,7 @@ const directions = [
                                 <td>
                                     <a href="/development">Website setup</a>
                                 </td>
-                                <td>Baileys internals</td>
+                                <td>whatsapp-rust protocol internals</td>
                             </tr>
                             <tr>
                                 <td>WhatsApp & plugins</td>

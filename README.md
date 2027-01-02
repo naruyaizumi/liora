@@ -10,7 +10,7 @@ An evolving, free and open-source technology ecosystem and shared engineering en
 
 <p align="center">
 
-[![CI](https://img.shields.io/github/actions/workflow/status/naruyaizumi/liora/rust.yml?label=CI&labelColor=1C1C1E&color=555555&style=flat-square)](https://github.com/naruyaizumi/liora/actions/workflows/rust.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/naruyaizumi/liora/bot-rs.yml?label=CI&labelColor=1C1C1E&color=555555&style=flat-square)](https://github.com/naruyaizumi/liora/actions/workflows/bot-rs.yml)
 [![License](https://img.shields.io/github/license/naruyaizumi/liora?label=License&labelColor=1C1C1E&color=555555&style=flat-square)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-1.95%2B-555555?labelColor=1C1C1E&style=flat-square)](https://www.rust-lang.org)
 
@@ -28,23 +28,14 @@ An evolving, free and open-source technology ecosystem and shared engineering en
 
 Liora is an open engineering environment where independent applications, technologies, and specialists can collaborate without being constrained by one application, programming language, runtime, framework, or technical domain.
 
-Liora is a **Rust-native** project. The canonical application is the WhatsApp bot in
-[`apps/bot-rs`](apps/bot-rs) — a modular Rust application on
-[whatsapp-rust](https://github.com/oxidezap/whatsapp-rust) 0.9 with a plugin system,
-SQLite storage, and a systemd deployment (see [docs/INSTALLATION-RUST.md](docs/INSTALLATION-RUST.md)).
-Build, test, and lint from the repository root with Cargo (`cargo test`,
-`cargo clippy -- -D warnings`, `cargo fmt --check`); official CI is
-[rust.yml](.github/workflows/rust.yml).
+The current repository is a Rust-native monorepo containing two independent applications:
 
+- **WhatsApp Bot** (`apps/bot-rs`) — an unofficial, plugin-based WhatsApp integration built with Rust and [whatsapp-rust](https://github.com/oxidezap/whatsapp-rust) 0.9, with SQLite storage and a systemd deployment. Rust is the sole bot runtime.
 - **Website** (`apps/website`) — the public documentation and knowledge site built with TypeScript, Astro, Notion-based build-time content ingestion, and Pagefind.
-
-The legacy Bun/Baileys implementation in `apps/bot` is retained **only** as the current
-production deployment until cutover is explicitly approved; it is not the official
-development target. Historical migration notes live in `docs/architecture/`.
 
 Liora's intended scope extends beyond these current components to independent applications and services, backend and frontend systems, shared libraries and internal tooling, developer infrastructure, web platforms and knowledge systems, integrations, research, prototypes, experimental implementations, polyglot development, and edge-oriented systems. These are directions for exploration, not claims that every capability already exists.
 
-The bot package version is `0.0.1`. See [PROJECT.md](PROJECT.md) for the canonical charter, [CHANGELOG.md](CHANGELOG.md) for historical records, and the component READMEs for current implementation details.
+The bot crate version is `0.1.0`. See [PROJECT.md](PROJECT.md) for the canonical charter, [CHANGELOG.md](CHANGELOG.md) for historical records, and the component READMEs for current implementation details.
 
 ## Ecosystem
 
@@ -52,7 +43,7 @@ The bot package version is `0.0.1`. See [PROJECT.md](PROJECT.md) for the canonic
 
 Liora's shared infrastructure connects engineering domains without requiring every contributor to understand every component. Components should have clear responsibilities, explicit interfaces and integration points, minimal unnecessary coupling, independent development and testing where practical, and clear dependency direction.
 
-A frontend contributor can work on the website without studying the Baileys socket lifecycle. A bot contributor does not need to understand the website's content pipeline. Infrastructure, documentation, security, research, and other specialists can work within their own domains while following shared security, review, and governance standards.
+A frontend contributor can work on the website without studying the WhatsApp protocol lifecycle. A bot contributor does not need to understand the website's content pipeline. Infrastructure, documentation, security, research, and other specialists can work within their own domains while following shared security, review, and governance standards.
 
 The monorepo is a coordination mechanism, not a requirement for a tightly coupled architecture. Shared infrastructure does not imply a mandatory central runtime or a uniform implementation stack.
 
@@ -60,10 +51,9 @@ The monorepo is a coordination mechanism, not a requirement for a tightly couple
 
 | Component | Purpose | Current technologies | Documentation | Current status |
 | --- | --- | --- | --- | --- |
-| `apps/bot-rs` | Canonical WhatsApp bot: plugin runtime on whatsapp-rust 0.9, SQLite storage | Rust, whatsapp-rust, rusqlite | [apps/bot-rs/README.md](apps/bot-rs/README.md) | Official runtime; see [docs/INSTALLATION-RUST.md](docs/INSTALLATION-RUST.md) |
-| `apps/bot` | Legacy Bun/Baileys implementation | TypeScript, Bun, Baileys, `bun:sqlite` | [apps/bot/README.md](apps/bot/README.md) | Production-only until cutover; not a development target |
+| `apps/bot-rs` | Unofficial WhatsApp messaging integration and plugin runtime | Rust, whatsapp-rust 0.9, rusqlite (SQLite) | [apps/bot-rs/README.md](apps/bot-rs/README.md) | Canonical bot runtime; live compatibility not yet verified |
 | `apps/website` | Public documentation and knowledge site | TypeScript, Astro, Notion, Pagefind | [apps/website/README.md](apps/website/README.md) | Implemented static site; content and deployment configuration are component-specific |
-| Root tooling | Rust workspace plus formatting and repository automation | Cargo workspaces, Prettier, GitHub Actions | [Cargo.toml](Cargo.toml), [.github/workflows](.github/workflows) | Current repository tooling, not a mandate for future components |
+| Root tooling | Workspace configuration, formatting, and repository automation | Cargo workspaces, Prettier, GitHub Actions | [Cargo.toml](Cargo.toml), [.github/workflows](.github/workflows) | Current repository tooling, not a mandate for future components |
 
 Future components may use different languages, runtimes, databases, build systems, and deployment environments when those choices fit their responsibilities. Examples such as Rust, Go, Python, Node.js, other frontend frameworks, and edge-oriented systems are exploration areas, not statements of existing support.
 
@@ -111,11 +101,11 @@ Each component's documentation must state its actual maturity and limitations. N
 
 ## Components
 
-### WhatsApp Bot (`apps/bot`)
+### WhatsApp Bot (`apps/bot-rs`)
 
-The bot is one application within Liora, not the definition of the ecosystem. It connects to WhatsApp through Baileys, routes messages and events to plugins, and keeps authentication and message data in separate SQLite databases. Commands are organized under `apps/bot/src/plugins/`.
+The bot is one application within Liora, not the definition of the ecosystem. It connects to WhatsApp through [whatsapp-rust](https://github.com/oxidezap/whatsapp-rust), routes messages and events to Rust plugins, and keeps protocol state (`whatsapp.db`) and application data (`liora.db`) in separate SQLite databases. Commands are organized under `apps/bot-rs/src/`.
 
-Read [the bot component guide](apps/bot/README.md) for its architecture, commands, tests, interfaces, limitations, and contribution entry point. The bot's call engine is experimental and disabled by default. Plugins are not sandboxed.
+Read [the bot component guide](apps/bot-rs/README.md) for its architecture, commands, tests, interfaces, limitations, and contribution entry point. Plugins are not sandboxed.
 
 **Unofficial integration disclaimer:** the bot is not affiliated with, endorsed by, or officially supported by WhatsApp or Meta. It does not use the official WhatsApp Business Platform API. Stability is not guaranteed to be 100%, and compatibility may change because of external platforms, protocol changes, libraries, dependencies, or third-party services. Some functionality may be experimental or unverified. Live behavior must not be described as tested without actual verification. See [Disclaimer](#disclaimer) and [.github/SECURITY.md](.github/SECURITY.md).
 
@@ -127,7 +117,7 @@ Read [the website component guide](apps/website/README.md) for its Astro setup, 
 
 ## Development
 
-The canonical bot is Rust. From the repository root:
+The bot is Rust. From the repository root:
 
 ```bash
 git clone https://github.com/naruyaizumi/liora.git
@@ -137,7 +127,7 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-For the website (Astro/Notion), install its Bun workspace dependencies from the root and use the website filter:
+The website is a separate Bun workspace; install its dependencies and use the website filter:
 
 ```bash
 bun install --frozen-lockfile
@@ -145,8 +135,6 @@ bun run --filter @liora/website dev
 bun run --filter @liora/website check
 bun run --filter @liora/website test
 ```
-
-Use the explicit component commands when working on the website. You do not need to build, install, or test unrelated applications unless a genuine dependency requires it.
 
 See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) for the contributor workflow and component-specific setup instructions.
 
@@ -156,8 +144,8 @@ See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) for the contributor workf
 | --- | --- |
 | Bot runtime | Rust `>=1.95`; root `Cargo.toml` workspace with member `apps/bot-rs`; whatsapp-rust `0.9.0` |
 | Bot storage | SQLite via rusqlite; separate `whatsapp.db` (protocol) and `liora.db` (application) |
-| Website | TypeScript; Astro `^7.5.8` in `apps/website/package.json` (Bun workspace, separate toolchain) |
-| CI | Rust toolchain on Ubuntu for the bot in `rust.yml`; legacy Bun checks remain in `ci.yml` only while `apps/bot` is the production deployment; the website has a separate workflow |
+| Website | TypeScript; Astro `^7.5.8` in `apps/website/package.json` (Bun workspace for the website only) |
+| CI | Rust toolchain on Ubuntu in `bot-rs.yml` for the bot; a separate workflow covers the website |
 
 These statements describe the current repository. They are not compatibility guarantees for every runtime, platform, or future component.
 
@@ -183,7 +171,7 @@ Liora is developed in the open by its contributors. The grid below updates autom
 
 ## Security
 
-- Never commit `.env`, authentication databases, session files, `apps/bot/src/database/`, or other secrets.
+- Never commit `.env`, authentication databases, session files, `apps/bot-rs/data/`, or other secrets.
 - Owner commands can have substantial host access. Keep `OWNERS` limited to people you trust and review every plugin.
 - External upload and downloader services are independent trust boundaries with their own availability, privacy, and retention policies.
 - Automated tests use simulated interactions and temporary databases; they do not establish live-account compatibility.
@@ -207,7 +195,7 @@ Licensed under the [Apache License 2.0](LICENSE). Keep the applicable copyright 
 
 Liora is an independent, free and open-source project. It is not a commercial SaaS platform and is not affiliated with, endorsed by, or sponsored by WhatsApp or Meta.
 
-The WhatsApp bot (`apps/bot`) is an unofficial integration that uses the third-party [Baileys](https://github.com/WhiskeySockets/Baileys) library. It does not use the official WhatsApp Business Platform API. WhatsApp and related marks belong to their respective owners.
+The WhatsApp bot (`apps/bot-rs`) is an unofficial integration that uses the third-party [whatsapp-rust](https://github.com/oxidezap/whatsapp-rust) library. It does not use the official WhatsApp Business Platform API. WhatsApp and related marks belong to their respective owners.
 
 Using unofficial clients and automation may violate WhatsApp's terms and can result in account restrictions or bans. The bot's behavior, compatibility, availability, and stability may vary depending on external platforms, upstream implementations, dependencies, protocol changes, and changes outside Liora's control. Liora does not guarantee 100% stability, permanent compatibility, or suitability for every production environment. Some functionality may be experimental or unverified, and live behavior must not be claimed as tested without actual verification. External limitations should be distinguished from defects in Liora's own implementation.
 

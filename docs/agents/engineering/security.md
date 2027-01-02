@@ -6,10 +6,10 @@ These guidelines apply across the Liora monorepo. Component-specific security ar
 
 | Area | Risk |
 | --- | --- |
-| `apps/bot/src/lib/owner.ts` and permission checks | Owners can run commands with substantial host access. |
+| `apps/bot-rs/src/owner.rs` permission checks | Owners can run commands with substantial host access. |
 | `owner-eval`, `owner-exec`, and `owner-file` (bot) | Remote code execution, shell access, or file access by design. |
-| `apps/bot/src/lib/fetch.ts` | SSRF and unsafe outbound downloads. |
-| `apps/bot/src/database/session.db` and `store.db` | Account takeover and private message exposure. |
+| `apps/bot-rs/src/ssrf.rs` and outbound downloads | SSRF and unsafe outbound downloads. |
+| `whatsapp.db` and `liora.db` | Account takeover and private message exposure. |
 | Bot plugin loader and external upload/downloader helpers | Untrusted code or third-party data crosses process and network boundaries. |
 | Notion integration (`apps/website`) | Build-time credentials and content ingestion. |
 
@@ -30,6 +30,6 @@ Any change to these areas requires human review.
 
 ## Secrets
 
-Never commit `.env`, `apps/bot/src/database/`, authentication files, session data, or website credentials. If a secret is exposed, stop, tell the owner, and recommend rotating it and unlinking the affected session as appropriate.
+Never commit `.env`, the bot data directory (`whatsapp.db`, `liora.db`), authentication files, session data, or website credentials. If a secret is exposed, stop, tell the owner, and recommend rotating it and unlinking the affected session as appropriate.
 
 Reference: [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/).

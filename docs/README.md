@@ -11,7 +11,7 @@ Liora is an evolving, free and open-source technology ecosystem and shared engin
 | Level | Location | Purpose |
 | --- | --- | --- |
 | Root identity and charter | [README.md](../README.md), [PROJECT.md](../PROJECT.md) | Ecosystem identity, scope, principles, current components, architecture, and decision boundaries |
-| Component documentation | [apps/bot/README.md](../apps/bot/README.md), [apps/website/README.md](../apps/website/README.md) | Individual purpose, technologies, dependencies, interfaces, commands, tests, maturity, limitations, and contribution entry points |
+| Component documentation | [apps/bot-rs/README.md](../apps/bot-rs/README.md), [apps/website/README.md](../apps/website/README.md) | Individual purpose, technologies, dependencies, interfaces, commands, tests, maturity, limitations, and contribution entry points |
 | Developer documentation | [.github/CONTRIBUTING.md](../.github/CONTRIBUTING.md), the guides below | Practical setup, development, testing, technical reference, and contribution instructions organized by responsibility |
 | Agent instructions | [AGENTS.md](../AGENTS.md), [docs/agents/](agents/) | Repository-wide rules and component-specific boundaries for AI-assisted development |
 | Public website | [apps/website/](../apps/website/) | Public identity, engineering philosophy, component information, and links to authoritative documentation |
@@ -27,18 +27,17 @@ Avoid duplicating large blocks of shared principles. Link to the authoritative d
 
 ## Component documentation
 
-- [apps/bot/README.md](../apps/bot/README.md) — the unofficial WhatsApp bot component, including its architecture, commands, tests, interfaces, limitations, and contributor entry point.
+- [apps/bot-rs/README.md](../apps/bot-rs/README.md) — the canonical Rust WhatsApp bot component, including its architecture, commands, tests, interfaces, limitations, and contributor entry point.
 - [apps/website/README.md](../apps/website/README.md) — the Astro documentation website, including Notion ingestion, search, testing, and deployment workflow.
 
 ## Bot technical guides
 
-These guides are specific to `apps/bot`; they are not ecosystem-wide setup instructions.
+These guides are specific to the Rust bot (`apps/bot-rs`); they are not ecosystem-wide setup instructions.
 
 | Guide | Purpose |
 | --- | --- |
-| [INSTALLATION.md](INSTALLATION.md) | Bot prerequisites, manual and automated installation, environment configuration, service operation, and troubleshooting. |
-| [PLUGINS.md](PLUGINS.md) | Bot plugin contract, permissions, lifecycle, examples, subcommands, and owner-only file management. |
-| [API.md](API.md) | Bot internal utility modules and their actual interfaces. This is not a public HTTP API or a stable SDK. |
+| [INSTALLATION.md](INSTALLATION.md) | Bot prerequisites, installation, environment configuration, service operation, and troubleshooting. |
+| [architecture/](architecture/) | Stage 0 architecture decisions, migration plan, storage/runtime design, feature parity matrix, and the final migration audit. |
 
 ## Agent references
 

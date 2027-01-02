@@ -2,68 +2,41 @@
 import DocsLayout from "../../layouts/DocsLayout.astro";
 
 const headings = [
-    { id: "scope", level: 2, text: "Scope and imports" },
-    { id: "network", level: 2, text: "Network and upload helpers" },
-    { id: "media", level: 2, text: "Media and workspace helpers" },
-    { id: "identity", level: 2, text: "Identity and subcommands" },
-    { id: "lifecycle", level: 2, text: "Store and plugin lifecycle" },
+    { id: "scope", level: 2, text: "Scope" },
+    { id: "modules", level: 2, text: "Module map" },
+    { id: "verify", level: 2, text: "Verify before use" },
 ];
 ---
 
 <DocsLayout
-    title="Bot internal API reference"
-    description="Inspect the internal Liora bot helpers for safe network access, media workspaces, identity checks, stores, and plugin lifecycle."
+    title="Bot internal module reference"
+    description="Inspect the internal module layout of the Rust Liora bot (apps/bot-rs)."
     headings={headings}
-    breadcrumbs={[{ label: "Documentation", href: "/docs" }, { label: "Internal API reference" }]}
-    editHref="https://github.com/naruyaizumi/liora/blob/main/docs/API.md"
+    breadcrumbs={[{ label: "Documentation", href: "/docs" }, { label: "Internal module reference" }]}
+    editHref="https://github.com/naruyaizumi/liora/tree/main/apps/bot-rs/src"
 >
     <div class="callout">
-        <p><strong>Bot component guide.</strong> These interfaces belong to <code>apps/bot</code> and are not mandatory for unrelated Liora components.</p>
+        <p><strong>Bot component guide.</strong> These modules belong to <code>apps/bot-rs</code> and are not mandatory for unrelated Liora components.</p>
     </div>
     <div class="callout">
-        <p><strong>This is not a public HTTP API or stable SDK.</strong> These modules are implementation details. Verify signatures against the current source and installed dependencies before changing or extending them.</p>
+        <p><strong>This is not a public HTTP API or stable SDK.</strong> These modules are implementation details. Verify signatures against the current source and the installed whatsapp-rust 0.9.0 crate before changing or extending them.</p>
     </div>
 
-    <h2 id="scope">Scope and imports</h2>
-    <p>There is no <code>#lib/api/*</code> namespace in the current repository. Import aliases are declared in <code>apps/bot/package.json</code>:</p>
+    <h2 id="scope">Scope</h2>
+    <p>The Rust bot has no TypeScript import aliases. Modules are plain Rust modules under <code>apps/bot-rs/src/</code> and are wired together in <code>main.rs</code>.</p>
+
+    <h2 id="modules">Module map</h2>
     <ul>
-        <li><code>#core/*</code> maps to <code>apps/bot/src/lib/core/*</code>.</li>
-        <li><code>#lib/*</code> maps to <code>apps/bot/src/lib/*</code>.</li>
+        <li><code>main.rs</code> — entry point, configuration loading, lifecycle, graceful shutdown.</li>
+        <li><code>transport.rs</code> — whatsapp-rust client lifecycle, event normalization, reconnection.</li>
+        <li><code>messaging.rs</code>, <code>filter.rs</code> — inbound message normalization and deduplication.</li>
+        <li><code>commands.rs</code>, <code>plugins.rs</code>, <code>subcommand.rs</code> — command routing and plugin registry.</li>
+        <li><code>owner.rs</code> — owner identity and permission gates (strictly owner-only commands).</li>
+        <li><code>storage/</code> — SQLite cold store plus bounded in-memory hot store (<code>whatsapp.db</code>, <code>liora.db</code>).</li>
+        <li><code>media.rs</code>, <code>sticker.rs</code> — media handling with bounded buffers.</li>
+        <li><code>ssrf.rs</code>, <code>webhook.rs</code>, <code>downloader.rs</code>, <code>uploader.rs</code> — external I/O with SSRF protections.</li>
     </ul>
 
-    <h2 id="network">Network and upload helpers</h2>
-    <h3><code>apps/bot/src/lib/fetch.ts</code></h3>
-    <p><code>safeFetch(rawUrl, options)</code> downloads an HTTP(S) URL with redirect, address, timeout, and size checks. <code>isBlockedAddress(address)</code> identifies blocked private, loopback, and link-local ranges.</p>
-    <pre><code class="language-javascript">import &#123; isBlockedAddress, safeFetch &#125; from "#lib/fetch";
-
-const result = await safeFetch("https://example.com/file.bin", &#123;
-    maxBytes: 1024 * 1024,
-    timeoutMs: 10_000,
-&#125;);</code></pre>
-    <p>Do not replace this helper with unrestricted <code>fetch</code> when handling untrusted URLs. Uploader helpers in <code>apps/bot/src/lib/uploader.ts</code> use third-party providers whose terms and retention policies apply.</p>
-
-    <h2 id="media">Media and workspace helpers</h2>
-    <p><code>apps/bot/src/lib/converter.ts</code> provides bounded task limiting, temporary workspaces, serialized jobs, file sniffing, and FFmpeg-based audio, video, image, and sticker conversions.</p>
-    <div class="table-wrapper">
-        <table>
-            <thead><tr><th>Export</th><th>Purpose</th></tr></thead>
-            <tbody>
-                <tr><td><code>withWorkspace(task)</code></td><td>Creates a temporary workspace and removes it afterward.</td></tr>
-                <tr><td><code>runJob(task)</code></td><td>Runs work through the shared serialized job limiter and workspace.</td></tr>
-                <tr><td><code>saveTo(data, file, maxBytes)</code></td><td>Writes a Buffer or stream with a size limit.</td></tr>
-                <tr><td><code>toOpus</code>, <code>toMp3</code>, <code>toMp4</code></td><td>FFmpeg-based media conversions.</td></tr>
-            </tbody>
-        </table>
-    </div>
-    <p>FFmpeg must be installed and available to the process. <code>apps/bot/src/lib/downloader.ts</code> depends on third-party APIs; validate their results and handle failures.</p>
-
-    <h2 id="identity">Identity and subcommands</h2>
-    <p><code>apps/bot/src/lib/owner.ts</code> normalizes configured owners, resolves available LID mappings, and checks server-provided sender JIDs. Never treat message text, contact names, or quoted content as proof of ownership.</p>
-    <p><code>apps/bot/src/lib/subcommand.ts</code> provides <code>subcommandPlugin</code>, routing, permission, target parsing, and group/member helpers. See the <a href="/docs/plugins#permissions">plugin permission model</a> for the public contract.</p>
-
-    <h2 id="lifecycle">Store and plugin lifecycle</h2>
-    <p><code>openStore</code> in <code>apps/bot/src/lib/core/store/database.ts</code> uses <code>bun:sqlite</code> for the persistent message, contact, and chat store. Authentication is separate and managed by Baileys in <code>apps/bot/src/main.ts</code>.</p>
-    <p>The plugin loader in <code>apps/bot/src/lib/core/plugins.ts</code> exports internal discovery, load, reload, and cleanup functions. These are lifecycle internals, not a public plugin registry API.</p>
-    <p>Call support in <code>apps/bot/src/lib/calls.ts</code> is experimental, depends on <code>baileys-voip</code>, and is disabled by default. Enabling it requires a controlled account and explicit validation.</p>
-    <p>For complete signatures and validation guidance, read <a href="https://github.com/naruyaizumi/liora/blob/main/docs/API.md" rel="noopener noreferrer" target="_blank">the source API reference ↗</a>.</p>
+    <h2 id="verify">Verify before use</h2>
+    <p>Always check the installed crate source (<code>~/.cargo/registry/.../whatsapp-rust-0.9.0</code>) for the exact 0.9.0 API before relying on transport behavior.</p>
 </DocsLayout>

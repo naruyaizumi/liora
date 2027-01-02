@@ -9,8 +9,8 @@ const stages = [
         caption: "Socket event",
         title: "A message enters the system.",
         description:
-            "The bot initializes Baileys, authentication state, the persistent store, and plugins. Socket events are bound deliberately so reconnects and reloads do not accumulate listeners.",
-        evidence: "messages.upsert · event engine · separate auth state",
+            "The bot initializes the whatsapp-rust client, protocol state, the SQLite stores, and plugins. The transport owns reconnection; events are deduplicated before dispatch.",
+        evidence: "whatsapp-rust events · filter.rs · whatsapp.db / liora.db",
     },
     {
         id: "route",

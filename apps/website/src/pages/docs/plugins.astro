@@ -2,94 +2,39 @@
 import DocsLayout from "../../layouts/DocsLayout.astro";
 
 const headings = [
-    { id: "layout", level: 2, text: "Plugin layout" },
-    { id: "contract", level: 2, text: "Handler contract" },
-    { id: "permissions", level: 2, text: "Metadata and permissions" },
-    { id: "events", level: 2, text: "Events and lifecycle" },
-    { id: "example", level: 2, text: "Example plugin" },
-    { id: "safety", level: 2, text: "Safety boundaries" },
+    { id: "contract", level: 2, text: "Plugin contract" },
+    { id: "permissions", level: 2, text: "Permissions" },
+    { id: "safety", level: 2, text: "Safety rules" },
 ];
 ---
 
 <DocsLayout
-    title="Bot plugin development"
-    description="Learn the current Liora bot plugin contract, permission model, event hooks, lifecycle, and security boundaries."
+    title="Bot plugin guide"
+    description="Understand the Rust Liora bot plugin contract, permissions, lifecycle, and safety rules."
     headings={headings}
-    breadcrumbs={[{ label: "Documentation", href: "/docs" }, { label: "Plugin development" }]}
-    editHref="https://github.com/naruyaizumi/liora/blob/main/docs/PLUGINS.md"
+    breadcrumbs={[{ label: "Documentation", href: "/docs" }, { label: "Plugin guide" }]}
+    editHref="https://github.com/naruyaizumi/liora/tree/main/apps/bot-rs/src"
 >
     <div class="callout">
-        <p><strong>Bot component guide.</strong> This plugin contract belongs to <code>apps/bot</code>. It is not a mandatory interface for unrelated Liora components. See <a href="/development">Development</a> for component-independent contribution guidance.</p>
+        <p><strong>Bot component guide.</strong> This page covers the Rust bot in <code>apps/bot-rs</code> only. For website and general contributor setup, see <a href="/development">Development</a>.</p>
     </div>
 
-    <h2 id="layout">Plugin layout</h2>
-    <p>Liora loads TypeScript ES modules recursively from <code>apps/bot/src/plugins/</code>. Each plugin contributes a default-exported handler and optional metadata, lifecycle hooks, and event hooks.</p>
-    <pre><code class="language-text">apps/bot/src/plugins/
-├── downloader/
-├── group/
-├── info/
-├── maker/
-├── owner/
-└── tool/</code></pre>
-    <p>The loader includes every <code>.ts</code> file below these directories. The key stored in <code>global.plugins</code> is the path relative to <code>apps/bot/src/plugins/</code>, using <code>/</code> separators.</p>
+    <h2 id="contract">Plugin contract</h2>
+    <p>Plugins are Rust modules registered in <code>apps/bot-rs/src/plugins.rs</code>. Each plugin declares its commands, aliases, subcommands (via <code>subcommand.rs</code>), and permission requirements, and executes through the shared command context provided by the router in <code>commands.rs</code>.</p>
+    <p>To add a plugin, register a new module in the plugin registry; do not modify the router or core dispatch logic for a single plugin.</p>
 
-    <h2 id="contract">Handler contract</h2>
-    <p>A normal command plugin default-exports an async function. The handler is called with the socket as <code>this</code> and a context object as its second argument.</p>
-    <pre><code class="language-javascript">let handler = async (m, ctx) =&gt; &#123;
-    await m.reply("Example response");
-&#125;;
-
-handler.help = ["example"];
-handler.tags = ["info"];
-handler.command = /^(example)$/i;
-
-export default handler;</code></pre>
-    <p>Important context fields include <code>sock</code>, <code>args</code>, <code>text</code>, <code>noPrefix</code>, <code>usedPrefix</code>, <code>command</code>, <code>match</code>, group participant data, and computed permission states.</p>
-    <div class="table-wrapper">
-        <table>
-            <thead><tr><th>Property</th><th>Behavior</th></tr></thead>
-            <tbody>
-                <tr><td><code>command</code></td><td>RegExp, string, or array matched against the command name.</td></tr>
-                <tr><td><code>customPrefix</code></td><td>Optional prefix matching instead of the default prefixes.</td></tr>
-                <tr><td><code>owner</code>, <code>group</code>, <code>admin</code>, <code>botAdmin</code></td><td>Declare the access required by the command.</td></tr>
-                <tr><td><code>disabled</code></td><td>Skips the plugin when true.</td></tr>
-                <tr><td><code>init</code>, <code>cleanup</code></td><td>Initialize resources and release them during reload or shutdown.</td></tr>
-            </tbody>
-        </table>
-    </div>
-    <p>The default command prefixes are <code>.</code>, <code>!</code>, and <code>/</code>. There is no implemented <code>premium</code> permission in the current handler.</p>
-
-    <h2 id="permissions">Metadata and permissions</h2>
-    <p>Use <code>help</code> and <code>tags</code> for menu metadata. Permission checks run before the plugin function is invoked. Owner and admin identity checks rely on server-provided identities and LID/phone mappings, never message text or display names.</p>
-    <div class="callout callout-warning">
-        <p><strong>Plugins are not sandboxed.</strong> Owner evaluation, shell, file, and call features can have host-level impact. Expose them only to trusted owners and review the implementation before enabling them.</p>
-    </div>
-
-    <h2 id="events">Events and lifecycle</h2>
-    <p>Event hooks receive an event payload and a context containing <code>sock</code>. Core event processing and the persistent store run separately; plugin hooks are forwarded after core handling.</p>
-    <p>Event hooks use the signature <code>async (payload, &#123; sock &#125;) =&gt; ...</code>. Keep hook work bounded and clean up any resources you create.</p>
-    <p>The plugin loader discovers modules recursively, imports them with a cache-busting query during load or reload, calls <code>init</code> when provided, and calls <code>cleanup</code> for old plugins before a full reload and during shutdown. Reloads are serialized.</p>
-    <p>Release timers, listeners, child processes, and temporary resources in <code>cleanup</code> so reloads do not accumulate them.</p>
-
-    <h2 id="example">Example plugin</h2>
-    <p>This information command uses the current handler shape and only replies through the supplied message helper.</p>
-    <pre><code class="language-javascript">let handler = async (m) =&gt; &#123;
-    await m.reply("PONG");
-&#125;;
-
-handler.help = ["example-ping"];
-handler.tags = ["info"];
-handler.command = /^(example-ping)$/i;
-
-export default handler;</code></pre>
-    <p>For commands with named subcommands, use <code>subcommandPlugin</code> from <code>#lib/subcommand</code>. See the complete examples and owner-only file management reference in <a href="https://github.com/naruyaizumi/liora/blob/main/docs/PLUGINS.md" rel="noopener noreferrer" target="_blank">the plugin guide ↗</a>.</p>
-
-    <h2 id="safety">Safety boundaries</h2>
+    <h2 id="permissions">Permissions</h2>
     <ul>
-        <li>Downloader and upload plugins call third-party services with independent availability, privacy, and retention terms.</li>
-        <li>Media conversion requires FFmpeg and bounded workspaces; callers must still handle errors and avoid unbounded input.</li>
-        <li>Call features depend on <code>baileys-voip</code> and are experimental. <code>CALLS_ENABLED=false</code> is the default.</li>
-        <li>Test with Bun's stubbed socket and temporary databases. Do not use live account databases for routine tests.</li>
+        <li>Owner-only commands (for example <code>eval</code> and <code>exec</code>) are strictly gated in <code>owner.rs</code> and must never be reachable from ordinary user input.</li>
+        <li>Group-admin and group-scoped behavior is checked against actual WhatsApp group metadata, not display names.</li>
+        <li>Both allowed and denied permission cases must be covered by tests.</li>
     </ul>
-    <p>Continue to the <a href="/docs/api">internal API reference</a> for helper signatures, or return to the <a href="/docs">documentation index</a>.</p>
+
+    <h2 id="safety">Safety rules</h2>
+    <ul>
+        <li>Plugins are <strong>not sandboxed</strong>; they run with the bot process's privileges. Review every plugin before enabling it.</li>
+        <li>Treat all incoming WhatsApp messages as untrusted input.</li>
+        <li>Bound any long-lived state a plugin keeps (caches, queues, timers) with a capacity or expiry policy.</li>
+        <li>Never log secrets, Signal keys, or full private message contents.</li>
+    </ul>
 </DocsLayout>

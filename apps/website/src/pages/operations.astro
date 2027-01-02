@@ -20,33 +20,29 @@ const headings = [
         version changes, and deployments.
     </p>
     <p>
-        Current bot version: <code>0.0.1</code>, read from <code>apps/bot/package.json</code>.
+        Current bot version: <code>0.0.1</code>, read from <code>apps/bot-rs/package.json</code>.
         See the <a href="https://github.com/naruyaizumi/liora/blob/main/CHANGELOG.md" rel="noopener noreferrer" target="_blank">changelog</a>
         for historical release records. There is no ecosystem-wide release or version guarantee.
     </p>
 
     <h2 id="dependencies">Dependencies</h2>
     <p>
-        The current workspaces use <code>bun.lock</code> and <code>bun install --frozen-lockfile</code>.
+        The bot uses the committed root <code>Cargo.lock</code> (<code>cargo build --locked</code>); the
+        website workspace uses <code>bun.lock</code> and <code>bun install --frozen-lockfile</code>.
         Each component owns its manifest and dependency choices. Adding, removing, or upgrading a
         dependency requires human approval and must not be hidden in an unrelated task.
     </p>
-    <h3>Current bot runtime dependencies</h3>
+    <h3>Current bot runtime dependencies (Rust)</h3>
     <ul>
-        <li><code>baileys</code> — unofficial WhatsApp Web protocol integration</li>
-        <li><code>baileys-voip</code> — experimental VoIP support</li>
-        <li><code>sharp</code> — image processing</li>
-        <li><code>node-datachannel</code> — WebRTC data channels</li>
-        <li><code>qrcode</code> — QR code generation</li>
-        <li><code>link-preview-js</code> — link previews</li>
-        <li><code>file-type</code> — file type detection</li>
-        <li><code>audio-decode</code> — audio decoding</li>
-        <li><code>node-webpmux</code> — WebP muxing</li>
+        <li><code>whatsapp-rust</code> <code>0.9.0</code> — unofficial WhatsApp Web protocol integration</li>
+        <li><code>rusqlite</code> — SQLite storage (<code>whatsapp.db</code>, <code>liora.db</code>)</li>
+        <li><code>tokio</code> — async runtime</li>
+        <li>FFmpeg (system) — media conversion</li>
     </ul>
     <p>
         The website has its own Astro and Pagefind dependencies in <code>apps/website/package.json</code>.
         Future components may use different package managers, runtimes, and lockfiles when approved and
-        documented; the current Bun workspace is not a mandatory central runtime.
+        documented; the website's Bun workspace is not a mandatory central runtime for other components.
     </p>
 
     <h2 id="ci-cd">CI/CD</h2>
@@ -71,13 +67,13 @@ const headings = [
 
     <h2 id="versioning">Versioning</h2>
     <p>
-        The current bot package version is read from <code>apps/bot/package.json</code>: <code>0.0.1</code>.
+        The current bot package version is read from <code>apps/bot-rs/package.json</code>: <code>0.0.1</code>.
         Release tags use a <code>v</code> prefix; prerelease suffixes and workflow behavior must be read
         from the actual configuration rather than assumed. Do not infer an ecosystem-wide versioning policy
         from the bot package.
     </p>
     <p>
-        The version check script at <code>apps/bot/scripts/release/version.mjs</code> determines whether
+        The version check script at <code>apps/bot-rs/scripts/release/version.mjs</code> determines whether
         a bot release should be created based on changes since the last release.
     </p>
 </DocsLayout>
