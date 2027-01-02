@@ -80,6 +80,9 @@ impl Transport {
     /// with a bounded timeout (mirrors the Bun bot's 5s disconnect budget,
     /// widened to 15s to cover the 10s command drain).
     pub async fn shutdown(client: Arc<Client>, run: tokio::task::JoinHandle<RunCompletionReason>, timeout: std::time::Duration) {
+        let mem = client.memory_report().await;
+        let res = client.resource_report().await;
+        tracing::info!(?mem, ?res, "resource report at shutdown");
         let report = client.shutdown().await;
         tracing::info!(?report, "client shutdown requested");
         match tokio::time::timeout(timeout, run).await {
