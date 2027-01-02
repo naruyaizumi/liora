@@ -1,0 +1,91 @@
+//! WhatsApp transport: whatsapp-rust Bot lifecycle, authentication (QR /
+//! pairing code), bounded event delivery, reconnection via bot.run(), and
+//! graceful shutdown via Client::shutdown. Produces normalized
+//! messaging::InboundMessage values for the command router; contains no
+//! command or AI logic.
+
+use crate::commands::Router;
+use crate::config::Config;
+use std::sync::Arc;
+use whatsapp_rust::pair_code::PairCodeOptions;
+use whatsapp_rust::prelude::*;
+
+pub struct Transport {
+    pub bot: Bot,
+}
+
+pub async fn build(config: &Config, router: Arc<Router>) -> anyhow::Result<Transport> {
+    let db_path = config.protocol_db_path();
+    if let Some(parent) = db_path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let backend = SqliteStore::open(db_path.to_string_lossy().as_ref()).await?;
+    tracing::info!(path = %db_path.display(), "opened protocol store");
+
+    let mut builder = Bot::builder()
+        .with_backend(backend)
+        .with_event_delivery(EventDelivery::BoundedConcurrent {
+            capacity: 256,
+            max_concurrency: 8,
+        })
+        .on_qr_code(|code, timeout| async move {
+            tracing::info!(?timeout, "pairing QR issued (render and scan it)");
+            println!("Scan to pair:\n{code}");
+        })
+        .on_pair_code(|code, _timeout| async move {
+            let pretty = code.chars().collect::<Vec<_>>().chunks(4)
+                .map(|c| c.iter().collect::<String>())
+                .collect::<Vec<_>>().join("-");
+            tracing::info!(pair_code = %pretty, "pairing code");
+        })
+        .on_pair_code_error(|err, _client| async move {
+            tracing::warn!(rejection = ?err.rejection, "pairing code request failed");
+        })
+        .on_connected(|_client| async move {
+            tracing::info!("connected to WhatsApp");
+        })
+        .on_logged_out(|_| async move {
+            tracing::error!("logged out / unlinked");
+        })
+        .on_message(move |ctx| {
+            let router = Arc::clone(&router);
+            async move {
+                router.handle(ctx).await;
+            }
+        });
+
+    if let Some(number) = &config.pairing_number {
+        builder = builder.with_pair_code(PairCodeOptions {
+            phone_number: number.clone(),
+            custom_code: config.pairing_code.clone(),
+            ..Default::default()
+        });
+    }
+
+    let bot = builder.build().await?;
+    Ok(Transport { bot })
+}
+
+impl Transport {
+    pub fn client(&self) -> Arc<Client> {
+        self.bot.client()
+    }
+
+    /// Run the bot until completion (logout or shutdown requested elsewhere).
+    pub async fn run(self) -> RunCompletionReason {
+        self.bot.run().await
+    }
+
+    /// Graceful shutdown: request client shutdown, then await the run task
+    /// with a bounded timeout (mirrors the Bun bot's 5s disconnect budget,
+    /// widened to 15s to cover the 10s command drain).
+    pub async fn shutdown(client: Arc<Client>, run: tokio::task::JoinHandle<RunCompletionReason>, timeout: std::time::Duration) {
+        let report = client.shutdown().await;
+        tracing::info!(?report, "client shutdown requested");
+        match tokio::time::timeout(timeout, run).await {
+            Ok(Ok(reason)) => tracing::info!(?reason, "bot run completed"),
+            Ok(Err(e)) => tracing::error!(error = %e, "bot run task failed"),
+            Err(_) => tracing::warn!("bot run did not finish within shutdown timeout"),
+        }
+    }
+}
