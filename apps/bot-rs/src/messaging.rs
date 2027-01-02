@@ -62,7 +62,7 @@ impl InboundMessage {
             sender_alt: info.source.sender_alt.as_ref().map(|j| j.to_string()),
             is_group: info.source.is_group,
             is_from_me: info.source.is_from_me,
-            timestamp: info.timestamp.as_secs() as i64,
+            timestamp: info.timestamp.as_secs(),
             text,
             mentions,
             quoted,
