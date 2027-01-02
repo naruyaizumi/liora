@@ -31,18 +31,25 @@ impl HotStore {
         }
     }
 
+    #[allow(dead_code)] // used by tests; hot path uses contains()
     pub fn get(&self, key: &str) -> Option<Vec<u8>> {
         self.state.lock().map.get(key).cloned()
     }
 
+    /// Clone-free membership check for the hot-path dedup lookup.
+    pub fn contains(&self, key: &str) -> bool {
+        self.state.lock().map.contains_key(key)
+    }
+
     pub fn put(&self, key: String, value: Vec<u8>) {
         let mut st = self.state.lock();
-        if let Some(old) = st.map.insert(key.clone(), value.clone()) {
+        let value_len = value.len();
+        if let Some(old) = st.map.insert(key.clone(), value) {
             st.bytes = st.bytes.saturating_sub(old.len());
         } else {
-            st.order.push_back(key.clone());
+            st.order.push_back(key);
         }
-        st.bytes += value.len();
+        st.bytes += value_len;
         while st.map.len() > self.max_entries || st.bytes > self.max_bytes {
             match st.order.pop_front() {
                 Some(old_key) => {
@@ -69,6 +76,19 @@ impl HotStore {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn contains_and_put_avoid_extra_clones() {
+        let h = HotStore::new(10, 1024);
+        assert!(!h.contains("k"));
+        h.put("k".to_string(), vec![1, 2, 3]);
+        assert!(h.contains("k"));
+        assert_eq!(h.get("k"), Some(vec![1, 2, 3]));
+        // replace in place: entry count stays 1, bytes tracked once
+        h.put("k".to_string(), vec![9]);
+        assert_eq!(h.len(), 1);
+        assert_eq!(h.get("k"), Some(vec![9]));
+    }
 
     #[test]
     fn evicts_oldest_beyond_entry_cap() {

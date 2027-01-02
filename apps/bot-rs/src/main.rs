@@ -140,6 +140,7 @@ async fn periodic_metrics(client: Arc<whatsapp_rust::prelude::Client>) {
         tick.tick().await;
         let mem = client.memory_report().await;
         let res = client.resource_report().await;
-        tracing::info!(?mem, ?res, "periodic resource report");
+        let stats = client.stats();
+        tracing::info!(?mem, ?res, ?stats, "periodic resource report");
     }
 }
