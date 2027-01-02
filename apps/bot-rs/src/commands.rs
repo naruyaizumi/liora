@@ -215,36 +215,35 @@ impl Router {
             }
         }
 
-        let body = match &msg.text {
-            Some(t) => t.clone(),
-            None => return,
-        };
+        if msg.text.is_none() {
+            return;
+        }
 
-        for plugin in PLUGINS {
-            if let Some((_p, _name, args)) = parse_command(plugin, &body) {
-                let is_owner = self.config.is_owner(&msg.sender);
-                match gate_check(plugin, is_owner, msg.is_group, self.config.self_mode) {
-                    Ok(()) => {}
-                    Err("owner") => {
-                        let _ = ctx.reply("owner only").await;
-                        return;
-                    }
-                    Err("group") => {
-                        let _ = ctx.reply("group only").await;
-                        return;
-                    }
-                    Err(_) => return,
-                }
+        match route_message(&msg, &self.config) {
+            RouteDecision::Drop => {}
+            RouteDecision::Deny(reason) => {
+                let text = match reason {
+                    "owner" => "owner only",
+                    "group" => "group only",
+                    _ => return,
+                };
+                let _ = ctx.reply(text).await;
+            }
+            RouteDecision::Dispatch {
+                plugin,
+                prefix,
+                name,
+                args,
+            } => {
                 tracing::info!(
                     "{}",
                     format_command_log(
                         &msg.sender,
                         &msg.sender,
                         &msg.chat,
-                        &format!("{}{}", _p, _name)
+                        &format!("{prefix}{name}")
                     )
                 );
-                let arg_vec: Vec<String> = args.split_whitespace().map(str::to_string).collect();
                 let cctx = CommandCtx {
                     message: &msg,
                     args: &args,
