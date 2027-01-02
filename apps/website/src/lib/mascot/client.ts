@@ -451,6 +451,10 @@ export function initMascot(root: HTMLElement): () => void {
         }, 1400);
     }
     window.setTimeout(idleHintLoop, 14000);
+    window.setTimeout(() => {
+        if (!minimized && !motion.matches)
+            showHint(GREETINGS[Math.floor(Math.random() * GREETINGS.length)]);
+    }, 1400);
 
     return () => {
         destroyed = true;
