@@ -34,8 +34,8 @@ WhatsApp account. Nothing here is claimed live-verified.
 | tool-tool | `to`, `tool` | public | Not ported | Mostly live client ops (presence, block, etc.) |
 | tool-tourl | `tourl`, `url`, `upload` | public | Not ported | External upload services — document only |
 | group-hidetag | `hidetag`, `ht`, `h` | group+admin | Partial — `hidetag_mentions` builder offline-tested (#181) | Group metadata + mention send (live) |
-| group-settings | `g`, `group` | group, subcommands | Not ported | Live group metadata ops |
-| group-community | `community`, `komunitas`, `cm` | group | Not ported | Live community ops |
+| group-settings | `g`, `group` | group, subcommands | Partial — `toggle`/disappearing timers/`describe_group`/`resolve_community` offline-tested (`groupmeta.rs`) | Live group metadata ops |
+| group-community | `community`, `komunitas`, `cm` | group | Partial — `GROUP_JID`/`resolve_community`/`TIMERS` offline-tested (`groupmeta.rs`) | Live community ops |
 | maker-sticker | `s`, `sticker`, `stic` | public | Partial — EXIF pack metadata builder offline-tested (#185) | WebP conversion + media send (live) |
 | downloader-download | `download`, `dl` | public | Partial — URL classifier offline-tested (#183) | External API fetch + media send (live/external) |
 | downloader-ytplay | `play`, `p` | public | Not ported | yt-dlp external; document only |
