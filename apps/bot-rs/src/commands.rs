@@ -199,16 +199,22 @@ impl Router {
     }
 
     async fn handle_inner(&self, ctx: MessageContext) {
-        let msg = InboundMessage::from_context(&ctx);
-
-        let dedup_key = format!("{}:{}:{}", msg.chat, msg.id, msg.is_from_me);
-        if self.hot.get(&dedup_key).is_some() {
+        // Dedup before normalizing: duplicate events must not pay for the
+        // full InboundMessage allocation (text, mentions, quoted refs).
+        let info = &ctx.info;
+        let dedup_key = format!(
+            "{}:{}:{}",
+            info.source.chat, info.id, info.source.is_from_me
+        );
+        if self.hot.contains(&dedup_key) {
             return;
         }
-        match self
-            .cold
-            .claim(&msg.chat, &msg.id, msg.is_from_me, msg.timestamp)
-        {
+        match self.cold.claim(
+            &info.source.chat.to_string(),
+            &info.id,
+            info.source.is_from_me,
+            info.timestamp.as_secs(),
+        ) {
             Ok(true) => self.hot.put(dedup_key, vec![1]),
             Ok(false) => return,
             Err(e) => {
@@ -216,6 +222,8 @@ impl Router {
                 return;
             }
         }
+
+        let msg = InboundMessage::from_context(&ctx);
 
         if msg.text.is_none() {
             return;
@@ -286,9 +294,18 @@ mod tests {
     }
 
     #[test]
-    fn echo_alias_works() {
-        let echo = PLUGINS.iter().find(|p| p.name == "echo").unwrap();
-        assert!(parse_command(echo, ".msg hello world").is_some());
+    fn msg_command_routes_to_subcommand_plugin() {
+        // `.msg` must reach the msg subcommand plugin, not echo.
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs() as i64;
+        let cfg = test_config(&["6281"], false);
+        let m = test_msg(".msg react", "6281@s.whatsapp.net", false, now);
+        assert!(matches!(
+            route_message(&m, &cfg),
+            RouteDecision::Dispatch { name, .. } if name == "msg"
+        ));
     }
 
     fn test_msg(text: &str, sender: &str, is_group: bool, ts: i64) -> InboundMessage {

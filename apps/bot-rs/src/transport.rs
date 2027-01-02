@@ -33,6 +33,33 @@ pub async fn build(config: &Config, router: Arc<Router>) -> anyhow::Result<Trans
 
     let mut builder = Bot::builder()
         .with_backend(backend)
+        // Explicit bounded in-process caches (verified against whatsapp-rust
+        // 0.9.0 `CacheConfig`/`CacheEntryConfig`): group metadata, device
+        // registry, and retry/dedup counters all get TTL + capacity caps so
+        // long-lived processes cannot grow them without bound. LID↔PN stays at
+        // the library default (eviction there would silently downgrade Signal
+        // addressing to @c.us, per the crate docs).
+        .with_cache_config({
+            let mut cc = whatsapp_rust::CacheConfig::default()
+                .with_group_cache(whatsapp_rust::CacheEntryConfig::new(
+                    Some(std::time::Duration::from_secs(3600)),
+                    250,
+                ))
+                .with_device_registry_cache(whatsapp_rust::CacheEntryConfig::new(
+                    Some(std::time::Duration::from_secs(3600)),
+                    20_000,
+                ))
+                .with_recent_messages(whatsapp_rust::CacheEntryConfig::new(
+                    Some(std::time::Duration::from_secs(3600)),
+                    1_000,
+                ));
+            // no dedicated builder for this field in 0.9.0; set it directly
+            cc.message_retry_counts = whatsapp_rust::CacheEntryConfig::new(
+                Some(std::time::Duration::from_secs(3600)),
+                500,
+            );
+            cc
+        })
         .with_event_delivery(EventDelivery::BoundedConcurrent {
             capacity: 256,
             max_concurrency: 8,
@@ -208,6 +235,31 @@ impl Transport {
 mod tests {
     use super::*;
     use whatsapp_rust::wacore::net::DisconnectReason;
+
+    #[tokio::test]
+    async fn builds_with_bounded_cache_config_without_connecting() {
+        let dir = tempfile::tempdir().unwrap();
+        let d = dir.path().to_string_lossy().to_string();
+        let config = crate::config::Config::from_vars(move |k| match k {
+            "LIORA_DATABASE_DIR" => Some(d.clone()),
+            _ => None,
+        })
+        .unwrap();
+        let router = std::sync::Arc::new(crate::commands::Router::new(
+            std::sync::Arc::new(config.clone()),
+            std::sync::Arc::new(
+                crate::storage::ColdStore::open(
+                    &config.app_db_path(),
+                    config.store_retention_days,
+                    config.store_max_messages,
+                )
+                .unwrap(),
+            ),
+            std::sync::Arc::new(crate::storage::HotStore::new(1024, 1024 * 1024)),
+        ));
+        let transport = build(&config, router).await.unwrap();
+        assert_eq!(transport.tracker.state().label(), "idle");
+    }
 
     #[test]
     fn terminal_codes_map_to_78() {
