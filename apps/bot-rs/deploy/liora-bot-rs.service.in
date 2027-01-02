@@ -1,0 +1,37 @@
+[Unit]
+Description=Liora WhatsApp bot (Rust runtime)
+Documentation=https://github.com/naruyaizumi/liora
+Wants=network-online.target
+After=network-online.target
+AssertPathExists=@WORK_DIR@
+AssertFileNotEmpty=@WORK_DIR@/.env
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=exec
+User=@SERVICE_USER@
+Group=@SERVICE_GROUP@
+WorkingDirectory=@WORK_DIR@
+ExecStart=@BIN_PATH@
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=5
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStopSec=30
+TimeoutStartSec=30
+SuccessExitStatus=0 143
+EnvironmentFile=@WORK_DIR@/.env
+Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Environment=MALLOC_ARENA_MAX=2
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=liora-bot-rs
+# Resource limits are set by the installer from measured defaults; see
+# docs/INSTALLATION-RUST.md. Do not raise them without soak-test evidence.
+TasksMax=4096
+LimitNOFILE=262144
+
+[Install]
+WantedBy=multi-user.target
