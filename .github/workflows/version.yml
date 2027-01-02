@@ -1,15 +1,11 @@
-# Automatic version bump and release tagging.
+# Release on version change (human-controlled version).
 #
-# When the bot package (or its manifests / the release pipeline) changes on
-# the default branch, CI:
-#   1. Releases the CURRENT version if it has no published release yet
-#      (tag it if needed, then dispatch release.yml on that tag) — a version
-#      is never skipped ahead of its release.
-#   2. Bumps the patch version, commits the synchronized version references
-#      back to the default branch as `chore(release): vX.Y.Z`, pushes the
-#      `vX.Y.Z` tag, and dispatches release.yml on it, which validates, builds
-#      the four prebuilt targets, and publishes the GitHub release with
-#      SHA256SUMS.
+# The version is owned by the maintainer: a human edits `apps/bot/Cargo.toml`
+# (and synchronizes Cargo.lock / README.md / CHANGELOG.md, e.g. via
+# `apps/bot/scripts/bump-version.sh`) and pushes to the default branch.
+# This workflow detects that version change, validates it, and creates the
+# `vX.Y.Z` tag + dispatches release.yml, which validates, builds the four
+# prebuilt targets, and publishes the GitHub release with SHA256SUMS.
 #
 # Why the explicit `gh workflow run`: pushes made with the default GITHUB_TOKEN
 # do NOT trigger other workflows, so a tag pushed here would never start
@@ -17,129 +13,94 @@
 #
 # Safety:
 # - Only runs on pushes to the default branch (never on PRs).
-# - Skips its own release commits via the `chore(release):` message prefix,
-#   so the bump cannot loop.
-# - Never force-pushes and never deletes/overwrites an existing tag or release:
-#   if the tag exists the push fails loudly; release.yml refuses to overwrite
-#   an existing release.
-# - workflow_dispatch allows a manual run with an explicit version.
+# - Validates the version format and that it actually changed in this push.
+# - Idempotent: if a release for the version already exists, it does nothing.
+# - Never overwrites: if the tag exists without a release, the tag push fails
+#   loudly; release.yml also refuses to overwrite an existing release.
+# - Never force-pushes, never deletes tags, never edits the version itself.
 
-name: Version bump (auto-release)
+name: Release on version change
 
 on:
     push:
         branches: [main]
         paths:
-            - "apps/bot/**"
-            - "Cargo.toml"
+            - "apps/bot/Cargo.toml"
             - "Cargo.lock"
             - ".github/workflows/release.yml"
             - ".github/workflows/version.yml"
     workflow_dispatch:
-        inputs:
-            version:
-                description: "Explicit version to set (X.Y.Z). Empty = auto-bump patch."
-                required: false
-                default: ""
 
 permissions:
     contents: write
     actions: write
 
 concurrency:
-    group: version-bump-main
+    group: release-on-version-change
     cancel-in-progress: false
 
 env:
-    CARGO_TERM_COLOR: never
     GH_TOKEN: ${{ github.token }}
 
 jobs:
-    bump:
-        name: Release current (if needed), bump, tag
-        if: ${{ github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release):') }}
+    release:
+        name: Validate version change and release
         runs-on: ubuntu-22.04
         timeout-minutes: 10
-        outputs:
-            current: ${{ steps.ver.outputs.current }}
-            next: ${{ steps.ver.outputs.next }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
               with:
                   persist-credentials: true
                   fetch-depth: 0
 
-            - name: Resolve versions
+            - name: Read and validate the version
               id: ver
-              env:
-                  REQUESTED: ${{ inputs.version }}
               run: |
                   set -e
-                  cur="$(sed -n 's/^version = "\(.*\)"/\1/p' apps/bot/Cargo.toml | head -1)"
-                  if [ -n "$REQUESTED" ]; then
-                      next="$REQUESTED"
-                  else
-                      maj="${cur%%.*}"; rest="${cur#*.}"
-                      min="${rest%%.*}"; pat="${rest#*.}"
-                      next="$maj.$min.$((pat + 1))"
-                  fi
-                  case "$next" in
+                  ver="$(sed -n 's/^version = "\(.*\)"/\1/p' apps/bot/Cargo.toml | head -1)"
+                  case "$ver" in
                       [0-9]*.[0-9]*.[0-9]*) ;;
-                      *) echo "invalid version '$next'" >&2; exit 1 ;;
+                      *) echo "invalid version '$ver' in apps/bot/Cargo.toml (expected X.Y.Z)" >&2; exit 1 ;;
                   esac
-                  echo "current=$cur" >> "$GITHUB_OUTPUT"
-                  echo "next=$next" >> "$GITHUB_OUTPUT"
-                  echo "current=$cur next=$next"
+                  echo "version=$ver" >> "$GITHUB_OUTPUT"
+                  echo "version to release: $ver"
 
-            - name: Release the current version if it has no published release
+            - name: Verify the version actually changed in this push
               env:
-                  CUR: ${{ steps.ver.outputs.current }}
+                  VER: ${{ steps.ver.outputs.version }}
               run: |
                   set -e
-                  if gh release view "v$CUR" >/dev/null 2>&1; then
-                      echo "release v$CUR already published — nothing to do for the current version"
+                  prev="$(git show "HEAD~1:apps/bot/Cargo.toml" 2>/dev/null | sed -n 's/^version = "\(.*\)"/\1/p' | head -1 || true)"
+                  if [ "$prev" = "$VER" ]; then
+                      echo "apps/bot/Cargo.toml version unchanged (${VER} -> ${VER}); nothing to release"
                       exit 0
                   fi
-                  echo "v$CUR has no published release — releasing it now (never skip a version)"
-                  if ! git ls-remote --exit-code origin "refs/tags/v$CUR" >/dev/null 2>&1; then
-                      git tag -a "v$CUR" -m "Release v$CUR"
-                      git push origin "v$CUR"
-                  fi
-                  gh workflow run release.yml --ref "v$CUR"
-                  echo "dispatched release.yml on tag v$CUR"
+                  echo "version changed: ${prev:-<none>} -> $VER"
 
-            - name: Fail if the next tag already exists (never overwrite a release)
+            - name: Skip if this version is already released (idempotent)
               env:
-                  NEXT: ${{ steps.ver.outputs.next }}
+                  VER: ${{ steps.ver.outputs.version }}
               run: |
-                  if git ls-remote --exit-code origin "refs/tags/v$NEXT" >/dev/null 2>&1; then
-                      echo "tag v$NEXT already exists — refusing to re-release" >&2
+                  if gh release view "v$VER" >/dev/null 2>&1; then
+                      echo "release v$VER already exists — nothing to do (releases are never overwritten)"
+                      exit 0
+                  fi
+
+            - name: Push the release tag (fails loudly if it already exists)
+              env:
+                  VER: ${{ steps.ver.outputs.version }}
+              run: |
+                  set -e
+                  if git ls-remote --exit-code origin "refs/tags/v$VER" >/dev/null 2>&1; then
+                      echo "tag v$VER already exists but has no release — refusing to overwrite; publish it manually" >&2
                       exit 1
                   fi
+                  git tag -a "v$VER" -m "Release v$VER"
+                  git push origin "v$VER"
 
-            - name: Synchronize version references
+            - name: Dispatch the release workflow on the tag
               env:
-                  NEXT: ${{ steps.ver.outputs.next }}
-              run: bash apps/bot/scripts/bump-version.sh "$NEXT"
-
-            - name: Commit and push version bump to the default branch
-              env:
-                  NEXT: ${{ steps.ver.outputs.next }}
+                  VER: ${{ steps.ver.outputs.version }}
               run: |
-                  set -e
-                  git config user.name "liora-release-bot"
-                  git config user.email "liora-release-bot@users.noreply.github.com"
-                  git add apps/bot/Cargo.toml Cargo.lock README.md CHANGELOG.md
-                  git commit -m "chore(release): v$NEXT" \
-                      -m "Automated version bump to $NEXT (version.yml). The v$NEXT tag triggers the release workflow, which publishes the prebuilt binaries and SHA256SUMS."
-                  git push origin "HEAD:${{ github.event.repository.default_branch }}"
-
-            - name: Push release tag and dispatch the release workflow
-              env:
-                  NEXT: ${{ steps.ver.outputs.next }}
-              run: |
-                  set -e
-                  git tag -a "v$NEXT" -m "Release v$NEXT"
-                  git push origin "v$NEXT"
-                  gh workflow run release.yml --ref "v$NEXT"
-                  echo "pushed tag v$NEXT and dispatched release.yml — prebuilt binaries will be published"
+                  gh workflow run release.yml --ref "v$VER"
+                  echo "dispatched release.yml on tag v$VER — prebuilt binaries will be validated, built, and published"

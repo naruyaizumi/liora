@@ -34,7 +34,7 @@ All notable changes to Liora are documented in this file.
 
 ## Added
 
-- Automatic versioning: `.github/workflows/version.yml` bumps the patch version on default-branch package changes, commits the synchronized version references (`Cargo.toml`, `Cargo.lock`, `README.md`, `CHANGELOG.md` via `apps/bot/scripts/bump-version.sh`), and pushes the `v*` tag that triggers the prebuilt release workflow. Release commits are skipped to prevent loops, existing tags are never overwritten, and a manual explicit version is supported via `workflow_dispatch`.
+- Human-controlled releases: `.github/workflows/version.yml` never edits the version. When a maintainer pushes a version change in `apps/bot/Cargo.toml` to the default branch, CI validates it, pushes the `vX.Y.Z` tag, and dispatches `release.yml` on that tag (tag pushes from `GITHUB_TOKEN` don't cascade), which publishes the prebuilt binaries and `SHA256SUMS`. Idempotent, never overwrites existing tags/releases. `apps/bot/scripts/bump-version.sh` is a maintainer helper to synchronize `Cargo.lock`, `README.md`, and `CHANGELOG.md`.
 
 **Scope:** CI, release automation, tooling compatibility, and the public website experience.
 

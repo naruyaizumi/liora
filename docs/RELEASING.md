@@ -3,33 +3,27 @@
 Official releases are built entirely in GitHub Actions. Users installing via
 `install.sh` never compile anything.
 
-## Automatic versioning
+## Version changes are human-controlled; CI releases them
 
-`.github/workflows/version.yml` runs on every push to `main` that touches the
-bot package (`apps/bot/**`, `Cargo.toml`, `Cargo.lock`) or the release
-workflows. It bumps the patch version, synchronizes all version references via
-`apps/bot/scripts/bump-version.sh` (`Cargo.toml`, `Cargo.lock`, `README.md`,
-`CHANGELOG.md`), commits the bump to `main` as `chore(release): vX.Y.Z`, and
-pushes the `vX.Y.Z` tag. The tag push triggers the release workflow below.
+The version is owned by the maintainer, never by CI. To cut a release:
 
-Safety properties: it never runs on PRs, skips its own release commits (no
-loops), refuses to push a tag that already exists (no release overwrites), and
-never force-pushes. A manual bump with an explicit version is possible via
-`workflow_dispatch` (input `version`). Note: the commit push requires the
-default branch to allow pushes from the workflow's `contents: write` token;
-if branch protection blocks it, allow the workflow bot or use a release branch
-+ PR instead.
+1. Edit the version in `apps/bot/Cargo.toml` (optionally synchronize
+   `Cargo.lock`, `README.md`, and `CHANGELOG.md` with
+   `apps/bot/scripts/bump-version.sh <new-version>`) and push to `main`.
+2. `.github/workflows/version.yml` detects the version change on `main`,
+   validates the `X.Y.Z` format, verifies the version actually changed in that
+   push, skips if a release for it already exists (idempotent), then pushes the
+   `vX.Y.Z` tag and dispatches `release.yml` on that tag.
+3. `release.yml` validates (fmt, clippy, tests), builds the four prebuilt
+   targets, and publishes the GitHub release with `SHA256SUMS`.
 
-Two details that make this work reliably:
-
-- **Never skips a version.** Before bumping, the workflow checks whether the
-  *current* version has a published release (`gh release view vX.Y.Z`). If not,
-  it tags/releases that version first, so a version can never advance past an
-  unreleased one.
-- **Tags pushed with `GITHUB_TOKEN` do not trigger other workflows**, so after
-  pushing a tag the workflow explicitly runs `gh workflow run release.yml
-  --ref vX.Y.Z`. `release.yml` therefore publishes on tag refs for both
-  `push` and `workflow_dispatch`; a dispatch on a branch stays a dry run.
+Safety properties: the workflow never runs on PRs, never edits the version,
+never overwrites an existing tag or release (it fails loudly instead), and
+never force-pushes. Because pushes made with `GITHUB_TOKEN` do not trigger
+other workflows, the tag push alone would not start `release.yml` — the
+workflow explicitly runs `gh workflow run release.yml --ref vX.Y.Z`, and
+`release.yml` publishes on tag refs for both `push` and `workflow_dispatch`
+(a dispatch on a branch remains a dry run that never publishes).
 
 ## Manual release (tag-driven)
 
