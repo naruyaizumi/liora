@@ -5,6 +5,8 @@ mod commands;
 mod config;
 #[allow(dead_code)] // fetch layer lands with the live downloader plugins
 mod downloader;
+#[allow(dead_code)] // bounded job/ffmpeg slots for the media pipeline
+mod limiter;
 mod messaging;
 #[allow(dead_code)] // owner command tables; live app-state calls pending
 mod owner;
