@@ -98,7 +98,35 @@ pub async fn build(config: &Config, router: Arc<Router>) -> anyhow::Result<Trans
             async move {
                 router.handle(ctx).await;
             }
-        });
+        })
+        // Non-message lifecycle events: structured observability only, no
+        // routing. Verified against wacore 0.9.0 `Event`/`EventKind`.
+        .on_event_for(
+            &[
+                whatsapp_rust::wacore::types::events::EventKind::GroupUpdate,
+                whatsapp_rust::wacore::types::events::EventKind::Receipt,
+                whatsapp_rust::wacore::types::events::EventKind::ServerAck,
+            ],
+            |event, _client| async move {
+                use whatsapp_rust::wacore::types::events::Event;
+                match &*event {
+                    Event::GroupUpdate(g) => tracing::debug!(
+                        group = %g.group_jid,
+                        participant = ?g.participant,
+                        action = g.action_index,
+                        "group update"
+                    ),
+                    Event::Receipt(r) => tracing::trace!(
+                        chat = %r.source.chat,
+                        count = r.message_ids.len(),
+                        r#type = ?r.r#type,
+                        "receipt"
+                    ),
+                    Event::ServerAck(a) => tracing::trace!(id = %a.id, "server ack"),
+                    _ => {}
+                }
+            },
+        );
 
     if let Some(number) = &config.pairing_number {
         builder = builder.with_pair_code(PairCodeOptions {
@@ -115,6 +143,7 @@ pub async fn build(config: &Config, router: Arc<Router>) -> anyhow::Result<Trans
 /// WS close codes that are terminal for the session, mirroring the Bun
 /// bot's TERMINAL_CODES (loggedOut 401, forbidden 403, multideviceMismatch
 /// 440, connectionReplaced 428). Exit code 78 matches the Bun runtime.
+#[allow(dead_code)] // documented terminal set; exit_code_for classifies via diag::classify_close_code
 pub const TERMINAL_WS_CODES: &[u16] = &[401, 403, 428, 440];
 pub const EXIT_TERMINAL: i32 = 78;
 
@@ -122,13 +151,21 @@ pub const EXIT_TERMINAL: i32 = 78;
 pub fn exit_code_for(reason: &RunCompletionReason) -> i32 {
     match reason {
         RunCompletionReason::ShutdownRequested => 0,
-        RunCompletionReason::AutoReconnectDisabled { connection, .. } => match connection {
-            Some(whatsapp_rust::wacore::net::DisconnectReason::ServerClose {
-                code: Some(c),
-                ..
-            }) if TERMINAL_WS_CODES.contains(c) => EXIT_TERMINAL,
-            _ => 1,
-        },
+        RunCompletionReason::AutoReconnectDisabled { connection, .. } => {
+            let code = match connection {
+                Some(whatsapp_rust::wacore::net::DisconnectReason::ServerClose {
+                    code: Some(c),
+                    ..
+                }) => *c,
+                _ => return 1,
+            };
+            match crate::diag::classify_close_code(code) {
+                crate::diag::ErrorClass::LoggedOut
+                | crate::diag::ErrorClass::ConnectionReplaced
+                | crate::diag::ErrorClass::Forbidden { .. } => EXIT_TERMINAL,
+                crate::diag::ErrorClass::Transient { .. } | crate::diag::ErrorClass::Shutdown => 1,
+            }
+        }
         _ => 1,
     }
 }
