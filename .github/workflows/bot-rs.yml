@@ -1,0 +1,34 @@
+name: bot-rs (Rust)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/bot-rs/**"
+      - ".github/workflows/bot-rs.yml"
+  pull_request:
+    paths:
+      - "apps/bot-rs/**"
+      - ".github/workflows/bot-rs.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/bot-rs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.95"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          working-directory: apps/bot-rs
+      - run: cargo build --locked
+      - run: cargo test --locked
+      - run: cargo fmt --check
+      - run: cargo clippy --locked -- -D warnings

@@ -73,7 +73,9 @@ impl InboundMessage {
 /// Outbound text message to a chat.
 #[allow(dead_code)]
 pub fn text_outbound(chat: &str, text: &str) -> anyhow::Result<(Jid, wa::Message)> {
-    let jid: Jid = chat.parse().map_err(|e| anyhow::anyhow!("invalid jid {chat}: {e}"))?;
+    let jid: Jid = chat
+        .parse()
+        .map_err(|e| anyhow::anyhow!("invalid jid {chat}: {e}"))?;
     Ok((jid, wa::Message::text(text.to_string())))
 }
 

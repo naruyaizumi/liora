@@ -33,9 +33,13 @@ pub async fn build(config: &Config, router: Arc<Router>) -> anyhow::Result<Trans
             println!("Scan to pair:\n{code}");
         })
         .on_pair_code(|code, _timeout| async move {
-            let pretty = code.chars().collect::<Vec<_>>().chunks(4)
+            let pretty = code
+                .chars()
+                .collect::<Vec<_>>()
+                .chunks(4)
                 .map(|c| c.iter().collect::<String>())
-                .collect::<Vec<_>>().join("-");
+                .collect::<Vec<_>>()
+                .join("-");
             tracing::info!(pair_code = %pretty, "pairing code");
         })
         .on_pair_code_error(|err, _client| async move {
@@ -79,7 +83,11 @@ impl Transport {
     /// Graceful shutdown: request client shutdown, then await the run task
     /// with a bounded timeout (mirrors the Bun bot's 5s disconnect budget,
     /// widened to 15s to cover the 10s command drain).
-    pub async fn shutdown(client: Arc<Client>, run: tokio::task::JoinHandle<RunCompletionReason>, timeout: std::time::Duration) {
+    pub async fn shutdown(
+        client: Arc<Client>,
+        run: tokio::task::JoinHandle<RunCompletionReason>,
+        timeout: std::time::Duration,
+    ) {
         let mem = client.memory_report().await;
         let res = client.resource_report().await;
         tracing::info!(?mem, ?res, "resource report at shutdown");

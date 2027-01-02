@@ -15,8 +15,9 @@ async fn main() -> anyhow::Result<()> {
     let config = config::Config::from_env()?;
     tracing_subscriber::fmt()
         .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| format!("liora_bot_rs={},whatsapp_rust=info", config.log_level).into()),
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| {
+                format!("liora_bot_rs={},whatsapp_rust=info", config.log_level).into()
+            }),
         )
         .init();
 
@@ -27,8 +28,15 @@ async fn main() -> anyhow::Result<()> {
         config.store_retention_days,
         config.store_max_messages,
     )?);
-    let hot = Arc::new(storage::HotStore::new(config.hot_max_entries, config.hot_max_bytes));
-    tracing::info!(entries = config.hot_max_entries, bytes = config.hot_max_bytes, "hot store bounded");
+    let hot = Arc::new(storage::HotStore::new(
+        config.hot_max_entries,
+        config.hot_max_bytes,
+    ));
+    tracing::info!(
+        entries = config.hot_max_entries,
+        bytes = config.hot_max_bytes,
+        "hot store bounded"
+    );
 
     let router = Arc::new(commands::Router {
         config: Arc::new(config.clone()),

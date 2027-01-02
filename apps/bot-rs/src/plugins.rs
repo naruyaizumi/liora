@@ -40,7 +40,9 @@ fn os<'a>(ctx: &'a CommandCtx<'a>) -> BoxFuture<'a, anyhow::Result<()>> {
         std::env::consts::OS,
         std::env::var("LIORA_OS_VERSION").unwrap_or_else(|_| "unknown".into()),
         std::env::consts::ARCH,
-        std::thread::available_parallelism().map(|n| n.get()).unwrap_or(0),
+        std::thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(0),
     );
     let fut = ctx.ctx.reply(text);
     Box::pin(async move {
@@ -63,8 +65,36 @@ fn echo<'a>(ctx: &'a CommandCtx<'a>) -> BoxFuture<'a, anyhow::Result<()>> {
 }
 
 pub static PLUGINS: &[Plugin] = &[
-    Plugin { name: "ping", aliases: &[], gate: Gate::Public, group_only: false, prefix: None, handler: ping },
-    Plugin { name: "menu", aliases: &["help"], gate: Gate::Public, group_only: false, prefix: None, handler: menu },
-    Plugin { name: "os", aliases: &["info-os"], gate: Gate::Public, group_only: false, prefix: None, handler: os },
-    Plugin { name: "echo", aliases: &["msg"], gate: Gate::Public, group_only: false, prefix: None, handler: echo },
+    Plugin {
+        name: "ping",
+        aliases: &[],
+        gate: Gate::Public,
+        group_only: false,
+        prefix: None,
+        handler: ping,
+    },
+    Plugin {
+        name: "menu",
+        aliases: &["help"],
+        gate: Gate::Public,
+        group_only: false,
+        prefix: None,
+        handler: menu,
+    },
+    Plugin {
+        name: "os",
+        aliases: &["info-os"],
+        gate: Gate::Public,
+        group_only: false,
+        prefix: None,
+        handler: os,
+    },
+    Plugin {
+        name: "echo",
+        aliases: &["msg"],
+        gate: Gate::Public,
+        group_only: false,
+        prefix: None,
+        handler: echo,
+    },
 ];
