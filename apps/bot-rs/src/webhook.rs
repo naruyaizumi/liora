@@ -56,6 +56,7 @@ impl DeliveryCache {
     }
 }
 
+#[allow(dead_code)] // used by tests; live notification labels land with forwarding
 pub const JOB_LABELS: &[(&str, &str)] = &[
     ("eslint", "Code Quality"),
     ("static", "Static Checks"),
@@ -80,6 +81,7 @@ pub const STATUS_ICONS: &[(&str, &str)] = &[
     ("skipped", "○ Skipped"),
 ];
 
+#[allow(dead_code)] // used by tests
 pub fn job_label(job: &str) -> String {
     JOB_LABELS
         .iter()
