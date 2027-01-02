@@ -12,13 +12,13 @@ const headings = [
 
 <DocsLayout
     title="Bot installation & configuration"
-    description="Install and configure the Liora WhatsApp bot component with Bun and a controlled WhatsApp account."
+    description="Install and configure the Liora WhatsApp bot component (Rust) with a controlled WhatsApp account."
     headings={headings}
     breadcrumbs={[{ label: "Documentation", href: "/docs" }, { label: "Installation & configuration" }]}
     editHref="https://github.com/naruyaizumi/liora/blob/main/docs/INSTALLATION.md"
 >
     <div class="callout">
-        <p><strong>Bot component guide.</strong> This page covers <code>apps/bot</code> only. For website and general contributor setup, see <a href="/development">Development</a>. For ecosystem identity, see <a href="/engineering">Engineering</a>.</p>
+        <p><strong>Bot component guide.</strong> This page covers <code>apps/bot-rs</code> only. For website and general contributor setup, see <a href="/development">Development</a>. For ecosystem identity, see <a href="/engineering">Engineering</a>.</p>
     </div>
 
     <h2 id="requirements">Requirements</h2>
@@ -26,7 +26,7 @@ const headings = [
         <table>
             <thead><tr><th>Component</th><th>Requirement</th></tr></thead>
             <tbody>
-                <tr><td>Bun</td><td><code>&gt;=1.5.0</code>, matching the repository engine and package manager configuration</td></tr>
+                <tr><td>Rust</td><td><code>&gt;=1.95</code> with Cargo, matching the root workspace and <code>rust-version</code></td></tr>
                 <tr><td>Git</td><td>Required to clone the repository and use installer updates</td></tr>
                 <tr><td>FFmpeg</td><td>Required for media conversion features</td></tr>
                 <tr><td>Native build tools</td><td>May be required by dependencies with native binaries</td></tr>
@@ -34,28 +34,27 @@ const headings = [
             </tbody>
         </table>
     </div>
-    <p>CI validates Ubuntu with Bun 1.5.0. Other operating systems and Bun releases are not verified by that job. Check dependency installation output rather than assuming a host is ready.</p>
+    <p>The bot CI validates Ubuntu with Rust 1.95. Other platforms and toolchains are not verified by that job.</p>
 
     <h2 id="manual">Manual installation</h2>
-    <p>Install a compatible Bun release, then clone the repository and install exactly the committed dependency graph.</p>
-    <pre><code class="language-bash">curl -fsSL https://bun.sh/install | bash
-bun --version
+    <p>Install a compatible Rust toolchain, then clone the repository. The committed root <code>Cargo.lock</code> is the reproducible dependency record.</p>
+    <pre><code class="language-bash">curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+rustc --version
 
 git clone https://github.com/naruyaizumi/liora.git
 cd liora
-bun install --frozen-lockfile</code></pre>
-    <p>Use the version recorded in <code>package.json</code> rather than an unrelated latest release. Keep <code>bun.lock</code> as the reproducible lockfile.</p>
+cargo build --release --locked</code></pre>
 
     <h3>Create the environment file</h3>
-    <pre><code class="language-bash">cp .env.example .env</code></pre>
+    <pre><code class="language-bash">cp apps/bot-rs/.env.example .env</code></pre>
     <p>Edit <code>.env</code> and review at least <code>OWNERS</code>, <code>PAIRING_NUMBER</code>, <code>PAIRING_CODE</code>, and <code>SELF</code>. Keep the file private: it is git-ignored and can contain account configuration.</p>
     <div class="callout callout-warning">
         <p><strong>Protect account data.</strong> Never commit <code>.env</code>, authentication databases, session files, or user messages. Do not delete the authentication database unless you intentionally want to unlink and pair again.</p>
     </div>
 
     <h3>Start Liora</h3>
-    <pre><code class="language-bash">bun apps/bot/src/main.ts</code></pre>
-    <p>Run this command from the repository root so Bun loads the root <code>.env</code> automatically. Alternatively, export the variables or configure a service manager to load the file.</p>
+    <pre><code class="language-bash">cargo run --release</code></pre>
+    <p>Run this command from the repository root, or configure a service manager (systemd unit <code>liora</code>) to load the environment file explicitly.</p>
 
     <h2 id="configuration">Configuration</h2>
     <p>The complete commented template is <code>.env.example</code>. Boolean values use lowercase <code>true</code> or <code>false</code> where the implementation expects them. Restart the process after changing configuration.</p>
@@ -75,10 +74,9 @@ bun install --frozen-lockfile</code></pre>
     <p>Read the full variable reference in <a href="https://github.com/naruyaizumi/liora/blob/main/docs/INSTALLATION.md#variable-reference" rel="noopener noreferrer" target="_blank">the installation guide ↗</a> before changing less common settings.</p>
 
     <h2 id="operation">Service operation</h2>
-    <p>The installer can create a service and a <code>bot</code> CLI, but it can also modify the host and may require elevated privileges. Review <code>install.sh</code> and the scripts it invokes before running it.</p>
-    <pre><code class="language-bash">bash install.sh --help
-bash install.sh --pm bun</code></pre>
-    <p>When the CLI is installed, common commands include <code>bot status</code>, <code>bot restart</code>, <code>bot log</code>, <code>bot run</code>, and <code>bot doctor</code>. The CLI is generated by the installer; it is not available after every manual clone.</p>
+    <p>The Rust installer can create the systemd <code>liora</code> service and a management CLI, but it can also modify the host and requires elevated privileges. Review the installer and the scripts it invokes before running it.</p>
+    <pre><code class="language-bash">bash apps/bot-rs/install.sh --help</code></pre>
+    <p>When the CLI is installed, common commands include <code>liora-ctl.sh status</code>, <code>liora-ctl.sh restart</code>, <code>liora-ctl.sh logs</code>, and <code>liora-ctl.sh doctor</code>. The CLI is generated by the installer; it is not available after every manual clone.</p>
     <p>Run only one Liora process against the same authentication or store database. The repository does not include maintained Docker, PM2, or Pterodactyl configuration.</p>
 
     <h2 id="pairing">Pairing and first run</h2>

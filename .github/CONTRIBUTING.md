@@ -4,7 +4,7 @@
 
 Thank you for contributing. Liora is a free and open-source technology ecosystem and shared engineering environment. Contributions are welcome across technical domains and are not restricted to one language, framework, runtime, or application.
 
-This guide covers the repository's development and pull-request workflow. Project direction is in [PROJECT.md](../PROJECT.md); component entry points are in [apps/bot/README.md](../apps/bot/README.md) and [apps/website/README.md](../apps/website/README.md); technical references are indexed in [the documentation index](../docs/README.md).
+This guide covers the repository's development and pull-request workflow. Project direction is in [PROJECT.md](../PROJECT.md); component entry points are in [apps/bot-rs/README.md](../apps/bot-rs/README.md) and [apps/website/README.md](../apps/website/README.md); technical references are indexed in [the documentation index](../docs/README.md).
 
 ## Code of Conduct
 
@@ -18,9 +18,9 @@ You do not need to understand or maintain the entire ecosystem before contributi
 
 | Specialization | Expected responsibility | Start here | Not required |
 | --- | --- | --- | --- |
-| Frontend | UI, UX, accessibility, web applications | [apps/website/README.md](../apps/website/README.md), [Development](#development-setup) | Baileys internals |
+| Frontend | UI, UX, accessibility, web applications | [apps/website/README.md](../apps/website/README.md), [Development](#development-setup) | WhatsApp protocol internals |
 | Backend / application development | APIs, services, business logic | The relevant component README | Every frontend framework |
-| WhatsApp integration | Messaging lifecycle and protocol integration | [apps/bot/README.md](../apps/bot/README.md), [docs/PLUGINS.md](../docs/PLUGINS.md) | Website implementation |
+| WhatsApp integration | Messaging lifecycle and protocol integration | [apps/bot-rs/README.md](../apps/bot-rs/README.md), [docs/architecture/feature-parity-matrix.md](../docs/architecture/feature-parity-matrix.md) | Website implementation |
 | Rust, Go, Python, or another language | A component or integration that genuinely uses that language | The relevant component documentation and an approved design discussion | The entire TypeScript application |
 | Documentation | Technical writing, developer guides, and knowledge management | [docs/README.md](../docs/README.md) | Internal runtime implementation |
 | Infrastructure / DevOps | Build, CI/CD, deployment, observability | [docs/INSTALLATION.md](../docs/INSTALLATION.md), [.github/workflows](../.github/workflows) | Every application's business logic |
@@ -36,14 +36,14 @@ Shared standards preserve interoperability, security, review quality, and clear 
 Requirements depend on the component you choose:
 
 - Git for cloning and updating the repository.
-- Rust `>=1.95` for the canonical bot (`apps/bot-rs`; build/test from the root Cargo workspace). Bun `>=1.5.0` only for the legacy `apps/bot` production app and the website workspace.
+- Rust `>=1.95` for the bot (root Cargo workspace). Bun `>=1.5.0` only for the website workspace, matching `packageManager` in `package.json`.
 - FFmpeg only for bot media conversion and related tests.
 - Native build tools if a dependency requires them.
 - Notion credentials only when building website content that requires Notion ingestion.
 - JavaScript/TypeScript ES module basics for the current workspaces, or the language and runtime documented by another component.
-- WhatsApp/whatsapp-rust basics only for bot-related work; Baileys knowledge applies only to the legacy `apps/bot`.
+- WhatsApp/whatsapp-rust basics only for bot-related work.
 
-The official bot CI (`rust.yml`) uses Ubuntu with the Rust toolchain. `ci.yml` runs legacy Bun 1.5.0 checks only while `apps/bot` remains the production deployment; the website has a separate workflow.
+The bot CI (`rust.yml`) uses Ubuntu with Rust 1.95; the website workflow uses Bun. Other platforms and runtimes are not verified by those jobs.
 
 ### Fork and clone
 
@@ -67,9 +67,9 @@ AI agents working in the provided development environment should follow the bran
 
 ## Development setup
 
-### Install current workspace dependencies
+### Install dependencies
 
-For the canonical Rust bot, no dependency installation step is needed beyond the Rust toolchain; build and test from the repository root:
+For the bot, the Rust toolchain is the only requirement; build and test from the repository root:
 
 ```bash
 cargo test
@@ -77,15 +77,21 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-For the legacy Bun app and the website workspace:
+For the website workspace:
 
 ```bash
 bun install --frozen-lockfile
 ```
 
-The committed `bun.lock` is the canonical lockfile for those workspaces. Do not add another package manager's lockfile or change dependency versions as part of an unrelated change.
+The committed `bun.lock` is the canonical lockfile for the website workspace. Do not add another package manager's lockfile or change dependency versions as part of an unrelated change.
 
 ### Configure and run by component
+
+#### Bot (Rust)
+
+```bash
+cargo run --release   # see docs/INSTALLATION.md for the managed systemd deployment
+```
 
 #### Website
 
@@ -106,36 +112,31 @@ bun run --filter @liora/website preview
 
 See [apps/website/README.md](../apps/website/README.md) for Notion, search, build, and deployment details.
 
-#### WhatsApp bot
+#### WhatsApp bot (Rust)
 
 ```bash
-cp .env.example .env
-# Edit .env with your configuration
-bun apps/bot/src/main.ts
+cargo run --release
 ```
 
-Run `bun apps/bot/src/main.ts` from the repository root so Bun loads the root `.env` automatically. Alternatively, export the variables or configure a service manager to load them. See [docs/INSTALLATION.md](../docs/INSTALLATION.md) for pairing, installation, and service operation.
+Configure the bot via its environment file (see [docs/INSTALLATION.md](../docs/INSTALLATION.md) for pairing, installation, and service operation).
 
 ### Project structure
 
 ```text
 apps/
-├── bot/              # Unofficial WhatsApp bot component
-│   ├── src/
-│   │   ├── main.ts   # Startup, socket, databases, and shutdown
-│   │   ├── handler.ts # Command routing and permissions
-│   │   ├── config.ts  # Environment configuration and global helpers
-│   │   ├── lib/       # Core modules and shared bot utilities
-│   │   └── plugins/   # Recursively loaded command plugins
-│   ├── scripts/       # CI, release, badge, and installer scripts
-│   └── tests/         # Unit, integration, and regression tests
+├── bot-rs/           # Canonical WhatsApp bot component (Rust, whatsapp-rust)
+│   └── src/
+│       ├── main.rs      # Startup, transport, databases, and shutdown
+│       ├── transport.rs # whatsapp-rust client lifecycle
+│       ├── commands.rs  # Command routing and permissions
+│       └── plugins.rs   # Plugin registry
 └── website/          # Astro documentation website component
     ├── src/
     ├── tests/
     └── ...
 ```
 
-`apps/bot/src/database/` contains runtime SQLite files and is not tracked source code. Never commit it, `.env`, or other credentials.
+The bot's runtime SQLite files (`whatsapp.db`, `liora.db`) live in its data directory and are not tracked source code. Never commit them, `.env`, or other credentials.
 
 Liora is an open-ended ecosystem. New applications, packages, and tooling may be added when they demonstrate architectural value and integrate cleanly with existing components. Their documentation must define their own boundaries, commands, tests, dependencies, maturity, and contribution entry point.
 
@@ -172,7 +173,7 @@ Do not revert or reformat unrelated work. Stage files explicitly rather than usi
 
 ## Coding and formatting
 
-Follow the surrounding component's source style. The current bot uses ES modules, `async`/`await`, four-space indentation, double quotes, and semicolons; the website follows its own Astro and TypeScript conventions. Do not impose one component's syntax or runtime requirements on an unrelated component.
+Follow the surrounding component's source style. The bot is Rust (rustfmt, clippy-clean); the website follows its own Astro and TypeScript conventions. Do not impose one component's syntax or runtime requirements on an unrelated component.
 
 Use the repository's Prettier configuration for changed files when applicable:
 
@@ -181,7 +182,7 @@ bun x prettier --write <changed-files>
 bun x prettier --check <changed-files>
 ```
 
-Avoid running a repository-wide formatter as part of a focused change because it can modify unrelated files. CI checks formatting for changed files using `apps/bot/scripts/ci/format.sh` for the current bot workflow.
+Avoid running a repository-wide formatter as part of a focused change because it can modify unrelated files. CI checks formatting for changed files.
 
 ## Commit guidelines
 
@@ -212,23 +213,15 @@ Run tests for the component you changed. Unrelated applications are not mandator
 
 ### Bot
 
-Tests use Bun's built-in test runner (`bun:test`) and are organized as:
-
-- `apps/bot/tests/unit`
-- `apps/bot/tests/integration`
-- `apps/bot/tests/regression`
+The bot uses Rust's built-in test runner with tests colocated in `apps/bot-rs/src/`:
 
 ```bash
-bun run --filter liora check
-bun run --filter liora lint
-bun run --filter liora test
-bun run --filter liora test:unit
-bun run --filter liora test:integration
-bun run --filter liora test:regression
-bun run --filter liora coverage
+cargo test
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
 ```
 
-`bun run check` validates script syntax only. Use temporary directories and databases with stubbed WhatsApp interactions. Do not test against live `apps/bot/src/database/` files. Live testing on a real account requires maintainer approval and should use a spare account.
+Use temporary directories and databases with mocked transport events. Do not test against live `whatsapp.db`/`liora.db` files. Live testing on a real account requires maintainer approval and should use a spare account.
 
 For media changes, run the relevant real FFmpeg test when available and report whether it was executed. For network or upload changes, distinguish simulated tests from tests against third-party services.
 
@@ -244,7 +237,7 @@ Website tests use mock Notion responses and do not require production API creden
 
 ### Current CI scope
 
-The root `.github/workflows/ci.yml` primarily validates the bot and repository-wide concerns. The website has a separate `.github/workflows/website.yml` with path-scoped triggers. Do not describe these as comprehensive component-level CI for every possible future component. Report exactly which jobs and commands you ran.
+The root `.github/workflows/rust.yml` validates the bot; the website has a separate `.github/workflows/website.yml` with path-scoped triggers. Do not describe these as comprehensive component-level CI for every possible future component. Report exactly which jobs and commands you ran.
 
 ## Documentation
 

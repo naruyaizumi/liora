@@ -18,7 +18,7 @@ const headings = [
     editHref="https://github.com/naruyaizumi/liora/blob/main/docs/INSTALLATION.md#troubleshooting"
 >
     <div class="callout">
-        <p><strong>Bot component guide.</strong> These checks apply to <code>apps/bot</code>. For website and general contributor setup, see <a href="/development">Development</a>.</p>
+        <p><strong>Bot component guide.</strong> These checks apply to <code>apps/bot-rs</code>. For website and general contributor setup, see <a href="/development">Development</a>.</p>
     </div>
 
     <h2 id="start">Start with the symptom</h2>
@@ -32,10 +32,10 @@ const headings = [
         <table>
             <thead><tr><th>Problem</th><th>Check</th></tr></thead>
             <tbody>
-                <tr><td><code>bun: command not found</code></td><td>Install or activate Bun 1.5.0 or newer and ensure its executable is on <code>PATH</code>.</td></tr>
-                <tr><td><code>.env</code> changes have no effect</td><td>Run from the repository root so Bun loads <code>.env</code>, or configure the service/environment to load the file explicitly.</td></tr>
-                <tr><td>Native module installation fails</td><td>Install the required platform build tools and retry <code>bun install --frozen-lockfile</code>.</td></tr>
-                <tr><td>More logs are needed</td><td>Set <code>LOG_LEVEL=debug</code> or <code>BAILEYS_LOG_LEVEL=debug</code> temporarily and redact private data.</td></tr>
+                <tr><td><code>cargo: command not found</code></td><td>Install or activate Rust 1.95 or newer and ensure <code>cargo</code> is on <code>PATH</code>.</td></tr>
+                <tr><td><code>.env</code> changes have no effect</td><td>Run via the systemd service or export the variables explicitly so the bot process loads <code>.env</code>.</td></tr>
+                <tr><td>Crate build fails on native dependencies</td><td>Install the required platform build tools and retry <code>cargo build --release --locked</code>.</td></tr>
+                <tr><td>More logs are needed</td><td>Set <code>LOG_LEVEL=debug</code> (and <code>WHATSAPP_RUST_LOG=debug</code> if needed) temporarily and redact private data.</td></tr>
             </tbody>
         </table>
     </div>

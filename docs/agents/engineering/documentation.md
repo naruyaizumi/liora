@@ -4,7 +4,7 @@
 - Start with [the documentation index](../../README.md) to find the correct audience and location.
 - Follow the hierarchy in [PROJECT.md](../../../PROJECT.md): root identity and charter, component READMEs, developer guides, agent instructions, public website content, and historical records.
 - Public project documentation belongs in `README.md`, `PROJECT.md`, and `docs/`; GitHub community files remain in `.github/`.
-- Application-specific documentation lives with the application (for example, `apps/bot/README.md` and `apps/website/README.md`).
+- Application-specific documentation lives with the application (for example, `apps/bot-rs/README.md` and `apps/website/README.md`).
 - Agent-only operational references remain under `docs/agents/` and are not public governance policies.
 - Record user-visible changes in `CHANGELOG.md`, newest first, in US English, without rewriting historical entries.
 - `docs/changes/` contains historical snapshots only if present; it is not current implementation guidance.

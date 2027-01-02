@@ -77,17 +77,17 @@ body:
       id: version
       attributes:
           label: Liora Version
-          description: Which version are you using? (check package.json)
+          description: Which version are you using? (check apps/bot-rs/Cargo.toml)
           placeholder: e.g., 9.0.0-beta.3
       validations:
           required: true
 
     - type: input
-      id: node-version
+      id: rust-version
       attributes:
-          label: Bun Version
-          description: Output of `node --version`
-          placeholder: e.g., v24.0.0
+          label: Rust Version
+          description: Output of `rustc --version`
+          placeholder: e.g., 1.95.0
       validations:
           required: true
 

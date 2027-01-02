@@ -14,7 +14,7 @@ The ecosystem may contain independent applications and services, backend systems
 
 The current repository is a Rust-native monorepo with two applications:
 
-- **WhatsApp Bot** (`apps/bot-rs`) — the canonical, plugin-based WhatsApp integration built with Rust and whatsapp-rust. The legacy Bun/Baileys implementation (`apps/bot`) is retained only as the current production deployment until cutover is approved.
+- **WhatsApp Bot** (`apps/bot-rs`) — the canonical, plugin-based WhatsApp integration built with Rust and whatsapp-rust 0.9. Rust is the sole bot runtime.
 - **Website** (`apps/website`) — a public documentation and knowledge site built with TypeScript, Astro, Notion-based build-time content ingestion, and Pagefind.
 
 The owner, Naruya Izumi, directs the project. Contributors and AI agents perform assigned work through reviewable changes; they do not acquire release, production, security, or architectural decision authority by participating.
@@ -34,13 +34,13 @@ Components should have:
 - Independent development and testing where practical.
 - Shared standards without unnecessary implementation restrictions.
 
-A frontend contributor does not need Baileys internals to work on the website. A WhatsApp integration contributor does not need to understand the website implementation. Documentation, infrastructure, security, research, and other specialists can contribute within their own domains.
+A frontend contributor does not need WhatsApp protocol internals to work on the website. A WhatsApp integration contributor does not need to understand the website implementation. Documentation, infrastructure, security, research, and other specialists can contribute within their own domains.
 
 ### Polyglot and technology-agnostic direction
 
 Liora does not impose one programming language or runtime across the ecosystem. Different components may use different technologies when those technologies are appropriate for their responsibilities. TypeScript and JavaScript, Rust, Go, Python, Node.js, Bun, Astro and other frontend frameworks, SQL and different database systems, and different build, package, and deployment environments are examples of possible domains, not mandatory selections or claims of existing support.
 
-The current Bun workspace is shared repository tooling. It is not a mandatory central runtime for every future component.
+The root Cargo workspace is the canonical bot tooling; the Bun workspace exists only for the website. Neither is a mandatory runtime for future components.
 
 ### Curiosity, exploration, and evolution
 
@@ -71,7 +71,7 @@ apps/
     tests/           website tests
 ```
 
-The root `Cargo.toml` is the canonical workspace for the Rust bot (`apps/bot-rs`); `cargo test`/`clippy`/`fmt` run from the root. The root `package.json`/`bun.lock` remain only for the legacy Bun app and the website.
+The root `Cargo.toml` is the canonical workspace for the Rust bot (`apps/bot-rs`). The root `package.json`/`bun.lock` exist only for the website workspace.
 
 ### Component boundaries
 
@@ -85,13 +85,13 @@ The root `Cargo.toml` is the canonical workspace for the Rust bot (`apps/bot-rs`
 
 ### Current integration contracts
 
-The bot exposes internal module contracts documented in [docs/PLUGINS.md](docs/PLUGINS.md) and [docs/API.md](docs/API.md). These are implementation details, not a public HTTP API or stable SDK. The website integrates with Notion at build time and generates static routes and a Pagefind index. There is no current dependency between the bot and the website.
+The bot's plugin contract and module layout are documented in [apps/bot-rs/README.md](apps/bot-rs/README.md). These are implementation details, not a public API or stable SDK. The website integrates with Notion at build time and generates static routes and a Pagefind index. There is no current dependency between the bot and the website.
 
 Future cross-component interfaces must be documented with their owners, dependency direction, compatibility expectations, and integration impact.
 
 ### Current CI boundary
 
-The current `.github/workflows/ci.yml` primarily runs bot-focused static checks, tests, formatting, dependency analysis, and repository-wide security or workflow checks. The website has a separate `.github/workflows/website.yml` with path-scoped triggers and website check, test, and build jobs. Root scripts currently delegate several checks to the bot workspace.
+The current `.github/workflows/rust.yml` runs the bot's build, test, fmt, and clippy checks from the root Cargo workspace. The website has a separate `.github/workflows/website.yml` with path-scoped triggers and website check, test, and build jobs. Root `package.json` bot scripts invoke Cargo.
 
 This is a current tooling limitation, not a claim that every component already has independent CI. Component-level CI for future components must be defined explicitly and should be reviewed separately from repository-wide checks. Changing CI behavior is outside a documentation-only task.
 
@@ -173,24 +173,24 @@ Component documentation should not repeat the entire ecosystem philosophy. Link 
 
 - Bound memory, queues, downloads, temporary files, and background work where those resources are used. Stream large media to disk instead of buffering it in the bot.
 - Use the existing bot workspace and job helpers for media work, including `runJob`, `withWorkspace`, and `saveTo` where appropriate.
-- Remember that `bun:sqlite` is synchronous in the bot. Batch related writes in transactions and avoid unbounded queries.
+- The bot uses SQLite via rusqlite with bounded, paginated queries. Batch related writes in transactions and avoid unbounded result sets.
 - Load optional heavy modules on demand and clean up timers, listeners, processes, and temporary directories.
 - Measure before optimizing. Report the command, environment, and result; do not invent benchmarks.
 
 ## Dependency and runtime management
 
-- For the Rust bot, use the root Cargo workspace (`cargo build/test/clippy/fmt`). For the legacy Bun app and the website, use `bun install --frozen-lockfile` with the committed `bun.lock`.
+- For the Rust bot, use the root Cargo workspace (`cargo build/test/clippy/fmt`). For the website, use `bun install --frozen-lockfile` with the committed `bun.lock`.
 - The current bot and website packages use ES modules. Verify library APIs against the installed package and its type declarations before using them.
 - FFmpeg is required for bot media conversion. Native dependencies may require platform build tools; document that requirement instead of assuming every host can install them.
 - Adding, removing, or upgrading a dependency requires human approval. Do not change versions or lockfiles as part of an unrelated task.
-- Future components may use other runtimes, languages, package managers, or lockfiles when their requirements justify it and the change is approved. Do not silently impose the current Bun workspace on unrelated components.
+- Future components may use other runtimes, languages, package managers, or lockfiles when their requirements justify it and the change is approved. Do not silently impose the website's Bun workspace on unrelated components.
 - The installer uses Bun for the current bot; the committed bun lockfile remains the reproducible development and CI reference for the current workspaces.
 
 ## Testing and validation
 
-- Run the checks appropriate to the component and change. Current bot baseline commands are `bun run --filter liora check`, `bun run --filter liora lint`, and `bun run --filter liora test`.
+- Run the checks appropriate to the component and change. The current bot baseline commands are `cargo test`, `cargo clippy --all-targets -- -D warnings`, and `cargo fmt --check` from the repository root.
 - Current website commands are `bun run --filter @liora/website check`, `bun run --filter @liora/website test`, and `bun run --filter @liora/website build`.
-- `bun run check` is a syntax check, not a substitute for behavioral tests. Use the component's unit, integration, regression, or other appropriate tests.
+- Component checks are not a substitute for behavioral tests. Use the component's unit, integration, regression, or other appropriate tests.
 - Use temporary directories and databases with stubbed WhatsApp interactions for bot tests. Label results as simulated or live; never present a simulation as a live-account test.
 - Add a regression test for a fixed bug when the behavior can be tested safely. For permissions, cover allowed and denied cases.
 - Do not claim production readiness, live WhatsApp compatibility, security, performance, or cross-component compatibility without supporting evidence.
@@ -201,8 +201,8 @@ Component documentation should not repeat the entire ecosystem philosophy. Link 
 - Preserve backward compatibility where practical and document breaking changes, migration steps, and rollback implications.
 - Keep the bot socket and event listeners stable across reconnects and plugin reloads. Shutdown should drain work and clean up resources.
 - Preserve the separation and permissions of the bot authentication and message-store databases. Do not perform migrations or destructive database operations without approval.
-- CI's Bun 1.5.0 job describes configured validation, not a guarantee for every runtime or platform.
-- The current bot package version is defined in `apps/bot/package.json`. Release suffixes and workflow behavior must be read from the actual configuration rather than assumed.
+- CI's Rust 1.95 job (`rust.yml`) describes configured bot validation, not a guarantee for every runtime or platform.
+- The current bot crate version is defined in `apps/bot-rs/Cargo.toml`. Release suffixes and workflow behavior must be read from the actual configuration rather than assumed.
 - Document each component's compatibility boundaries and maturity level accurately.
 
 ## Release and maintenance principles
@@ -227,7 +227,7 @@ Agent-specific instructions and modular references live in [AGENTS.md](AGENTS.md
 ## Documentation ownership and hierarchy
 
 - **Root documentation:** `README.md` explains identity, scope, current components, and navigation. `PROJECT.md` is the canonical charter for engineering principles and decision boundaries.
-- **Component documentation:** `apps/bot/README.md` and `apps/website/README.md` explain individual applications, their technologies, commands, interfaces, tests, maturity, limitations, and contribution entry points.
+- **Component documentation:** `apps/bot-rs/README.md` and `apps/website/README.md` explain individual applications, their technologies, commands, interfaces, tests, maturity, limitations, and contribution entry points.
 - **Developer documentation:** `.github/CONTRIBUTING.md` and `docs/` provide practical setup, development, testing, technical reference, and contribution instructions organized around actual responsibilities.
 - **Agent instructions:** `AGENTS.md` and `docs/agents/` define repository-wide rules and component-specific boundaries for AI-assisted work. They are operational references, not public governance policies.
 - **Website content:** `apps/website/` contains the public documentation website and its content. Public pages should link to authoritative repository documentation rather than duplicate it.

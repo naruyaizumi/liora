@@ -1,8 +1,8 @@
 # Project Architecture
 
-Liora is an evolving technology ecosystem organized in the current repository as a Bun workspaces monorepo. The root holds workspace configuration, documentation, and repo-wide tooling; each current application lives under `apps/` as a separate workspace with its own dependencies, scripts, and tests.
+Liora is an evolving technology ecosystem organized in the current repository as a Rust-native monorepo. The root `Cargo.toml` is the canonical bot workspace; the website (`apps/website`) is a separate Bun workspace with its own dependencies, scripts, and tests.
 
-The current structure reflects what exists today, not a limitation on what the ecosystem can become. Bun and ESM describe current tooling, not a mandatory central runtime or language for every component.
+The current structure reflects what exists today, not a limitation on what the ecosystem can become. Rust is the sole bot runtime; the website's Bun toolchain does not apply to the bot or to future components.
 
 ```text
 apps/
@@ -51,7 +51,7 @@ apps/
 
 ## Integration contracts
 
-The bot's internal plugin and utility contracts are documented in [docs/PLUGINS.md](../../PLUGINS.md) and [docs/API.md](../../API.md). They are implementation details, not a public HTTP API or stable SDK.
+The bot's plugin contract and module map are documented in [apps/bot-rs/README.md](../../../apps/bot-rs/README.md) and summarized on this page. They are implementation details, not a public API or stable SDK.
 
 The website integrates with Notion at build time, generates static routes, and creates a Pagefind index. There is no current dependency between the bot and the website.
 
@@ -59,46 +59,39 @@ Future cross-component interfaces must document their owners, dependency directi
 
 ## Current CI boundary
 
-`.github/workflows/ci.yml` primarily runs bot-focused static checks, tests, formatting, dependency analysis, and repository-wide security or workflow checks. `.github/workflows/website.yml` runs website check, test, and build jobs with path-scoped triggers. Root scripts currently delegate several checks to the bot workspace.
+`.github/workflows/rust.yml` runs the bot's Rust checks (build, test, fmt, clippy) from the root Cargo workspace. `.github/workflows/website.yml` runs website check, test, and build jobs with path-scoped triggers. Root `package.json` scripts target Cargo for the bot and Prettier for formatting.
 
 Do not claim that every component already has independent CI. Component-level CI for future components must be defined explicitly and reviewed separately from repository-wide checks. Changing CI behavior is outside a documentation-only task.
 
-## Bot application: message flow
+## Bot application: message flow (Rust, `apps/bot-rs`)
 
-1. `apps/bot/src/main.ts` initializes configuration, Baileys auth state, the persistent store, the socket, and plugin loading.
-2. The store binds to Baileys events for persistence; the event engine applies core effects and forwards supported events to plugins.
-3. `EventManager` registers the message handler. For `messages.upsert`, `apps/bot/src/handler.ts` wraps messages, filters duplicates and stale events, applies read/moderation behavior, and invokes the matching plugin.
-4. Shutdown drains registered work, cleans up plugins and calls, disconnects the socket, and closes the store and auth state.
+1. `apps/bot-rs/src/main.rs` loads configuration, opens the SQLite stores, builds the whatsapp-rust client, and registers the plugin registry.
+2. `transport.rs` owns the whatsapp-rust connection lifecycle (connect, QR/pairing, reconnect, graceful shutdown) and normalizes inbound events.
+3. `messaging.rs`/`filter.rs` deduplicate and filter inbound messages; the router in `commands.rs`/`plugins.rs` dispatches matching commands with permission gates from `owner.rs`.
+4. `storage/` keeps protocol state (`whatsapp.db`) and application data (`liora.db`) in separate SQLite databases behind a bounded in-memory hot store.
+5. Shutdown drains in-flight handlers, closes the transport, and flushes both databases.
 
 ## Bot application: invariants to preserve
 
-- Register each socket listener deliberately and remove or replace it during reloads; do not accumulate listeners.
-- Keep authentication and message-store databases separate and protect both as sensitive data.
-- Preserve deleted-message tombstoning and retry-cache cleanup.
-- Keep the socket alive across reconnects; do not create a second socket for the same session.
-- Serialize plugin reloads and release plugin timers, listeners, processes, and temporary resources in `cleanup`.
+- Keep protocol state (`whatsapp.db`) and application data (`liora.db`) in separate databases and protect both as sensitive data.
+- Deduplicate inbound events before dispatch; never process the same message twice.
+- The transport owns reconnection; do not create a second client for the same session.
+- Owner-only commands (`eval`, `exec`) must stay strictly gated in `owner.rs`.
+- Bound every long-lived collection (hot store, queues, caches) with a capacity or TTL policy.
 
 ## Bot application: plugin contract
 
-A normal plugin default-exports an async function `(m, ctx)`. The handler is invoked with the socket as `this`.
+Plugins are Rust modules registered in `plugins.rs`; each declares its commands,
+subcommands, and permission requirements, and executes through the shared context.
+Subcommand handling lives in `subcommand.rs`. The command router, permission gates, and
+plugin registry are the supported extension points; add plugins by registering a module,
+not by modifying the router.
 
-| Property | Purpose |
-| --- | --- |
-| `command`, `customPrefix` | Command and prefix matching; strings, regexes, and arrays are supported by the handler. |
-| `help`, `tags` | Menu listing metadata. |
-| `owner`, `group`, `admin`, `botAdmin` | Permission requirements. |
-| `disabled` | Skips the plugin when true. |
-| `fail` | Optional custom permission-failure handler. |
-| `all` | Optional function called for messages before command matching. |
-| `events` | Object of event-name to async hook functions; hooks receive `(payload, { sock })`. |
-| `init`, `cleanup` | Lifecycle hooks. The loader recognizes a default or named `init`; cleanup releases resources. |
+## Module map
 
-`ctx` includes `sock`, `args`, `text`, `noPrefix`, `usedPrefix`, `command`, `match`, `participants`, `groupMetadata`, `user`, `bot`, `isOwner`, `isRAdmin`, `isAdmin`, `isBotAdmin`, `chatUpdate`, `__dirname`, and `__filename`.
+`apps/bot-rs/src/`: `main.rs` (entry/lifecycle), `transport.rs` (whatsapp-rust),
+`messaging.rs`/`filter.rs` (inbound normalization), `commands.rs`/`plugins.rs`/`subcommand.rs`
+(routing), `owner.rs` (permissions), `storage/` (SQLite), `media.rs`/`sticker.rs` (media),
+`ssrf.rs`/`webhook.rs`/`downloader.rs`/`uploader.rs` (external I/O safeguards).
 
-For subcommands, use `subcommandPlugin` from `#lib/subcommand`. See [the plugin guide](../../PLUGINS.md) for examples and owner-only management commands.
-
-## Import aliases
-
-Within `apps/bot/`: `#core/*` maps to `src/lib/core/*`, and `#lib/*` maps to `src/lib/*`.
-
-The website application does not use these aliases; it has its own module structure under `apps/website/src/`. Do not apply bot aliases or conventions to unrelated components.
+The website application has its own module structure under `apps/website/src/`. Do not apply bot conventions to unrelated components.

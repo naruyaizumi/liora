@@ -9,8 +9,8 @@ const nodes = [
         icon: "message" as const,
         title: "A message event enters the runtime",
         description:
-            "Baileys emits messages.upsert. Core event processing and the persistent store run before supported plugin hooks are forwarded.",
-        source: "https://github.com/naruyaizumi/liora/blob/main/apps/bot/src/lib/core/socket/events.ts",
+            "whatsapp-rust emits message events. Core filtering and deduplication run before supported plugin hooks are forwarded.",
+        source: "https://github.com/naruyaizumi/liora/blob/main/apps/bot-rs/src/transport.rs",
         sourceLabel: "Inspect event definitions",
     },
     {
@@ -21,7 +21,7 @@ const nodes = [
         title: "Core effects happen first",
         description:
             "The event engine applies core effects and persistence separately from plugin code. This boundary keeps storage and socket behavior out of individual commands.",
-        source: "https://github.com/naruyaizumi/liora/tree/main/apps/bot/src/lib/core",
+        source: "https://github.com/naruyaizumi/liora/tree/main/apps/bot-rs/src/lib/core",
         sourceLabel: "Inspect core modules",
     },
     {
@@ -32,7 +32,7 @@ const nodes = [
         title: "The handler wraps and routes",
         description:
             "The message handler wraps the incoming message, filters duplicates and stale events, applies configured behavior, and finds the matching plugin.",
-        source: "https://github.com/naruyaizumi/liora/blob/main/apps/bot/src/handler.ts",
+        source: "https://github.com/naruyaizumi/liora/blob/main/apps/bot-rs/src/handler.ts",
         sourceLabel: "Inspect the handler",
     },
     {
@@ -43,7 +43,7 @@ const nodes = [
         title: "Metadata declares the match",
         description:
             "A plugin declares command, help, tags, and optional prefixes. Default prefixes are ., !, and /. The match is metadata-driven rather than a single fixed script.",
-        source: "https://github.com/naruyaizumi/liora/blob/main/docs/PLUGINS.md",
+        source: "https://github.com/naruyaizumi/liora/blob/main/apps/bot-rs/src/plugins.rs",
         sourceLabel: "Read the plugin contract",
     },
     {
@@ -54,7 +54,7 @@ const nodes = [
         title: "Permission checks precede invocation",
         description:
             "Owner, group, admin, and bot-admin requirements are checked before the plugin runs. Owner identity uses server-provided sender identifiers, never message text.",
-        source: "https://github.com/naruyaizumi/liora/blob/main/docs/PLUGINS.md#metadata-and-permissions",
+        source: "https://github.com/naruyaizumi/liora/blob/main/apps/bot-rs/src/owner.rs",
         sourceLabel: "Review permission behavior",
     },
     {
@@ -65,7 +65,7 @@ const nodes = [
         title: "The plugin performs bounded work",
         description:
             "The default handler receives the serialized message and context. Init and cleanup hooks manage lifecycle resources; plugin code is not sandboxed.",
-        source: "https://github.com/naruyaizumi/liora/blob/main/apps/bot/src/lib/core/plugins.ts",
+        source: "https://github.com/naruyaizumi/liora/blob/main/apps/bot-rs/src/lib/core/plugins.ts",
         sourceLabel: "Inspect plugin lifecycle",
     },
 ];

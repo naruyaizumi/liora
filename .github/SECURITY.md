@@ -31,10 +31,10 @@ The repository does not guarantee a fixed acknowledgment, patch, or disclosure t
 
 | Area | Why it matters |
 | --- | --- |
-| `apps/bot/src/lib/owner.ts` and permission checks | Owners can invoke commands with substantial host access. |
-| Bot `owner-eval`, `owner-exec`, and `owner-file` features | These features can execute code, run shell commands, or access files. |
-| `apps/bot/src/lib/fetch.ts` | Outbound URL handling includes SSRF protections; callers must preserve them. |
-| `apps/bot/src/database/session.db` and `apps/bot/src/database/store.db` | Authentication and message data are sensitive and must not be committed or exposed. |
+| `apps/bot-rs/src/` owner permission checks | Owners can invoke commands with substantial host access. |
+| Bot `eval`/`exec` owner commands | These features can execute code or run shell commands and must remain strictly owner-gated. |
+| `apps/bot-rs/src/ssrf.rs` and outbound URL handling | SSRF protections must be preserved by all callers. |
+| `whatsapp.db` (protocol state) and `liora.db` (application data) | Authentication and message data are sensitive and must not be committed or exposed. |
 | Bot plugin loader and plugins | Plugins run with the bot process's privileges and are not sandboxed. |
 | Bot downloader and uploader helpers | Third-party services can receive content and have independent availability and retention terms. |
 | Experimental bot call features | Call handling and recording require careful account and consent review. |
@@ -48,12 +48,12 @@ Before deployment, follow the checklist for the component you are operating:
 
 ### Bot
 
-- [ ] Use a compatible Bun version and the committed lockfile for the current bot workspace.
+- [ ] Use Rust `>=1.95` and the committed root `Cargo.lock` for the bot workspace.
 - [ ] Review `.env` and replace example credentials or pairing codes.
 - [ ] Limit `OWNERS` to trusted people.
 - [ ] Review every installed plugin and disable features you do not need.
 - [ ] Run the bot as a dedicated non-root user where the platform permits it.
-- [ ] Protect `.env`, `apps/bot/src/database/`, backups, and logs with appropriate permissions.
+- [ ] Protect `.env`, the bot data directory (`whatsapp.db`, `liora.db`), backups, and logs with appropriate permissions.
 - [ ] Ensure only one bot instance uses a given authentication or store database.
 
 ### Website
@@ -72,11 +72,11 @@ For every component:
 
 ## Known limitations
 
-- The WhatsApp bot (`apps/bot`) is an unofficial integration. It uses the third-party Baileys library, not the official WhatsApp Business Platform API, and is not affiliated with WhatsApp or Meta. Account restriction remains possible.
+- The WhatsApp bot (`apps/bot-rs`) is an unofficial integration. It uses the third-party whatsapp-rust library, not the official WhatsApp Business Platform API, and is not affiliated with WhatsApp or Meta. Account restriction remains possible.
 - The bot's stability is not guaranteed to be 100%. Compatibility and availability may change because of external platforms, protocol changes, upstream libraries, dependencies, and third-party services. Liora does not guarantee permanent compatibility or suitability for every production environment.
 - Some bot functionality may be experimental or unverified. Live behavior must not be claimed as tested without actual verification. External limitations must be distinguished from defects in Liora's own implementation.
 - Bot plugins are not isolated from the host. Owner commands can have full process privileges.
-- `bun:sqlite` databases are local files; the repository does not claim encryption at rest or a particular backup retention policy.
+- SQLite databases are local files; the repository does not claim encryption at rest or a particular backup retention policy.
 - External upload and downloader providers have their own privacy, availability, and retention policies.
 - `safeFetch` reduces specific SSRF risks but does not make every third-party response or destination trustworthy.
 - Automated tests use simulated interactions; they do not prove live-account compatibility.
@@ -89,7 +89,7 @@ See [the root disclaimer](../README.md#disclaimer) for the authoritative WhatsAp
 - [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [GitHub Security Advisories](https://docs.github.com/en/code-security/security-advisories)
-- [Baileys repository](https://github.com/WhiskeySockets/Baileys)
+- [whatsapp-rust repository](https://github.com/oxidezap/whatsapp-rust)
 
 ## Contact
 

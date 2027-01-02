@@ -5,12 +5,12 @@ Tests and validation are component-specific. Each application under `apps/` orga
 ## Bot baseline
 
 ```bash
-bun run --filter liora check
-bun run --filter liora lint
-bun run --filter liora test
+cargo test
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
 ```
 
-The bot uses Bun's test runner (`bun:test`) with `tests/unit`, `tests/integration`, and `tests/regression`. `bun run check` validates syntax only. Add a regression test for a fixed bug when the behavior can be tested safely.
+The bot uses Rust's built-in test runner with unit and integration tests colocated in `src/`. Add a regression test for a fixed bug when the behavior can be tested safely.
 
 ## Website baseline
 
@@ -37,8 +37,8 @@ Website tests use mock Notion responses for routine testing.
 
 ## Rules
 
-- Use a throwaway directory and database for bot tests. Never test against live `apps/bot/src/database/` files.
-- Simulate WhatsApp with a stubbed socket while keeping the real Baileys package where the tests require it.
+- Use a throwaway directory and database for bot tests. Never test against live `whatsapp.db`/`liora.db` files.
+- Simulate WhatsApp with mocked transport events; keep the real whatsapp-rust types where tests require them.
 - Label every result as simulated or live.
 - Live tests on a real number need human approval. Use a spare number.
 - Do not claim a check passed unless you executed it and observed its result.

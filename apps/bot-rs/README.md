@@ -1,10 +1,9 @@
-# Liora WhatsApp bot (Rust runtime)
+# Liora WhatsApp bot (Rust)
 
 The canonical Liora WhatsApp bot, built on
-[whatsapp-rust](https://github.com/oxidezap/whatsapp-rust) 0.9. The legacy Bun/Baileys
-implementation (`apps/bot`) remains the production deployment until cutover is
-approved; see `docs/architecture/` for the migration record. This directory will be
-renamed to `apps/bot` at cutover.
+[whatsapp-rust](https://github.com/oxidezap/whatsapp-rust) 0.9. Rust is the sole bot
+runtime. See `docs/architecture/` for the migration record from the legacy Bun/Baileys
+implementation.
 
 ## Requirements
 
@@ -21,7 +20,7 @@ cargo test
 
 ## Run
 
-Configuration is environment-based (same variable names as the Bun bot's `.env`):
+Configuration is environment-based:
 
 | Variable | Meaning |
 | --- | --- |

@@ -18,7 +18,7 @@ const headings = [
     <h2 id="architecture">Architecture</h2>
     <p>
         Liora is an evolving open-source technology ecosystem and shared engineering environment.
-        The current repository is a Bun workspaces monorepo containing independent bot and website
+        The current repository is a Rust-native monorepo containing independent bot and website
         applications. The ecosystem is not defined by one application, language, runtime, or framework.
     </p>
     <p>
@@ -27,7 +27,7 @@ const headings = [
         infrastructure coordinates collaboration without requiring a central runtime or uniform stack.
     </p>
     <ul>
-        <li><strong>Bot:</strong> <code>apps/bot</code>, an unofficial WhatsApp integration using TypeScript, Bun, and Baileys.</li>
+        <li><strong>Bot:</strong> <code>apps/bot-rs</code>, an unofficial WhatsApp integration using Rust and whatsapp-rust 0.9. Rust is the sole bot runtime.</li>
         <li><strong>Website:</strong> <code>apps/website</code>, a static documentation site using TypeScript, Astro, Notion, and Pagefind.</li>
         <li><strong>Root tooling:</strong> current workspace configuration, formatting, and repository automation.</li>
     </ul>
@@ -38,8 +38,9 @@ const headings = [
 
     <h2 id="stack">Technology Stack</h2>
     <ul>
-        <li><strong>Current workspace:</strong> Bun <code>&gt;=1.5.0</code> workspaces with <code>bun.lock</code></li>
-        <li><strong>Bot:</strong> TypeScript ES modules, Baileys <code>^7.4.0</code>, and <code>bun:sqlite</code></li>
+        <li><strong>Bot workspace:</strong> root Cargo workspace with <code>Cargo.lock</code>; Rust <code>&gt;=1.95</code></li>
+        <li><strong>Bot:</strong> Rust, whatsapp-rust <code>0.9.0</code>, and SQLite via rusqlite (<code>whatsapp.db</code>, <code>liora.db</code>)</li>
+        <li><strong>Website workspace:</strong> Bun <code>&gt;=1.5.0</code> with <code>bun.lock</code></li>
         <li><strong>Website:</strong> TypeScript, Astro <code>^7.5.8</code>, Notion build-time ingestion, and Pagefind</li>
         <li><strong>Testing:</strong> component-specific runners and commands</li>
         <li><strong>Formatting and linting:</strong> follow the relevant component configuration</li>
@@ -80,9 +81,9 @@ const headings = [
 
     <h2 id="testing">Testing</h2>
     <p>
-        Run the checks for the component you changed. The current bot baseline is
-        <code>bun run --filter liora check</code>, <code>bun run --filter liora lint</code>, and
-        <code>bun run --filter liora test</code>. The website uses
+        Run the checks for the component you changed. The bot baseline is
+        <code>cargo test</code>, <code>cargo clippy --all-targets -- -D warnings</code>, and
+        <code>cargo fmt --check</code> from the repository root. The website uses
         <code>bun run --filter @liora/website check</code>, <code>test</code>, and <code>build</code>.
     </p>
     <ul>
@@ -96,7 +97,7 @@ const headings = [
     <p>
         Performance requirements are component-specific. In the bot, memory, queues, downloads,
         temporary files, and background work are bounded. Large media is streamed to disk instead of
-        buffered, and <code>bun:sqlite</code> writes are batched where appropriate. Measure before
+        buffered, and SQLite writes are batched in transactions where appropriate. Measure before
         optimizing and report the command and environment.
     </p>
 

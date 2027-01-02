@@ -11,8 +11,8 @@ const capabilities = [
             "Command routing, information utilities, and permission-aware group administration.",
         details:
             "The current bot wraps incoming messages, filters duplicate and stale events, matches command metadata, and invokes plugins. Group plugins include open/close, promote/demote, and admin-only hidetag operations.",
-        evidence: "apps/bot/src/handler.ts · apps/bot/src/plugins/group/",
-        href: "https://github.com/naruyaizumi/liora/tree/main/apps/bot/src/plugins/group",
+        evidence: "apps/bot-rs/src/handler.ts · apps/bot-rs/src/plugins/group/",
+        href: "https://github.com/naruyaizumi/liora/tree/main/apps/bot-rs/src/plugins/group",
         link: "Inspect group plugins",
     },
     {
@@ -24,7 +24,7 @@ const capabilities = [
         details:
             "Current tools include sticker creation, MP3, MP4, Opus, GIF, video-note, and view-once handling. FFmpeg and native dependencies must be available; media work uses temporary workspaces and job limits.",
         evidence: "maker-sticker.ts · tool-tool.ts · converter.ts",
-        href: "https://github.com/naruyaizumi/liora/blob/main/apps/bot/src/lib/converter.ts",
+        href: "https://github.com/naruyaizumi/liora/blob/main/apps/bot-rs/src/lib/converter.ts",
         link: "Inspect media helpers",
     },
     {
@@ -37,7 +37,7 @@ const capabilities = [
         details:
             "Downloader and uploader plugins call external providers. Their availability, privacy, retention, and compatibility are independent of Liora and must be evaluated before use.",
         evidence: "plugins/downloader/ · plugins/tool/tool-tourl.ts · lib/uploader.ts",
-        href: "https://github.com/naruyaizumi/liora/tree/main/apps/bot/src/plugins/downloader",
+        href: "https://github.com/naruyaizumi/liora/tree/main/apps/bot-rs/src/plugins/downloader",
         link: "Inspect downloader plugins",
     },
     {
@@ -49,7 +49,7 @@ const capabilities = [
             "Recursive TypeScript modules with commands, events, permissions, and lifecycle hooks.",
         details:
             "Plugins default-export an async handler and can declare command matching, help metadata, access requirements, event hooks, and init/cleanup methods. The contract is internal to the bot, not a stable public SDK. Plugins are not sandboxed.",
-        evidence: "docs/PLUGINS.md · lib/core/plugins.ts · handler.ts",
+        evidence: "apps/bot-rs/src/plugins.rs · commands.rs",
         href: "/docs/plugins",
         link: "Read the plugin guide",
     },
@@ -61,9 +61,9 @@ const capabilities = [
         summary:
             "Optional VoIP support that is disabled by default and requires separate validation.",
         details:
-            "The call engine uses baileys-voip and node-datachannel, loaded only when needed. CALLS_ENABLED=false is the default. Live behavior is not established by the simulated website or bot tests.",
-        evidence: "lib/calls.ts · plugins/owner/owner-call.ts · CALLS_ENABLED=false",
-        href: "https://github.com/naruyaizumi/liora/blob/main/apps/bot/src/lib/calls.ts",
+            "The Rust bot has no VoIP call engine; the legacy Bun call engine was removed with the Bun runtime. Live behavior is not established by simulated tests.",
+        evidence: "removed with the legacy Bun runtime",
+        href: "https://github.com/naruyaizumi/liora/tree/main/apps/bot-rs/src",
         link: "Inspect the experimental engine",
     },
 ];

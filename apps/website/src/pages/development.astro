@@ -15,21 +15,21 @@ const headings = [
 <DocsLayout title="Development" description="Component-specific development setup, coding conventions, testing procedures, and contribution guidelines for Liora." breadcrumbs={breadcrumbs} headings={headings} editHref="https://github.com/naruyaizumi/liora/blob/main/.github/CONTRIBUTING.md">
     <h2 id="setup">Development Setup</h2>
     <p>
-        The current repository uses Bun workspaces. Component requirements are documented in each
-        application's README. Bun is current repository tooling, not a mandatory runtime for every
-        future Liora component.
+        The bot is Rust and builds from the root Cargo workspace. The website is a separate Bun
+        workspace. Component requirements are documented in each application's README.
     </p>
     <pre><code class="language-bash">git clone https://github.com/naruyaizumi/liora.git
 cd liora
-bun install --frozen-lockfile</code></pre>
-    <p>Then choose the component you are working on:</p>
-    <pre><code class="language-bash"># Website
-cp apps/website/.env.example apps/website/.env
-bun run --filter @liora/website dev
 
-# Bot
-cp .env.example .env
-bun apps/bot/src/main.ts</code></pre>
+# Bot (Rust)
+cargo test
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
+
+# Website (Bun workspace)
+bun install --frozen-lockfile
+cp apps/website/.env.example apps/website/.env
+bun run --filter @liora/website dev</code></pre>
     <p>
         FFmpeg is required only for bot media conversion. Notion credentials are needed only when
         building website content that requires Notion ingestion. You do not need to configure or test
@@ -41,7 +41,7 @@ bun apps/bot/src/main.ts</code></pre>
         <li>Follow the surrounding component's language, runtime, formatting, and naming conventions</li>
         <li>The current bot uses ES modules, <code>async</code>/<code>await</code>, four-space indentation, double quotes, and semicolons</li>
         <li>The website follows its own Astro and TypeScript conventions</li>
-        <li>Bot import aliases <code>#core/*</code> and <code>#lib/*</code> are defined in <code>apps/bot/package.json</code></li>
+        <li>Bot import aliases <code>#core/*</code> and <code>#lib/*</code> are defined in <code>apps/bot-rs/package.json</code></li>
         <li>Do not impose one component's syntax or runtime requirements on an unrelated component</li>
     </ul>
 

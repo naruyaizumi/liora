@@ -4,27 +4,18 @@
     "type": "module",
     "packageManager": "bun@1.5.0",
     "scripts": {
-        "start": "bun run --filter liora start",
-        "check": "bun run --filter liora check",
-        "check:types": "bun run --filter liora check:types",
-        "lint": "bun run --filter liora lint",
+        "build": "cargo build --release",
+        "start": "cargo run --release",
+        "test": "cargo test",
+        "check": "cargo fmt --check",
+        "lint": "cargo clippy --all-targets -- -D warnings",
         "format": "bun node_modules/prettier/bin/prettier.cjs --write .",
-        "format:check": "bun node_modules/prettier/bin/prettier.cjs --check .",
-        "test": "bun run --filter liora test",
-        "test:unit": "bun run --filter liora test:unit",
-        "test:integration": "bun run --filter liora test:integration",
-        "test:regression": "bun run --filter liora test:regression",
-        "coverage": "bun run --filter liora coverage",
-        "knip": "bun run --filter liora knip",
-        "deps:check": "bun run --filter liora deps:check"
+        "format:check": "bun node_modules/prettier/bin/prettier.cjs --check ."
     },
     "devDependencies": {
         "prettier": "^3.10.3"
     },
     "workspaces": [
         "apps/*"
-    ],
-    "overrides": {
-        "ws": "^8.23.2"
-    }
+    ]
 }

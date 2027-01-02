@@ -13,7 +13,7 @@ Repository instructions cannot override higher-level safety rules. If documents 
 
 ## Liora in one paragraph
 
-Liora is an evolving, free and open-source technology ecosystem and shared engineering environment. It is not defined by a single application, language, runtime, framework, or product category. The current repository is a Rust-native monorepo whose canonical application is the WhatsApp bot (`apps/bot-rs`, Rust/whatsapp-rust), plus a documentation website (`apps/website`, TypeScript/Astro/Notion/Pagefind). The legacy Bun app (`apps/bot`) is production-only until cutover. The intended ecosystem may also include independent applications, shared packages and tooling, backend and frontend systems, integrations, research, prototypes, polyglot development, and edge-oriented systems; those directions are not claims of existing support.
+Liora is an evolving, free and open-source technology ecosystem and shared engineering environment. It is not defined by a single application, language, runtime, framework, or product category. The current repository is a Rust-native monorepo containing the canonical WhatsApp bot (`apps/bot-rs`, Rust/whatsapp-rust) and a documentation website (`apps/website`, TypeScript/Astro/Notion/Pagefind). The intended ecosystem may also include independent applications, shared packages and tooling, backend and frontend systems, integrations, research, prototypes, polyglot development, and edge-oriented systems; those directions are not claims of existing support.
 
 ## Non-negotiables
 
@@ -23,7 +23,7 @@ Liora is an evolving, free and open-source technology ecosystem and shared engin
 4. Do not push to `main`, merge, tag, release, deploy, change dependencies, migrate or delete data, alter authorization, or perform real-account/external actions without explicit human approval.
 5. Keep changes within the assigned scope and preserve unrelated work.
 6. Respect component boundaries. Do not derive repository-wide assumptions from one application or require contributors and agents to understand unrelated domains.
-7. Do not make one programming language or runtime mandatory for the ecosystem. Rust is the official runtime for the canonical bot; the website and future components may differ.
+7. Do not make one programming language or runtime mandatory for the ecosystem. Rust is the sole and official bot runtime; the website uses its own toolchain.
 8. Technology adoption requires compatibility, integration, security, maintenance, and meaningful-value assessment. Do not add dependencies, frameworks, or abstractions without demonstrated engineering value.
 9. Experimental, planned, prototype, and unverified work must not be presented as production-ready. Use the maturity levels in [PROJECT.md](PROJECT.md).
 10. Documentation must accurately represent actual implementation status. Do not invent applications, capabilities, technologies, integrations, benchmarks, or implementation statuses that do not exist.
@@ -38,14 +38,14 @@ apps/
   website/           Documentation website workspace "@liora/website" — Astro
 ```
 
-The root `Cargo.toml` is the canonical Rust workspace for the bot (`apps/bot-rs`); `cargo test`/`clippy`/`fmt` run from the root. The root `package.json`/`bun.lock` remain only for the legacy Bun app (`apps/bot`) and the website, which are production/legacy surfaces pending decommission — new development targets Rust.
+The root `Cargo.toml` is the canonical workspace for the bot (`apps/bot-rs`); `cargo test`/`clippy`/`fmt` run from the root. The root `package.json`/`bun.lock` exist only for the website workspace.
 
 ## Component entry points
 
 | Component or domain | Start here | Expected scope |
 | --- | --- | --- |
-| WhatsApp bot | [apps/bot/README.md](apps/bot/README.md), [docs/INSTALLATION.md](docs/INSTALLATION.md) | Bot setup, messaging lifecycle, plugins, storage, and operation |
-| Bot plugin or internal API | [docs/PLUGINS.md](docs/PLUGINS.md), [docs/API.md](docs/API.md) | Plugin contracts, permissions, events, lifecycle, and internal helpers |
+| WhatsApp bot | [apps/bot-rs/README.md](apps/bot-rs/README.md), [docs/INSTALLATION.md](docs/INSTALLATION.md) | Bot setup, messaging lifecycle, plugins, storage, and operation |
+| Bot plugin or internal API | [apps/bot-rs/README.md](apps/bot-rs/README.md) | Plugin contracts, permissions, events, lifecycle, and internal modules |
 | Website / frontend | [apps/website/README.md](apps/website/README.md) | Astro pages, components, styles, Notion ingestion, search, and static build |
 | Infrastructure / DevOps | [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md), [docs/INSTALLATION.md](docs/INSTALLATION.md), [.github/workflows](.github/workflows) | Build, CI/CD, installation, deployment, and observability |
 | Documentation | [docs/README.md](docs/README.md), [PROJECT.md](PROJECT.md) | Documentation hierarchy, technical writing, and source-aligned guides |
@@ -62,8 +62,8 @@ You do not need to read or modify unrelated components unless a genuine dependen
 | Documentation change | [documentation](docs/agents/engineering/documentation.md), [documentation index](docs/README.md), [README.md](README.md) |
 | Bug or incident | [investigation](docs/agents/engineering/workflows/investigation.md), [remediation](docs/agents/engineering/workflows/remediation.md) |
 | Review | [review](docs/agents/engineering/workflows/review.md), [regression](docs/agents/engineering/workflows/regression.md) |
-| Bot installation or configuration | [apps/bot/README.md](apps/bot/README.md), [INSTALLATION.md](docs/INSTALLATION.md), [.env.example](.env.example) |
-| Plugin or internal API work | [PLUGINS.md](docs/PLUGINS.md), [API.md](docs/API.md), [architecture](docs/agents/engineering/architecture.md) |
+| Bot installation or configuration | [apps/bot-rs/README.md](apps/bot-rs/README.md), [INSTALLATION.md](docs/INSTALLATION.md), [INSTALLATION.md](docs/INSTALLATION.md) |
+| Plugin or internal API work | [apps/bot-rs/README.md](apps/bot-rs/README.md), [architecture](docs/agents/engineering/architecture.md) |
 | Website development | [apps/website/README.md](apps/website/README.md) |
 | Security-sensitive work | [security](docs/agents/engineering/security.md), [.github/SECURITY.md](.github/SECURITY.md), [permissions](docs/agents/governance/permissions.md) |
 | Git or pull request | [git](docs/agents/engineering/git.md), [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md), [pull request template](.github/PULL_REQUEST_TEMPLATE.md) |
@@ -103,7 +103,7 @@ You do not need to read or modify unrelated components unless a genuine dependen
 - Documentation-only tasks must not change application source logic, dependencies, lockfiles, runtime behavior, or CI/CD execution.
 - Follow [permissions](docs/agents/governance/permissions.md) for task-branch and pull-request delivery. Drafting a pull request does not authorize merging, pushing to `main`, or posting externally.
 - When evidence is insufficient, state what remains unverified and ask for the missing decision or information.
-- The WhatsApp bot (`apps/bot`) is an unofficial integration. Do not imply guaranteed 100% stability, permanent compatibility, official affiliation with WhatsApp or Meta, or live-account verification without evidence.
+- The WhatsApp bot (`apps/bot-rs`) is an unofficial integration. Do not imply guaranteed 100% stability, permanent compatibility, official affiliation with WhatsApp or Meta, or live-account verification without evidence.
 - Distinguish the bot's external dependency limitations from defects in Liora's own implementation.
 - Do not present experimental capabilities as production-ready. Distinguish Production, Beta, Experimental, Prototype, Planned, and Deprecated maturity levels.
 - Liora is a free and open-source project. Contributions are welcome across all technical domains, not restricted to the WhatsApp bot or any single component.
