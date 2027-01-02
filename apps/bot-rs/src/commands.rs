@@ -24,6 +24,10 @@ pub struct CommandCtx<'a> {
     pub command: &'a str,
 }
 
+/// Max wall-clock time a single plugin handler may run before the dispatch
+/// is failed and the pipeline moves on.
+pub const HANDLER_TIMEOUT_SECS: u64 = 30;
+
 pub struct Router {
     pub config: Arc<Config>,
     pub cold: Arc<ColdStore>,
@@ -132,9 +136,23 @@ impl Router {
                     used_prefix: &prefix,
                     command: &name,
                 };
-                if let Err(e) = (PLUGINS[plugin].handler)(&cctx).await {
-                    tracing::error!(plugin = PLUGINS[plugin].name, error = %e, "plugin failed");
-                    let _ = ctx.reply("Something went wrong.").await;
+                // Bound handler execution so a hung live call cannot stall
+                // the pipeline; in-flight semaphore still caps concurrency.
+                let result = tokio::time::timeout(
+                    std::time::Duration::from_secs(HANDLER_TIMEOUT_SECS),
+                    (PLUGINS[plugin].handler)(&cctx),
+                )
+                .await;
+                match result {
+                    Ok(Ok(())) => {}
+                    Ok(Err(e)) => {
+                        tracing::error!(plugin = PLUGINS[plugin].name, error = %e, "plugin failed");
+                        let _ = ctx.reply("Something went wrong.").await;
+                    }
+                    Err(_) => {
+                        tracing::error!(plugin = PLUGINS[plugin].name, "plugin handler timed out");
+                        let _ = ctx.reply("Something went wrong.").await;
+                    }
                 }
             }
         }
