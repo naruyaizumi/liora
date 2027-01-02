@@ -4,6 +4,7 @@
 use std::path::PathBuf;
 
 #[derive(Debug, Clone)]
+#[allow(dead_code)] // parity fields consumed by pending plugin ports
 pub struct Config {
     /// Phone numbers (no '+', no leading zero) allowed to use owner commands.
     pub owners: Vec<String>,
@@ -24,6 +25,35 @@ pub struct Config {
     /// Hot Store bounds.
     pub hot_max_entries: usize,
     pub hot_max_bytes: usize,
+    /// Branding / misc parity with .env.example.
+    pub watermark: String,
+    pub author: String,
+    pub stickpack: String,
+    pub stickauth: String,
+    pub thumbnail_url: Option<String>,
+    /// Behavior flags.
+    pub auto_read: bool,
+    pub auto_read_status: bool,
+    pub auto_typing: bool,
+    pub log_pretty: bool,
+    /// Calls engine.
+    pub calls_enabled: bool,
+    pub call_incoming: bool,
+    /// Webhook.
+    pub github_webhook_secret: Option<String>,
+    pub github_repository: Option<String>,
+    /// External services.
+    pub catbox_userhash: Option<String>,
+    /// Temp dir for media staging.
+    pub tmp_dir: PathBuf,
+}
+
+fn bool_var(get: &impl Fn(&str) -> Option<String>, name: &str, default: bool) -> bool {
+    get(name).map(|v| v == "true").unwrap_or(default)
+}
+
+fn opt_var(get: &impl Fn(&str) -> Option<String>, name: &str) -> Option<String> {
+    get(name).filter(|s| !s.is_empty())
 }
 
 impl Config {
@@ -72,6 +102,23 @@ impl Config {
             store_max_messages,
             hot_max_entries,
             hot_max_bytes,
+            watermark: get("WATERMARK").unwrap_or_else(|| "Liora".into()),
+            author: get("AUTHOR").unwrap_or_else(|| "Naruya Izumi".into()),
+            stickpack: get("STICKPACK").unwrap_or_else(|| "Liora".into()),
+            stickauth: get("STICKAUTH").unwrap_or_default(),
+            thumbnail_url: opt_var(&get, "THUMBNAIL_URL"),
+            auto_read: bool_var(&get, "AUTO_READ", false),
+            auto_read_status: bool_var(&get, "AUTO_READ_STATUS", false),
+            auto_typing: bool_var(&get, "AUTO_TYPING", false),
+            log_pretty: bool_var(&get, "LOG_PRETTY", false),
+            calls_enabled: bool_var(&get, "CALLS_ENABLED", false),
+            call_incoming: bool_var(&get, "CALL_INCOMING", false),
+            github_webhook_secret: opt_var(&get, "GITHUB_WEBHOOK_SECRET"),
+            github_repository: opt_var(&get, "GITHUB_REPOSITORY"),
+            catbox_userhash: opt_var(&get, "CATBOX_USERHASH"),
+            tmp_dir: get("LIORA_TMP")
+                .map(PathBuf::from)
+                .unwrap_or_else(std::env::temp_dir),
         })
     }
 
@@ -155,19 +202,74 @@ mod tests {
     }
 
     #[test]
+    fn full_env_surface_parity() {
+        let keys = [
+            "OWNERS",
+            "PAIRING_NUMBER",
+            "PAIRING_CODE",
+            "SELF",
+            "LOG_LEVEL",
+            "LOG_PRETTY",
+            "LIORA_DATABASE_DIR",
+            "STORE_RETENTION_DAYS",
+            "STORE_MAX_MESSAGES",
+            "HOT_STORE_MAX_ENTRIES",
+            "HOT_STORE_MAX_BYTES",
+            "WATERMARK",
+            "AUTHOR",
+            "STICKPACK",
+            "STICKAUTH",
+            "THUMBNAIL_URL",
+            "AUTO_READ",
+            "AUTO_READ_STATUS",
+            "AUTO_TYPING",
+            "CALLS_ENABLED",
+            "CALL_INCOMING",
+            "GITHUB_WEBHOOK_SECRET",
+            "GITHUB_REPOSITORY",
+            "CATBOX_USERHASH",
+            "LIORA_TMP",
+        ];
+        let bools = [
+            "SELF",
+            "LOG_PRETTY",
+            "AUTO_READ",
+            "AUTO_READ_STATUS",
+            "AUTO_TYPING",
+            "CALLS_ENABLED",
+            "CALL_INCOMING",
+        ];
+        let pairs: Vec<(String, String)> = keys
+            .iter()
+            .map(|k| {
+                (
+                    k.to_string(),
+                    if bools.contains(k) {
+                        "true".to_string()
+                    } else {
+                        "x".to_string()
+                    },
+                )
+            })
+            .collect();
+        let map: HashMap<String, String> = pairs.into_iter().collect();
+        let cfg = Config::from_vars(move |k| map.get(k).cloned()).unwrap();
+        assert_eq!(cfg.watermark, "x");
+        assert_eq!(cfg.author, "x");
+        assert_eq!(cfg.stickpack, "x");
+        assert_eq!(cfg.stickauth, "x");
+        assert_eq!(cfg.thumbnail_url.as_deref(), Some("x"));
+        assert!(cfg.auto_read && cfg.auto_read_status && cfg.auto_typing && cfg.log_pretty);
+        assert!(cfg.calls_enabled && cfg.call_incoming);
+        assert_eq!(cfg.github_webhook_secret.as_deref(), Some("x"));
+        assert_eq!(cfg.github_repository.as_deref(), Some("x"));
+        assert_eq!(cfg.catbox_userhash.as_deref(), Some("x"));
+        assert_eq!(cfg.tmp_dir, PathBuf::from("x"));
+    }
+
+    #[test]
     fn parses_owners_list() {
-        let cfg = Config {
-            owners: vec!["6281".into(), "6282".into()],
-            pairing_number: None,
-            pairing_code: None,
-            self_mode: true,
-            log_level: "info".into(),
-            database_dir: PathBuf::from("database"),
-            store_retention_days: 14,
-            store_max_messages: 100_000,
-            hot_max_entries: 10_000,
-            hot_max_bytes: 1024,
-        };
+        let cfg = Config::from_vars(vars(&[("OWNERS", "6281,6282"), ("SELF", "true")])).unwrap();
         assert!(cfg.is_owner("6281@s.whatsapp.net"));
         assert!(cfg.is_owner("6282"));
         assert!(!cfg.is_owner("999@s.whatsapp.net"));
