@@ -15,6 +15,8 @@ mod storage;
 #[allow(dead_code)] // consumed by the group/owner/tool plugin ports
 mod subcommand;
 mod transport;
+#[allow(dead_code)] // upload-service response parsers; HTTP upload is external
+mod uploader;
 #[allow(dead_code)] // HTTP listener wiring lands with the live send path
 mod webhook;
 
