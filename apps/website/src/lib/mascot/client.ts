@@ -459,7 +459,6 @@ export function initMascot(root: HTMLElement): () => void {
     root.dataset.ready = "true";
     startRoam();
 
-    greeted = true;
     window.setTimeout(() => {
         if (!minimized && !motion.matches)
             showHint(GREETINGS[Math.floor(Math.random() * GREETINGS.length)]);
