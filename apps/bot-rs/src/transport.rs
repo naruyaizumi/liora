@@ -33,6 +33,33 @@ pub async fn build(config: &Config, router: Arc<Router>) -> anyhow::Result<Trans
 
     let mut builder = Bot::builder()
         .with_backend(backend)
+        // Explicit bounded in-process caches (verified against whatsapp-rust
+        // 0.9.0 `CacheConfig`/`CacheEntryConfig`): group metadata, device
+        // registry, and retry/dedup counters all get TTL + capacity caps so
+        // long-lived processes cannot grow them without bound. LID↔PN stays at
+        // the library default (eviction there would silently downgrade Signal
+        // addressing to @c.us, per the crate docs).
+        .with_cache_config({
+            let mut cc = whatsapp_rust::CacheConfig::default()
+                .with_group_cache(whatsapp_rust::CacheEntryConfig::new(
+                    Some(std::time::Duration::from_secs(3600)),
+                    250,
+                ))
+                .with_device_registry_cache(whatsapp_rust::CacheEntryConfig::new(
+                    Some(std::time::Duration::from_secs(3600)),
+                    20_000,
+                ))
+                .with_recent_messages(whatsapp_rust::CacheEntryConfig::new(
+                    Some(std::time::Duration::from_secs(3600)),
+                    1_000,
+                ));
+            // no dedicated builder for this field in 0.9.0; set it directly
+            cc.message_retry_counts = whatsapp_rust::CacheEntryConfig::new(
+                Some(std::time::Duration::from_secs(3600)),
+                500,
+            );
+            cc
+        })
         .with_event_delivery(EventDelivery::BoundedConcurrent {
             capacity: 256,
             max_concurrency: 8,
@@ -98,7 +125,35 @@ pub async fn build(config: &Config, router: Arc<Router>) -> anyhow::Result<Trans
             async move {
                 router.handle(ctx).await;
             }
-        });
+        })
+        // Non-message lifecycle events: structured observability only, no
+        // routing. Verified against wacore 0.9.0 `Event`/`EventKind`.
+        .on_event_for(
+            &[
+                whatsapp_rust::wacore::types::events::EventKind::GroupUpdate,
+                whatsapp_rust::wacore::types::events::EventKind::Receipt,
+                whatsapp_rust::wacore::types::events::EventKind::ServerAck,
+            ],
+            |event, _client| async move {
+                use whatsapp_rust::wacore::types::events::Event;
+                match &*event {
+                    Event::GroupUpdate(g) => tracing::debug!(
+                        group = %g.group_jid,
+                        participant = ?g.participant,
+                        action = g.action_index,
+                        "group update"
+                    ),
+                    Event::Receipt(r) => tracing::trace!(
+                        chat = %r.source.chat,
+                        count = r.message_ids.len(),
+                        r#type = ?r.r#type,
+                        "receipt"
+                    ),
+                    Event::ServerAck(a) => tracing::trace!(id = %a.id, "server ack"),
+                    _ => {}
+                }
+            },
+        );
 
     if let Some(number) = &config.pairing_number {
         builder = builder.with_pair_code(PairCodeOptions {
@@ -115,6 +170,7 @@ pub async fn build(config: &Config, router: Arc<Router>) -> anyhow::Result<Trans
 /// WS close codes that are terminal for the session, mirroring the Bun
 /// bot's TERMINAL_CODES (loggedOut 401, forbidden 403, multideviceMismatch
 /// 440, connectionReplaced 428). Exit code 78 matches the Bun runtime.
+#[allow(dead_code)] // documented terminal set; exit_code_for classifies via diag::classify_close_code
 pub const TERMINAL_WS_CODES: &[u16] = &[401, 403, 428, 440];
 pub const EXIT_TERMINAL: i32 = 78;
 
@@ -122,13 +178,21 @@ pub const EXIT_TERMINAL: i32 = 78;
 pub fn exit_code_for(reason: &RunCompletionReason) -> i32 {
     match reason {
         RunCompletionReason::ShutdownRequested => 0,
-        RunCompletionReason::AutoReconnectDisabled { connection, .. } => match connection {
-            Some(whatsapp_rust::wacore::net::DisconnectReason::ServerClose {
-                code: Some(c),
-                ..
-            }) if TERMINAL_WS_CODES.contains(c) => EXIT_TERMINAL,
-            _ => 1,
-        },
+        RunCompletionReason::AutoReconnectDisabled { connection, .. } => {
+            let code = match connection {
+                Some(whatsapp_rust::wacore::net::DisconnectReason::ServerClose {
+                    code: Some(c),
+                    ..
+                }) => *c,
+                _ => return 1,
+            };
+            match crate::diag::classify_close_code(code) {
+                crate::diag::ErrorClass::LoggedOut
+                | crate::diag::ErrorClass::ConnectionReplaced
+                | crate::diag::ErrorClass::Forbidden { .. } => EXIT_TERMINAL,
+                crate::diag::ErrorClass::Transient { .. } | crate::diag::ErrorClass::Shutdown => 1,
+            }
+        }
         _ => 1,
     }
 }
@@ -171,6 +235,31 @@ impl Transport {
 mod tests {
     use super::*;
     use whatsapp_rust::wacore::net::DisconnectReason;
+
+    #[tokio::test]
+    async fn builds_with_bounded_cache_config_without_connecting() {
+        let dir = tempfile::tempdir().unwrap();
+        let d = dir.path().to_string_lossy().to_string();
+        let config = crate::config::Config::from_vars(move |k| match k {
+            "LIORA_DATABASE_DIR" => Some(d.clone()),
+            _ => None,
+        })
+        .unwrap();
+        let router = std::sync::Arc::new(crate::commands::Router::new(
+            std::sync::Arc::new(config.clone()),
+            std::sync::Arc::new(
+                crate::storage::ColdStore::open(
+                    &config.app_db_path(),
+                    config.store_retention_days,
+                    config.store_max_messages,
+                )
+                .unwrap(),
+            ),
+            std::sync::Arc::new(crate::storage::HotStore::new(1024, 1024 * 1024)),
+        ));
+        let transport = build(&config, router).await.unwrap();
+        assert_eq!(transport.tracker.state().label(), "idle");
+    }
 
     #[test]
     fn terminal_codes_map_to_78() {
