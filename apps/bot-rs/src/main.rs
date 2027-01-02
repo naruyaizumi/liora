@@ -3,6 +3,8 @@
 
 mod commands;
 mod config;
+#[allow(dead_code)] // observability wired into transport; more transitions land with live reconnect
+mod diag;
 #[allow(dead_code)] // fetch layer lands with the live downloader plugins
 mod downloader;
 mod messaging;
@@ -59,7 +61,10 @@ async fn main() -> anyhow::Result<()> {
     let transport = transport::build(&config, Arc::clone(&router)).await?;
 
     if std::env::var("LIORA_DRY_RUN").as_deref() == Ok("1") {
-        tracing::info!("LIORA_DRY_RUN=1: transport built and wired; exiting before connecting");
+        tracing::info!(
+            state = transport.tracker.state().label(),
+            "LIORA_DRY_RUN=1: transport built and wired; exiting before connecting"
+        );
         return Ok(());
     }
 
