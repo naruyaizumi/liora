@@ -70,6 +70,27 @@ pub async fn build(config: &Config, router: Arc<Router>) -> anyhow::Result<Trans
     Ok(Transport { bot })
 }
 
+/// WS close codes that are terminal for the session, mirroring the Bun
+/// bot's TERMINAL_CODES (loggedOut 401, forbidden 403, multideviceMismatch
+/// 440, connectionReplaced 428). Exit code 78 matches the Bun runtime.
+pub const TERMINAL_WS_CODES: &[u16] = &[401, 403, 428, 440];
+pub const EXIT_TERMINAL: i32 = 78;
+
+/// Map a run completion reason to a process exit code, mirroring main.ts.
+pub fn exit_code_for(reason: &RunCompletionReason) -> i32 {
+    match reason {
+        RunCompletionReason::ShutdownRequested => 0,
+        RunCompletionReason::AutoReconnectDisabled { connection, .. } => match connection {
+            Some(whatsapp_rust::wacore::net::DisconnectReason::ServerClose {
+                code: Some(c),
+                ..
+            }) if TERMINAL_WS_CODES.contains(c) => EXIT_TERMINAL,
+            _ => 1,
+        },
+        _ => 1,
+    }
+}
+
 impl Transport {
     pub fn client(&self) -> Arc<Client> {
         self.bot.client()
@@ -94,9 +115,48 @@ impl Transport {
         let report = client.shutdown().await;
         tracing::info!(?report, "client shutdown requested");
         match tokio::time::timeout(timeout, run).await {
-            Ok(Ok(reason)) => tracing::info!(?reason, "bot run completed"),
+            Ok(Ok(reason)) => {
+                let code = exit_code_for(&reason);
+                tracing::info!(?reason, code, "bot run completed");
+            }
             Ok(Err(e)) => tracing::error!(error = %e, "bot run task failed"),
             Err(_) => tracing::warn!("bot run did not finish within shutdown timeout"),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use whatsapp_rust::wacore::net::DisconnectReason;
+
+    #[test]
+    fn terminal_codes_map_to_78() {
+        for code in [401u16, 403, 428, 440] {
+            let reason = RunCompletionReason::AutoReconnectDisabled {
+                connection: Some(DisconnectReason::ServerClose {
+                    code: Some(code),
+                    reason: String::new(),
+                }),
+                connect_error: None,
+                protocol_error: None,
+            };
+            assert_eq!(exit_code_for(&reason), EXIT_TERMINAL, "code {code}");
+        }
+    }
+
+    #[test]
+    fn non_terminal_and_shutdown_codes() {
+        assert_eq!(exit_code_for(&RunCompletionReason::ShutdownRequested), 0);
+        let transient = RunCompletionReason::AutoReconnectDisabled {
+            connection: Some(DisconnectReason::ServerClose {
+                code: Some(500),
+                reason: String::new(),
+            }),
+            connect_error: None,
+            protocol_error: None,
+        };
+        assert_eq!(exit_code_for(&transient), 1);
+        assert_eq!(exit_code_for(&RunCompletionReason::Stopped), 1);
     }
 }
