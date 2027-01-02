@@ -286,9 +286,18 @@ mod tests {
     }
 
     #[test]
-    fn echo_alias_works() {
-        let echo = PLUGINS.iter().find(|p| p.name == "echo").unwrap();
-        assert!(parse_command(echo, ".msg hello world").is_some());
+    fn msg_command_routes_to_subcommand_plugin() {
+        // `.msg` must reach the msg subcommand plugin, not echo.
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs() as i64;
+        let cfg = test_config(&["6281"], false);
+        let m = test_msg(".msg react", "6281@s.whatsapp.net", false, now);
+        assert!(matches!(
+            route_message(&m, &cfg),
+            RouteDecision::Dispatch { name, .. } if name == "msg"
+        ));
     }
 
     fn test_msg(text: &str, sender: &str, is_group: bool, ts: i64) -> InboundMessage {
