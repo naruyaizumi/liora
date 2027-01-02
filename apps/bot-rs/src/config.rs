@@ -28,7 +28,12 @@ pub struct Config {
 
 impl Config {
     pub fn from_env() -> anyhow::Result<Self> {
-        let owners = std::env::var("OWNERS")
+        Self::from_vars(|k| std::env::var(k).ok())
+    }
+
+    /// Testable core: `get` resolves a variable name to its value.
+    pub fn from_vars(get: impl Fn(&str) -> Option<String>) -> anyhow::Result<Self> {
+        let owners = get("OWNERS")
             .unwrap_or_default()
             .split([',', ' ', '\n'])
             .map(str::trim)
@@ -36,29 +41,23 @@ impl Config {
             .map(str::to_string)
             .collect();
 
-        let pairing_number = std::env::var("PAIRING_NUMBER")
-            .ok()
-            .filter(|s| !s.is_empty());
-        let pairing_code = std::env::var("PAIRING_CODE").ok().filter(|s| !s.is_empty());
-        let self_mode = std::env::var("SELF").map(|v| v == "true").unwrap_or(false);
-        let log_level = std::env::var("LIORA_LOG_LEVEL").unwrap_or_else(|_| "info".to_string());
-        let database_dir = std::env::var("LIORA_DATABASE_DIR")
+        let pairing_number = get("PAIRING_NUMBER").filter(|s| !s.is_empty());
+        let pairing_code = get("PAIRING_CODE").filter(|s| !s.is_empty());
+        let self_mode = get("SELF").map(|v| v == "true").unwrap_or(false);
+        let log_level = get("LIORA_LOG_LEVEL").unwrap_or_else(|| "info".to_string());
+        let database_dir = get("LIORA_DATABASE_DIR")
             .map(PathBuf::from)
-            .unwrap_or_else(|_| PathBuf::from("database"));
-        let store_retention_days = std::env::var("STORE_RETENTION_DAYS")
-            .ok()
+            .unwrap_or_else(|| PathBuf::from("database"));
+        let store_retention_days = get("STORE_RETENTION_DAYS")
             .and_then(|v| v.parse().ok())
             .unwrap_or(14);
-        let store_max_messages = std::env::var("STORE_MAX_MESSAGES")
-            .ok()
+        let store_max_messages = get("STORE_MAX_MESSAGES")
             .and_then(|v| v.parse().ok())
             .unwrap_or(100_000);
-        let hot_max_entries = std::env::var("HOT_STORE_MAX_ENTRIES")
-            .ok()
+        let hot_max_entries = get("HOT_STORE_MAX_ENTRIES")
             .and_then(|v| v.parse().ok())
             .unwrap_or(10_000);
-        let hot_max_bytes = std::env::var("HOT_STORE_MAX_BYTES")
-            .ok()
+        let hot_max_bytes = get("HOT_STORE_MAX_BYTES")
             .and_then(|v| v.parse().ok())
             .unwrap_or(16 * 1024 * 1024);
 
@@ -95,6 +94,65 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::HashMap;
+
+    fn vars(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
+        let map: HashMap<String, String> = pairs
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect();
+        move |k| map.get(k).cloned()
+    }
+
+    #[test]
+    fn from_vars_defaults_when_empty() {
+        let cfg = Config::from_vars(|_k| None).unwrap();
+        assert!(cfg.owners.is_empty());
+        assert!(!cfg.self_mode);
+        assert_eq!(cfg.log_level, "info");
+        assert_eq!(cfg.store_retention_days, 14);
+        assert_eq!(cfg.store_max_messages, 100_000);
+        assert_eq!(cfg.hot_max_entries, 10_000);
+        assert_eq!(cfg.hot_max_bytes, 16 * 1024 * 1024);
+    }
+
+    #[test]
+    fn from_vars_parses_all_fields() {
+        let cfg = Config::from_vars(vars(&[
+            ("OWNERS", "6281, 6282\n6283"),
+            ("PAIRING_NUMBER", "6281"),
+            ("PAIRING_CODE", "CUMICUMI"),
+            ("SELF", "true"),
+            ("LIORA_LOG_LEVEL", "debug"),
+            ("LIORA_DATABASE_DIR", "/tmp/x"),
+            ("STORE_RETENTION_DAYS", "7"),
+            ("STORE_MAX_MESSAGES", "5000"),
+            ("HOT_STORE_MAX_ENTRIES", "500"),
+            ("HOT_STORE_MAX_BYTES", "1048576"),
+        ]))
+        .unwrap();
+        assert_eq!(cfg.owners, vec!["6281", "6282", "6283"]);
+        assert_eq!(cfg.pairing_number.as_deref(), Some("6281"));
+        assert_eq!(cfg.pairing_code.as_deref(), Some("CUMICUMI"));
+        assert!(cfg.self_mode);
+        assert_eq!(cfg.log_level, "debug");
+        assert_eq!(cfg.database_dir, PathBuf::from("/tmp/x"));
+        assert_eq!(cfg.store_retention_days, 7);
+        assert_eq!(cfg.store_max_messages, 5000);
+        assert_eq!(cfg.hot_max_entries, 500);
+        assert_eq!(cfg.hot_max_bytes, 1048576);
+    }
+
+    #[test]
+    fn invalid_numbers_fall_back_to_defaults() {
+        let cfg = Config::from_vars(vars(&[
+            ("STORE_RETENTION_DAYS", "not-a-number"),
+            ("HOT_STORE_MAX_BYTES", "-5"),
+        ]))
+        .unwrap();
+        assert_eq!(cfg.store_retention_days, 14);
+        assert_eq!(cfg.hot_max_bytes, 16 * 1024 * 1024);
+    }
 
     #[test]
     fn parses_owners_list() {

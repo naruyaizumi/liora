@@ -58,3 +58,15 @@ The runtime design reserves a clean seam (normalized inbound messages → applic
 ## Restrictions (unchanged)
 
 No production deployment, no production account pairing/logout, no real-account messaging without explicit authorization, no destructive DB operations, no deletion of old source or auth data before verification, no force-push, no merges, no production secret changes. Use test accounts and controlled integration tests.
+
+## Implementation status (updated after #170/#171/#172/#173)
+
+`apps/bot-rs` is on main and compiles with whatsapp-rust 0.9.0 (Rust 1.95+):
+config, tracing, lifecycle + graceful shutdown, SQLite Cold Store + bounded
+Hot Store, Bot transport (QR/pairing, bounded event delivery, normalized
+messages, prefix router with plugin registry), stale filter, shutdown drain,
+periodic resource reports, and CI (`.github/workflows/bot-rs.yml`).
+Verified offline: `cargo test` 21/21, `cargo +1.95 clippy --all-targets
+-- -D warnings` clean, `cargo +1.95 fmt --check` clean, `LIORA_DRY_RUN=1` smoke.
+Still unverified (restricted): live connection, pairing, message exchange,
+reconnect, and the media/call/webhook plugin ports.
