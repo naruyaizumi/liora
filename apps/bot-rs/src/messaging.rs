@@ -72,14 +72,37 @@ impl InboundMessage {
     }
 }
 
-/// True when the message quotes (replies to) a message sent by the bot itself,
-/// mirroring the Bun handler's `quoted.fromMe` check. Pure.
-#[allow(dead_code)] // used by the group mention/reply gating in Stage 5 interaction work
-pub fn is_reply_to_bot(msg: &InboundMessage, bot_jid: &str) -> bool {
-    msg.quoted
-        .as_ref()
-        .map(|q| q.participant.as_deref() == Some(bot_jid))
-        .unwrap_or(false)
+/// Extract poll option names from a poll creation message (ported from
+/// tool-msg's `pollOptions`). Pure and offline-testable.
+#[allow(dead_code)] // used by tool-msg port
+pub fn poll_options(msg: &wa::Message) -> Vec<String> {
+    [
+        msg.poll_creation_message.as_option(),
+        msg.poll_creation_message_v2.as_option(),
+        msg.poll_creation_message_v3.as_option(),
+        msg.poll_creation_message_v5.as_option(),
+    ]
+    .into_iter()
+    .flatten()
+    .next()
+    .map(|p| {
+        p.options
+            .iter()
+            .filter_map(|o| o.option_name.clone())
+            .collect()
+    })
+    .unwrap_or_default()
+}
+
+/// Build a mention list for a hidetag-style broadcast: every participant JID
+/// except the sender, mirroring group-hidetag semantics. Pure.
+#[allow(dead_code)] // used by group-hidetag port
+pub fn hidetag_mentions(participants: &[String], sender: &str) -> Vec<String> {
+    participants
+        .iter()
+        .filter(|p| p.as_str() != sender)
+        .cloned()
+        .collect()
 }
 
 /// Outbound text message to a chat.
@@ -165,18 +188,28 @@ mod tests {
     }
 
     #[test]
-    fn reply_to_bot_detection() {
-        let i = info("6281@s.whatsapp.net", "6281@s.whatsapp.net", false, "R1");
-        let m = InboundMessage::from_parts(&wa::Message::default(), &i);
-        assert!(!is_reply_to_bot(&m, "bot@s.whatsapp.net"));
-        let mut m2 = m.clone();
-        m2.quoted = Some(QuotedRef {
-            id: "X".into(),
-            participant: Some("bot@s.whatsapp.net".into()),
-            chat: None,
-        });
-        assert!(is_reply_to_bot(&m2, "bot@s.whatsapp.net"));
-        assert!(!is_reply_to_bot(&m2, "other@s.whatsapp.net"));
+    fn poll_options_extracted() {
+        let mut poll = wa::message::PollCreationMessage::default();
+        let mut o1 = wa::message::poll_creation_message::Option::default();
+        o1.option_name = Some("yes".to_string());
+        let mut o2 = wa::message::poll_creation_message::Option::default();
+        o2.option_name = Some("no".to_string());
+        poll.options = vec![o1, o2];
+        let mut msg = wa::Message::default();
+        msg.poll_creation_message = whatsapp_rust::waproto::protobuf::MessageField::some(poll);
+        assert_eq!(poll_options(&msg), vec!["yes", "no"]);
+        assert!(poll_options(&wa::Message::default()).is_empty());
+    }
+
+    #[test]
+    fn hidetag_excludes_sender() {
+        let parts = vec![
+            "a@s.whatsapp.net".to_string(),
+            "b@g.us".to_string(),
+            "c@lid".to_string(),
+        ];
+        let m = hidetag_mentions(&parts, "b@g.us");
+        assert_eq!(m, vec!["a@s.whatsapp.net", "c@lid"]);
     }
 
     #[test]
