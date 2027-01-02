@@ -2,13 +2,14 @@
 # =====================================================================
 # bump-version.sh NEW_VERSION
 #
-# Synchronize every authoritative version reference to NEW_VERSION:
-#   - apps/bot/Cargo.toml  ([package] version)
+# Maintainer helper: after editing the version in apps/bot/Cargo.toml, run this
+# to synchronize every other authoritative version reference to NEW_VERSION:
 #   - Cargo.lock           (liora package entry)
 #   - README.md            (bot crate version sentence)
 #   - CHANGELOG.md         (new "# NEW_VERSION" section above Unreleased)
 #
-# Used by CI (.github/workflows/version.yml) and safe to run manually.
+# CI never changes the version; pushing the result to main triggers
+# .github/workflows/version.yml, which tags and releases vNEW_VERSION.
 # =====================================================================
 set -Eeuo pipefail
 
