@@ -3,6 +3,8 @@
 
 mod commands;
 mod config;
+#[allow(dead_code)] // moderation/readability gating for the router
+mod filter;
 mod messaging;
 mod plugins;
 mod storage;
