@@ -1,18 +1,28 @@
 # Automatic version bump and release tagging.
 #
 # When the bot package (or its manifests / the release pipeline) changes on
-# the default branch, CI bumps the patch version, commits the synchronized
-# version references back to the default branch, and pushes a `v*` tag.
-# The tag push triggers .github/workflows/release.yml, which validates, builds
-# the four prebuilt targets, and publishes the GitHub release with SHA256SUMS.
+# the default branch, CI:
+#   1. Releases the CURRENT version if it has no published release yet
+#      (tag it if needed, then dispatch release.yml on that tag) — a version
+#      is never skipped ahead of its release.
+#   2. Bumps the patch version, commits the synchronized version references
+#      back to the default branch as `chore(release): vX.Y.Z`, pushes the
+#      `vX.Y.Z` tag, and dispatches release.yml on it, which validates, builds
+#      the four prebuilt targets, and publishes the GitHub release with
+#      SHA256SUMS.
+#
+# Why the explicit `gh workflow run`: pushes made with the default GITHUB_TOKEN
+# do NOT trigger other workflows, so a tag pushed here would never start
+# release.yml on its own. Dispatching it on the tag ref works around that.
 #
 # Safety:
 # - Only runs on pushes to the default branch (never on PRs).
 # - Skips its own release commits via the `chore(release):` message prefix,
 #   so the bump cannot loop.
-# - Never force-pushes and never deletes an existing tag: if the tag already
-#   exists the push fails loudly instead of overwriting a release.
-# - workflow_dispatch allows a manual bump with an explicit version.
+# - Never force-pushes and never deletes/overwrites an existing tag or release:
+#   if the tag exists the push fails loudly; release.yml refuses to overwrite
+#   an existing release.
+# - workflow_dispatch allows a manual run with an explicit version.
 
 name: Version bump (auto-release)
 
@@ -34,6 +44,7 @@ on:
 
 permissions:
     contents: write
+    actions: write
 
 concurrency:
     group: version-bump-main
@@ -41,14 +52,16 @@ concurrency:
 
 env:
     CARGO_TERM_COLOR: never
+    GH_TOKEN: ${{ github.token }}
 
 jobs:
     bump:
-        name: Bump version, commit, tag
+        name: Release current (if needed), bump, tag
         if: ${{ github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release):') }}
         runs-on: ubuntu-22.04
         timeout-minutes: 10
         outputs:
+            current: ${{ steps.ver.outputs.current }}
             next: ${{ steps.ver.outputs.next }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
@@ -56,7 +69,7 @@ jobs:
                   persist-credentials: true
                   fetch-depth: 0
 
-            - name: Resolve next version
+            - name: Resolve versions
               id: ver
               env:
                   REQUESTED: ${{ inputs.version }}
@@ -78,15 +91,36 @@ jobs:
                   echo "next=$next" >> "$GITHUB_OUTPUT"
                   echo "current=$cur next=$next"
 
-            - name: Fail if the tag already exists (never overwrite a release)
+            - name: Release the current version if it has no published release
+              env:
+                  CUR: ${{ steps.ver.outputs.current }}
               run: |
-                  if git ls-remote --exit-code origin "refs/tags/v${{ steps.ver.outputs.next }}" >/dev/null 2>&1; then
-                      echo "tag v${{ steps.ver.outputs.next }} already exists — refusing to re-release" >&2
+                  set -e
+                  if gh release view "v$CUR" >/dev/null 2>&1; then
+                      echo "release v$CUR already published — nothing to do for the current version"
+                      exit 0
+                  fi
+                  echo "v$CUR has no published release — releasing it now (never skip a version)"
+                  if ! git ls-remote --exit-code origin "refs/tags/v$CUR" >/dev/null 2>&1; then
+                      git tag -a "v$CUR" -m "Release v$CUR"
+                      git push origin "v$CUR"
+                  fi
+                  gh workflow run release.yml --ref "v$CUR"
+                  echo "dispatched release.yml on tag v$CUR"
+
+            - name: Fail if the next tag already exists (never overwrite a release)
+              env:
+                  NEXT: ${{ steps.ver.outputs.next }}
+              run: |
+                  if git ls-remote --exit-code origin "refs/tags/v$NEXT" >/dev/null 2>&1; then
+                      echo "tag v$NEXT already exists — refusing to re-release" >&2
                       exit 1
                   fi
 
             - name: Synchronize version references
-              run: bash apps/bot/scripts/bump-version.sh "${{ steps.ver.outputs.next }}"
+              env:
+                  NEXT: ${{ steps.ver.outputs.next }}
+              run: bash apps/bot/scripts/bump-version.sh "$NEXT"
 
             - name: Commit and push version bump to the default branch
               env:
@@ -100,11 +134,12 @@ jobs:
                       -m "Automated version bump to $NEXT (version.yml). The v$NEXT tag triggers the release workflow, which publishes the prebuilt binaries and SHA256SUMS."
                   git push origin "HEAD:${{ github.event.repository.default_branch }}"
 
-            - name: Push release tag (triggers release.yml)
+            - name: Push release tag and dispatch the release workflow
               env:
                   NEXT: ${{ steps.ver.outputs.next }}
               run: |
                   set -e
                   git tag -a "v$NEXT" -m "Release v$NEXT"
                   git push origin "v$NEXT"
-                  echo "pushed tag v$NEXT — release workflow will publish the prebuilt binaries"
+                  gh workflow run release.yml --ref "v$NEXT"
+                  echo "pushed tag v$NEXT and dispatched release.yml — prebuilt binaries will be published"

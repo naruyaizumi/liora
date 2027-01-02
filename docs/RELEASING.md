@@ -20,6 +20,17 @@ default branch to allow pushes from the workflow's `contents: write` token;
 if branch protection blocks it, allow the workflow bot or use a release branch
 + PR instead.
 
+Two details that make this work reliably:
+
+- **Never skips a version.** Before bumping, the workflow checks whether the
+  *current* version has a published release (`gh release view vX.Y.Z`). If not,
+  it tags/releases that version first, so a version can never advance past an
+  unreleased one.
+- **Tags pushed with `GITHUB_TOKEN` do not trigger other workflows**, so after
+  pushing a tag the workflow explicitly runs `gh workflow run release.yml
+  --ref vX.Y.Z`. `release.yml` therefore publishes on tag refs for both
+  `push` and `workflow_dispatch`; a dispatch on a branch stays a dry run.
+
 ## Manual release (tag-driven)
 
 `.github/workflows/release.yml` builds and publishes on `v*` tags.
