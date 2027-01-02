@@ -75,6 +75,10 @@ jobs:
                   VER: ${{ steps.ver.outputs.version }}
               run: |
                   set -e
+                  if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+                      echo "manual dispatch — releasing the current version v$VER regardless of diff"
+                      exit 0
+                  fi
                   prev="$(git show "HEAD~1:apps/bot/Cargo.toml" 2>/dev/null | sed -n 's/^version = "\(.*\)"/\1/p' | head -1 || true)"
                   if [ "$prev" = "$VER" ]; then
                       echo "apps/bot/Cargo.toml version unchanged (${VER} -> ${VER}); nothing to release"
