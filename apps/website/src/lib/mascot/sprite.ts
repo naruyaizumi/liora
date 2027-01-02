@@ -1,73 +1,191 @@
 import type { MascotState } from "./types.js";
 
 /**
- * Lio is the Mistral head logo drawn as a 16×16 pixel mark: a block "M"
- * stacked in the Mistral gradient (yellow → red). Airborne states add
- * props: a parachute canopy when falling, a rocket flame when boosting.
+ * Lio is drawn procedurally as a 16×16 pixel wanderer (pointed hat, cloak,
+ * staff) instead of a static atlas, so every animation frame is authored
+ * here and stays crisp at any integer scale.
  */
 
-const M_ROWS: Array<[string, string]> = [
-    ["X..............X", "#ffd800"],
-    ["XX............XX", "#ffd800"],
-    ["XXX..........XXX", "#ffd800"],
-    ["XXXX........XXXX", "#ffaf00"],
-    ["XXXXX......XXXXX", "#ffaf00"],
-    ["XXXXXX....XXXXXX", "#ffaf00"],
-    ["XXXXXXX..XXXXXXX", "#ff8205"],
-    ["XXXXXXXXXXXXXXXX", "#ff8205"],
-    ["XXXXXXXXXXXXXXXX", "#fa500f"],
-    ["XXX..........XXX", "#fa500f"],
-    ["XX............XX", "#e10500"],
-    ["X..............X", "#e10500"],
-    ["X..............X", "#e10500"],
-    ["X..............X", "#e10500"],
-    ["X..............X", "#e10500"],
-    ["X..............X", "#e10500"],
+const PALETTE: Record<string, string> = {
+    H: "#5a3a6a",
+    h: "#3a2a4a",
+    B: "#d9a441",
+    S: "#e8b98a",
+    E: "#221a2e",
+    C: "#4a3560",
+    c: "#33244a",
+    F: "#8a5a30",
+    G: "#64d8ff",
+    L: "#2a1e38",
+    P: "#ff8205",
+    p: "#ffd800",
+    f: "#fa500f",
+};
+
+const BASE: string[] = [
+    "................",
+    ".....hhhh.......",
+    "....hHHHHh......",
+    "....HHHHHH......",
+    "...HHHHHHHH.....",
+    "....BBBBBB......",
+    "....SSSSSS......",
+    "....SEESS.......",
+    ".....SSSS.......",
+    "...CCCCCC.......",
+    "..CCCCCCCC......",
+    "..CCCCCCCFF.....",
+    "...CCCCCC.......",
+    "...CC..CC.......",
+    "...LL..LL.......",
+    "..LLL..LLL......",
 ];
 
-const CANOPY: Array<[string, string]> = [
-    ["....PPPPPPPP....", "#ff8205"],
-    ["..PPPPPPPPPPPP..", "#ffaf00"],
-    ["PPPPPPPPPPPPPPPP", "#ffd800"],
-    [".PPPPPPPPPPPPPP.", "#ffaf00"],
+const WALK_A: string[] = [
+    ...BASE.slice(0, 13),
+    "...CC..CC.......",
+    "....L..L........",
+    "...LL..LL.......",
 ];
 
-const FLAME: Array<[string, string]> = [
-    ["......FF........", "#ffd800"],
-    [".....FFFF.......", "#ff8205"],
-    [".....FFFF.......", "#fa500f"],
-    ["......FF........", "#e10500"],
+const WALK_B: string[] = [
+    ...BASE.slice(0, 13),
+    "...CC..CC.......",
+    "...L....L.......",
+    "..LL....LL......",
 ];
 
-const BASE = M_ROWS;
+const JUMP: string[] = [
+    ...BASE.slice(0, 13),
+    "...CCCCCC.......",
+    "....LLLL........",
+    "................",
+];
 
-const WALK = BASE.map(([row, color], y) => [y >= 8 ? row.slice(1) + row[0] : row, color] as [string, string]);
+const CLIMB_A: string[] = [
+    ...BASE.slice(0, 8),
+    "..G..SSSS.......",
+    "..F.CCCCCC......",
+    ".F.CCCCCCCC.....",
+    "..CCCCCC........",
+    "...CC..CC.......",
+    "...LL..LL.......",
+    "..LLL..LLL......",
+    "................",
+];
 
-const CANOPY_ROWS: Array<[string, string]> = [...CANOPY, ...BASE.slice(4)];
-const ROCKET_ROWS: Array<[string, string]> = [...BASE.slice(0, 12), ...FLAME];
+const CLIMB_B: string[] = [
+    ...BASE.slice(0, 8),
+    "...G.SSSS.......",
+    "...F.CCCCC......",
+    "..F.CCCCCCCC....",
+    "...CCCCCC.......",
+    "...CC..CC.......",
+    "....L..L........",
+    "...LL..LL.......",
+    "................",
+];
 
-export const mascotSpriteFrames: Record<MascotState, Array<Array<[string, string]>>> = {
-    idle: [BASE],
-    walk: [BASE, WALK],
-    run: [WALK, BASE],
-    jump: [BASE],
-    climb: [WALK],
-    fall: [CANOPY_ROWS],
-    celebrate: [BASE, WALK],
-    think: [BASE],
-    speak: [WALK, BASE],
-    sleep: [BASE],
-    react: [WALK],
-    rocket: [ROCKET_ROWS],
+const CELEBRATE: string[] = [
+    "........G.......",
+    "........F.......",
+    ".....hhhh.......",
+    "....hHHHHh......",
+    "....HHHHHH......",
+    "...HHHHHHHH.....",
+    "....BBBBBB......",
+    "....SSSSSS......",
+    "....SEESS..G....",
+    "..G.SSSS...F....",
+    "..F.CCCCC.......",
+    "...CCCCCCC......",
+    "...CCCCCC.......",
+    "...CC..CC.......",
+    "...LL..LL.......",
+    "..LLL..LLL......",
+];
+
+const THINK: string[] = [
+    ...BASE.slice(0, 7),
+    "....SEESS....o..",
+    ".....SSSS.......",
+    ...BASE.slice(9),
+];
+
+const SLEEP: string[] = [
+    ...BASE.slice(0, 7),
+    "....SESSE.......",
+    ".....SSSS...z...",
+    ...BASE.slice(9, 13),
+    "...CC..CC.......",
+    "...LL..LL.......",
+    "................",
+];
+
+const CANOPY: string[] = [
+    "....pppppp......",
+    "..ppPPPPPPpp....",
+    ".pPPPPPPPPPPp...",
+    "..pPPp..pPPp....",
+    ...BASE.slice(4),
+];
+
+const FLAME_ROWS: string[] = [
+    ...BASE.slice(0, 12),
+    ".....ff.........",
+    "....ffff........",
+    "....fFFf........",
+    ".....ff.........",
+];
+
+const REACT: string[] = [
+    ...BASE.slice(0, 6),
+    "....SSSSSS..!...",
+    "....SEESS.......",
+    ...BASE.slice(8),
+];
+
+const ROCKET: string[] = [
+    "................",
+    ".....hhhh.......",
+    "....hHHHHh......",
+    "....HHHHHH......",
+    "...HHHHHHHH.....",
+    "....BBBBBB......",
+    "....SSSSSS......",
+    "....SEESS.......",
+    "..G..SSSS..G....",
+    ".FFF.CCCC.FFF...",
+    "..FFCCCCCCFF....",
+    "...cCCCCc.......",
+    "...cc..cc.......",
+    "....FF..FF......",
+    "...FFF..FFF.....",
+    "................",
+];
+
+export const mascotSpriteFrames: Record<MascotState, string[][]> = {
+    idle: [BASE, BASE.map((row, y) => (y === 7 ? "....SESSS......." : row))],
+    walk: [WALK_A, WALK_B],
+    run: [WALK_A, WALK_B],
+    jump: [JUMP],
+    climb: [CLIMB_A, CLIMB_B],
+    fall: [CANOPY],
+    celebrate: [CELEBRATE],
+    think: [THINK],
+    speak: [BASE, REACT],
+    sleep: [SLEEP],
+    react: [REACT],
+    rocket: [FLAME_ROWS],
 };
 
 const FRAME_DURATION: Record<MascotState, number> = {
-    idle: 700,
+    idle: 600,
     walk: 150,
     run: 90,
     jump: 320,
     climb: 170,
-    fall: 420,
+    fall: 260,
     celebrate: 240,
     think: 700,
     speak: 300,
@@ -90,17 +208,12 @@ export function drawMascotFrame(
     const rows = frames[frameIndex % frames.length] ?? frames[0];
     const scale = size / 16;
     context.clearRect(0, 0, size, size);
-    rows.forEach(([row, color], y) => {
-        if (!color) return;
-        context.fillStyle = color;
+    rows.forEach((row, y) => {
         for (let x = 0; x < row.length; x += 1) {
-            if (row[x] === "." || row[x] === " ") continue;
-            context.fillRect(
-                Math.floor(x * scale),
-                Math.floor(y * scale),
-                Math.ceil(scale),
-                Math.ceil(scale)
-            );
+            const color = PALETTE[row[x]];
+            if (!color) continue;
+            context.fillStyle = color;
+            context.fillRect(Math.floor(x * scale), Math.floor(y * scale), Math.ceil(scale), Math.ceil(scale));
         }
     });
 }

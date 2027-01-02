@@ -139,6 +139,11 @@ test("rope cord opens the mobile navigation panel", async ({ page }) => {
     await cord.click();
     await expect(page.locator("[data-mobile-nav-panel]")).toBeVisible();
     await expect(cord).toHaveAttribute("aria-expanded", "true");
+    await cord.click();
+    await expect(page.locator("[data-mobile-nav-panel]")).toBeHidden();
+    await expect(cord).toHaveAttribute("aria-expanded", "false");
+    await cord.click();
+    await expect(page.locator("[data-mobile-nav-panel]")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.locator("[data-mobile-nav-panel]")).toBeHidden();
 });

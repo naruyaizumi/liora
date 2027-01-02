@@ -88,7 +88,19 @@ export function initMascot(root: HTMLElement): () => void {
     context2d.imageSmoothingEnabled = false;
 
     const header = document.querySelector<HTMLElement>("[data-site-header]");
-    const groundY = () => (header?.offsetHeight ?? 112) - 4 - SIZE;
+    const footer = document.querySelector<HTMLElement>("footer, [data-site-footer]");
+    // Gravity has two floors: the embroidered header line, and the footer's
+    // top edge when the page is scrolled to the bottom.
+    const groundY = () => {
+        const headerGround = (header?.offsetHeight ?? 112) - 4 - SIZE;
+        if (footer) {
+            const doc = document.documentElement;
+            const nearBottom = window.scrollY + window.innerHeight >= doc.scrollHeight - 140;
+            const top = footer.getBoundingClientRect().top;
+            if (nearBottom && top < window.innerHeight && top > 40) return top - 4 - SIZE;
+        }
+        return headerGround;
+    };
 
     const clearTimers = () => {
         window.clearTimeout(frameTimer);
@@ -191,7 +203,8 @@ export function initMascot(root: HTMLElement): () => void {
                 x = 24;
                 patrolDir = 1;
             }
-            y = ground;
+            y += (ground - y) * Math.min(1, dt * 10);
+            if (Math.abs(ground - y) < 0.5) y = ground;
             vy = 0;
             if (Math.abs(vx) > 4) emit("walk");
             else if (current !== "idle" && current !== "sleep") emit("reset");
@@ -451,10 +464,6 @@ export function initMascot(root: HTMLElement): () => void {
         }, 1400);
     }
     window.setTimeout(idleHintLoop, 14000);
-    window.setTimeout(() => {
-        if (!minimized && !motion.matches)
-            showHint(GREETINGS[Math.floor(Math.random() * GREETINGS.length)]);
-    }, 1400);
 
     return () => {
         destroyed = true;
