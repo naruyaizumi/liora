@@ -74,6 +74,28 @@ pub fn is_moderatable(msg: &wa::Message) -> bool {
     }
 }
 
+/// Port of `isBaileysId` in lib/core/message/shared.ts.
+pub fn is_baileys_id(id: Option<&str>) -> bool {
+    match id {
+        Some(id) => id.len() == 16 || (id.starts_with("3EB0") && id.len() == 12),
+        None => false,
+    }
+}
+
+/// Port of `MEDIA_TYPES` / `mediaKeyOf` in lib/core/message/shared.ts.
+pub fn media_key_of(msg: &wa::Message) -> Option<&'static str> {
+    match content_type(msg) {
+        Some(t @ ("imageMessage" | "videoMessage" | "audioMessage" | "stickerMessage" | "documentMessage")) => Some(t),
+        _ => {
+            if msg.ptv_message.as_option().is_some() {
+                Some("ptvMessage")
+            } else {
+                None
+            }
+        }
+    }
+}
+
 /// Mirror of isReadable: not from me, not a newsletter, not an unread-status
 /// broadcast, and not a protocol message.
 pub fn is_readable(chat: &str, from_me: bool, read_status: bool, msg: &wa::Message) -> bool {
@@ -94,6 +116,22 @@ mod tests {
         let mut m = wa::Message::default();
         f(&mut m);
         m
+    }
+
+    #[test]
+    fn baileys_id_and_media_key() {
+        assert!(is_baileys_id(Some("ABCDEFGHIJKLMNOP"))); // 16 chars
+        assert!(is_baileys_id(Some("3EB0123456789"))); // 3EB0 + 12 total
+        assert!(!is_baileys_id(Some("3EB01234567"))); // too short
+        assert!(!is_baileys_id(Some("ABC")));
+        assert!(!is_baileys_id(None));
+
+        let img = msg_with(|m| m.image_message = MessageField::some(Default::default()));
+        assert_eq!(media_key_of(&img), Some("imageMessage"));
+        let ptv = msg_with(|m| m.ptv_message = MessageField::some(Default::default()));
+        assert_eq!(media_key_of(&ptv), Some("ptvMessage"));
+        let text = msg_with(|m| m.conversation = Some("hi".into()));
+        assert_eq!(media_key_of(&text), None);
     }
 
     #[test]
