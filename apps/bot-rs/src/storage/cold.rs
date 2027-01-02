@@ -106,6 +106,48 @@ impl ColdStore {
         Ok(res == 1)
     }
 
+    /// Remember a (sent) message's serialized data so quoted replies and
+    /// retries can resolve it later, mirroring the Bun store's `remember`.
+    #[allow(dead_code)] // wired to the send path in Stage 3
+    pub fn remember_message(
+        &self,
+        chat: &str,
+        id: &str,
+        from_me: bool,
+        ts: i64,
+        data: &[u8],
+    ) -> anyhow::Result<()> {
+        let mut c = self.conn()?;
+        diesel::sql_query(
+            "INSERT OR IGNORE INTO messages (chat, id, from_me, participant, ts, data)
+             VALUES (?1, ?2, ?3, NULL, ?4, ?5)",
+        )
+        .bind::<diesel::sql_types::Text, _>(chat)
+        .bind::<diesel::sql_types::Text, _>(id)
+        .bind::<diesel::sql_types::Bool, _>(from_me)
+        .bind::<diesel::sql_types::BigInt, _>(ts)
+        .bind::<diesel::sql_types::Binary, _>(data)
+        .execute(&mut c)?;
+        Ok(())
+    }
+
+    /// Fetch a stored message blob by (chat, id), mirroring `getMessage`.
+    #[allow(dead_code)] // quoted-reply/retry lookups in Stage 3
+    pub fn get_message(&self, chat: &str, id: &str) -> anyhow::Result<Option<Vec<u8>>> {
+        let mut c = self.conn()?;
+        #[derive(QueryableByName)]
+        struct DataRow {
+            #[diesel(sql_type = diesel::sql_types::Nullable<diesel::sql_types::Binary>)]
+            data: Option<Vec<u8>>,
+        }
+        let rows =
+            diesel::sql_query("SELECT data FROM messages WHERE chat = ?1 AND id = ?2 LIMIT 1")
+                .bind::<diesel::sql_types::Text, _>(chat)
+                .bind::<diesel::sql_types::Text, _>(id)
+                .load::<DataRow>(&mut c)?;
+        Ok(rows.into_iter().next().and_then(|r| r.data))
+    }
+
     /// Age- and count-bounded pruning, run periodically by the caller.
     pub fn prune(&self) -> anyhow::Result<(u64, u64)> {
         let mut c = self.conn()?;
@@ -164,6 +206,34 @@ mod tests {
         assert!(store
             .claim("other@s.whatsapp.net", "m1", false, 100)
             .unwrap());
+    }
+
+    #[test]
+    fn message_data_roundtrips_and_survives_reopen() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("liora.db");
+        {
+            let store = open_test_at(&path);
+            store
+                .remember_message("c@g.us", "m9", true, 100, b"protobuf-bytes")
+                .unwrap();
+            assert_eq!(
+                store.get_message("c@g.us", "m9").unwrap(),
+                Some(b"protobuf-bytes".to_vec())
+            );
+            assert!(store.get_message("c@g.us", "missing").unwrap().is_none());
+        }
+        {
+            let store = open_test_at(&path);
+            assert_eq!(
+                store.get_message("c@g.us", "m9").unwrap(),
+                Some(b"protobuf-bytes".to_vec())
+            );
+        }
+    }
+
+    fn open_test_at(path: &std::path::Path) -> ColdStore {
+        ColdStore::open(path, 14, 100).unwrap()
     }
 
     #[test]
