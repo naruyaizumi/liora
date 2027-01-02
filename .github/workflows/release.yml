@@ -170,11 +170,36 @@ jobs:
                   for f in liora-*.tar.gz; do
                       grep -q "  $f\$" SHA256SUMS || { echo "missing checksum for $f" >&2; exit 1; }
                   done
-            - name: Attach checksum manifest and publish
+            - name: Generate release notes from CHANGELOG
+              env:
+                  TAG: ${{ github.ref_name }}
+              run: |
+                  set -e
+                  ver="${TAG#v}"
+                  {
+                      echo "# Liora $ver"
+                      echo ""
+                      echo "Prebuilt binaries for Linux and macOS — verify against \`SHA256SUMS\` before installing."
+                      echo ""
+                      echo "## What's Changed"
+                      echo ""
+                      # extract the "# <version>" section from CHANGELOG.md (up to the next "# " heading)
+                      awk -v sec="# $ver" '
+                          $0 == sec { infound = 1; next }
+                          infound && /^# / { exit }
+                          infound { print }
+                      ' CHANGELOG.md
+                  } > dist/notes.md
+                  if ! grep -q . dist/notes.md || [ "$(grep -c . dist/notes.md)" -le 4 ]; then
+                      echo "no changelog section found for $ver — refusing to publish without release notes" >&2
+                      exit 1
+                  fi
+                  cat dist/notes.md
+            - name: Attach checksum manifest, notes, and publish
               env:
                   GH_TOKEN: ${{ github.token }}
                   TAG: ${{ github.ref_name }}
               run: |
                   gh release upload "$TAG" dist/SHA256SUMS --clobber
-                  gh release edit "$TAG" --draft=false
-                  gh release view "$TAG" --json assets --jq '.assets[].name'
+                  gh release edit "$TAG" --notes-file dist/notes.md --draft=false
+                  gh release view "$TAG" --json assets,isDraft --jq '{draft: .isDraft, assets: [.assets[].name]}'
