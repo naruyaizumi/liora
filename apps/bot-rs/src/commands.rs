@@ -68,6 +68,43 @@ impl Router {
     }
 }
 
+/// JID identity format label, mirroring handler.ts `getIdFormat`.
+pub fn id_format(jid: &str) -> &'static str {
+    if jid.ends_with("@lid") {
+        "LID"
+    } else if jid.ends_with("@s.whatsapp.net") {
+        "PN"
+    } else if jid.starts_with('@') {
+        "Username"
+    } else {
+        "Unknown"
+    }
+}
+
+/// Chat context label, mirroring handler.ts `getChatContext`.
+pub fn chat_context(jid: &str) -> &'static str {
+    if jid.ends_with("@g.us") {
+        "Group"
+    } else if jid.ends_with("@broadcast") {
+        "Broadcast"
+    } else if jid.ends_with("@newsletter") {
+        "Channel"
+    } else if jid.ends_with("@lid") || jid.ends_with("@s.whatsapp.net") {
+        "Private"
+    } else {
+        "Unknown"
+    }
+}
+
+/// Structured command-execution log line, mirroring handler.ts `printMessage`.
+pub fn format_command_log(user: &str, sender: &str, chat: &str, cmd: &str) -> String {
+    format!(
+        "{cmd} executed | user={user} sender={sender} id={} chat={}",
+        id_format(sender),
+        chat_context(chat)
+    )
+}
+
 /// Pure permission-gate decision, mirroring the Bun bot's plugin gates.
 /// Returns Ok(()) when the command may run, otherwise a reason label.
 pub fn gate_check(
@@ -108,6 +145,45 @@ pub fn parse_command(plugin: &Plugin, body: &str) -> Option<(String, String, Str
     None
 }
 
+/// Pure routing decision for a normalized inbound message — the offline-testable
+/// core of the pipeline (stale/from-me/text/prefix/gates), separated from I/O.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RouteDecision {
+    Drop,
+    Deny(&'static str),
+    Dispatch {
+        plugin: usize,
+        prefix: String,
+        name: String,
+        args: Vec<String>,
+    },
+}
+
+pub fn route_message(msg: &InboundMessage, config: &Config) -> RouteDecision {
+    if msg.is_from_me || is_stale(msg.timestamp) {
+        return RouteDecision::Drop;
+    }
+    let body = match &msg.text {
+        Some(t) => t,
+        None => return RouteDecision::Drop,
+    };
+    for (i, plugin) in PLUGINS.iter().enumerate() {
+        if let Some((p, name, args)) = parse_command(plugin, body) {
+            let is_owner = config.is_owner(&msg.sender);
+            return match gate_check(plugin, is_owner, msg.is_group, config.self_mode) {
+                Ok(()) => RouteDecision::Dispatch {
+                    plugin: i,
+                    prefix: p,
+                    name,
+                    args: args.split_whitespace().map(str::to_string).collect(),
+                },
+                Err(reason) => RouteDecision::Deny(reason),
+            };
+        }
+    }
+    RouteDecision::Drop
+}
+
 impl Router {
     /// Handle one inbound MessageContext: normalize, dedup, gate, dispatch.
     pub async fn handle(&self, ctx: MessageContext) {
@@ -122,9 +198,6 @@ impl Router {
 
     async fn handle_inner(&self, ctx: MessageContext) {
         let msg = InboundMessage::from_context(&ctx);
-        if msg.is_from_me || is_stale(msg.timestamp) {
-            return;
-        }
 
         let dedup_key = format!("{}:{}:{}", msg.chat, msg.id, msg.is_from_me);
         if self.hot.get(&dedup_key).is_some() {
@@ -162,17 +235,25 @@ impl Router {
                     }
                     Err(_) => return,
                 }
+                tracing::info!(
+                    "{}",
+                    format_command_log(
+                        &msg.sender,
+                        &msg.sender,
+                        &msg.chat,
+                        &format!("{}{}", _p, _name)
+                    )
+                );
                 let arg_vec: Vec<String> = args.split_whitespace().map(str::to_string).collect();
                 let cctx = CommandCtx {
                     message: &msg,
-                    args: &arg_vec,
+                    args: &args,
                     ctx: &ctx,
                 };
-                if let Err(e) = (plugin.handler)(&cctx).await {
-                    tracing::error!(plugin = plugin.name, error = %e, "plugin failed");
+                if let Err(e) = (PLUGINS[plugin].handler)(&cctx).await {
+                    tracing::error!(plugin = PLUGINS[plugin].name, error = %e, "plugin failed");
                     let _ = ctx.reply("Something went wrong.").await;
                 }
-                return;
             }
         }
     }
@@ -205,6 +286,76 @@ mod tests {
     fn echo_alias_works() {
         let echo = PLUGINS.iter().find(|p| p.name == "echo").unwrap();
         assert!(parse_command(echo, ".msg hello world").is_some());
+    }
+
+    fn test_msg(text: &str, sender: &str, is_group: bool, ts: i64) -> InboundMessage {
+        InboundMessage {
+            id: "M1".into(),
+            chat: if is_group {
+                "g@g.us".into()
+            } else {
+                sender.into()
+            },
+            sender: sender.into(),
+            sender_alt: None,
+            is_group,
+            is_from_me: false,
+            timestamp: ts,
+            text: Some(text.into()),
+            mentions: vec![],
+            quoted: None,
+        }
+    }
+
+    fn test_config(owners: &[&str], self_mode: bool) -> Config {
+        let o = owners.join(",");
+        Config::from_vars(move |k| match k {
+            "OWNERS" => Some(o.clone()),
+            "SELF" => Some(self_mode.to_string()),
+            _ => None,
+        })
+        .unwrap()
+    }
+
+    #[test]
+    fn pipeline_dispatch_deny_and_drop() {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs() as i64;
+        let cfg = test_config(&["6281"], true);
+
+        let m = test_msg("/ping", "999@s.whatsapp.net", false, now);
+        assert_eq!(route_message(&m, &cfg), RouteDecision::Deny("self"));
+        let m = test_msg("/ping", "6281@s.whatsapp.net", false, now);
+        assert!(matches!(
+            route_message(&m, &cfg),
+            RouteDecision::Dispatch { .. }
+        ));
+        let m = test_msg("/ping", "6281@s.whatsapp.net", false, now - 3600);
+        assert_eq!(route_message(&m, &cfg), RouteDecision::Drop);
+        let mut m = test_msg("/ping", "6281@s.whatsapp.net", false, now);
+        m.is_from_me = true;
+        assert_eq!(route_message(&m, &cfg), RouteDecision::Drop);
+        let mut m = test_msg("/ping", "6281@s.whatsapp.net", false, now);
+        m.text = None;
+        assert_eq!(route_message(&m, &cfg), RouteDecision::Drop);
+        let m = test_msg("hello", "6281@s.whatsapp.net", false, now);
+        assert_eq!(route_message(&m, &cfg), RouteDecision::Drop);
+    }
+
+    #[test]
+    fn command_log_formatting_matches_bun_labels() {
+        assert_eq!(id_format("6281@s.whatsapp.net"), "PN");
+        assert_eq!(id_format("999@lid"), "LID");
+        assert_eq!(chat_context("123@g.us"), "Group");
+        assert_eq!(chat_context("6281@s.whatsapp.net"), "Private");
+        assert_eq!(chat_context("x@newsletter"), "Channel");
+        assert_eq!(chat_context("status@broadcast"), "Broadcast");
+        let line = format_command_log("Alice", "6281@s.whatsapp.net", "123@g.us", ".ping");
+        assert!(line.contains(".ping executed"));
+        assert!(line.contains("id=PN"));
+        assert!(line.contains("chat=Group"));
     }
 
     #[test]
@@ -327,18 +478,16 @@ mod concurrency_tests {
         let dir = tempfile::tempdir().unwrap();
         let cold = Arc::new(ColdStore::open(&dir.path().join("liora.db"), 14, 100).unwrap());
         let hot = Arc::new(HotStore::new(10, 1024));
-        let config = Arc::new(Config {
-            owners: vec![],
-            pairing_number: None,
-            pairing_code: None,
-            self_mode: false,
-            log_level: "info".into(),
-            database_dir: dir.path().to_path_buf(),
-            store_retention_days: 14,
-            store_max_messages: 100,
-            hot_max_entries: 10,
-            hot_max_bytes: 1024,
-        });
+        let config = Arc::new(
+            Config::from_vars(|k| match k {
+                "LIORA_DATABASE_DIR" => Some(dir.path().to_string_lossy().to_string()),
+                "HOT_STORE_MAX_ENTRIES" => Some("10".into()),
+                "HOT_STORE_MAX_BYTES" => Some("1024".into()),
+                "STORE_MAX_MESSAGES" => Some("100".into()),
+                _ => None,
+            })
+            .unwrap(),
+        );
         let router = Router::new(config, cold, hot);
 
         assert_eq!(router.drain(std::time::Duration::from_millis(100)).await, 0);
