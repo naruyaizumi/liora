@@ -68,6 +68,43 @@ impl Router {
     }
 }
 
+/// JID identity format label, mirroring handler.ts `getIdFormat`.
+pub fn id_format(jid: &str) -> &'static str {
+    if jid.ends_with("@lid") {
+        "LID"
+    } else if jid.ends_with("@s.whatsapp.net") {
+        "PN"
+    } else if jid.starts_with('@') {
+        "Username"
+    } else {
+        "Unknown"
+    }
+}
+
+/// Chat context label, mirroring handler.ts `getChatContext`.
+pub fn chat_context(jid: &str) -> &'static str {
+    if jid.ends_with("@g.us") {
+        "Group"
+    } else if jid.ends_with("@broadcast") {
+        "Broadcast"
+    } else if jid.ends_with("@newsletter") {
+        "Channel"
+    } else if jid.ends_with("@lid") || jid.ends_with("@s.whatsapp.net") {
+        "Private"
+    } else {
+        "Unknown"
+    }
+}
+
+/// Structured command-execution log line, mirroring handler.ts `printMessage`.
+pub fn format_command_log(user: &str, sender: &str, chat: &str, cmd: &str) -> String {
+    format!(
+        "{cmd} executed | user={user} sender={sender} id={} chat={}",
+        id_format(sender),
+        chat_context(chat)
+    )
+}
+
 /// Pure permission-gate decision, mirroring the Bun bot's plugin gates.
 /// Returns Ok(()) when the command may run, otherwise a reason label.
 pub fn gate_check(
@@ -178,23 +215,36 @@ impl Router {
             }
         }
 
-        match route_message(&msg, &self.config) {
-            RouteDecision::Drop => {}
-            RouteDecision::Deny(reason) => {
-                let text = match reason {
-                    "owner" => "owner only",
-                    "group" => "group only",
-                    _ => return,
-                };
-                let _ = ctx.reply(text).await;
-            }
-            RouteDecision::Dispatch {
-                plugin,
-                prefix,
-                name,
-                args,
-            } => {
-                tracing::info!(plugin = PLUGINS[plugin].name, prefix = %prefix, name = %name, "dispatch command");
+        let body = match &msg.text {
+            Some(t) => t.clone(),
+            None => return,
+        };
+
+        for plugin in PLUGINS {
+            if let Some((_p, _name, args)) = parse_command(plugin, &body) {
+                let is_owner = self.config.is_owner(&msg.sender);
+                match gate_check(plugin, is_owner, msg.is_group, self.config.self_mode) {
+                    Ok(()) => {}
+                    Err("owner") => {
+                        let _ = ctx.reply("owner only").await;
+                        return;
+                    }
+                    Err("group") => {
+                        let _ = ctx.reply("group only").await;
+                        return;
+                    }
+                    Err(_) => return,
+                }
+                tracing::info!(
+                    "{}",
+                    format_command_log(
+                        &msg.sender,
+                        &msg.sender,
+                        &msg.chat,
+                        &format!("{}{}", _p, _name)
+                    )
+                );
+                let arg_vec: Vec<String> = args.split_whitespace().map(str::to_string).collect();
                 let cctx = CommandCtx {
                     message: &msg,
                     args: &args,
@@ -292,6 +342,20 @@ mod tests {
         assert_eq!(route_message(&m, &cfg), RouteDecision::Drop);
         let m = test_msg("hello", "6281@s.whatsapp.net", false, now);
         assert_eq!(route_message(&m, &cfg), RouteDecision::Drop);
+    }
+
+    #[test]
+    fn command_log_formatting_matches_bun_labels() {
+        assert_eq!(id_format("6281@s.whatsapp.net"), "PN");
+        assert_eq!(id_format("999@lid"), "LID");
+        assert_eq!(chat_context("123@g.us"), "Group");
+        assert_eq!(chat_context("6281@s.whatsapp.net"), "Private");
+        assert_eq!(chat_context("x@newsletter"), "Channel");
+        assert_eq!(chat_context("status@broadcast"), "Broadcast");
+        let line = format_command_log("Alice", "6281@s.whatsapp.net", "123@g.us", ".ping");
+        assert!(line.contains(".ping executed"));
+        assert!(line.contains("id=PN"));
+        assert!(line.contains("chat=Group"));
     }
 
     #[test]
@@ -414,18 +478,16 @@ mod concurrency_tests {
         let dir = tempfile::tempdir().unwrap();
         let cold = Arc::new(ColdStore::open(&dir.path().join("liora.db"), 14, 100).unwrap());
         let hot = Arc::new(HotStore::new(10, 1024));
-        let config = Arc::new(Config {
-            owners: vec![],
-            pairing_number: None,
-            pairing_code: None,
-            self_mode: false,
-            log_level: "info".into(),
-            database_dir: dir.path().to_path_buf(),
-            store_retention_days: 14,
-            store_max_messages: 100,
-            hot_max_entries: 10,
-            hot_max_bytes: 1024,
-        });
+        let config = Arc::new(
+            Config::from_vars(|k| match k {
+                "LIORA_DATABASE_DIR" => Some(dir.path().to_string_lossy().to_string()),
+                "HOT_STORE_MAX_ENTRIES" => Some("10".into()),
+                "HOT_STORE_MAX_BYTES" => Some("1024".into()),
+                "STORE_MAX_MESSAGES" => Some("100".into()),
+                _ => None,
+            })
+            .unwrap(),
+        );
         let router = Router::new(config, cold, hot);
 
         assert_eq!(router.drain(std::time::Duration::from_millis(100)).await, 0);
