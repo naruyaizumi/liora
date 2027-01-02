@@ -73,6 +73,37 @@ const isActive = (href: string) => {
             <polygon points="1374,18 1394,8 1414,18"></polygon>
             <rect x="1418" y="24" width="22" height="16"></rect>
         </g>
+        <g class="skyline-castle">
+            <rect x="120" y="8" width="14" height="32"></rect>
+            <rect x="114" y="2" width="6" height="8"></rect>
+            <rect x="126" y="2" width="6" height="8"></rect>
+            <rect x="140" y="20" width="90" height="20"></rect>
+            <rect x="150" y="12" width="10" height="10"></rect>
+            <rect x="170" y="12" width="10" height="10"></rect>
+            <rect x="210" y="12" width="10" height="10"></rect>
+            <rect x="230" y="4" width="16" height="36"></rect>
+            <rect x="224" y="-2" width="7" height="8"></rect>
+            <rect x="236" y="-2" width="7" height="8"></rect>
+            <rect x="460" y="14" width="12" height="26"></rect>
+            <rect x="455" y="8" width="5" height="8"></rect>
+            <rect x="466" y="8" width="5" height="8"></rect>
+            <rect x="478" y="22" width="80" height="18"></rect>
+            <rect x="700" y="6" width="16" height="34"></rect>
+            <rect x="694" y="0" width="7" height="8"></rect>
+            <rect x="706" y="0" width="7" height="8"></rect>
+            <rect x="722" y="18" width="96" height="22"></rect>
+            <rect x="740" y="10" width="10" height="10"></rect>
+            <rect x="770" y="10" width="10" height="10"></rect>
+            <rect x="800" y="10" width="10" height="10"></rect>
+            <rect x="1060" y="10" width="14" height="30"></rect>
+            <rect x="1054" y="4" width="6" height="8"></rect>
+            <rect x="1066" y="4" width="6" height="8"></rect>
+            <rect x="1080" y="20" width="86" height="20"></rect>
+            <rect x="1300" y="8" width="14" height="32"></rect>
+            <rect x="1294" y="2" width="6" height="8"></rect>
+            <rect x="1306" y="2" width="6" height="8"></rect>
+            <rect x="1320" y="22" width="80" height="18"></rect>
+        </g>
         <g class="skyline-windows">
             <rect x="60" y="20" width="4" height="4"></rect>
             <rect x="150" y="18" width="4" height="4"></rect>
@@ -252,6 +283,7 @@ const isActive = (href: string) => {
             let open = false;
             let dragStartY = 0;
             let dragging = false;
+            let dragMoved = false;
             const sync = () => {
                 open = !panel.hidden;
                 cord.setAttribute("aria-expanded", String(open));
@@ -268,19 +300,28 @@ const isActive = (href: string) => {
             };
             cord.addEventListener("pointerdown", (event) => {
                 dragging = true;
+                dragMoved = false;
                 dragStartY = event.clientY;
                 cord.setPointerCapture(event.pointerId);
             });
+            let dragDelta = 0;
             cord.addEventListener("pointermove", (event) => {
                 if (!dragging) return;
-                const pull = Math.max(0, event.clientY - dragStartY);
+                dragDelta = event.clientY - dragStartY;
+                if (Math.abs(dragDelta) > 8) dragMoved = true;
+                const pull = Math.max(0, dragDelta);
                 cord.style.setProperty("--rope-pull", `${Math.min(pull, 46)}px`);
                 if (pull > 42 && !open) setOpen(true);
+                if (dragDelta < -30 && open) setOpen(false);
             });
             const endDrag = () => {
                 dragging = false;
+                const wasOpen = open;
                 cord.style.setProperty("--rope-pull", "0px");
-                if (!open) setOpen(true);
+                if (dragDelta < -30) setOpen(false);
+                else if (!dragMoved && wasOpen) setOpen(false);
+                else if (!wasOpen) setOpen(true);
+                dragDelta = 0;
             };
             cord.addEventListener("pointerup", endDrag);
             cord.addEventListener("pointercancel", endDrag);
@@ -348,6 +389,21 @@ const isActive = (href: string) => {
     .header-skyline .skyline-windows {
         fill: var(--color-amber);
         opacity: 0.85;
+    }
+
+    .header-skyline .skyline-castle {
+        display: none;
+        fill: var(--color-bg-elevated);
+        stroke: var(--color-border);
+        stroke-width: 2;
+    }
+
+    :root[data-theme="medieval"] .header-skyline .skyline-castle {
+        display: block;
+    }
+
+    :root[data-theme="medieval"] .header-skyline .skyline-fill {
+        display: none;
     }
 
     .site-header.is-scrolled {

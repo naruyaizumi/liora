@@ -452,3 +452,126 @@
     --color-grid: rgba(106, 168, 216, 0.05);
     --color-hard-shadow: #0a1018;
 }
+
+/* Footer fields and trees adapt to the active theme and season. */
+:root {
+    --footer-field: #6a8a3e;
+    --footer-field-back: #7a9a4a;
+    --footer-trunk: #6a4a2a;
+    --footer-leaves: #3f7a3a;
+    --footer-house: #8a6a4a;
+    --footer-roof: #5a3a6a;
+    --footer-gate: #241a2e;
+}
+
+:root[data-theme="dawn"] {
+    --footer-field: #8a7a9a;
+    --footer-field-back: #9a8aaa;
+    --footer-leaves: #6a7a5a;
+}
+
+:root[data-theme="morning"],
+:root[data-theme="light"] {
+    --footer-field: #6a8a3e;
+    --footer-field-back: #7a9a4a;
+    --footer-leaves: #3f7a3a;
+}
+
+:root[data-theme="noon"] {
+    --footer-field: #7a9a3e;
+    --footer-field-back: #8aaa4e;
+    --footer-leaves: #2f7a4a;
+}
+
+:root[data-theme="afternoon"],
+:root[data-theme="golden"] {
+    --footer-field: #a8923e;
+    --footer-field-back: #b8a24e;
+    --footer-leaves: #7a6a2a;
+}
+
+:root[data-theme="sunset"] {
+    --footer-field: #6a4a3a;
+    --footer-field-back: #7a5a42;
+    --footer-leaves: #8a4a2a;
+}
+
+:root[data-theme="evening"] {
+    --footer-field: #2a3a4a;
+    --footer-field-back: #32445a;
+    --footer-leaves: #2a5a4a;
+}
+
+:root[data-theme="night"],
+:root[data-theme="dark"] {
+    --footer-field: #1d3050;
+    --footer-field-back: #24395c;
+    --footer-leaves: #1f4a3a;
+    --footer-house: #2b3a55;
+    --footer-roof: #1a2a44;
+}
+
+:root[data-theme="autumn-day"] {
+    --footer-field: #b8923e;
+    --footer-field-back: #c8a24e;
+    --footer-leaves: #c06a1e;
+}
+
+:root[data-theme="autumn-night"] {
+    --footer-field: #4a3040;
+    --footer-field-back: #5a3a4c;
+    --footer-leaves: #b05a2a;
+}
+
+:root[data-theme="snow"] {
+    --footer-field: #dbe4f0;
+    --footer-field-back: #e8eef7;
+    --footer-leaves: #7a8a9a;
+    --footer-trunk: #5a4a3a;
+    --footer-house: #8a97ad;
+    --footer-roof: #5a6a80;
+}
+
+:root[data-theme="rain"] {
+    --footer-field: #223040;
+    --footer-field-back: #2a3a4e;
+    --footer-leaves: #2a4a3a;
+    --footer-house: #33465e;
+    --footer-roof: #22303f;
+}
+
+:root[data-theme="medieval"] {
+    --footer-field: #2e3a2a;
+    --footer-field-back: #3a4a34;
+    --footer-trunk: #4a3520;
+    --footer-leaves: #3a5a3a;
+    --footer-house: #4a3a5a;
+    --footer-roof: #d9a441;
+    --footer-gate: #171221;
+}
+
+/* Medieval atmosphere: torch-lit hero signals and warm banner line. */
+:root[data-theme="medieval"] .backdrop-signal {
+    background: #d9a441;
+    box-shadow:
+        16px 16px 0 var(--color-border),
+        32px 0 0 #e8b54a;
+}
+
+:root[data-theme="medieval"] .site-header {
+    border-bottom-color: #d9a441;
+}
+
+:root[data-theme="medieval"] .header-progress {
+    background: #e8b54a;
+}
+
+:root[data-theme="medieval"] .world-hero {
+    border-bottom-color: #5a4a7a;
+}
+
+:root[data-theme="medieval"] body {
+    background-image:
+        repeating-linear-gradient(0deg, transparent 0 31px, var(--color-grid) 31px 32px),
+        repeating-linear-gradient(90deg, transparent 0 31px, var(--color-grid) 31px 32px);
+}

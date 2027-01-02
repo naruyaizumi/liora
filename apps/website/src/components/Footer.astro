@@ -49,7 +49,74 @@ const groups: Array<{
 ];
 ---
 
-<footer class="site-footer">
+<footer class="site-footer" data-site-footer>
+    <svg
+        class="footer-scene"
+        viewBox="0 0 1440 80"
+        preserveAspectRatio="xMidYMax slice"
+        aria-hidden="true"
+        shape-rendering="crispEdges"
+    >
+        <g class="footer-castle">
+            <rect x="1180" y="18" width="60" height="62"></rect>
+            <rect x="1172" y="10" width="12" height="12"></rect>
+            <rect x="1196" y="10" width="12" height="12"></rect>
+            <rect x="1220" y="10" width="12" height="12"></rect>
+            <rect x="1244" y="10" width="12" height="12"></rect>
+            <rect x="1246" y="34" width="56" height="46"></rect>
+            <rect x="1240" y="26" width="10" height="10"></rect>
+            <rect x="1292" y="26" width="10" height="10"></rect>
+            <rect x="1204" y="44" width="12" height="20" class="footer-castle-gate"></rect>
+            <rect x="1210" y="30" width="6" height="8" class="footer-window"></rect>
+            <rect x="1264" y="44" width="6" height="8" class="footer-window"></rect>
+        </g>
+        <g class="footer-fields">
+            <rect x="0" y="56" width="1440" height="10"></rect>
+            <rect x="0" y="66" width="1440" height="14" class="field-back"></rect>
+            <rect x="0" y="72" width="1440" height="8"></rect>
+        </g>
+        <g class="footer-trees">
+            <g transform="translate(90,0)">
+                <rect class="trunk" x="14" y="40" width="8" height="22"></rect>
+                <rect class="leaves" x="2" y="22" width="32" height="20"></rect>
+                <rect class="leaves" x="8" y="12" width="20" height="12"></rect>
+                <rect class="snowcap" x="8" y="10" width="20" height="5"></rect>
+            </g>
+            <g transform="translate(300,6)">
+                <rect class="trunk" x="12" y="38" width="7" height="20"></rect>
+                <rect class="leaves" x="0" y="22" width="30" height="18"></rect>
+                <rect class="snowcap" x="4" y="19" width="22" height="5"></rect>
+            </g>
+            <g transform="translate(560,0)">
+                <rect class="trunk" x="14" y="42" width="8" height="20"></rect>
+                <rect class="leaves" x="2" y="24" width="32" height="20"></rect>
+                <rect class="leaves" x="9" y="14" width="18" height="12"></rect>
+                <rect class="snowcap" x="9" y="12" width="18" height="5"></rect>
+            </g>
+            <g transform="translate(820,8)">
+                <rect class="trunk" x="11" y="38" width="7" height="18"></rect>
+                <rect class="leaves" x="0" y="24" width="28" height="16"></rect>
+                <rect class="snowcap" x="4" y="21" width="20" height="5"></rect>
+            </g>
+            <g transform="translate(1040,2)">
+                <rect class="trunk" x="13" y="40" width="8" height="20"></rect>
+                <rect class="leaves" x="1" y="22" width="32" height="20"></rect>
+                <rect class="leaves" x="8" y="12" width="18" height="12"></rect>
+                <rect class="snowcap" x="8" y="10" width="18" height="5"></rect>
+            </g>
+        </g>
+        <g class="footer-farmhouse">
+            <rect x="660" y="40" width="46" height="22"></rect>
+            <polygon points="656,40 683,26 710,40"></polygon>
+            <rect class="footer-window" x="676" y="48" width="8" height="8"></rect>
+        </g>
+        <g class="footer-torches">
+            <rect x="420" y="46" width="4" height="16" class="torch-stick"></rect>
+            <rect x="418" y="40" width="8" height="7" class="torch-flame"></rect>
+            <rect x="980" y="46" width="4" height="16" class="torch-stick"></rect>
+            <rect x="978" y="40" width="8" height="7" class="torch-flame"></rect>
+        </g>
+    </svg>
     <div class="container footer-top">
         <div class="footer-brand">
             <Brand />
@@ -111,6 +178,85 @@ const groups: Array<{
 </footer>
 
 <style>
+    .footer-scene {
+        display: block;
+        width: 100%;
+        height: clamp(48px, 7vw, 80px);
+        border-bottom: 2px solid var(--color-border);
+    }
+
+    .footer-scene .footer-fields rect {
+        fill: var(--footer-field, #6a8a3e);
+    }
+
+    .footer-scene .field-back {
+        fill: var(--footer-field-back, #7a9a4a);
+    }
+
+    .footer-scene .trunk {
+        fill: var(--footer-trunk, #6a4a2a);
+    }
+
+    .footer-scene .leaves {
+        fill: var(--footer-leaves, #3f7a3a);
+    }
+
+    .footer-scene .snowcap {
+        fill: #f4f8fd;
+        opacity: 0;
+        transition: opacity var(--transition-normal);
+    }
+
+    .footer-scene .footer-farmhouse rect:first-child,
+    .footer-scene .footer-castle rect {
+        fill: var(--footer-house, #8a6a4a);
+    }
+
+    .footer-scene .footer-farmhouse polygon {
+        fill: var(--footer-roof, #5a3a6a);
+    }
+
+    .footer-scene .footer-window {
+        fill: var(--color-amber);
+        opacity: 0.9;
+    }
+
+    .footer-scene .footer-castle {
+        display: none;
+    }
+
+    .footer-scene .footer-castle-gate {
+        fill: var(--footer-gate, #241a2e);
+    }
+
+    .footer-scene .torch-stick {
+        fill: var(--footer-trunk, #6a4a2a);
+    }
+
+    .footer-scene .torch-flame {
+        fill: var(--color-amber);
+        opacity: 0;
+        transition: opacity var(--transition-normal);
+    }
+
+    :root[data-theme="snow"] .footer-scene .snowcap {
+        opacity: 1;
+    }
+
+    :root[data-theme="medieval"] .footer-scene .footer-castle {
+        display: block;
+    }
+
+    :root[data-theme="medieval"] .footer-scene .torch-flame,
+    :root[data-theme="night"] .footer-scene .torch-flame,
+    :root[data-theme="dark"] .footer-scene .torch-flame,
+    :root[data-theme="evening"] .footer-scene .torch-flame,
+    :root[data-theme="sunset"] .footer-scene .torch-flame,
+    :root[data-theme="autumn-night"] .footer-scene .torch-flame,
+    :root[data-theme="rain"] .footer-scene .torch-flame {
+        opacity: 1;
+    }
+
     .site-footer {
         margin-top: var(--space-12);
         border-top: 1px solid var(--color-border);
