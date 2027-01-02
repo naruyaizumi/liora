@@ -27,6 +27,7 @@ mod msgaction;
 #[allow(dead_code)] // owner command tables; live app-state calls pending
 mod owner;
 mod plugins;
+mod router;
 #[allow(dead_code)] // SSRF guard for the live safe-fetch path
 mod ssrf;
 #[allow(dead_code)] // EXIF muxing lands with the live media pipeline
@@ -47,7 +48,7 @@ async fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| {
-                format!("liora_bot_rs={},whatsapp_rust=info", config.log_level).into()
+                format!("liora={},whatsapp_rust=info", config.log_level).into()
             }),
         )
         .init();
@@ -139,6 +140,7 @@ async fn periodic_metrics(client: Arc<whatsapp_rust::prelude::Client>) {
         tick.tick().await;
         let mem = client.memory_report().await;
         let res = client.resource_report().await;
-        tracing::info!(?mem, ?res, "periodic resource report");
+        let stats = client.stats();
+        tracing::info!(?mem, ?res, ?stats, "periodic resource report");
     }
 }

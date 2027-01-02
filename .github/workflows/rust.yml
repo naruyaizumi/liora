@@ -1,4 +1,4 @@
-name: bot-rs (Rust)
+name: Rust (official CI)
 
 on:
     push:
