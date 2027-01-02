@@ -1,5 +1,5 @@
 # ============================================
-# BUN RUNTIME & DEPENDENCIES
+# JS TOOLING (website) & DEPENDENCIES
 # ============================================
 node_modules/
 
@@ -38,7 +38,7 @@ storage/
 session.db
 temp.db
 test.db
-apps/bot/src/database/store.db*
+apps/bot-rs/data/*.db*
 
 # ============================================
 # LOGS & PROCESS RUNTIME FILES
@@ -125,7 +125,6 @@ docker-compose.override.yml
 # ============================================
 .bun-cache/coverage/
 release-notes.md
-badges-out/
 
 # Rust crate build output
 apps/bot-rs/target/
