@@ -13,8 +13,8 @@ set -Eeuo pipefail
 LIORA_DIR="${LIORA_DIR:-/opt/liora}"
 [ -d "$LIORA_DIR" ] || LIORA_DIR="$HOME/liora"
 LIORA_BACKEND="${LIORA_BACKEND:-auto}"
-SERVICE_NAME="${LIORA_SERVICE_NAME:-liora-bot-rs}"
-BIN="$LIORA_DIR/bin/liora-bot-rs"
+SERVICE_NAME="${LIORA_SERVICE_NAME:-liora}"
+BIN="$LIORA_DIR/bin/liora"
 ENV_FILE="$LIORA_DIR/.env"
 DATA_DIR="$LIORA_DIR/data"
 BACKUP_DIR="$LIORA_DIR/backups"
@@ -163,14 +163,14 @@ do_update() {
     cargo build --release --locked --manifest-path "$src/apps/bot-rs/Cargo.toml"
     local bak="$BACKUP_DIR/bin-$(date -u +%Y%m%dT%H%M%SZ)"
     mkdir -p "$bak"
-    [ -x "$BIN" ] && cp -a "$BIN" "$bak/liora-bot-rs"   # rollback copy
-    install -m 0755 "$src/apps/bot-rs/target/release/liora-bot-rs" "$BIN"
+    [ -x "$BIN" ] && cp -a "$BIN" "$bak/liora"   # rollback copy
+    install -m 0755 "$src/apps/bot-rs/target/release/liora" "$BIN"
     if LIORA_DRY_RUN=1 LIORA_DATABASE_DIR="$DATA_DIR" "$BIN" >/dev/null 2>&1; then
         log "update OK (previous binary kept at $bak for rollback)"
         do_start
     else
         warn "new binary failed dry-run — rolling back"
-        [ -x "$bak/liora-bot-rs" ] && install -m 0755 "$bak/liora-bot-rs" "$BIN"
+        [ -x "$bak/liora" ] && install -m 0755 "$bak/liora" "$BIN"
         do_start || true
         die "update rolled back"
     fi
