@@ -1,18 +1,21 @@
 #!/usr/bin/env bash
 # =====================================================================
-# Liora Rust installer — clean-VPS installation for the Rust runtime.
+# Liora installer — production installs download a verified prebuilt binary.
 #
 # Usage (after this script is published at an official URL):
 #   curl -fsSL <official-install-url> | bash
 # Local:  bash install.sh [options]
 #
 # Modes:
-#   prod   (default) install a verified prebuilt release binary when
-#          LIORA_RELEASE_URL + LIORA_RELEASE_SHA256 are provided; otherwise
-#          falls back to a source build (installs the Rust toolchain).
-#   source build from a git clone/ref (installs the Rust toolchain).
+#   prod   (default) download the official prebuilt release binary for this
+#          OS/arch, verify its SHA-256 against the release SHA256SUMS
+#          manifest, then install. No Rust toolchain is installed. Fails
+#          clearly if no official release exists — never silently compiles.
+#   source developer/advanced: clone and build with cargo (installs Rust).
 #
-# No Bun/Node.js/pnpm is required or installed. Idempotent: safe to re-run.
+# Supported platforms: Linux x86_64/aarch64, macOS x86_64/arm64.
+# Windows is not supported. No Bun/Node.js/pnpm is required or installed.
+# Idempotent: safe to re-run.
 # =====================================================================
 set -Eeuo pipefail
 
@@ -27,7 +30,12 @@ LIORA_START="${LIORA_START:-0}"
 LIORA_SKIP_DEPS="${LIORA_SKIP_DEPS:-0}"
 LIORA_RELEASE_URL="${LIORA_RELEASE_URL:-}"
 LIORA_RELEASE_SHA256="${LIORA_RELEASE_SHA256:-}"
+# Official release asset endpoint ("latest" or a pinned tag). Overridable only for tests.
+LIORA_RELEASE_BASE="${LIORA_RELEASE_BASE:-https://github.com/naruyaizumi/liora/releases/latest/download}"
+LIORA_RELEASE_TAG="${LIORA_RELEASE_TAG:-}"
 REPO_URL="https://github.com/naruyaizumi/liora.git"
+KERNEL="$(uname -s)"
+ARCH="$(uname -m)"
 RUST_MIN_MAJOR=1
 RUST_MIN_MINOR=95
 
@@ -42,10 +50,10 @@ Liora Rust installer
 Usage: bash install.sh [options]
 
   -y, --yes                 Accept defaults, skip confirmations
-  --mode MODE               prod (default) | source
+  --mode MODE               prod (default: verified prebuilt binary) | source (build with cargo)
   --dir PATH                Install directory (default: /opt/liora as root, ~/liora otherwise)
   --version REF             Git ref for source mode (default: main)
-  --backend NAME            auto | systemd | native   (native = no service manager, PID file)
+  --backend NAME            auto | systemd | launchd | native (Linux: systemd; macOS: launchd; native = PID file)
   --user NAME               Dedicated service user (default: liora; created when root)
   --start                   Enable+start the service after install (asks unless -y)
   --skip-deps               Do not install system packages
@@ -101,35 +109,60 @@ fi
 need_sudo() { ! is_root && [ -n "$SUDO" ]; }
 
 detect_os() {
-    . /etc/os-release 2>/dev/null || die "cannot read /etc/os-release"
-    case "${ID:-}" in
-        ubuntu|debian) OS_FAMILY="debian" ;;
-        *) die "unsupported OS '${ID:-unknown}' (initial support: Ubuntu/Debian)" ;;
+    OS_KERNEL="${LIORA_KERNEL_OVERRIDE:-$KERNEL}"
+    OS_ARCH="${LIORA_ARCH_OVERRIDE:-$ARCH}"
+    case "$OS_KERNEL" in
+        Linux)
+            . /etc/os-release 2>/dev/null || die "cannot read /etc/os-release"
+            case "${ID:-}" in
+                ubuntu|debian) OS_FAMILY="debian" ;;
+                *) die "unsupported OS '${ID:-unknown}' (supported: Ubuntu, Debian, macOS)" ;;
+            esac
+            ;;
+        Darwin) OS_FAMILY="macos" ;;
+        *) die "unsupported operating system '$OS_KERNEL' (supported: Linux, macOS; Windows is not supported)" ;;
     esac
-    ARCH="$(uname -m)"
-    case "$ARCH" in
-        x86_64) RUST_TARGET="x86_64-unknown-linux-gnu" ;;
-        aarch64|arm64) RUST_TARGET="aarch64-unknown-linux-gnu" ;;
-        *) die "unsupported architecture '$ARCH'" ;;
+    case "$OS_ARCH" in
+        x86_64) ;;
+        aarch64|arm64) OS_ARCH="aarch64" ;;
+        *) die "unsupported architecture '$OS_ARCH' (supported: x86_64, aarch64)" ;;
     esac
-    log "detected: $ID $VERSION_ID, $ARCH ($RUST_TARGET)"
+    case "$OS_KERNEL" in
+        Linux) RUST_TARGET="${OS_ARCH}-unknown-linux-gnu" ;;
+        Darwin) RUST_TARGET="${OS_ARCH}-apple-darwin" ;;
+    esac
+    log "detected: ${OS_FAMILY} $OS_ARCH ($RUST_TARGET)"
+}
+
+# Map OS/arch to the official release artifact name. Pure function so the
+# installer test suite can exercise every mapping without real hardware.
+artifact_name() {
+    local kernel="${1:-$OS_KERNEL}" arch="${2:-$OS_ARCH}"
+    case "$arch" in arm64) arch="aarch64" ;; esac
+    case "$kernel" in
+        Linux)  case "$arch" in x86_64)  echo "liora-linux-x86_64.tar.gz";  return 0 ;;
+                           aarch64) echo "liora-linux-aarch64.tar.gz"; return 0 ;;
+                           *) return 1 ;; esac ;;
+        Darwin) case "$arch" in x86_64)  echo "liora-macos-x86_64.tar.gz";  return 0 ;;
+                           aarch64) echo "liora-macos-aarch64.tar.gz"; return 0 ;;
+                           *) return 1 ;; esac ;;
+        *) return 1 ;;
+    esac
 }
 
 install_deps() {
     [ "$LIORA_SKIP_DEPS" = 1 ] && { log "skipping dependency installation (--skip-deps)"; return 0; }
-    command -v curl >/dev/null 2>&1 || NEED_CURL=1
-    command -v git >/dev/null 2>&1 || NEED_GIT=1
-    command -v ca-certificates >/dev/null 2>&1 || true
-    local pkgs=()
-    [ "${NEED_CURL:-0}" = 1 ] && pkgs+=(curl)
-    [ "${NEED_GIT:-0}" = 1 ] && pkgs+=(git)
-    pkgs+=(ca-certificates)
-    if [ "${#pkgs[@]}" -gt 0 ]; then
+    command -v curl >/dev/null 2>&1 || die "curl is required (preinstalled on macOS and most Linux distros)"
+    command -v tar >/dev/null 2>&1 || die "tar is required"
+    command -v sha256sum >/dev/null 2>&1 || command -v shasum >/dev/null 2>&1 || die "sha256sum or shasum is required"
+    if [ "$OS_FAMILY" = "debian" ]; then
+        local pkgs=(ca-certificates)
+        command -v git >/dev/null 2>&1 || pkgs+=(git)
         log "installing packages: ${pkgs[*]}"
         $SUDO apt-get update -qq
         $SUDO apt-get install -y -qq "${pkgs[@]}"
     fi
-    command -v curl >/dev/null 2>&1 || die "curl is required"
+    # macOS: curl/tar/shasum ship with the base system; no package manager needed.
 }
 
 install_rust_toolchain() {
@@ -237,19 +270,67 @@ build_from_source() {
     $SUDO install -m 0755 "$LIORA_DIR/src/apps/bot/target/release/liora" "$LIORA_DIR/bin/liora"
 }
 
+sha256_of() {
+    if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | awk '{print $1}'
+    else shasum -a 256 "$1" | awk '{print $1}'; fi
+}
+
+verify_sha256() {
+    # $1 = file, $2 = expected hex digest
+    local actual
+    actual="$(sha256_of "$1")"
+    [ "$actual" = "$2" ] || die "SHA-256 mismatch for $1 (expected $2, got $actual) — refusing to install an unverified binary"
+}
+
 install_release_binary() {
-    # Only used when a real, published release URL + checksum are provided.
-    # We never invent or advertise a URL that does not exist.
+    # Advanced/test override: a direct artifact URL plus its expected checksum.
     [ -n "$LIORA_RELEASE_URL" ] || return 1
     [ -n "$LIORA_RELEASE_SHA256" ] || die "--release-sha256 is required with --release-url (checksum verification is mandatory)"
-    local tmp
+    local tmp bin
     tmp="$(mktemp -d)"
-    local bin="$tmp/liora"
-    log "downloading release artifact"
-    curl -fsSL "$LIORA_RELEASE_URL" -o "$bin"
-    printf '%s  %s\n' "$LIORA_RELEASE_SHA256" "$bin" | sha256sum -c - || die "SHA-256 mismatch — refusing to install unverified binary"
+    bin="$tmp/liora"
+    log "downloading release artifact $LIORA_RELEASE_URL"
+    curl -fsSL "$LIORA_RELEASE_URL" -o "$bin" || { rm -rf "$tmp"; return 1; }
+    verify_sha256 "$bin" "$LIORA_RELEASE_SHA256"
     $SUDO install -m 0755 "$bin" "$LIORA_DIR/bin/liora"
     rm -rf "$tmp"
+    return 0
+}
+
+release_base_url() {
+    if [ -n "$LIORA_RELEASE_TAG" ]; then
+        echo "https://github.com/naruyaizumi/liora/releases/download/$LIORA_RELEASE_TAG"
+    else
+        echo "$LIORA_RELEASE_BASE"
+    fi
+}
+
+install_prebuilt() {
+    # Production path: resolve the official release artifact for this platform,
+    # verify it against the release SHA256SUMS manifest, then install.
+    local asset base tmp sums expected
+    asset="$(artifact_name)" || die "no official prebuilt binary for $OS_KERNEL/$OS_ARCH (supported: Linux x86_64/aarch64, macOS x86_64/arm64). Use --mode source on a supported build host."
+    base="$(release_base_url)"
+    tmp="$(mktemp -d)"
+    log "resolving official release artifact: $asset"
+    log "from: $base"
+    if ! curl -fsSL --retry 3 --retry-delay 2 "$base/SHA256SUMS" -o "$tmp/SHA256SUMS"; then
+        rm -rf "$tmp"
+        die "could not download the official SHA256SUMS manifest from $base — no verified release is available. Production installs never compile from source; use --mode source explicitly on a supported host."
+    fi
+    if ! curl -fsSL --retry 3 --retry-delay 2 "$base/$asset" -o "$tmp/$asset"; then
+        rm -rf "$tmp"
+        die "official release does not provide '$asset' for $OS_KERNEL/$OS_ARCH (download failed from $base)."
+    fi
+    expected="$(grep -E "^[0-9a-f]{64}  $asset\$" "$tmp/SHA256SUMS" | awk '{print $1}')"
+    [ -n "$expected" ] || { rm -rf "$tmp"; die "SHA256SUMS has no entry for $asset — refusing to install an unverified binary"; }
+    log "verifying SHA-256 against the official manifest"
+    verify_sha256 "$tmp/$asset" "$expected"
+    tar -xzf "$tmp/$asset" -C "$tmp" || { rm -rf "$tmp"; die "failed to extract $asset (corrupt or unexpected archive)"; }
+    [ -x "$tmp/liora" ] || { rm -rf "$tmp"; die "archive $asset did not contain an executable 'liora' binary"; }
+    $SUDO install -m 0755 "$tmp/liora" "$LIORA_DIR/bin/liora"
+    rm -rf "$tmp"
+    log "installed verified prebuilt binary ($asset, sha256 $expected)"
     return 0
 }
 
@@ -263,12 +344,10 @@ install_binary() {
         return 0
     fi
     if [ "$LIORA_MODE" = "prod" ]; then
-        if install_release_binary; then
-            log "installed verified release binary"
+        if ! install_release_binary; then
+            install_prebuilt || die "production install failed: no verified prebuilt release available for this platform"
         else
-            warn "no verified release artifacts provided (LIORA_RELEASE_URL/LIORA_RELEASE_SHA256); falling back to source build"
-            LIORA_MODE="source"
-            build_from_source
+            log "installed verified release binary (direct URL)"
         fi
     else
         build_from_source
@@ -348,7 +427,54 @@ EOFUNIT
         "$template"
 }
 
+render_launchd_plist() {
+    local template candidate
+    for candidate in \
+        "$(dirname "${BASH_SOURCE[0]}")/apps/bot/deploy/com.liora.bot.plist.in" \
+        "$LIORA_DIR/src/apps/bot/deploy/com.liora.bot.plist.in"; do
+        [ -f "$candidate" ] && { template="$candidate"; break; }
+    done
+    if [ -z "${template:-}" ]; then
+        warn "no com.liora.bot.plist.in found on disk — using embedded launchd template"
+        cat <<'EOFPLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>com.liora.bot</string>
+    <key>ProgramArguments</key><array><string>@BIN_PATH@</string></array>
+    <key>WorkingDirectory</key><string>@WORK_DIR@</string>
+    <key>RunAtLoad</key><false/>
+    <key>KeepAlive</key><true/>
+    <key>StandardOutPath</key><string>@WORK_DIR@/liora.log</string>
+    <key>StandardErrorPath</key><string>@WORK_DIR@/liora.err.log</string>
+</dict>
+</plist>
+EOFPLIST
+        return 0
+    fi
+    sed -e "s|@WORK_DIR@|$LIORA_DIR|g" -e "s|@BIN_PATH@|$LIORA_DIR/bin/liora|g" "$template"
+}
+
 install_service() {
+    if [ "$OS_KERNEL" = "Darwin" ]; then
+        case "$LIORA_BACKEND" in
+            native) log "backend=native: no service manager; start manually with scripts/liora-ctl.sh start"; return 0 ;;
+            launchd|auto|systemd)
+                if [ "$LIORA_BACKEND" = "systemd" ]; then
+                    die "systemd is not available on macOS — use --backend launchd or native"
+                fi
+                LIORA_BACKEND="launchd"
+                ;;
+        esac
+        local plist_dir="$HOME/Library/LaunchAgents"
+        mkdir -p "$plist_dir"
+        log "installing launchd agent: $plist_dir/com.liora.bot.plist"
+        render_launchd_plist > "$plist_dir/com.liora.bot.plist"
+        chmod 0644 "$plist_dir/com.liora.bot.plist"
+        export SERVICE_UNIT="$plist_dir/com.liora.bot.plist"
+        return 0
+    fi
     case "$LIORA_BACKEND" in
         native) log "backend=native: no service manager; use scripts/liora-ctl.sh (PID-file mode)"; return 0 ;;
         systemd) ;;
@@ -380,13 +506,25 @@ verify_install() {
 }
 
 maybe_start() {
-    [ "$LIORA_BACKEND" = "systemd" ] || { log "native backend: start manually with scripts/liora-ctl.sh start"; return 0; }
-    if [ "$LIORA_START" = 1 ] || confirm "Enable and start $LIORA_SERVICE_NAME now?"; then
-        $SUDO systemctl start "$LIORA_SERVICE_NAME"
-        $SUDO systemctl --no-pager --full status "$LIORA_SERVICE_NAME" || true
-    else
-        log "service installed but not started — start it with: sudo systemctl start $LIORA_SERVICE_NAME"
-    fi
+    case "$LIORA_BACKEND" in
+        systemd)
+            if [ "$LIORA_START" = 1 ] || confirm "Enable and start $LIORA_SERVICE_NAME now?"; then
+                $SUDO systemctl start "$LIORA_SERVICE_NAME"
+                $SUDO systemctl --no-pager --full status "$LIORA_SERVICE_NAME" || true
+            else
+                log "service installed but not started — start it with: sudo systemctl start $LIORA_SERVICE_NAME"
+            fi
+            ;;
+        launchd)
+            if [ "$LIORA_START" = 1 ] || confirm "Load the launchd agent com.liora.bot now?"; then
+                launchctl unload "$HOME/Library/LaunchAgents/com.liora.bot.plist" 2>/dev/null || true
+                launchctl load -w "$HOME/Library/LaunchAgents/com.liora.bot.plist"
+            else
+                log "agent installed but not loaded — load it with: launchctl load -w ~/Library/LaunchAgents/com.liora.bot.plist"
+            fi
+            ;;
+        *) log "native backend: start manually with scripts/liora-ctl.sh start" ;;
+    esac
 }
 
 main() {

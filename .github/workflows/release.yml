@@ -1,0 +1,170 @@
+name: Release (prebuilt binaries)
+
+# Official release pipeline for the Rust bot.
+# - Triggered on version tags (v*); never publishes from pull requests.
+# - workflow_dispatch is allowed for a dry run: it builds and verifies all
+#   targets but only uploads to a DRAFT release when run on a tag ref.
+# - Linux binaries are built on ubuntu-22.04 (glibc 2.35 baseline) so they
+#   run on Ubuntu 22.04+/Debian 12+; SQLite is bundled and TLS is rustls+ring,
+#   so no system OpenSSL is required.
+# - Windows is intentionally excluded.
+
+on:
+    push:
+        tags: ["v*"]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: release-${{ github.ref }}
+    cancel-in-progress: false
+
+env:
+    CARGO_TERM_COLOR: never
+
+jobs:
+    validate:
+        name: Validate (fmt, clippy, tests)
+        runs-on: ubuntu-22.04
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+              with:
+                  persist-credentials: false
+            - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+              with:
+                  toolchain: "1.95"
+                  components: rustfmt, clippy
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+            - run: cargo fmt --check --locked
+            - run: cargo clippy --locked --all-targets -- -D warnings
+            - run: cargo test --locked
+
+    prepare-release:
+        name: Prepare draft release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        runs-on: ubuntu-22.04
+        timeout-minutes: 5
+        permissions:
+            contents: write
+        outputs:
+            tag: ${{ steps.tag.outputs.tag }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+              with:
+                  persist-credentials: false
+            - id: tag
+              run: echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+            - name: Fail if the release already exists (never silently overwrite)
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  TAG: ${{ steps.tag.outputs.tag }}
+              run: |
+                  if gh release view "$TAG" >/dev/null 2>&1; then
+                      echo "release $TAG already exists — refusing to overwrite" >&2
+                      exit 1
+                  fi
+            - name: Create draft release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  TAG: ${{ steps.tag.outputs.tag }}
+              run: gh release create "$TAG" --draft --title "Liora $TAG" --notes "Prebuilt binaries for Linux and macOS. See SHA256SUMS for checksums."
+
+    build:
+        name: Build ${{ matrix.name }}
+        needs: [validate]
+        runs-on: ${{ matrix.runner }}
+        timeout-minutes: 45
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - name: linux-x86_64
+                      runner: ubuntu-22.04
+                      target: x86_64-unknown-linux-gnu
+                      artifact: liora-linux-x86_64.tar.gz
+                    - name: linux-aarch64
+                      runner: ubuntu-22.04-arm
+                      target: aarch64-unknown-linux-gnu
+                      artifact: liora-linux-aarch64.tar.gz
+                    - name: macos-x86_64
+                      runner: macos-13
+                      target: x86_64-apple-darwin
+                      artifact: liora-macos-x86_64.tar.gz
+                      macos_target: "10.13"
+                    - name: macos-aarch64
+                      runner: macos-14
+                      target: aarch64-apple-darwin
+                      artifact: liora-macos-aarch64.tar.gz
+                      macos_target: "11.0"
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+              with:
+                  persist-credentials: false
+            - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+              with:
+                  toolchain: "1.95"
+                  targets: ${{ matrix.target }}
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+            - name: Build release binary
+              run: cargo build --release --locked --target ${{ matrix.target }}
+              env:
+                  MACOSX_DEPLOYMENT_TARGET: ${{ matrix.macos_target || '11.0' }}
+            - name: Smoke-test the binary (offline dry-run)
+              if: matrix.runner == 'ubuntu-22.04' || matrix.runner == 'macos-14'
+              run: |
+                  LIORA_DRY_RUN=1 LIORA_DATABASE_DIR="$(mktemp -d)" ./target/${{ matrix.target }}/release/liora
+            - name: Package artifact
+              run: |
+                  set -e
+                  bin="target/${{ matrix.target }}/release/liora"
+                  [ -x "$bin" ] || { echo "binary missing: $bin" >&2; exit 1; }
+                  mkdir -p dist
+                  tar -czf "dist/${{ matrix.artifact }}" -C "target/${{ matrix.target }}/release" liora
+                  (cd dist && sha256sum "${{ matrix.artifact }}" > "${{ matrix.artifact }}.sha256")
+                  cat "dist/${{ matrix.artifact }}.sha256"
+            - name: Upload to draft release (tag pushes only)
+              if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  TAG: ${{ github.ref_name }}
+              run: gh release upload "$TAG" "dist/${{ matrix.artifact }}" "dist/${{ matrix.artifact }}.sha256" --clobber
+
+    finalize-release:
+        name: Publish release with SHA256SUMS
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        needs: [prepare-release, build]
+        runs-on: ubuntu-22.04
+        timeout-minutes: 10
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+              with:
+                  persist-credentials: false
+            - name: Collect artifacts and build SHA256SUMS
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  TAG: ${{ github.ref_name }}
+              run: |
+                  set -e
+                  mkdir -p dist && cd dist
+                  gh release download "$TAG" --pattern 'liora-*.tar.gz'
+                  sha256sum liora-*.tar.gz > SHA256SUMS
+                  cat SHA256SUMS
+                  # every artifact must have a checksum entry; nothing unverified ships
+                  for f in liora-*.tar.gz; do
+                      grep -q "  $f\$" SHA256SUMS || { echo "missing checksum for $f" >&2; exit 1; }
+                  done
+            - name: Attach checksum manifest and publish
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  TAG: ${{ github.ref_name }}
+              run: |
+                  gh release upload "$TAG" dist/SHA256SUMS --clobber
+                  gh release edit "$TAG" --draft=false
+                  gh release view "$TAG" --json assets --jq '.assets[].name'

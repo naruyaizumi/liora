@@ -1,20 +1,20 @@
 # Installing Liora (Rust runtime)
 
-This guide covers installing and managing the **Rust** Liora runtime (`apps/bot`,
-whatsapp-rust 0.9). The Bun bot (`apps/bot`) remains the production deployment until
-the migration is explicitly approved; see [INSTALLATION.md](INSTALLATION.md) for the
-Bun path, which is unchanged.
+This guide covers installing and managing the Liora bot (`apps/bot`, Rust +
+whatsapp-rust 0.9) — the sole and official runtime. Default production installs
+download a verified prebuilt binary; no Rust toolchain is needed.
+See [RELEASING.md](RELEASING.md) for how release binaries are built and published.
 
-No Bun, Node.js, or pnpm is required for the Rust runtime.
+No Bun, Node.js, or pnpm is required for the bot.
 
 ## Supported platforms
 
 | Component | Requirement |
 | --- | --- |
-| OS | Ubuntu / Debian (initial support; detected via `/etc/os-release`) |
+| OS | Ubuntu / Debian / macOS (detected via `uname` + `/etc/os-release`); Windows is not supported |
 | Architecture | x86_64 or aarch64 |
 | Runtime | Rust 1.95+ (installed automatically in source mode; not needed for verified release binaries) |
-| Service manager | systemd (auto-detected); falls back to a native PID-file mode without systemd |
+| Service manager | systemd on Linux, launchd on macOS (auto-detected); native PID-file mode without a service manager |
 | WhatsApp account | Required for live use; use an account you control. **Never pair a production account during testing.** |
 
 ## System requirements
@@ -36,7 +36,8 @@ curl -fsSL <official-install-url> | bash
 Until then, install from a checkout:
 
 ```bash
-bash install.sh            # interactive, sensible defaults
+bash install.sh            # interactive; prod mode installs the verified prebuilt binary
+# (no Rust toolchain needed). Source build: bash install.sh --mode source
 LIORA_YES=1 LIORA_START=1 bash install.sh   # unattended
 ```
 
