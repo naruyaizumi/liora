@@ -61,7 +61,10 @@ async fn main() -> anyhow::Result<()> {
     let transport = transport::build(&config, Arc::clone(&router)).await?;
 
     if std::env::var("LIORA_DRY_RUN").as_deref() == Ok("1") {
-        tracing::info!("LIORA_DRY_RUN=1: transport built and wired; exiting before connecting");
+        tracing::info!(
+            state = transport.tracker.state().label(),
+            "LIORA_DRY_RUN=1: transport built and wired; exiting before connecting"
+        );
         return Ok(());
     }
 
