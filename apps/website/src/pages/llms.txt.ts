@@ -6,7 +6,6 @@ export const GET: APIRoute = ({ site }) => {
     const publicPages = [
         { title: "Home", href: "/" },
         { title: "Repository activity", href: "/activity" },
-        { title: "Developer playground", href: "/playground" },
         { title: "Intelligent search", href: "/search" },
         ...documentationPages,
     ];

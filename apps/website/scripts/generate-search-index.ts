@@ -24,7 +24,6 @@ const routeKeywords: Record<string, string> = {
         "whatsapp messaging groups media conversion integrations plugins calls experimental",
     "/activity":
         "github commits releases pull requests issues contributors workflows branches tags activity",
-    "/playground": "canvas pixel dithering palette sprite playground code simulation",
     "/engineering": "architecture engineering security performance testing compatibility",
     "/ecosystem": "ecosystem components integrations contribution polyglot",
     "/project": "project philosophy roadmap releases contributors license open source",
@@ -106,7 +105,6 @@ function categoryFor($: CheerioAPI, route: string): SearchCategory {
     if (route.startsWith("/docs")) return "Documentation";
     if (route.startsWith("/product")) return "Product";
     if (route.startsWith("/activity")) return "Activity";
-    if (route.startsWith("/playground")) return "Playground";
     if (route.startsWith("/ecosystem")) return "Ecosystem";
     if (
         route.startsWith("/engineering") ||

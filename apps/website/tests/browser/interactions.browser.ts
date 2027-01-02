@@ -42,26 +42,11 @@ test("ranked search supports keyboard results, intents, filters, suggestions, an
     await expect(page.locator("[data-search-suggestions]")).toBeHidden();
 });
 
-test("playground renders, animates, exports, checks statically, and simulates locally", async ({
+test("playground labs on the home page check contracts statically and simulate locally", async ({
     page,
 }) => {
-    await page.goto("/playground");
-    await expect(page.locator("[data-canvas-status]")).toContainText("palette colors");
-    await expect(page.locator("[data-canvas-play]")).toBeEnabled();
-    await page.locator("[data-canvas-palette]").selectOption("sunset");
-    await page.locator("[data-canvas-dither]").selectOption("floyd-steinberg");
-    await page.locator("[data-canvas-scale]").selectOption("2");
-    await page.locator("[data-canvas-state]").selectOption("walk");
-    await expect(page.locator("[data-canvas-frame]")).toBeEnabled();
-    await page.locator("[data-canvas-play]").click();
-    await expect(page.locator("[data-canvas-play]")).toHaveAttribute("aria-pressed", "true");
-    await page.waitForTimeout(350);
-    await page.locator("[data-canvas-play]").click();
-    await expect(page.locator("[data-canvas-play]")).toHaveAttribute("aria-pressed", "false");
-    const downloadEvent = page.waitForEvent("download");
-    await page.locator("[data-canvas-export]").click();
-    const download = await downloadEvent;
-    expect(download.suggestedFilename()).toBe("liora-sunset-floyd-steinberg-2x.png");
+    await page.goto("/");
+    await expect(page.locator("#playground")).toBeVisible();
 
     await page.locator("[data-plugin-form] button[type='submit']").click();
     await expect(page.locator("[data-plugin-results]")).toBeVisible();
@@ -93,11 +78,15 @@ test("playground renders, animates, exports, checks statically, and simulates lo
 
 test("theme and mascot controls persist and remain keyboard accessible", async ({ page }) => {
     await page.goto("/product");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", /^(dawn|morning|noon|afternoon|golden|sunset|evening|night)$/);
     await page.locator("[data-theme-toggle]").click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.locator('[data-theme-option="medieval"]').click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "medieval");
     await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "medieval");
+    await page.locator("[data-theme-toggle]").click();
+    await page.locator('[data-theme-option="autumn-day"]').click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "autumn-day");
 
     await page.locator("[data-mascot-minimize]").click();
     await expect(page.locator("[data-mascot]")).toHaveAttribute("data-minimized", "true");
@@ -110,23 +99,17 @@ test("theme and mascot controls persist and remain keyboard accessible", async (
     await expect(page.locator("[data-mascot-hint]")).toBeVisible();
 });
 
-test("mascot clearance adapts without persisting the automatic mobile default", async ({
+test("mascot roams the headings on desktop and auto-minimizes on small screens without persisting", async ({
     page,
 }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto("/search");
+    await page.goto("/");
     await expect(page.locator("[data-mascot]")).toHaveAttribute("data-minimized", "false");
-    const clearance = await page.evaluate(() => {
-        const main = document.querySelector("main")?.getBoundingClientRect();
-        const dock = document.querySelector("[data-mascot-dock]")?.getBoundingClientRect();
-        return {
-            mainRight: main?.right ?? 0,
-            dockLeft: dock?.left ?? 0,
-            padding: getComputedStyle(document.body).paddingRight,
-        };
-    });
-    expect(clearance.padding).toBe("140px");
-    expect(clearance.dockLeft).toBeGreaterThanOrEqual(clearance.mainRight - 1);
+    await page.waitForTimeout(600);
+    const transform = await page
+        .locator("[data-mascot]")
+        .evaluate((element) => element.style.transform);
+    expect(transform).toContain("translate");
 
     await page.setViewportSize({ width: 320, height: 800 });
     await page.reload();
@@ -194,7 +177,7 @@ test("WebGL scene selection works and unavailable WebGL retains the static fallb
     await expect(page.locator("[data-world-mode]")).toContainText("WebGL unavailable");
 });
 
-test("reduced motion keeps the static hero and pauses Canvas playback by default", async ({
+test("reduced motion keeps the static hero", async ({
     page,
 }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -202,7 +185,5 @@ test("reduced motion keeps the static hero and pauses Canvas playback by default
     await page.waitForTimeout(500);
     await expect(page.locator("[data-pixel-world]")).toHaveAttribute("data-mode", "static");
     await expect(page.locator("[data-world-fallback]")).toBeVisible();
-    await page.goto("/playground");
-    await expect(page.locator("[data-canvas-play]")).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator("[data-canvas-status]")).toContainText("paused");
+
 });

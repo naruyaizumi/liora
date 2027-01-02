@@ -25,7 +25,6 @@ describe("documentation navigation", () => {
         expect(primaryNavigation.map((item) => item.href)).toEqual([
             "/product",
             "/activity",
-            "/playground",
             "/docs",
             "/ecosystem",
             "/project",

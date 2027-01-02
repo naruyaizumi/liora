@@ -1,4 +1,5 @@
 ---
+import "../styles/playground.css";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import PixelWorld from "../components/PixelWorld.astro";
 import WorldMapNav from "../components/WorldMapNav.astro";
@@ -9,6 +10,8 @@ import BoundaryScene from "../components/BoundaryScene.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import Status from "../components/Status.astro";
 import Icon from "../components/Icon.astro";
+import PluginContractLab from "../components/playground/PluginContractLab.astro";
+import MessageSimulator from "../components/playground/MessageSimulator.astro";
 import { getBuildGithubSnapshot } from "../lib/github/build.js";
 
 const snapshot = await getBuildGithubSnapshot();
@@ -257,14 +260,14 @@ const paths = [
                     description="Inspect data, test relevance, and change the rendering system itself. Each destination is a working part of the website."
                 />
                 <div class="portal-grid">
-                    <a href="/playground" class="portal portal-lab">
+                    <a href="#playground" class="portal portal-lab">
                         <span class="portal-index">LAB–01</span><Icon name="gamepad" size={32} />
-                        <h3>Pixel laboratory</h3><p>
-                            Change palettes, integer scale, sprite states, and real dithering
-                            algorithms. Export the result.
+                        <h3>Playground</h3><p>
+                            The interactive labs live directly on this page: check a plugin
+                            contract statically and follow a message path locally.
                         </p>
                         <span class="portal-link"
-                            >Enter the lab <Icon name="arrow-right" size={17} /></span
+                            >Open the labs <Icon name="arrow-down" size={17} /></span
                         >
                     </a>
                     <a href="/search" class="portal portal-search">
@@ -290,6 +293,11 @@ const paths = [
                 </div>
             </div>
         </section>
+
+        <div class="playground-scope" id="playground" data-mascot-context="playground">
+            <PluginContractLab />
+            <MessageSimulator />
+        </div>
 
         <section class="home-section paths-section" id="paths" data-mascot-context="world">
             <div class="container paths-grid">
@@ -331,7 +339,11 @@ const paths = [
     .home-section {
         padding: clamp(var(--space-12), 8vw, var(--space-16)) 0;
         border-bottom: 2px solid var(--color-border);
-        scroll-margin-top: var(--header-height);
+        scroll-margin-top: calc(var(--header-height) + 48px);
+    }
+
+    .playground-scope {
+        scroll-margin-top: calc(var(--header-height) + 48px);
     }
 
     .section-row {

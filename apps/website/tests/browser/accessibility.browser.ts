@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-for (const path of ["/", "/search", "/playground", "/activity", "/docs/installation"]) {
+for (const path of ["/", "/search", "/activity", "/docs/installation"]) {
     test(`WCAG A/AA scan: ${path}`, async ({ page }) => {
         await page.goto(path, { waitUntil: "domcontentloaded" });
         await page.evaluate(() => document.fonts.ready);
@@ -22,9 +22,9 @@ for (const path of ["/", "/search", "/playground", "/activity", "/docs/installat
     });
 }
 
-test("WCAG A/AA scan: mobile search and playground", async ({ page }) => {
+test("WCAG A/AA scan: mobile search and home", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
-    for (const path of ["/search", "/playground"]) {
+    for (const path of ["/search", "/"]) {
         await page.goto(path, { waitUntil: "domcontentloaded" });
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(300);

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import atlasData from "../public/sprites/liora-mascot-atlas.json";
-import { parseSpriteAtlas } from "../src/lib/mascot/atlas.js";
+import { mascotFrameDuration, mascotSpriteFrames } from "../src/lib/mascot/sprite.js";
 import {
     SequenceMatcher,
     konamiSequence,
@@ -32,28 +31,18 @@ class MemoryStorage implements Storage {
     }
 }
 
-describe("mascot sprite atlas", () => {
-    it("validates the generated atlas and covers every animation state", () => {
-        const atlas = parseSpriteAtlas(atlasData);
-        expect(atlas).not.toBeNull();
-        expect(atlas?.frames).toHaveLength(28);
-        expect(new Set(atlas?.frames.map((frame) => frame.state))).toEqual(new Set(mascotStates));
-        atlas?.frames.forEach((frame) => {
-            expect(frame.x + frame.width).toBeLessThanOrEqual(atlas.atlasWidth);
-            expect(frame.y + frame.height).toBeLessThanOrEqual(atlas.atlasHeight);
-            expect(frame.duration).toBeGreaterThanOrEqual(40);
+describe("mascot procedural sprite", () => {
+    it("authors frames for every animation state", () => {
+        expect(new Set(Object.keys(mascotSpriteFrames))).toEqual(new Set(mascotStates));
+        mascotStates.forEach((state) => {
+            const frames = mascotSpriteFrames[state];
+            expect(frames.length).toBeGreaterThanOrEqual(1);
+            frames.forEach((rows) => {
+                expect(rows).toHaveLength(16);
+                rows.forEach((row) => expect(row).toHaveLength(16));
+            });
+            expect(mascotFrameDuration(state)).toBeGreaterThanOrEqual(90);
         });
-    });
-
-    it("rejects invalid paths, durations, and out-of-bounds frames", () => {
-        const invalidPath = { ...atlasData, image: "https://example.com/atlas.png" };
-        expect(parseSpriteAtlas(invalidPath)).toBeNull();
-        const invalidDuration = JSON.parse(JSON.stringify(atlasData)) as typeof atlasData;
-        invalidDuration.frames[0].duration = 1;
-        expect(parseSpriteAtlas(invalidDuration)).toBeNull();
-        const invalidBounds = JSON.parse(JSON.stringify(atlasData)) as typeof atlasData;
-        invalidBounds.frames[0].x = invalidBounds.atlasWidth;
-        expect(parseSpriteAtlas(invalidBounds)).toBeNull();
     });
 });
 

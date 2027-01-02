@@ -1,0 +1,97 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<button
+    class="sound-toggle icon-button"
+    type="button"
+    data-sound-toggle
+    aria-pressed="false"
+    aria-label="Play ambient background sound"
+    title="Play ambient background sound"
+>
+    <span class="sound-icon sound-icon-on"><Icon name="volume" size={18} /></span>
+    <span class="sound-icon sound-icon-off"><Icon name="volume-off" size={18} /></span>
+    <span class="sr-only" data-sound-label>Ambient sound off</span>
+</button>
+
+<script>
+    import { createAmbientSound } from "../lib/sound/ambient.js";
+
+    document.querySelectorAll<HTMLButtonElement>("[data-sound-toggle]").forEach((button) => {
+        const label = button.querySelector<HTMLElement>("[data-sound-label]");
+        let controller = createAmbientSound();
+        let enabled = false;
+        try {
+            enabled = localStorage.getItem("liora-sound") === "on";
+        } catch {
+            enabled = false;
+        }
+
+        const sync = () => {
+            button.setAttribute("aria-pressed", String(enabled));
+            const text = enabled ? "Ambient sound on" : "Ambient sound off";
+            const action = enabled ? "Mute ambient background sound" : "Play ambient background sound";
+            button.setAttribute("aria-label", action);
+            button.setAttribute("title", action);
+            if (label) label.textContent = text;
+            button.classList.toggle("is-on", enabled);
+        };
+
+        button.addEventListener("click", async () => {
+            enabled = !enabled;
+            try {
+                localStorage.setItem("liora-sound", enabled ? "on" : "off");
+            } catch {
+                // Persistence unavailable; toggle still applies for this page.
+            }
+            if (enabled) await controller.start();
+            else controller.stop();
+            sync();
+        });
+
+        sync();
+        if (enabled) {
+            // Autoplay policies require a user gesture; arm it on the first interaction.
+            const arm = async () => {
+                await controller.start();
+                window.removeEventListener("pointerdown", arm);
+                window.removeEventListener("keydown", arm);
+            };
+            window.addEventListener("pointerdown", arm, { once: false });
+            window.addEventListener("keydown", arm, { once: false });
+        }
+        document.addEventListener("astro:before-swap", () => controller.destroy(), { once: true });
+    });
+</script>
+
+<style>
+    .sound-toggle {
+        display: none;
+    }
+
+    :global(html.js) .sound-toggle {
+        display: inline-flex;
+    }
+
+    .sound-icon {
+        display: inline-flex;
+    }
+
+    .sound-icon-on {
+        display: none;
+    }
+
+    .sound-toggle.is-on .sound-icon-on {
+        display: inline-flex;
+    }
+
+    .sound-toggle.is-on .sound-icon-off {
+        display: none;
+    }
+
+    .sound-toggle.is-on {
+        border-color: var(--color-accent);
+        color: var(--color-accent);
+    }
+</style>

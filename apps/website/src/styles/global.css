@@ -80,8 +80,11 @@
     --space-4: 1rem;
     --space-5: 1.5rem;
     --space-6: 2rem;
+    --space-7: 2.5rem;
     --space-8: 3rem;
+    --space-9: 3.5rem;
     --space-10: 4rem;
+    --space-14: 7rem;
     --space-12: 6rem;
     --space-16: 8rem;
     --container-max: 1440px;
@@ -140,7 +143,7 @@
 html {
     font-size: 100%;
     scroll-behavior: smooth;
-    scroll-padding-top: calc(var(--header-height) + var(--space-5));
+    scroll-padding-top: calc(var(--header-height) + 48px);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }

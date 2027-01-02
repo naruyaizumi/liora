@@ -36,7 +36,9 @@ interface Props {
         | "sun"
         | "moon"
         | "download"
-        | "gamepad";
+        | "gamepad"
+        | "volume"
+        | "volume-off";
     size?: number;
     class?: string;
     label?: string;
@@ -84,6 +86,10 @@ const paths: Record<string, string> = {
     download: "M11 3h2v10.17l3.59-3.58L18 11l-6 6-6-6 1.41-1.41L11 13.17V3ZM4 19h16v2H4v-2Z",
     gamepad:
         "M7 6h10a5 5 0 0 1 4.9 6l-1 4a3 3 0 0 1-5.1 1.35L14 15h-4l-1.8 2.35A3 3 0 0 1 3.1 16l-1-4A5 5 0 0 1 7 6Zm0 2a3 3 0 0 0-2.94 3.6l1 4A1 1 0 0 0 7 15h1v2h2v-2h4v2h2v-2h1a1 1 0 0 0 .94-1.4l-1-4A3 3 0 0 0 17 6H7Zm1 2h2v2h2v2h-2v2H8v-2H6v-2h2v-2Zm8 0h2v2h-2V10Zm2 3h2v2h-2v-2Z",
+    volume:
+        "M4 9v6h4l5 5V4L8 9H4Zm12.5 3a3.5 3.5 0 0 0-2-3.15v6.3a3.5 3.5 0 0 0 2-3.15Zm-2-7.5v2.06A5.5 5.5 0 0 1 18.5 12a5.5 5.5 0 0 1-4 5.44v2.06A7.5 7.5 0 0 0 20.5 12a7.5 7.5 0 0 0-6-7.5Z",
+    "volume-off":
+        "M4 9v6h4l5 5V4L8 9H4Zm14.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4-2.7-2.7Z",
 };
 const filled = new Set([
     "menu",
@@ -96,6 +102,8 @@ const filled = new Set([
     "play",
     "pause",
     "star",
+    "volume",
+    "volume-off",
 ]);
 ---
 

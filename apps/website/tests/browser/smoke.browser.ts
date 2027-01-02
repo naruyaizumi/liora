@@ -4,7 +4,6 @@ const routes = [
     "/",
     "/product",
     "/activity",
-    "/playground",
     "/search",
     "/docs",
     "/docs/installation",
@@ -56,7 +55,7 @@ test("key routes have no horizontal overflow at mobile, tablet, and desktop widt
     test.setTimeout(120_000);
     for (const width of [320, 768, 1440]) {
         await page.setViewportSize({ width, height: width === 320 ? 800 : 1000 });
-        for (const path of ["/", "/search", "/playground", "/activity", "/docs/installation"]) {
+        for (const path of ["/", "/search", "/activity", "/docs/installation"]) {
             await page.goto(path, { waitUntil: "domcontentloaded" });
             await page.evaluate(() => document.fonts.ready);
             await page.waitForTimeout(250);
@@ -89,7 +88,6 @@ test("key routes have no horizontal overflow at mobile, tablet, and desktop widt
             ).toBe(width);
             if (
                 (path === "/" && (width === 320 || width === 1440)) ||
-                (path === "/playground" && width === 320) ||
                 (path === "/search" && width === 1440)
             ) {
                 await page.screenshot({
