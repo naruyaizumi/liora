@@ -1,60 +1,161 @@
 ---
 import Icon from "./Icon.astro";
+import { AUTO_THEME, getTheme, themeForHour, themes } from "../lib/themes.js";
+
+const autoTheme = themeForHour(new Date().getHours() + new Date().getMinutes() / 60);
 ---
 
-<button
-    class="theme-toggle icon-button"
-    type="button"
-    data-theme-toggle
-    aria-label="Switch to light theme"
-    aria-pressed="true"
->
-    <span class="theme-icon theme-icon-sun"><Icon name="sun" size={18} /></span>
-    <span class="theme-icon theme-icon-moon"><Icon name="moon" size={18} /></span>
-    <span class="sr-only" data-theme-label>Light theme</span>
-</button>
+<details class="theme-picker" data-theme-picker>
+    <summary
+        class="icon-button theme-summary"
+        data-theme-toggle
+        aria-label="Choose a theme"
+        title="Choose a theme"
+    >
+        <span class="theme-icon theme-icon-sun"><Icon name="sun" size={18} /></span>
+        <span class="theme-icon theme-icon-moon"><Icon name="moon" size={18} /></span>
+        <span class="sr-only" data-theme-label>Theme: Auto</span>
+    </summary>
+    <nav class="theme-panel pixel-panel" aria-label="Theme picker">
+        <p class="eyebrow">World light</p>
+        <ul>
+            {
+                themes.map((theme) => (
+                    <li>
+                        <button
+                            type="button"
+                            data-theme-option={theme.id}
+                            aria-pressed={theme.id === AUTO_THEME ? "true" : "false"}
+                        >
+                            <span
+                                class="theme-swatch"
+                                style={"--swatch-chrome: " + theme.chrome}
+                                aria-hidden="true"
+                            />
+                            <span class="theme-option-label">{theme.label}</span>
+                            <span class="theme-option-note">{theme.note}</span>
+                        </button>
+                    </li>
+                ))}
+        </ul>
+        <p class="theme-current" data-theme-current>
+            Now: {getTheme(autoTheme).label} (auto)
+        </p>
+    </nav>
+</details>
 
 <script>
-    (() => {
-        const buttons = document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]");
-        const sync = (button: HTMLButtonElement) => {
-            const dark = document.documentElement.dataset.theme === "dark";
-            const label = dark ? "Switch to light theme" : "Switch to dark theme";
-            button.setAttribute("aria-pressed", String(dark));
-            button.setAttribute("aria-label", label);
-            button.setAttribute("title", label);
-            const text = button.querySelector<HTMLElement>("[data-theme-label]");
-            if (text) text.textContent = dark ? "Light theme" : "Dark theme";
-        };
+    import { AUTO_THEME, getTheme, isThemeId, resolveTheme, themeForHour } from "../lib/themes.js";
 
-        buttons.forEach((button) => {
-            sync(button);
+    const chrome: Record<string, string> = {
+        auto: "#f5f0e4",
+        dawn: "#e8b4c8",
+        morning: "#cfe8f5",
+        noon: "#a8d8f0",
+        afternoon: "#f0d9a0",
+        golden: "#f0b060",
+        sunset: "#c85a3c",
+        evening: "#2a4a6b",
+        night: "#101c3a",
+        dark: "#101c3a",
+        light: "#eaf4ec",
+        "autumn-day": "#e8a860",
+        "autumn-night": "#4a3040",
+        medieval: "#2e2438",
+    };
+
+    const pickers = document.querySelectorAll<HTMLElement>("[data-theme-picker]");
+
+    const applyTheme = (choice: string) => {
+        const theme = resolveTheme(choice);
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.themeChoice = choice;
+        document
+            .querySelector("[data-theme-color]")
+            ?.setAttribute("content", chrome[theme] ?? chrome.night);
+        pickers.forEach((picker) => {
+            picker.querySelectorAll<HTMLButtonElement>("[data-theme-option]").forEach((button) => {
+                button.setAttribute("aria-pressed", String(button.dataset.themeOption === choice));
+            });
+            const label = picker.querySelector<HTMLElement>("[data-theme-label]");
+            const current = picker.querySelector<HTMLElement>("[data-theme-current]");
+            const name = choice === AUTO_THEME ? "Auto" : getTheme(choice).label;
+            if (label) label.textContent = `Theme: ${name}`;
+            if (current) {
+                const now = themeForHour(new Date().getHours() + new Date().getMinutes() / 60);
+                current.textContent =
+                    choice === AUTO_THEME
+                        ? `Now: ${getTheme(now).label} (auto · follows your local sun)`
+                        : `Now: ${getTheme(theme).label} · ${getTheme(now).label} at this hour in auto`;
+            }
+            const summary = picker.querySelector<HTMLElement>("[data-theme-toggle]");
+            if (summary) {
+                summary.setAttribute("aria-label", `Theme: ${name}. Choose a theme.`);
+                summary.setAttribute("title", `Theme: ${name}`);
+            }
+        });
+        document.dispatchEvent(
+            new CustomEvent("liora:theme", { detail: { theme, choice } })
+        );
+    };
+
+    pickers.forEach((picker) => {
+        const details = picker as HTMLDetailsElement;
+        picker.querySelectorAll<HTMLButtonElement>("[data-theme-option]").forEach((button) => {
             button.addEventListener("click", () => {
-                const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-                document.documentElement.dataset.theme = theme;
-                document
-                    .querySelector("[data-theme-color]")
-                    ?.setAttribute("content", theme === "dark" ? "#0b0f17" : "#f3eddf");
+                const choice = button.dataset.themeOption ?? AUTO_THEME;
+                if (!isThemeId(choice)) return;
                 try {
-                    localStorage.setItem("liora-theme", theme);
+                    localStorage.setItem("liora-theme", choice);
                 } catch {
-                    return;
-                } finally {
-                    buttons.forEach(sync);
-                    document.dispatchEvent(new CustomEvent("liora:theme", { detail: { theme } }));
+                    // Persistence unavailable; the choice still applies for this page.
                 }
+                applyTheme(choice);
+                details.open = false;
             });
         });
-    })();
+        document.addEventListener("click", (event) => {
+            if (details.open && event.target instanceof Node && !details.contains(event.target))
+                details.open = false;
+        });
+        details.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") {
+                details.open = false;
+                details.querySelector("summary")?.focus();
+            }
+        });
+        let saved: string | null = null;
+        try {
+            saved = localStorage.getItem("liora-theme");
+        } catch {
+            saved = null;
+        }
+        applyTheme(isThemeId(saved) ? saved : AUTO_THEME);
+    });
 </script>
 
 <style>
-    .theme-toggle {
+    .theme-picker {
+        position: relative;
         display: none;
     }
 
-    :global(html.js) .theme-toggle {
-        display: inline-flex;
+    :global(html.js) .theme-picker {
+        display: block;
+    }
+
+    .theme-summary {
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .theme-summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .theme-picker[open] .theme-summary {
+        border-color: var(--color-accent);
+        color: var(--color-accent);
     }
 
     .theme-icon {
@@ -65,11 +166,102 @@ import Icon from "./Icon.astro";
         display: none;
     }
 
-    :global(:root[data-theme="dark"]) .theme-icon-sun {
+    :global(:root[data-theme="sunset"]) .theme-icon-sun,
+    :global(:root[data-theme="evening"]) .theme-icon-sun,
+    :global(:root[data-theme="night"]) .theme-icon-sun,
+    :global(:root[data-theme="dark"]) .theme-icon-sun,
+    :global(:root[data-theme="autumn-night"]) .theme-icon-sun,
+    :global(:root[data-theme="medieval"]) .theme-icon-sun {
         display: none;
     }
 
-    :global(:root[data-theme="dark"]) .theme-icon-moon {
+    :global(:root[data-theme="sunset"]) .theme-icon-moon,
+    :global(:root[data-theme="evening"]) .theme-icon-moon,
+    :global(:root[data-theme="night"]) .theme-icon-moon,
+    :global(:root[data-theme="dark"]) .theme-icon-moon,
+    :global(:root[data-theme="autumn-night"]) .theme-icon-moon,
+    :global(:root[data-theme="medieval"]) .theme-icon-moon {
         display: inline-flex;
+    }
+
+    .theme-panel {
+        position: absolute;
+        top: calc(100% + 12px);
+        right: 0;
+        z-index: 10;
+        width: min(320px, calc(100vw - var(--space-6)));
+        max-height: min(70vh, 480px);
+        padding: var(--space-4);
+        overflow-y: auto;
+    }
+
+    .theme-picker:not([open]) .theme-panel {
+        display: none;
+    }
+
+    .theme-panel .eyebrow {
+        margin-bottom: var(--space-3);
+    }
+
+    .theme-panel ul {
+        display: grid;
+        gap: 2px;
+        list-style: none;
+    }
+
+    .theme-panel button {
+        display: grid;
+        width: 100%;
+        grid-template-columns: 18px 1fr;
+        align-items: center;
+        gap: var(--space-1) var(--space-3);
+        min-height: 40px;
+        padding: var(--space-2);
+        border: 2px solid transparent;
+        background: transparent;
+        color: var(--color-text-muted);
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .theme-panel button:hover,
+    .theme-panel button[aria-pressed="true"] {
+        border-color: var(--color-border);
+        background: var(--color-surface);
+        color: var(--color-text);
+    }
+
+    .theme-panel button[aria-pressed="true"] {
+        box-shadow: 2px 2px 0 var(--color-hard-shadow);
+        color: var(--color-accent);
+    }
+
+    .theme-swatch {
+        width: 14px;
+        height: 14px;
+        border: 2px solid var(--color-border);
+        background: var(--swatch-chrome);
+        grid-row: 1 / 3;
+    }
+
+    .theme-option-label {
+        font-size: var(--text-sm);
+        font-weight: 650;
+    }
+
+    .theme-option-note {
+        color: var(--color-text-subtle);
+        font-size: var(--text-xs);
+        line-height: 1.4;
+    }
+
+    .theme-current {
+        margin: var(--space-3) 0 0;
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--color-border-subtle);
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        line-height: 1.5;
     }
 </style>

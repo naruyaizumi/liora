@@ -31,13 +31,12 @@ import Icon from "./Icon.astro";
             <div class="boundary-platform" aria-hidden="true">
                 <span></span><span></span><span></span><span></span>
             </div>
-            <img
+            <canvas
                 class="boundary-lio pixel-canvas"
-                src="/sprites/liora-idle.png"
+                data-boundary-lio
                 width="16"
                 height="16"
-                alt=""
-            />
+                aria-hidden="true"></canvas>
             <div class="boundary-rocket" aria-hidden="true">
                 <span class="rocket-nose"></span>
                 <span class="rocket-body"></span>
@@ -386,3 +385,21 @@ import Icon from "./Icon.astro";
         }
     }
 </style>
+
+<script>
+    import { drawMascotFrame } from "../lib/mascot/sprite.js";
+
+    document.querySelectorAll<HTMLCanvasElement>("[data-boundary-lio]").forEach((canvas) => {
+        const context = canvas.getContext("2d");
+        if (!context) return;
+        let frame = 0;
+        const render = () => {
+            drawMascotFrame(context, "idle", frame, canvas.width);
+            if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                frame = (frame + 1) % 2;
+                window.setTimeout(render, 600);
+            }
+        };
+        render();
+    });
+</script>

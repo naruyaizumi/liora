@@ -112,7 +112,7 @@ const documents = [
     document(
         "phrase",
         "Pixel dithering laboratory",
-        "/playground#dithering",
+        "/#playground",
         "Playground",
         "Ordered pixel dithering maps color ramps onto a limited palette.",
         "pixel dithering palette"

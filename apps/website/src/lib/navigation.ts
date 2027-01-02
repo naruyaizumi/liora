@@ -121,7 +121,6 @@ export const documentationSections: NavigationSection[] = [
 export const primaryNavigation = [
     { label: "Product", href: "/product" },
     { label: "Activity", href: "/activity" },
-    { label: "Playground", href: "/playground" },
     { label: "Docs", href: "/docs" },
     { label: "Ecosystem", href: "/ecosystem" },
     { label: "Project", href: "/project" },

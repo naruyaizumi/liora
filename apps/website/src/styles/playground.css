@@ -1,13 +1,13 @@
-.playground-page .playground-section {
+.playground-scope .playground-section {
     padding-block: clamp(var(--space-9), 8vw, var(--space-14));
     border-bottom: 1px solid var(--color-border);
 }
 
-.playground-page .playground-section:nth-of-type(even) {
+.playground-scope .playground-section:nth-of-type(even) {
     background: var(--color-bg-elevated);
 }
 
-.playground-page .playground-section-header {
+.playground-scope .playground-section-header {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-6);
@@ -15,13 +15,13 @@
     margin-bottom: var(--space-7);
 }
 
-.playground-page .playground-section-header h2 {
+.playground-scope .playground-section-header h2 {
     max-width: 22ch;
     margin: var(--space-3) 0 var(--space-4);
     font-size: var(--text-3xl);
 }
 
-.playground-page .playground-section-header p:not(.eyebrow) {
+.playground-scope .playground-section-header p:not(.eyebrow) {
     max-width: 78ch;
     margin: 0;
     color: var(--color-text-muted);
@@ -29,12 +29,12 @@
     line-height: 1.7;
 }
 
-.playground-page .playground-section-header > .pixel-label {
+.playground-scope .playground-section-header > .pixel-label {
     margin-top: var(--space-2);
     white-space: nowrap;
 }
 
-.playground-page .pixel-label {
+.playground-scope .pixel-label {
     display: inline-flex;
     min-height: 32px;
     align-items: center;
@@ -48,14 +48,14 @@
     text-transform: uppercase;
 }
 
-.playground-page .playground-panel {
+.playground-scope .playground-panel {
     padding: clamp(var(--space-5), 4vw, var(--space-8));
     border: 2px solid var(--color-border);
     background: var(--color-surface);
     box-shadow: 6px 6px 0 var(--color-hard-shadow);
 }
 
-.playground-page .playground-status {
+.playground-scope .playground-status {
     margin: 0;
     padding: var(--space-3) var(--space-4);
     border-left: 3px solid var(--color-accent);
@@ -67,12 +67,12 @@
     overflow-wrap: anywhere;
 }
 
-.playground-page .playground-details {
+.playground-scope .playground-details {
     border-top: 1px solid var(--color-border);
     border-bottom: 1px solid var(--color-border);
 }
 
-.playground-page .playground-details summary {
+.playground-scope .playground-details summary {
     display: flex;
     min-height: 52px;
     align-items: center;
@@ -85,15 +85,15 @@
     list-style: none;
 }
 
-.playground-page .playground-details summary::-webkit-details-marker {
+.playground-scope .playground-details summary::-webkit-details-marker {
     display: none;
 }
 
-.playground-page .playground-details[open] summary > .icon {
+.playground-scope .playground-details[open] summary > .icon {
     transform: rotate(180deg);
 }
 
-.playground-page .playground-details ul {
+.playground-scope .playground-details ul {
     display: grid;
     gap: var(--space-3);
     margin: 0;
@@ -140,21 +140,21 @@
 }
 
 @media (max-width: 700px) {
-    .playground-page .playground-section-header {
+    .playground-scope .playground-section-header {
         grid-template-columns: 1fr;
         gap: var(--space-4);
     }
 
-    .playground-page .playground-section-header > .pixel-label {
+    .playground-scope .playground-section-header > .pixel-label {
         justify-self: start;
         white-space: normal;
     }
 
-    .playground-page .playground-section-header h2 {
+    .playground-scope .playground-section-header h2 {
         font-size: var(--text-2xl);
     }
 
-    .playground-page .playground-panel {
+    .playground-scope .playground-panel {
         box-shadow: 4px 4px 0 var(--color-hard-shadow);
     }
 }

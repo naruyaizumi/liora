@@ -1,6 +1,5 @@
 import type * as ThreeTypes from "three";
-import type { SpriteAtlas } from "../mascot/types.js";
-import { parseSpriteAtlas } from "../mascot/atlas.js";
+import { drawMascotFrame } from "../mascot/sprite.js";
 
 export type WorldScene = "message" | "plugin" | "release";
 
@@ -14,15 +13,6 @@ const scenePositions: Record<WorldScene, [number, number, number]> = {
     plugin: [0, 2, 0],
     release: [5, 2, 3],
 };
-
-function loadImage(src: string): Promise<HTMLImageElement> {
-    return new Promise((resolve, reject) => {
-        const image = new Image();
-        image.onload = () => resolve(image);
-        image.onerror = () => reject(new Error("Sprite image unavailable"));
-        image.src = src;
-    });
-}
 
 export async function initPixelWorld(root: HTMLElement): Promise<WorldController> {
     const canvas = root.querySelector<HTMLCanvasElement>("[data-world-canvas]");
@@ -253,6 +243,38 @@ export async function initPixelWorld(root: HTMLElement): Promise<WorldController
     world.add(groups.release);
     interactive.push(groups.release);
 
+    // Small voxel city around the signal routes, matching the header skyline.
+    const city = new THREE.Group();
+    const houseSpecs: Array<[number, number, number, number]> = [
+        [-9.5, 0, -6, 1.6],
+        [-7.2, 0, -7.4, 2.2],
+        [-11.6, 0, -7.8, 1.2],
+        [8.6, 0, -6.4, 1.8],
+        [10.8, 0, -7.6, 2.4],
+        [7.2, 0, -8.6, 1.3],
+        [-4.6, 0, -9.4, 1.5],
+        [4.2, 0, -10, 1.7],
+    ];
+    houseSpecs.forEach(([hx, , hz, size], index) => {
+        const height = size * 1.4;
+        box(city, [size, height, size], [hx, height / 2, hz], index % 2 === 0 ? "#2b2140" : "#33244a");
+        const roof = box(
+            city,
+            [size * 1.25, size * 0.55, size * 1.25],
+            [hx, height + size * 0.27, hz],
+            index % 2 === 0 ? "#5a3a6a" : "#6a4560"
+        );
+        roof.rotation.y = Math.PI / 4;
+        box(
+            city,
+            [size * 0.3, size * 0.3, 0.1],
+            [hx, height * 0.55, hz + size / 2 + 0.06],
+            "#ffc857",
+            "#8a5200"
+        );
+    });
+    world.add(city);
+
     for (let index = 0; index < 6; index += 1) {
         box(world, [0.18, 4.5, 0.18], [-8 + index * 0.55, 1.7, 1.5], "#91a2b8");
     }
@@ -282,63 +304,36 @@ export async function initPixelWorld(root: HTMLElement): Promise<WorldController
     scene.add(particles);
 
     let sprite: ThreeTypes.Sprite | null = null;
-    let spriteAtlas: SpriteAtlas | null = null;
     let spriteFrame = 0;
     let spriteTexture: ThreeTypes.CanvasTexture | null = null;
     const spriteCanvas = document.createElement("canvas");
+    spriteCanvas.width = 16;
+    spriteCanvas.height = 16;
     const spriteContext = spriteCanvas.getContext("2d");
-    fetch("/sprites/liora-mascot-atlas.json")
-        .then((response) =>
-            response.ok
-                ? (response.json() as Promise<unknown>)
-                : Promise.reject(new Error("Atlas unavailable"))
-        )
-        .then((value) => {
-            const parsed = parseSpriteAtlas(value);
-            if (!parsed) throw new Error("Invalid atlas");
-            spriteAtlas = parsed;
-            spriteCanvas.width = parsed.atlasWidth;
-            spriteCanvas.height = parsed.atlasHeight;
-            return loadImage(parsed.image);
-        })
-        .then((image) => {
-            if (!spriteContext || !spriteAtlas) return;
-            spriteContext.imageSmoothingEnabled = false;
-            spriteContext.drawImage(image, 0, 0);
-            spriteTexture = new THREE.CanvasTexture(spriteCanvas);
-            spriteTexture.magFilter = THREE.NearestFilter;
-            spriteTexture.minFilter = THREE.NearestFilter;
-            spriteTexture.generateMipmaps = false;
-            spriteTexture.colorSpace = THREE.SRGBColorSpace;
-            textures.add(spriteTexture);
-            const spriteMaterial = new THREE.SpriteMaterial({
-                map: spriteTexture,
-                transparent: true,
-                depthWrite: false,
-            });
-            materials.add(spriteMaterial);
-            sprite = new THREE.Sprite(spriteMaterial);
-            sprite.scale.set(3.2, 3.2, 1);
-            sprite.position.set(-1.5, 2.2, 5);
-            scene.add(sprite);
-        })
-        .catch(() => {
-            root.dataset.sprite = "fallback";
+    if (spriteContext) {
+        spriteContext.imageSmoothingEnabled = false;
+        drawMascotFrame(spriteContext, "idle", 0, 16);
+        spriteTexture = new THREE.CanvasTexture(spriteCanvas);
+        spriteTexture.magFilter = THREE.NearestFilter;
+        spriteTexture.minFilter = THREE.NearestFilter;
+        spriteTexture.generateMipmaps = false;
+        spriteTexture.colorSpace = THREE.SRGBColorSpace;
+        textures.add(spriteTexture);
+        const spriteMaterial = new THREE.SpriteMaterial({
+            map: spriteTexture,
+            transparent: true,
+            depthWrite: false,
         });
+        materials.add(spriteMaterial);
+        sprite = new THREE.Sprite(spriteMaterial);
+        sprite.scale.set(3.2, 3.2, 1);
+        sprite.position.set(-1.5, 2.2, 5);
+        scene.add(sprite);
+    }
 
     const updateSprite = () => {
-        if (!spriteAtlas || !spriteTexture) return;
-        const idle = spriteAtlas.frames.filter((frame) => frame.state === "idle");
-        const frame = idle[spriteFrame % idle.length];
-        if (!frame) return;
-        spriteTexture.repeat.set(
-            frame.width / spriteAtlas.atlasWidth,
-            frame.height / spriteAtlas.atlasHeight
-        );
-        spriteTexture.offset.set(
-            frame.x / spriteAtlas.atlasWidth,
-            1 - (frame.y + frame.height) / spriteAtlas.atlasHeight
-        );
+        if (!spriteContext || !spriteTexture) return;
+        drawMascotFrame(spriteContext, "idle", spriteFrame, 16);
         spriteTexture.needsUpdate = true;
     };
     updateSprite();
@@ -578,7 +573,6 @@ export async function initPixelWorld(root: HTMLElement): Promise<WorldController
             root.dataset.running = "false";
             root.dataset.mode = "static";
             sprite = null;
-            spriteAtlas = null;
             spriteTexture = null;
         },
     };

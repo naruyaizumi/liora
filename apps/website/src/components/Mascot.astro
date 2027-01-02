@@ -29,14 +29,6 @@ import Icon from "./Icon.astro";
             aria-controls="lio-hint"
             aria-expanded="false"
         >
-            <img
-                class="mascot-sprite mascot-fallback pixel-canvas"
-                src="/sprites/liora-idle.png"
-                width="16"
-                height="16"
-                alt=""
-                aria-hidden="true"
-            />
             <canvas
                 class="mascot-sprite mascot-canvas pixel-canvas"
                 width="16"
@@ -78,15 +70,25 @@ import Icon from "./Icon.astro";
 <style>
     .mascot {
         position: fixed;
-        right: var(--space-4);
-        bottom: var(--space-4);
+        top: 0;
+        left: 0;
         z-index: var(--z-mascot);
         display: flex;
-        max-width: calc(100vw - var(--space-8));
         flex-direction: column;
-        align-items: flex-end;
+        align-items: flex-start;
         gap: var(--space-2);
         pointer-events: none;
+        will-change: transform;
+    }
+
+    .mascot[data-minimized="true"] {
+        top: auto;
+        left: auto;
+        right: var(--space-4);
+        bottom: var(--space-4);
+        transform: none !important;
+        max-width: calc(100vw - var(--space-8));
+        align-items: flex-end;
     }
 
     .mascot-dock {
@@ -116,21 +118,11 @@ import Icon from "./Icon.astro";
     }
 
     .mascot-sprite {
-        width: 64px;
-        height: 64px;
+        width: 56px;
+        height: 56px;
         max-width: none;
-    }
-
-    .mascot-canvas {
-        display: none;
-    }
-
-    .mascot[data-ready="true"] .mascot-canvas {
-        display: block;
-    }
-
-    .mascot[data-ready="true"] .mascot-fallback {
-        display: none;
+        image-rendering: crisp-edges;
+        image-rendering: pixelated;
     }
 
     .mascot-online {
@@ -160,6 +152,7 @@ import Icon from "./Icon.astro";
         color: var(--color-text-muted);
         box-shadow: 2px 2px 0 var(--color-hard-shadow);
         cursor: pointer;
+        pointer-events: auto;
     }
 
     .mascot-minimize:hover {
@@ -240,12 +233,6 @@ import Icon from "./Icon.astro";
         }
     }
 
-    @media (min-width: 1281px) {
-        :global(body) {
-            padding-right: 140px;
-        }
-    }
-
     @media (max-width: 1280px) {
         .mascot-restore {
             width: 44px;
@@ -259,9 +246,13 @@ import Icon from "./Icon.astro";
     }
 
     @media (max-width: 700px) {
-        .mascot {
+        .mascot[data-minimized="false"] {
             right: var(--space-3);
             bottom: var(--space-3);
+            top: auto;
+            left: auto;
+            transform: none !important;
+            align-items: flex-end;
         }
 
         .mascot-activate {
