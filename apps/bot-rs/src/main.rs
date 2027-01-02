@@ -10,6 +10,8 @@ mod downloader;
 #[allow(dead_code)] // media classification; download/upload pipeline is live
 mod media;
 mod messaging;
+#[allow(dead_code)] // pin/RSVP/gate tables for the tool-msg port
+mod msgaction;
 #[allow(dead_code)] // owner command tables; live app-state calls pending
 mod owner;
 mod plugins;
