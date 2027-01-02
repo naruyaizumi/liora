@@ -1,11 +1,11 @@
 # Installing Liora (Rust runtime)
 
-This guide covers installing and managing the **Rust** Liora runtime (`apps/bot`,
-whatsapp-rust 0.9). The Bun bot (`apps/bot`) remains the production deployment until
-the migration is explicitly approved; see [INSTALLATION.md](INSTALLATION.md) for the
-Bun path, which is unchanged.
+This guide covers installing and managing the Liora bot (`apps/bot`, Rust +
+whatsapp-rust 0.9) — the sole and official runtime. Default production installs
+download a verified prebuilt binary; no Rust toolchain is needed.
+See [RELEASING.md](RELEASING.md) for how release binaries are built and published.
 
-No Bun, Node.js, or pnpm is required for the Rust runtime.
+No Bun, Node.js, or pnpm is required for the bot.
 
 ## Supported platforms
 
