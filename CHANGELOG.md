@@ -21,7 +21,11 @@ All notable changes to Liora are documented in this file.
 
 # Unreleased
 
-**Bot Version:** 0.0.1
+**Bot Version:** 0.0.2
+
+## Added
+
+- Automatic versioning: `.github/workflows/version.yml` bumps the patch version on default-branch package changes, commits the synchronized version references (`Cargo.toml`, `Cargo.lock`, `README.md`, `CHANGELOG.md` via `apps/bot/scripts/bump-version.sh`), and pushes the `v*` tag that triggers the prebuilt release workflow. Release commits are skipped to prevent loops, existing tags are never overwritten, and a manual explicit version is supported via `workflow_dispatch`.
 
 **Scope:** CI, release automation, tooling compatibility, and the public website experience.
 
