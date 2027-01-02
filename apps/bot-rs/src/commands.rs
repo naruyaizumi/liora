@@ -21,6 +21,8 @@ pub struct CommandCtx<'a> {
     pub message: &'a InboundMessage,
     pub args: &'a [String],
     pub ctx: &'a MessageContext,
+    pub used_prefix: &'a str,
+    pub command: &'a str,
 }
 
 /// Messages older than this are dropped, mirroring the Bun bot's
@@ -248,6 +250,8 @@ impl Router {
                     message: &msg,
                     args: &args,
                     ctx: &ctx,
+                    used_prefix: &prefix,
+                    command: &name,
                 };
                 if let Err(e) = (PLUGINS[plugin].handler)(&cctx).await {
                     tracing::error!(plugin = PLUGINS[plugin].name, error = %e, "plugin failed");
@@ -341,6 +345,44 @@ mod tests {
         assert_eq!(route_message(&m, &cfg), RouteDecision::Drop);
         let m = test_msg("hello", "6281@s.whatsapp.net", false, now);
         assert_eq!(route_message(&m, &cfg), RouteDecision::Drop);
+    }
+
+    #[test]
+    fn subcommand_plugins_routing_and_gates() {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs() as i64;
+        let cfg = test_config(&["6281"], false);
+
+        // msg is public: dispatches in DM and group
+        let m = test_msg(".msg", "999@s.whatsapp.net", false, now);
+        assert!(matches!(
+            route_message(&m, &cfg),
+            RouteDecision::Dispatch { name, .. } if name == "msg"
+        ));
+        // group/g is group-only: denied in DM, dispatched in group
+        let m = test_msg(".g", "999@s.whatsapp.net", false, now);
+        assert_eq!(route_message(&m, &cfg), RouteDecision::Deny("group"));
+        let m = test_msg(".g", "999@s.whatsapp.net", true, now);
+        assert!(matches!(
+            route_message(&m, &cfg),
+            RouteDecision::Dispatch { name, .. } if name == "g"
+        ));
+        // community alias cm, group-only
+        let m = test_msg("!cm", "999@s.whatsapp.net", true, now);
+        assert!(matches!(
+            route_message(&m, &cfg),
+            RouteDecision::Dispatch { name, .. } if name == "cm"
+        ));
+        // chat is owner-only: denied for non-owner even in DM
+        let m = test_msg(".chat", "999@s.whatsapp.net", false, now);
+        assert_eq!(route_message(&m, &cfg), RouteDecision::Deny("owner"));
+        let m = test_msg(".chat", "6281@s.whatsapp.net", false, now);
+        assert!(matches!(
+            route_message(&m, &cfg),
+            RouteDecision::Dispatch { name, .. } if name == "chat"
+        ));
     }
 
     #[test]

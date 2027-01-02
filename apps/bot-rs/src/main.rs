@@ -7,6 +7,18 @@ mod config;
 mod diag;
 #[allow(dead_code)] // fetch layer lands with the live downloader plugins
 mod downloader;
+#[allow(dead_code)] // pure file-inspection helpers for the owner file-manager port
+mod fileinspect;
+#[allow(dead_code)] // message filters; moderation wiring lands with live group handling
+mod filter;
+#[allow(dead_code)] // group/community subcommand tables wired via plugins.rs
+mod group;
+#[allow(dead_code)] // group metadata formatting/toggles for the group plugin ports
+mod groupmeta;
+#[allow(dead_code)] // owner identity matching (phone/LID)
+mod identity;
+#[allow(dead_code)] // bounded job slots for the media pipeline
+mod limiter;
 #[allow(dead_code)] // media classification; download/upload pipeline is live
 mod media;
 mod messaging;
@@ -25,7 +37,6 @@ mod subcommand;
 mod transport;
 #[allow(dead_code)] // upload-service response parsers; HTTP upload is external
 mod uploader;
-#[allow(dead_code)] // HTTP listener wiring lands with the live send path
 mod webhook;
 
 use std::sync::Arc;
@@ -63,6 +74,22 @@ async fn main() -> anyhow::Result<()> {
         Arc::clone(&cold),
         hot,
     ));
+
+    if let Some(secret) = config.github_webhook_secret.clone() {
+        if !secret.trim().is_empty() {
+            let listener = tokio::net::TcpListener::bind(("0.0.0.0", 3000)).await?;
+            tracing::info!(port = 3000, "webhook listening");
+            tokio::spawn(webhook::serve(
+                listener,
+                secret,
+                Arc::new(webhook::DeliveryCache::new(webhook::DELIVERY_CACHE_SIZE)),
+            ));
+        } else {
+            tracing::warn!("webhook disabled: GITHUB_WEBHOOK_SECRET is empty");
+        }
+    } else {
+        tracing::warn!("webhook disabled: GITHUB_WEBHOOK_SECRET is not set");
+    }
 
     let transport = transport::build(&config, Arc::clone(&router)).await?;
 

@@ -143,6 +143,41 @@ pub fn render_menu(category: Option<&str>, prefix: &str) -> String {
     }
 }
 
+fn subcommand_plugin<'a>(
+    ctx: &'a CommandCtx<'a>,
+    router: &crate::subcommand::Router,
+) -> BoxFuture<'a, anyhow::Result<()>> {
+    let sub = ctx.args.first().map(|s| s.to_lowercase());
+    let text = match sub.as_deref().and_then(|s| router.find(s)) {
+        None => router.help(&format!("{}{}", ctx.used_prefix, ctx.command)),
+        Some(entry) => format!(
+            "`{}{} {}` requires the live WhatsApp runtime (action not yet ported)",
+            ctx.used_prefix, ctx.command, entry.names[0]
+        ),
+    };
+    reply_text(ctx, text)
+}
+
+fn msg<'a>(ctx: &'a CommandCtx<'a>) -> BoxFuture<'a, anyhow::Result<()>> {
+    let r = crate::msgaction::msg_actions_router();
+    subcommand_plugin(ctx, &r)
+}
+
+fn chat<'a>(ctx: &'a CommandCtx<'a>) -> BoxFuture<'a, anyhow::Result<()>> {
+    let r = crate::owner::owner_chat_router();
+    subcommand_plugin(ctx, &r)
+}
+
+fn group<'a>(ctx: &'a CommandCtx<'a>) -> BoxFuture<'a, anyhow::Result<()>> {
+    let r = crate::group::group_settings_router();
+    subcommand_plugin(ctx, &r)
+}
+
+fn community<'a>(ctx: &'a CommandCtx<'a>) -> BoxFuture<'a, anyhow::Result<()>> {
+    let r = crate::group::community_router();
+    subcommand_plugin(ctx, &r)
+}
+
 pub static PLUGINS: &[Plugin] = &[
     Plugin {
         name: "ping",
@@ -193,6 +228,46 @@ pub static PLUGINS: &[Plugin] = &[
         group_only: false,
         prefix: None,
         handler: echo,
+    },
+    Plugin {
+        name: "msg",
+        aliases: &[],
+        category: "tools",
+        help: &["msg"],
+        gate: Gate::Public,
+        group_only: false,
+        prefix: None,
+        handler: msg,
+    },
+    Plugin {
+        name: "chat",
+        aliases: &[],
+        category: "owner",
+        help: &["chat"],
+        gate: Gate::Owner,
+        group_only: false,
+        prefix: None,
+        handler: chat,
+    },
+    Plugin {
+        name: "group",
+        aliases: &["g"],
+        category: "group",
+        help: &["group"],
+        gate: Gate::Public,
+        group_only: true,
+        prefix: None,
+        handler: group,
+    },
+    Plugin {
+        name: "community",
+        aliases: &["komunitas", "cm"],
+        category: "group",
+        help: &["community"],
+        gate: Gate::Public,
+        group_only: true,
+        prefix: None,
+        handler: community,
     },
 ];
 
