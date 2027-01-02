@@ -19,7 +19,7 @@ WhatsApp account. Nothing here is claimed live-verified.
 | Command router | prefix `/ ! .`, custom prefixes, gates | **Done** — router, `gate_check`, subcommand `Router`, owner identity matching (#175/#182/#189) | Port all plugins (below) |
 | Webhook server (GitHub) | `lib/webhook.ts` | **Done (offline)** — HMAC verify, dedup, formatting, POST handler + loopback listener test (`webhook.rs`, #181/#190) | Live forward to WhatsApp |
 | Call engine | `lib/calls.ts` (baileys-voip) | Not ported (whatsapp-rust `voip` feature) | Live verification required |
-| Media download/upload | `downloadMediaMessage`, `lib/uploader.ts` | Partial — streaming download exists in lib; no port yet | Port send/receive media path; live test |
+| Media download/upload | `downloadMediaMessage`, `lib/uploader.ts` | Partial — SSRF guard + filename extraction offline-tested (`ssrf.rs`: `is_blocked_address`, `file_name_from`); streaming download exists in lib | Port safe-fetch plumbing + send/receive media path; live test |
 
 ## Plugins (15)
 

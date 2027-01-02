@@ -9,6 +9,8 @@ mod messaging;
 #[allow(dead_code)] // owner command tables; live app-state calls pending
 mod owner;
 mod plugins;
+#[allow(dead_code)] // SSRF guard for the live safe-fetch path
+mod ssrf;
 #[allow(dead_code)] // EXIF muxing lands with the live media pipeline
 mod sticker;
 mod storage;
