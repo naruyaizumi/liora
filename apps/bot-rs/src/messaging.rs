@@ -62,7 +62,7 @@ impl InboundMessage {
             sender_alt: info.source.sender_alt.as_ref().map(|j| j.to_string()),
             is_group: info.source.is_group,
             is_from_me: info.source.is_from_me,
-            timestamp: info.timestamp.as_secs() as i64,
+            timestamp: info.timestamp.as_secs(),
             text,
             mentions,
             quoted,
@@ -73,7 +73,9 @@ impl InboundMessage {
 /// Outbound text message to a chat.
 #[allow(dead_code)]
 pub fn text_outbound(chat: &str, text: &str) -> anyhow::Result<(Jid, wa::Message)> {
-    let jid: Jid = chat.parse().map_err(|e| anyhow::anyhow!("invalid jid {chat}: {e}"))?;
+    let jid: Jid = chat
+        .parse()
+        .map_err(|e| anyhow::anyhow!("invalid jid {chat}: {e}"))?;
     Ok((jid, wa::Message::text(text.to_string())))
 }
 

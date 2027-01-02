@@ -58,7 +58,35 @@ reconnect behavior. These require an authorized test account.
 - Live restart-with-connection recovery still requires an authorized test
   account.
 
-## Not started
+## Stage 5 — offline hardening: partially done
 
-Stage 3 remainder (media/call/webhook plugins), Stage 5 (concurrency/performance
-soak, `memory_report`/`resource_report` integration, benchmarks).
+- Stale-message filter (`is_stale`, 600s, mirroring the Bun bot's notify
+  threshold) applied before dedup/dispatch.
+- Concurrency tests: 64-way concurrent claims (exactly one winner per id, all
+  distinct ids win), hot store stays within entry/byte caps under 500
+  concurrent puts.
+- Observability: `Client::memory_report()` / `resource_report()` logged at
+  shutdown.
+- CI: `.github/workflows/bot-rs.yml` (build, test, fmt --check, clippy -D
+  warnings on Rust 1.95, path-scoped to `apps/bot-rs`).
+- Verified locally: `cargo build` clean, `cargo fmt --check` clean,
+  `cargo clippy --all-targets` 0 errors, `cargo test` 16/16.
+
+## Not started / blocked
+
+Stage 3 remainder (media/call/webhook plugins), live connection and
+reconnect verification, and sustained-load soak/benchmarks — all require an
+authorized test WhatsApp account (restricted).
+
+## Stage 5 hardening increment (branch vibe/stage5-hardening-74dfdf)
+
+- Bounded in-flight command tracking (semaphore, 64 permits) with a 10s
+  `drain` at shutdown, mirroring the Bun bot's command-drain budget.
+- Periodic (60s) `memory_report`/`resource_report` logging task.
+- Prefix-parser edge-case tests (empty body, bare prefix, double prefix,
+  leading space, case, trailing punctuation).
+- Also carries the stale-message filter, concurrency tests, and
+  `.github/workflows/bot-rs.yml` from the pre-merge branch tip (not in the
+  #170 merge commit).
+Verified: cargo build clean, cargo fmt --check clean, clippy 0 errors,
+cargo test 17/17, LIORA_DRY_RUN smoke passes.

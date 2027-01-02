@@ -15,8 +15,9 @@ async fn main() -> anyhow::Result<()> {
     let config = config::Config::from_env()?;
     tracing_subscriber::fmt()
         .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| format!("liora_bot_rs={},whatsapp_rust=info", config.log_level).into()),
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| {
+                format!("liora_bot_rs={},whatsapp_rust=info", config.log_level).into()
+            }),
         )
         .init();
 
@@ -27,16 +28,23 @@ async fn main() -> anyhow::Result<()> {
         config.store_retention_days,
         config.store_max_messages,
     )?);
-    let hot = Arc::new(storage::HotStore::new(config.hot_max_entries, config.hot_max_bytes));
-    tracing::info!(entries = config.hot_max_entries, bytes = config.hot_max_bytes, "hot store bounded");
+    let hot = Arc::new(storage::HotStore::new(
+        config.hot_max_entries,
+        config.hot_max_bytes,
+    ));
+    tracing::info!(
+        entries = config.hot_max_entries,
+        bytes = config.hot_max_bytes,
+        "hot store bounded"
+    );
 
-    let router = Arc::new(commands::Router {
-        config: Arc::new(config.clone()),
-        cold: Arc::clone(&cold),
+    let router = Arc::new(commands::Router::new(
+        Arc::new(config.clone()),
+        Arc::clone(&cold),
         hot,
-    });
+    ));
 
-    let transport = transport::build(&config, router).await?;
+    let transport = transport::build(&config, Arc::clone(&router)).await?;
 
     if std::env::var("LIORA_DRY_RUN").as_deref() == Ok("1") {
         tracing::info!("LIORA_DRY_RUN=1: transport built and wired; exiting before connecting");
@@ -44,6 +52,7 @@ async fn main() -> anyhow::Result<()> {
     }
 
     let client = transport.client();
+    let metrics = tokio::spawn(periodic_metrics(Arc::clone(&client)));
     let mut run = tokio::spawn(transport.run());
 
     let mut sigterm = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
@@ -56,8 +65,30 @@ async fn main() -> anyhow::Result<()> {
         reason = &mut run => tracing::info!(?reason, "run completed before signal"),
     }
 
+    metrics.abort();
+    let remaining = router_drain(&router, std::time::Duration::from_secs(10)).await;
+    if remaining > 0 {
+        tracing::warn!(
+            remaining,
+            "shutdown drain timed out with handlers still running"
+        );
+    }
     transport::Transport::shutdown(client, run, std::time::Duration::from_secs(15)).await;
     cold.prune()?;
     tracing::info!("Liora (rust) stopped");
     Ok(())
+}
+
+async fn router_drain(router: &Arc<commands::Router>, timeout: std::time::Duration) -> usize {
+    router.drain(timeout).await
+}
+
+async fn periodic_metrics(client: Arc<whatsapp_rust::prelude::Client>) {
+    let mut tick = tokio::time::interval(std::time::Duration::from_secs(60));
+    loop {
+        tick.tick().await;
+        let mem = client.memory_report().await;
+        let res = client.resource_report().await;
+        tracing::info!(?mem, ?res, "periodic resource report");
+    }
 }

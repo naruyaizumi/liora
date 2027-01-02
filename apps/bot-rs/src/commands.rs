@@ -23,10 +23,49 @@ pub struct CommandCtx<'a> {
     pub ctx: &'a MessageContext,
 }
 
+/// Messages older than this are dropped, mirroring the Bun bot's
+/// `isStale` (600s for notify-type upserts).
+pub const STALE_SEC: i64 = 600;
+
+pub fn is_stale(timestamp: i64) -> bool {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0);
+    now - timestamp > STALE_SEC
+}
+
 pub struct Router {
     pub config: Arc<Config>,
     pub cold: Arc<ColdStore>,
     pub hot: Arc<HotStore>,
+    in_flight: Arc<tokio::sync::Semaphore>,
+}
+
+impl Router {
+    pub fn new(config: Arc<Config>, cold: Arc<ColdStore>, hot: Arc<HotStore>) -> Self {
+        Self {
+            config,
+            cold,
+            hot,
+            in_flight: Arc::new(tokio::sync::Semaphore::new(64)),
+        }
+    }
+
+    /// Bounded drain of in-flight command handlers, mirroring the Bun bot's
+    /// 10s command-drain budget at shutdown. Returns the number of handlers
+    /// still running when the timeout elapsed.
+    pub async fn drain(&self, timeout: std::time::Duration) -> usize {
+        let _ =
+            tokio::time::timeout(timeout, Arc::clone(&self.in_flight).acquire_many_owned(64)).await;
+        match self.in_flight.try_acquire_many(64) {
+            Ok(owned) => {
+                drop(owned);
+                0
+            }
+            Err(_) => 64 - self.in_flight.available_permits(),
+        }
+    }
 }
 
 /// Match the default or plugin-specific prefix, mirroring the Bun bot's
@@ -52,8 +91,18 @@ pub fn parse_command(plugin: &Plugin, body: &str) -> Option<(String, String, Str
 impl Router {
     /// Handle one inbound MessageContext: normalize, dedup, gate, dispatch.
     pub async fn handle(&self, ctx: MessageContext) {
+        let permit = match self.in_flight.clone().acquire_owned().await {
+            Ok(p) => p,
+            Err(_) => return,
+        };
+        let result = self.handle_inner(ctx).await;
+        drop(permit);
+        result
+    }
+
+    async fn handle_inner(&self, ctx: MessageContext) {
         let msg = InboundMessage::from_context(&ctx);
-        if msg.is_from_me {
+        if msg.is_from_me || is_stale(msg.timestamp) {
             return;
         }
 
@@ -61,7 +110,10 @@ impl Router {
         if self.hot.get(&dedup_key).is_some() {
             return;
         }
-        match self.cold.claim(&msg.chat, &msg.id, msg.is_from_me, msg.timestamp) {
+        match self
+            .cold
+            .claim(&msg.chat, &msg.id, msg.is_from_me, msg.timestamp)
+        {
             Ok(true) => self.hot.put(dedup_key, vec![1]),
             Ok(false) => return,
             Err(e) => {
@@ -90,7 +142,11 @@ impl Router {
                     return;
                 }
                 let arg_vec: Vec<String> = args.split_whitespace().map(str::to_string).collect();
-                let cctx = CommandCtx { message: &msg, args: &arg_vec, ctx: &ctx };
+                let cctx = CommandCtx {
+                    message: &msg,
+                    args: &arg_vec,
+                    ctx: &ctx,
+                };
                 if let Err(e) = (plugin.handler)(&cctx).await {
                     tracing::error!(plugin = plugin.name, error = %e, "plugin failed");
                     let _ = ctx.reply("Something went wrong.").await;
@@ -128,5 +184,94 @@ mod tests {
     fn echo_alias_works() {
         let echo = PLUGINS.iter().find(|p| p.name == "echo").unwrap();
         assert!(parse_command(echo, ".msg hello world").is_some());
+    }
+
+    #[test]
+    fn prefix_parsing_edge_cases() {
+        let ping = &PLUGINS[0];
+        assert!(parse_command(ping, "/").is_none());
+        assert!(parse_command(ping, "").is_none());
+        assert!(parse_command(ping, "/ping extra   spaces").is_some());
+        assert!(parse_command(ping, "//ping").is_none());
+        assert!(parse_command(ping, " /ping").is_none());
+        assert!(parse_command(ping, "!PING").is_some());
+        assert!(parse_command(ping, "!PING!").is_none());
+        let (_, name, _) = parse_command(ping, ".ping").unwrap();
+        assert_eq!(name, "ping");
+    }
+
+    #[test]
+    fn stale_messages_are_dropped() {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs() as i64;
+        assert!(!is_stale(now));
+        assert!(!is_stale(now - STALE_SEC + 1));
+        assert!(is_stale(now - STALE_SEC - 1));
+    }
+}
+
+#[cfg(test)]
+mod concurrency_tests {
+    use super::*;
+    use crate::storage::{ColdStore, HotStore};
+
+    #[tokio::test]
+    async fn concurrent_claims_only_one_wins_per_id() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("liora.db");
+        let store = Arc::new(ColdStore::open(&path, 14, 10_000).unwrap());
+        let mut handles = Vec::new();
+        for _ in 0..64 {
+            let store = Arc::clone(&store);
+            handles.push(tokio::spawn(async move {
+                store.claim("c@g.us", "same-id", false, 100).unwrap()
+            }));
+        }
+        let results = futures_join_all(handles).await;
+        assert_eq!(results.iter().filter(|r| **r).count(), 1);
+    }
+
+    #[tokio::test]
+    async fn concurrent_claims_distinct_ids_all_win() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("liora.db");
+        let store = Arc::new(ColdStore::open(&path, 14, 10_000).unwrap());
+        let mut handles = Vec::new();
+        for i in 0..64 {
+            let store = Arc::clone(&store);
+            handles.push(tokio::spawn(async move {
+                store
+                    .claim("c@g.us", &format!("id-{i}"), false, 100)
+                    .unwrap()
+            }));
+        }
+        let results = futures_join_all(handles).await;
+        assert!(results.iter().all(|r| *r));
+    }
+
+    #[tokio::test]
+    async fn hot_store_stays_bounded_under_concurrent_puts() {
+        let hot = Arc::new(HotStore::new(100, 4096));
+        let mut handles = Vec::new();
+        for i in 0..500 {
+            let hot = Arc::clone(&hot);
+            handles.push(tokio::spawn(async move {
+                hot.put(format!("k{i}"), vec![0u8; 32]);
+                true
+            }));
+        }
+        futures_join_all(handles).await;
+        assert!(hot.len() <= 100);
+        assert!(hot.bytes() <= 4096);
+    }
+
+    async fn futures_join_all(handles: Vec<tokio::task::JoinHandle<bool>>) -> Vec<bool> {
+        let mut out = Vec::new();
+        for h in handles {
+            out.push(h.await.unwrap());
+        }
+        out
     }
 }

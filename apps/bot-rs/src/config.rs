@@ -36,11 +36,12 @@ impl Config {
             .map(str::to_string)
             .collect();
 
-        let pairing_number = std::env::var("PAIRING_NUMBER").ok().filter(|s| !s.is_empty());
+        let pairing_number = std::env::var("PAIRING_NUMBER")
+            .ok()
+            .filter(|s| !s.is_empty());
         let pairing_code = std::env::var("PAIRING_CODE").ok().filter(|s| !s.is_empty());
         let self_mode = std::env::var("SELF").map(|v| v == "true").unwrap_or(false);
-        let log_level =
-            std::env::var("LIORA_LOG_LEVEL").unwrap_or_else(|_| "info".to_string());
+        let log_level = std::env::var("LIORA_LOG_LEVEL").unwrap_or_else(|_| "info".to_string());
         let database_dir = std::env::var("LIORA_DATABASE_DIR")
             .map(PathBuf::from)
             .unwrap_or_else(|_| PathBuf::from("database"));
