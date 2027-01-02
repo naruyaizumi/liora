@@ -14,10 +14,10 @@ WhatsApp account. Nothing here is claimed live-verified.
 | App store | `store.db` (messages/contacts/chats, retention) | Done — `liora.db` Cold Store + bounded Hot Store | None offline |
 | Dedup | `store.state.claim` | Done — atomic `claim` + hot cache; restart-tested | None |
 | Stale filter | `isStale` (120s/600s) | Done — 600s `is_stale` | None |
-| Reconnect / terminal codes | `handleDisconnect`, exit 78 | Partial — `bot.run()` owns lifecycle; terminal-reason mapping not yet wired | Verify `RunCompletionReason` mapping, live test |
+| Reconnect / terminal codes | `handleDisconnect`, exit 78 | **Done (offline)** — `exit_code_for` maps terminal WS codes to 78 (#184) | Live reconnect test |
 | Graceful shutdown | bounded drains, SIGINT/SIGTERM/SIGHUP | Done — semaphore drain 10s + `Client::shutdown` 15s | Live test |
-| Command router | prefix `/ ! .`, custom prefixes, gates | Done — `commands.rs` + `plugins.rs`, `gate_check` tested | Port all plugins (below) |
-| Webhook server (GitHub) | `lib/webhook.ts` | Not ported | Port (offline-testable HTTP server) |
+| Command router | prefix `/ ! .`, custom prefixes, gates | **Done** — router, `gate_check`, subcommand `Router`, owner identity matching (#175/#182/#189) | Port all plugins (below) |
+| Webhook server (GitHub) | `lib/webhook.ts` | **Done (offline)** — HMAC verify, dedup, formatting, POST handler + loopback listener test (`webhook.rs`, #181/#190) | Live forward to WhatsApp |
 | Call engine | `lib/calls.ts` (baileys-voip) | Not ported (whatsapp-rust `voip` feature) | Live verification required |
 | Media download/upload | `downloadMediaMessage`, `lib/uploader.ts` | Partial — streaming download exists in lib; no port yet | Port send/receive media path; live test |
 
@@ -29,15 +29,15 @@ WhatsApp account. Nothing here is claimed live-verified.
 | info-menu | `menu`, `help` | public | **Done** — registry-driven categories, offline-tested | — |
 | info-os | `os` | public | **Done** | — |
 | info-rrs | `rrs` | public | **Done** — RSS + `Client::memory_report`, byte formatting offline-tested | Live RSS under load |
-| tool-msg | subcommands (info/react/delete/pin/RSVP/poll…) | mixed owner/admin/manage | Not ported | Needs live client calls; port pure helpers (poll parsing) offline |
+| tool-msg | subcommands (info/react/delete/pin/RSVP/poll…) | mixed owner/admin/manage | Partial — `poll_options` parser offline-tested (#181); filters ported (#187) | Live react/delete/pin/RSVP/info calls |
 | tool-stalk | `stalk` | public | Not ported | External lookups — needs network + live; document only |
 | tool-tool | `to`, `tool` | public | Not ported | Mostly live client ops (presence, block, etc.) |
 | tool-tourl | `tourl`, `url`, `upload` | public | Not ported | External upload services — document only |
-| group-hidetag | `hidetag`, `ht`, `h` | group+admin | Not ported | Port mention-list builder (offline); send needs live |
+| group-hidetag | `hidetag`, `ht`, `h` | group+admin | Partial — `hidetag_mentions` builder offline-tested (#181) | Group metadata + mention send (live) |
 | group-settings | `g`, `group` | group, subcommands | Not ported | Live group metadata ops |
 | group-community | `community`, `komunitas`, `cm` | group | Not ported | Live community ops |
-| maker-sticker | `s`, `sticker`, `stic` | public | Not ported | WebP muxing + media send; offline: pack metadata builder; live: send |
-| downloader-download | `download`, `dl` | public | Not ported | URL fetch + media send; offline: URL validation; live: fetch/send |
+| maker-sticker | `s`, `sticker`, `stic` | public | Partial — EXIF pack metadata builder offline-tested (#185) | WebP conversion + media send (live) |
+| downloader-download | `download`, `dl` | public | Partial — URL classifier offline-tested (#183) | External API fetch + media send (live/external) |
 | downloader-ytplay | `play`, `p` | public | Not ported | yt-dlp external; document only |
 | owner-call | `call` | owner | Not ported | voip feature; live only |
 | owner-chat | (chat privacy subcommands) | owner | Not ported | Live app-state ops |
