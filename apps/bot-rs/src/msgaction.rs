@@ -1,5 +1,91 @@
 //! Pure decision tables ported from `plugins/tool/tool-msg.ts`: pin durations,
-//! RSVP vote values, and the permission gates for message actions. Offline-testable.
+//! RSVP vote values, the subcommand table, and the permission gates for
+//! message actions. Offline-testable.
+
+use crate::subcommand::{Router, Subcommand};
+
+/// tool-msg (`msg`) subcommands with aliases and permission need.
+pub static MSG_ACTIONS_COMMANDS: &[Subcommand] = &[
+    Subcommand {
+        names: &["info"],
+        usage: "",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["results"],
+        usage: "",
+        need: "any",
+    },
+    Subcommand {
+        names: &["react"],
+        usage: "<emoji>",
+        need: "any",
+    },
+    Subcommand {
+        names: &["edit"],
+        usage: "<text>",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["delete", "del"],
+        usage: "",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["pin"],
+        usage: "[24h|7d|30d]",
+        need: "admin",
+    },
+    Subcommand {
+        names: &["unpin"],
+        usage: "",
+        need: "admin",
+    },
+    Subcommand {
+        names: &["keep"],
+        usage: "",
+        need: "admin",
+    },
+    Subcommand {
+        names: &["unkeep"],
+        usage: "",
+        need: "admin",
+    },
+    Subcommand {
+        names: &["star"],
+        usage: "",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["unstar"],
+        usage: "",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["vote"],
+        usage: "<options>",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["addoption"],
+        usage: "<name>",
+        need: "any",
+    },
+    Subcommand {
+        names: &["rsvp"],
+        usage: "<going|maybe|no>",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["forward"],
+        usage: "<jid>",
+        need: "owner",
+    },
+];
+
+pub fn msg_actions_router() -> Router {
+    Router::new("Message Actions", MSG_ACTIONS_COMMANDS)
+}
 
 /// Port of `PIN_SECONDS`.
 pub fn pin_seconds(label: &str) -> Option<u64> {
@@ -46,6 +132,18 @@ pub fn deleter_gate(quoted_from_me: bool, is_group: bool) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn msg_actions_lookup_and_help() {
+        let r = msg_actions_router();
+        assert_eq!(r.find("react").unwrap().need, "any");
+        assert_eq!(r.find("del").unwrap().names[0], "delete");
+        assert_eq!(r.find("pin").unwrap().need, "admin");
+        assert!(r.find("nope").is_none());
+        let help = r.help(".msg");
+        assert!(help.contains("*Message Actions*"));
+        assert!(help.contains("• .msg delete (del)"));
+    }
 
     #[test]
     fn pin_and_rsvp_tables() {

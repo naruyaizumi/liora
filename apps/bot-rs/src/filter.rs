@@ -85,7 +85,10 @@ pub fn is_baileys_id(id: Option<&str>) -> bool {
 /// Port of `MEDIA_TYPES` / `mediaKeyOf` in lib/core/message/shared.ts.
 pub fn media_key_of(msg: &wa::Message) -> Option<&'static str> {
     match content_type(msg) {
-        Some(t @ ("imageMessage" | "videoMessage" | "audioMessage" | "stickerMessage" | "documentMessage")) => Some(t),
+        Some(
+            t @ ("imageMessage" | "videoMessage" | "audioMessage" | "stickerMessage"
+            | "documentMessage"),
+        ) => Some(t),
         _ => {
             if msg.ptv_message.as_option().is_some() {
                 Some("ptvMessage")
@@ -121,8 +124,8 @@ mod tests {
     #[test]
     fn baileys_id_and_media_key() {
         assert!(is_baileys_id(Some("ABCDEFGHIJKLMNOP"))); // 16 chars
-        assert!(is_baileys_id(Some("3EB0123456789"))); // 3EB0 + 12 total
-        assert!(!is_baileys_id(Some("3EB01234567"))); // too short
+        assert!(is_baileys_id(Some("3EB012345678"))); // 3EB0 + 12 total
+        assert!(!is_baileys_id(Some("3EB0123456"))); // too short
         assert!(!is_baileys_id(Some("ABC")));
         assert!(!is_baileys_id(None));
 
