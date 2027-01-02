@@ -11,20 +11,48 @@ Revised decision: **SQLite only** for both WhatsApp protocol storage and Liora a
 
 ## 2. Liora application storage — SQLite Cold Store
 
-A single application database (e.g. `liora.db`, separate file from the protocol `whatsapp.db`) holding only what the migrated bot actually needs. The current `store.db` schema is the baseline: `messages` (chat, id, from_me, participant, alt, ts, starred, data BLOB — used for duplicate-claim and `getMessage`), `contacts` (jid, lid, pn, name, notify, username), `chats` (jid, name, archived, pinned, mute_until, unread, locked). Retention policies carry over: age-based pruning (default 14 days) and a row cap (default 100k messages), pruned periodically.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:73d5168312d39dff11029a6a042d5c6c650c835f177465ecc94f8baa6cdeae0a -->
+
+The application database (e.g. `liora.db`) is separate from the protocol database `whatsapp.db`. Use the following `store.db` tables as the migration baseline:
+
+- `messages`: chat, id, from_me, participant, alt, ts, starred, and data BLOB. Upserts and history sync populate this table for message lookup and `getMessage`. Periodic age pruning removes unstarred rows after the configured retention period (default 14 days); the row cap (default 100,000) applies to all messages.
+- `contacts` (jid, lid, pn, name, notify, username) and `chats` (jid, name, archived, pinned, mute_until, unread, locked): retain these records without age pruning.
+- `settings` (scope, name, value): retain until explicitly removed, including group auto-delete settings.
+- `addons` (chat, id, kind, actor, value, ts): store per-message reactions, receipts, and votes for message tools. Prune by the configured message retention period and remove the associated addons when a message is tombstoned.
+- `deleted` (id, ts): keep deletion tombstones for 30 days.
+- `processed` (chat, id, ts): store processing claims independently of message rows. Prune claims older than two days.
+- `labels` (id, name, color) and `label_links` (label, chat, message): no age pruning; remove associations on unlink or label deletion.
+- `cache` (ns, key, value, expires): keep values until their stored expiry or explicit invalidation.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Deferred (not built now): conversation-history tables for an AI assistant, per-user session tables, customer/user databases, any SaaS/multi-tenant schema. These belong to the future AI architecture draft only.
 
 ## 3. Hot Store / Cold Store strategy
 
-- **Hot Store (bounded, in-memory)**: the live working set — recent messages per chat for duplicate detection and `getMessage`, contact/chat lookups, group metadata cache, command/session state. Hard bounds on entry count and total estimated bytes; LRU or TTL eviction. Every hot entry is reconstructable from the Cold Store, so a hot eviction is always a recoverable cache miss, never data loss.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:16175851c35115a7fdfab9e69c0adba1427a100dc1adac8936fbb8c6aea826b8 -->
+
+- **Hot Store (bounded, in-memory)**: cache recent messages for `getMessage`, contact and chat lookups, and group metadata. Enforce entry and byte caps with LRU or TTL eviction. Refill persisted application entries from the Cold Store.
+- Group metadata is fetched from the transport on a cache miss, including after eviction or restart. Cache participant identities and administrator roles from the response. If the fetch fails on a miss, treat roles as unknown and deny commands that require the missing administrator status.
 - **Cold Store (SQLite, authoritative for application data)**: all of the tables above. Writes go to SQLite (write-through), not only to the hot cache. SQLite in WAL mode with a bounded connection pool.
 - **Protocol state is never in the Hot Store** — cryptographic/Signal state lives only in `SqliteStore`'s database, exactly as the library requires.
-- On startup, the Hot Store is empty and warms lazily from SQLite. On shutdown it is dropped; nothing of value is lost.
+- The Hot Store starts empty, fills on demand from SQLite or the transport as described above, and is dropped on shutdown.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## 4. Consistency and failure behavior
 
-- Duplicate-message protection uses an atomic claim (`INSERT OR IGNORE` on the message primary key in SQLite, mirrored in the hot set) so a restart mid-processing cannot double-handle.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a4284ccb427b5824d4885d17dc91542139eb809033df22579377933e8888bd62 -->
+
+- Atomically claim processing with `INSERT OR IGNORE` into `processed`, keyed by `(chat, id)`. Run the handler only when the claim inserts a row. A previously stored message can still be claimed. The persisted claim suppresses another attempt across restarts until it is pruned; it does not guarantee the handler completed.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - SQLite unavailability at startup is fatal (no silent in-memory fallback for cold data); transient write errors are retried with bounded exponential backoff + jitter, then surfaced as structured errors.
 - No Redis: the library's internal caches remain in-process and bounded (see evaluation doc); application-level caching is the Hot Store above.
 

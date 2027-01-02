@@ -34,7 +34,15 @@ Incremental migration from Bun/Baileys to Rust/whatsapp-rust 0.9.0. Revised deci
 
 - Restart recovery: protocol session restored from `SqliteStore`, application state from the Cold Store, Hot Store rebuilt lazily.
 - Duplicate-claim atomicity across restarts; retention/pruning; snapshot/backup path.
-- Deliverable: verified persistent operation.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b5425a7787c9d1db850ce8bab98e15544ca51b22dff49b2a6be42b0c3c12f419 -->
+
+- Rehearse the application data import with synthetic fixtures. For an approved cutover, take a consistent SQLite snapshot of `store.db` that includes committed WAL data. Import from that snapshot in a transaction into a separate `liora.db` with the target schema, using the table mappings in the [Cold Store design](storage-design.md#2-liora-application-storage--sqlite-cold-store). Preserve keys, timestamps, and relationships; verify that the Rust reader can decode legacy message payloads or convert them as part of the import. Do not write to the Bun database or copy its protocol credentials.
+- Before enabling the Rust runtime on imported data, check SQLite integrity and compare per-table row counts and key sets against the snapshot before pruning. Verify representative message reads, contact and chat lookups, settings, addons, tombstones, labels, cache expiry, and processing claims. Use a final snapshot after Bun writes stop so the verified import includes the latest state. If verification fails, discard only the new database and keep the Bun store as the source of truth.
+- Deliverable: verified persistent operation and an application data import that passes these checks before cutover.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Stage 5 — Validation and performance hardening
 
