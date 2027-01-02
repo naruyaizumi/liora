@@ -11,6 +11,26 @@ use std::path::Path;
 
 type SqlitePool = Pool<ConnectionManager<SqliteConnection>>;
 
+/// Per-connection pragmas applied to every pooled connection: WAL, foreign
+/// keys, NORMAL sync (durable across app crashes; protocol state lives in
+/// the separate SqliteStore DB), and a busy timeout so pool contention waits
+/// instead of failing immediately with SQLITE_BUSY.
+#[derive(Debug)]
+struct Pragmas;
+
+impl diesel::r2d2::CustomizeConnection<SqliteConnection, diesel::r2d2::Error> for Pragmas {
+    fn on_acquire(&self, conn: &mut SqliteConnection) -> Result<(), diesel::r2d2::Error> {
+        use diesel::connection::SimpleConnection;
+        conn.batch_execute(
+            "PRAGMA journal_mode = WAL;
+             PRAGMA foreign_keys = ON;
+             PRAGMA synchronous = NORMAL;
+             PRAGMA busy_timeout = 5000;",
+        )
+        .map_err(diesel::r2d2::Error::QueryError)
+    }
+}
+
 pub struct ColdStore {
     pool: SqlitePool,
     retention_days: i64,
@@ -26,7 +46,12 @@ impl ColdStore {
         }
         let url = path.to_string_lossy().to_string();
         let manager = ConnectionManager::<SqliteConnection>::new(url);
-        let pool = Pool::builder().max_size(4).build(manager)?;
+        // Pragmas must apply to every pooled connection, not just the one that
+        // runs migrations — use a connection customizer.
+        let pool = Pool::builder()
+            .max_size(4)
+            .connection_customizer(Box::new(Pragmas))
+            .build(manager)?;
         let store = Self {
             pool,
             retention_days: retention_days as i64,
@@ -44,12 +69,6 @@ impl ColdStore {
 
     fn migrate(&self) -> anyhow::Result<()> {
         let mut c = self.conn()?;
-        diesel::sql_query("PRAGMA journal_mode = WAL").execute(&mut c)?;
-        diesel::sql_query("PRAGMA foreign_keys = ON").execute(&mut c)?;
-        // WAL + synchronous=NORMAL: durable across app crashes, only a power
-        // loss can lose the last commits. The authoritative protocol state
-        // lives in the separate SqliteStore database, so this trade is safe.
-        diesel::sql_query("PRAGMA synchronous = NORMAL").execute(&mut c)?;
         diesel::sql_query(
             "CREATE TABLE IF NOT EXISTS messages (
                 chat TEXT NOT NULL,
