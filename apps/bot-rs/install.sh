@@ -20,7 +20,7 @@ LIORA_MODE="${LIORA_MODE:-prod}"
 LIORA_DIR="${LIORA_DIR:-}"
 LIORA_VERSION="${LIORA_VERSION:-main}"
 LIORA_BACKEND="${LIORA_BACKEND:-auto}"   # auto | systemd | native
-LIORA_SERVICE_NAME="${LIORA_SERVICE_NAME:-liora-bot-rs}"
+LIORA_SERVICE_NAME="${LIORA_SERVICE_NAME:-liora}"
 LIORA_USER="${LIORA_USER:-liora}"
 LIORA_YES="${LIORA_YES:-0}"
 LIORA_START="${LIORA_START:-0}"
@@ -209,7 +209,7 @@ build_from_source() {
     install_rust_toolchain
     log "building release binary from source (this takes a while)"
     cargo build --release --locked --manifest-path "$LIORA_DIR/src/apps/bot-rs/Cargo.toml"
-    $SUDO install -m 0755 "$LIORA_DIR/src/apps/bot-rs/target/release/liora-bot-rs" "$LIORA_DIR/bin/liora-bot-rs"
+    $SUDO install -m 0755 "$LIORA_DIR/src/apps/bot-rs/target/release/liora" "$LIORA_DIR/bin/liora"
 }
 
 install_release_binary() {
@@ -219,11 +219,11 @@ install_release_binary() {
     [ -n "$LIORA_RELEASE_SHA256" ] || die "--release-sha256 is required with --release-url (checksum verification is mandatory)"
     local tmp
     tmp="$(mktemp -d)"
-    local bin="$tmp/liora-bot-rs"
+    local bin="$tmp/liora"
     log "downloading release artifact"
     curl -fsSL "$LIORA_RELEASE_URL" -o "$bin"
     printf '%s  %s\n' "$LIORA_RELEASE_SHA256" "$bin" | sha256sum -c - || die "SHA-256 mismatch — refusing to install unverified binary"
-    $SUDO install -m 0755 "$bin" "$LIORA_DIR/bin/liora-bot-rs"
+    $SUDO install -m 0755 "$bin" "$LIORA_DIR/bin/liora"
     rm -rf "$tmp"
     return 0
 }
@@ -233,8 +233,8 @@ install_binary() {
         # TEST HOOK ONLY (clean-environment installer tests): installs a stub
         # binary so installer logic can be tested without a full Rust build.
         warn "LIORA_FAKE_BIN=1: installing stub binary (test mode)"
-        printf '#!/usr/bin/env bash\necho "liora-bot-rs stub (dry-run ok)"\n' > "$LIORA_DIR/bin/liora-bot-rs"
-        chmod 0755 "$LIORA_DIR/bin/liora-bot-rs"
+        printf '#!/usr/bin/env bash\necho "liora stub (dry-run ok)"\n' > "$LIORA_DIR/bin/liora"
+        chmod 0755 "$LIORA_DIR/bin/liora"
         return 0
     fi
     if [ "$LIORA_MODE" = "prod" ]; then
@@ -248,7 +248,7 @@ install_binary() {
     else
         build_from_source
     fi
-    [ -x "$LIORA_DIR/bin/liora-bot-rs" ] || die "binary missing after install"
+    [ -x "$LIORA_DIR/bin/liora" ] || die "binary missing after install"
 }
 
 init_databases() {
@@ -266,12 +266,12 @@ init_databases() {
 
 render_systemd_unit() {
     local template unit
-    template="$(dirname "${BASH_SOURCE[0]}")/deploy/liora-bot-rs.service.in"
-    [ -f "$template" ] || template="$LIORA_DIR/src/apps/bot-rs/deploy/liora-bot-rs.service.in"
+    template="$(dirname "${BASH_SOURCE[0]}")/deploy/liora.service.in"
+    [ -f "$template" ] || template="$LIORA_DIR/src/apps/bot-rs/deploy/liora.service.in"
     local user group
     if is_root && id "$LIORA_USER" >/dev/null 2>&1; then user="$LIORA_USER"; group="$LIORA_USER"; else user="$(id -un)"; group="$(id -gn)"; fi
     sed -e "s|@WORK_DIR@|$LIORA_DIR|g" \
-        -e "s|@BIN_PATH@|$LIORA_DIR/bin/liora-bot-rs|g" \
+        -e "s|@BIN_PATH@|$LIORA_DIR/bin/liora|g" \
         -e "s|@SERVICE_USER@|$user|g" \
         -e "s|@SERVICE_GROUP@|$group|g" \
         "$template"
@@ -301,7 +301,7 @@ install_service() {
 verify_install() {
     log "verifying installation (offline dry-run: no WhatsApp connection is made)"
     local out
-    if ! out="$(LIORA_DRY_RUN=1 LIORA_DATABASE_DIR="$LIORA_DIR/data" "$LIORA_DIR/bin/liora-bot-rs" 2>&1)"; then
+    if ! out="$(LIORA_DRY_RUN=1 LIORA_DATABASE_DIR="$LIORA_DIR/data" "$LIORA_DIR/bin/liora" 2>&1)"; then
         die "dry-run verification failed:\n$out"
     fi
     printf '%s\n' "$out" | grep -q "dry" || warn "dry-run log did not contain expected marker"
@@ -331,7 +331,7 @@ main() {
     verify_install
     maybe_start
     log "installation complete."
-    log "  binary : $LIORA_DIR/bin/liora-bot-rs"
+    log "  binary : $LIORA_DIR/bin/liora"
     log "  config : $LIORA_DIR/.env (edit before first real run)"
     log "  data   : $LIORA_DIR/data (whatsapp.db, liora.db)"
     log "  manage : apps/bot-rs/scripts/liora-ctl.sh {start|stop|restart|status|logs|update|doctor|backup|uninstall}"

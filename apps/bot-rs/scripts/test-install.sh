@@ -32,7 +32,7 @@ cd "$WORK"
 echo "== 1. first-time install =="
 run_installer >/dev/null
 D="$WORK/liora"
-[ -x "$D/bin/liora-bot-rs" ] || fail "binary missing"
+[ -x "$D/bin/liora" ] || fail "binary missing"
 [ -f "$D/.env" ] || fail ".env not created"
 [ -d "$D/data" ] || fail "data dir missing"
 [ -d "$D/backups" ] || fail "backups dir missing"
