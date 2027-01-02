@@ -58,16 +58,25 @@ jobs:
                   persist-credentials: false
             - id: tag
               run: echo "tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
-            - name: Fail if the release already exists (never silently overwrite)
+            - name: Check for an existing release
+              id: existing
               env:
                   GH_TOKEN: ${{ github.token }}
                   TAG: ${{ steps.tag.outputs.tag }}
               run: |
-                  if gh release view "$TAG" >/dev/null 2>&1; then
-                      echo "release $TAG already exists — refusing to overwrite" >&2
+                  if ! gh release view "$TAG" >/dev/null 2>&1; then
+                      echo "exists=false" >> "$GITHUB_OUTPUT"
+                      exit 0
+                  fi
+                  if gh release view "$TAG" --json isDraft --jq '.isDraft' | grep -q true; then
+                      echo "draft release $TAG already exists — reusing it (safe re-run after a failure)"
+                      echo "exists=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "published release $TAG already exists — refusing to overwrite" >&2
                       exit 1
                   fi
             - name: Create draft release
+              if: steps.existing.outputs.exists != 'true'
               env:
                   GH_TOKEN: ${{ github.token }}
                   TAG: ${{ steps.tag.outputs.tag }}
