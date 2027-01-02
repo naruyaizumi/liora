@@ -3,12 +3,20 @@
 
 mod commands;
 mod config;
+#[allow(dead_code)] // fetch layer lands with the live downloader plugins
+mod downloader;
 mod messaging;
 #[allow(dead_code)] // owner command tables; live app-state calls pending
 mod owner;
 mod plugins;
+#[allow(dead_code)] // EXIF muxing lands with the live media pipeline
+mod sticker;
 mod storage;
+#[allow(dead_code)] // consumed by the group/owner/tool plugin ports
+mod subcommand;
 mod transport;
+#[allow(dead_code)] // HTTP listener wiring lands with the live send path
+mod webhook;
 
 use std::sync::Arc;
 
