@@ -5,6 +5,8 @@ mod commands;
 mod config;
 mod messaging;
 mod plugins;
+#[allow(dead_code)] // EXIF muxing lands with the live media pipeline
+mod sticker;
 mod storage;
 mod transport;
 
