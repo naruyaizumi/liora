@@ -129,3 +129,4 @@ badges-out/
 
 # Rust crate build output
 apps/bot-rs/target/
+!apps/bot-rs/src/storage/
