@@ -2,6 +2,23 @@
 
 All notable changes to Liora are documented in this file.
 
+# 0.0.2
+
+**Bot Version:** 0.0.2  
+**Tag:** `v0.0.2`  
+**Scope:** product-grade Rust/shell engineering overhaul and official prebuilt binary distribution for Linux and macOS.
+
+## Added
+
+- Official prebuilt binary distribution via GitHub Actions: Linux x86_64/aarch64 and macOS x86_64/aarch64 (`x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`, `aarch64-apple-darwin`), published on `v*` tags with a consolidated `SHA256SUMS` manifest, immutable-SHA-pinned actions, least-privilege permissions, and no overwrites of existing releases.
+- `install.sh` production mode downloads the matching prebuilt artifact, verifies its SHA-256 against the official `SHA256SUMS`, and only then installs; unsupported platforms fail clearly and production installs never silently fall back to source compilation (`--mode source` remains the explicit developer path).
+- macOS installation uses a launchd agent; Linux uses a systemd unit.
+- `liora --version` / `-V` prints the crate version, and the startup log records it.
+
+## Changed
+
+- Set the bot package version to `0.0.2` and synchronized every authoritative reference (`apps/bot/Cargo.toml`, `Cargo.lock`, README, release docs); the release workflow builds the `v0.0.2` tag.
+
 # Unreleased
 
 **Bot Version:** 0.0.1

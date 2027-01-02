@@ -41,7 +41,7 @@ The current repository is a Rust-native monorepo containing two independent appl
 
 Liora's intended scope extends beyond these current components to independent applications and services, backend and frontend systems, shared libraries and internal tooling, developer infrastructure, web platforms and knowledge systems, integrations, research, prototypes, experimental implementations, polyglot development, and edge-oriented systems. These are directions for exploration, not claims that every capability already exists.
 
-The bot crate version is `0.1.0`. See [PROJECT.md](PROJECT.md) for the canonical charter, [CHANGELOG.md](CHANGELOG.md) for historical records, and the component READMEs for current implementation details.
+The bot crate version is `0.0.2`. See [PROJECT.md](PROJECT.md) for the canonical charter, [CHANGELOG.md](CHANGELOG.md) for historical records, and the component READMEs for current implementation details.
 
 ## Ecosystem
 
