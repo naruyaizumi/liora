@@ -1,10 +1,10 @@
-# liora-bot-rs — Liora WhatsApp bot (Rust runtime)
+# Liora WhatsApp bot (Rust runtime)
 
-Rust migration of the Liora WhatsApp bot (`apps/bot`, Bun/Baileys) onto
-[whatsapp-rust](https://github.com/oxidezap/whatsapp-rust) 0.9. Status: **Stage 1+2
-in progress** — runtime foundation and WhatsApp transport are implemented; plugin
-feature parity (Stage 3) is not. The Bun bot remains the production deployment until
-the migration is verified. See `docs/architecture/` for the approved plan.
+The canonical Liora WhatsApp bot, built on
+[whatsapp-rust](https://github.com/oxidezap/whatsapp-rust) 0.9. The legacy Bun/Baileys
+implementation (`apps/bot`) remains the production deployment until cutover is
+approved; see `docs/architecture/` for the migration record. This directory will be
+renamed to `apps/bot` at cutover.
 
 ## Requirements
 

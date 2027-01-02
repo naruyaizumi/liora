@@ -36,14 +36,14 @@ Shared standards preserve interoperability, security, review quality, and clear 
 Requirements depend on the component you choose:
 
 - Git for cloning and updating the repository.
-- For the current Bun workspaces, Bun `>=1.5.0`, matching `engines` and the `packageManager` field in `package.json`.
+- Rust `>=1.95` for the canonical bot (`apps/bot-rs`; build/test from the root Cargo workspace). Bun `>=1.5.0` only for the legacy `apps/bot` production app and the website workspace.
 - FFmpeg only for bot media conversion and related tests.
 - Native build tools if a dependency requires them.
 - Notion credentials only when building website content that requires Notion ingestion.
 - JavaScript/TypeScript ES module basics for the current workspaces, or the language and runtime documented by another component.
-- WhatsApp/Baileys basics only for bot-related work.
+- WhatsApp/whatsapp-rust basics only for bot-related work; Baileys knowledge applies only to the legacy `apps/bot`.
 
-The current CI configuration uses Ubuntu with Bun 1.5.0 for its configured checks. Other platforms, runtimes, and Bun releases are not verified by that job.
+The official bot CI (`rust.yml`) uses Ubuntu with the Rust toolchain. `ci.yml` runs legacy Bun 1.5.0 checks only while `apps/bot` remains the production deployment; the website has a separate workflow.
 
 ### Fork and clone
 
@@ -69,13 +69,21 @@ AI agents working in the provided development environment should follow the bran
 
 ### Install current workspace dependencies
 
-For the current Bun workspaces:
+For the canonical Rust bot, no dependency installation step is needed beyond the Rust toolchain; build and test from the repository root:
+
+```bash
+cargo test
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
+```
+
+For the legacy Bun app and the website workspace:
 
 ```bash
 bun install --frozen-lockfile
 ```
 
-The committed `bun.lock` is the canonical lockfile for these workspaces. Do not add another package manager's lockfile or change dependency versions as part of an unrelated change. A future component with different tooling must document its own approved setup.
+The committed `bun.lock` is the canonical lockfile for those workspaces. Do not add another package manager's lockfile or change dependency versions as part of an unrelated change.
 
 ### Configure and run by component
 

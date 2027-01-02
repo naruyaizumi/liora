@@ -33,9 +33,10 @@
 <!-- Identify the component and list exact commands and their actual results. Do not mark a check as passed if it was not run. -->
 
 - Component and scope:
-- `bun run check` — result:
-- `bun run lint` — result:
-- `bun run test` — result:
+- `cargo test` (bot, from repo root) — result:
+- `cargo clippy --all-targets -- -D warnings` — result:
+- `cargo fmt --check` — result:
+- `bun run check` / `bun run lint` / `bun run test` (legacy app or website only, if touched) — result:
 - Other commands — result:
 
 ### Test environment

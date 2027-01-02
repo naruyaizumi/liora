@@ -6,8 +6,8 @@
 | Type | Evolving, free and open-source technology ecosystem and shared engineering environment |
 | Owner | Naruya Izumi ([@naruyaizumi](https://github.com/naruyaizumi)) |
 | License | Apache-2.0 |
-| Current repository tooling | Bun workspaces and ES modules; not a mandatory runtime for future components |
-| Current applications | WhatsApp bot (`apps/bot`, unofficial Baileys integration), Website (`apps/website`, Astro) |
+| Current repository tooling | Cargo workspace (canonical bot) plus Bun workspaces for the legacy app/website; not a mandatory runtime for future components |
+| Current applications | WhatsApp bot (`apps/bot-rs`, canonical Rust/whatsapp-rust; legacy Bun/Baileys in `apps/bot` is production-only), Website (`apps/website`, Astro) |
 | Scope and direction | Independent applications, infrastructure, shared packages, tooling, web platforms, integrations, research, prototypes, polyglot development, and edge-oriented systems |
 | Deployment | Component-dependent; the bot installer supports systemd, launchd, or a native supervisor where detected |
 | Automated tests | Component-specific; bot tests use simulated interactions and temporary databases |
@@ -31,7 +31,7 @@ These are scope and direction, not claims that every capability already exists.
 
 The current repository contains two independent applications:
 
-- **WhatsApp Bot** (`apps/bot`) — an unofficial, plugin-based WhatsApp integration built with TypeScript, Bun, and Baileys. It handles messaging events, plugin commands, media, groups, owner tools, and separate authentication and message stores.
+- **WhatsApp Bot** (`apps/bot-rs`) — the canonical, plugin-based WhatsApp integration built with Rust and whatsapp-rust. It handles messaging events, plugin commands, media, groups, owner tools, and separate SQLite stores. The legacy Bun/Baileys version (`apps/bot`) remains only as the production deployment until cutover.
 - **Website / Wiki** (`apps/website`) — the public documentation and knowledge site built with TypeScript, Astro, Notion build-time content ingestion, and Pagefind.
 
 ## What Liora Is Not

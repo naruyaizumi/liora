@@ -12,9 +12,9 @@ Liora is an evolving, free and open-source technology ecosystem and shared engin
 
 The ecosystem may contain independent applications and services, backend systems and frontend applications, shared libraries and packages, internal tooling, developer infrastructure and automation, web platforms and knowledge systems, integrations between technologies, research and prototypes, experimental implementations, polyglot development, and edge-oriented systems. These are possible directions for exploration, not claims that every capability is already implemented.
 
-The current repository is a Bun workspaces monorepo with two independent applications:
+The current repository is a Rust-native monorepo with two applications:
 
-- **WhatsApp Bot** (`apps/bot`) — an unofficial, plugin-based WhatsApp integration built with TypeScript, Bun, and Baileys.
+- **WhatsApp Bot** (`apps/bot-rs`) — the canonical, plugin-based WhatsApp integration built with Rust and whatsapp-rust. The legacy Bun/Baileys implementation (`apps/bot`) is retained only as the current production deployment until cutover is approved.
 - **Website** (`apps/website`) — a public documentation and knowledge site built with TypeScript, Astro, Notion-based build-time content ingestion, and Pagefind.
 
 The owner, Naruya Izumi, directs the project. Contributors and AI agents perform assigned work through reviewable changes; they do not acquire release, production, security, or architectural decision authority by participating.
@@ -71,7 +71,7 @@ apps/
     tests/           website tests
 ```
 
-The root `package.json` holds workspace configuration and repo-wide tooling. The committed `bun.lock` is the canonical lockfile for the current Bun workspaces.
+The root `Cargo.toml` is the canonical workspace for the Rust bot (`apps/bot-rs`); `cargo test`/`clippy`/`fmt` run from the root. The root `package.json`/`bun.lock` remain only for the legacy Bun app and the website.
 
 ### Component boundaries
 
@@ -179,7 +179,7 @@ Component documentation should not repeat the entire ecosystem philosophy. Link 
 
 ## Dependency and runtime management
 
-- For the current Bun workspaces, use the range in the root `package.json` and the bun version and lockfile recorded there. Manual and CI installation uses `bun install --frozen-lockfile`.
+- For the Rust bot, use the root Cargo workspace (`cargo build/test/clippy/fmt`). For the legacy Bun app and the website, use `bun install --frozen-lockfile` with the committed `bun.lock`.
 - The current bot and website packages use ES modules. Verify library APIs against the installed package and its type declarations before using them.
 - FFmpeg is required for bot media conversion. Native dependencies may require platform build tools; document that requirement instead of assuming every host can install them.
 - Adding, removing, or upgrading a dependency requires human approval. Do not change versions or lockfiles as part of an unrelated task.
