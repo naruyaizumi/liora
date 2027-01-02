@@ -22,6 +22,8 @@ export const themes: ThemeDefinition[] = [
     { id: "night", label: "Night", kind: "night", chrome: "#101c3a", note: "Moonlight and fireflies." },
     { id: "autumn-day", label: "Autumn day", kind: "seasonal", chrome: "#e8a860", note: "Copper leaves and harvest light." },
     { id: "autumn-night", label: "Autumn night", kind: "seasonal", chrome: "#4a3040", note: "Ember skies over a harvest moon." },
+    { id: "snow", label: "Snowfall", kind: "seasonal", chrome: "#dfe9f5", note: "Winter snow over the little city." },
+    { id: "rain", label: "Rain storm", kind: "seasonal", chrome: "#2c3a4a", note: "Rain on the rooftops, windows lit." },
     { id: "medieval", label: "Pixel fantasy medieval", kind: "fantasy", chrome: "#2e2438", note: "Parchment, ink, and torchlight." },
 ];
 

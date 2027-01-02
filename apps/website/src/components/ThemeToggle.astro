@@ -61,6 +61,8 @@ const autoTheme = themeForHour(new Date().getHours() + new Date().getMinutes() /
         light: "#eaf4ec",
         "autumn-day": "#e8a860",
         "autumn-night": "#4a3040",
+        snow: "#dfe9f5",
+        rain: "#2c3a4a",
         medieval: "#2e2438",
     };
 
@@ -95,7 +97,7 @@ const autoTheme = themeForHour(new Date().getHours() + new Date().getMinutes() /
             }
         });
         document.dispatchEvent(
-            new CustomEvent("liora:theme", { detail: { theme, choice } })
+            new CustomEvent("liora:theme", { bubbles: true, detail: { theme, choice } })
         );
     };
 

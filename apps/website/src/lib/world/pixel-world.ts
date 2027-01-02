@@ -243,6 +243,14 @@ export async function initPixelWorld(root: HTMLElement): Promise<WorldController
     world.add(groups.release);
     interactive.push(groups.release);
 
+    // City windows use a dedicated material so themes can switch the lights.
+    const windowMaterial = new THREE.MeshStandardMaterial({
+        color: "#ffc857",
+        emissive: "#000000",
+        emissiveIntensity: 1,
+    });
+    materials.add(windowMaterial);
+
     // Small voxel city around the signal routes, matching the header skyline.
     const city = new THREE.Group();
     const houseSpecs: Array<[number, number, number, number]> = [
@@ -265,15 +273,68 @@ export async function initPixelWorld(root: HTMLElement): Promise<WorldController
             index % 2 === 0 ? "#5a3a6a" : "#6a4560"
         );
         roof.rotation.y = Math.PI / 4;
-        box(
-            city,
-            [size * 0.3, size * 0.3, 0.1],
-            [hx, height * 0.55, hz + size / 2 + 0.06],
-            "#ffc857",
-            "#8a5200"
-        );
+        const windowMesh = new THREE.Mesh(unitBox, windowMaterial);
+        windowMesh.scale.set(size * 0.3, size * 0.3, 0.1);
+        windowMesh.position.set(hx, height * 0.55, hz + size / 2 + 0.06);
+        city.add(windowMesh);
     });
     world.add(city);
+
+
+    // Weather systems: snow drifts slowly, rain streaks fast. Themes toggle them.
+    const makeWeather = (count: number, color: string, size: number) => {
+        const positions = new Float32Array(count * 3);
+        for (let i = 0; i < count; i += 1) {
+            positions[i * 3] = (Math.random() - 0.5) * 34;
+            positions[i * 3 + 1] = Math.random() * 18;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 26;
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+        const weatherMaterial = new THREE.PointsMaterial({
+            color,
+            size,
+            sizeAttenuation: true,
+            transparent: true,
+            opacity: 0.9,
+            depthWrite: false,
+        });
+        const points = new THREE.Points(geometry, weatherMaterial);
+        points.visible = false;
+        geometries.add(geometry);
+        materials.add(weatherMaterial);
+        scene.add(points);
+        return { points, geometry, count };
+    };
+    const snow = makeWeather(420, "#ffffff", 0.14);
+    const rain = makeWeather(520, "#9cc8ec", 0.07);
+
+    const NIGHT_THEMES = new Set([
+        "night",
+        "dark",
+        "evening",
+        "sunset",
+        "autumn-night",
+        "rain",
+        "medieval",
+    ]);
+
+    const applyTheme = (theme: string) => {
+        const night = NIGHT_THEMES.has(theme);
+        windowMaterial.emissive.set(night ? "#ffc857" : "#000000");
+        windowMaterial.emissiveIntensity = night ? 1.6 : 1;
+        windowMaterial.color.set(night ? "#ffc857" : "#141c28");
+        snow.points.visible = theme === "snow";
+        rain.points.visible = theme === "rain";
+        sun.intensity = night ? 0.7 : 2.1 + Math.sin(performance.now() / 1800) * 0.35;
+        root.dataset.weather = theme === "snow" ? "snow" : theme === "rain" ? "rain" : "clear";
+    };
+    applyTheme(document.documentElement.dataset.theme ?? "night");
+    const onTheme = (event: Event) => {
+        const theme = (event as CustomEvent<{ theme?: string }>).detail?.theme;
+        if (theme) applyTheme(theme);
+    };
+    window.addEventListener("liora:theme", onTheme);
 
     for (let index = 0; index < 6; index += 1) {
         box(world, [0.18, 4.5, 0.18], [-8 + index * 0.55, 1.7, 1.5], "#91a2b8");
@@ -426,6 +487,23 @@ export async function initPixelWorld(root: HTMLElement): Promise<WorldController
             positions.setY(index, y);
         }
         positions.needsUpdate = true;
+        const stepWeather = (system: typeof snow, speed: number, sway: number) => {
+            if (!system.points.visible) return;
+            const wp = system.geometry.getAttribute("position") as ThreeTypes.BufferAttribute;
+            for (let i = 0; i < system.count; i += 1) {
+                let wy = wp.getY(i) - delta * speed;
+                let wx = wp.getX(i) + Math.sin(time / 900 + i) * delta * sway;
+                if (wy < 0) {
+                    wy = 18;
+                    wx = (Math.random() - 0.5) * 34;
+                }
+                wp.setX(i, wx);
+                wp.setY(i, wy);
+            }
+            wp.needsUpdate = true;
+        };
+        stepWeather(snow, 1.1, 0.5);
+        stepWeather(rain, 14, 1.6);
         if (time - lastSprite > 500) {
             spriteFrame += 1;
             lastSprite = time;
@@ -548,6 +626,7 @@ export async function initPixelWorld(root: HTMLElement): Promise<WorldController
             if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
             if (pointerFrame) window.cancelAnimationFrame(pointerFrame);
             window.removeEventListener("scroll", onScroll);
+            window.removeEventListener("liora:theme", onTheme);
             stage.removeEventListener("pointermove", onPointerMove);
             canvas.removeEventListener("click", onClick);
             document.removeEventListener("visibilitychange", onVisibility);

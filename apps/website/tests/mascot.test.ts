@@ -39,7 +39,10 @@ describe("mascot procedural sprite", () => {
             expect(frames.length).toBeGreaterThanOrEqual(1);
             frames.forEach((rows) => {
                 expect(rows).toHaveLength(16);
-                rows.forEach((row) => expect(row).toHaveLength(16));
+                rows.forEach(([row, color]) => {
+                    expect(row).toHaveLength(16);
+                    expect(color).toMatch(/^#[0-9a-f]{6}$/i);
+                });
             });
             expect(mascotFrameDuration(state)).toBeGreaterThanOrEqual(90);
         });

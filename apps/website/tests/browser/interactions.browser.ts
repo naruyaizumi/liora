@@ -76,7 +76,7 @@ test("playground labs on the home page check contracts statically and simulate l
     await expect(page.locator("[data-simulation-response]")).toContainText("stopped");
 });
 
-test("theme and mascot controls persist and remain keyboard accessible", async ({ page }) => {
+test("theme picker persists and the 3D world follows the theme weather", async ({ page }) => {
     await page.goto("/product");
     await expect(page.locator("html")).toHaveAttribute("data-theme", /^(dawn|morning|noon|afternoon|golden|sunset|evening|night)$/);
     await page.locator("[data-theme-toggle]").click();
@@ -87,39 +87,60 @@ test("theme and mascot controls persist and remain keyboard accessible", async (
     await page.locator("[data-theme-toggle]").click();
     await page.locator('[data-theme-option="autumn-day"]').click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "autumn-day");
-
-    await page.locator("[data-mascot-minimize]").click();
-    await expect(page.locator("[data-mascot]")).toHaveAttribute("data-minimized", "true");
-    await page.reload();
-    await expect(page.locator("[data-mascot]")).toHaveAttribute("data-minimized", "true");
-    await page.locator("[data-mascot-restore]").click();
-    await expect(page.locator("[data-mascot]")).toHaveAttribute("data-minimized", "false");
-    await page.locator("[data-mascot-activate]").focus();
-    await page.locator("[data-mascot-activate]").press("Enter");
-    await expect(page.locator("[data-mascot-hint]")).toBeVisible();
 });
 
-test("mascot roams the headings on desktop and auto-minimizes on small screens without persisting", async ({
+test("3D world reacts to snow and rain themes", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-pixel-world]")).toHaveAttribute("data-mode", "webgl", {
+        timeout: 20_000,
+    });
+    await page.locator("[data-theme-toggle]").click();
+    await page.locator('[data-theme-option="snow"]').click();
+    await expect(page.locator("[data-pixel-world]")).toHaveAttribute("data-weather", "snow");
+    await page.locator("[data-theme-toggle]").click();
+    await page.locator('[data-theme-option="rain"]').click();
+    await expect(page.locator("[data-pixel-world]")).toHaveAttribute("data-weather", "rain");
+    await page.locator("[data-theme-toggle]").click();
+    await page.locator('[data-theme-option="night"]').click();
+    await expect(page.locator("[data-pixel-world]")).toHaveAttribute("data-weather", "clear");
+});
+
+test("mascot walks the header line, cannot be hidden, and shows its own hint when idle", async ({
     page,
 }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/");
-    await expect(page.locator("[data-mascot]")).toHaveAttribute("data-minimized", "false");
-    await page.waitForTimeout(600);
+    await expect(page.locator("[data-mascot]")).toBeVisible();
+    await expect(page.locator("[data-mascot-minimize]")).toHaveCount(0);
+    await expect(page.locator("[data-mascot-restore]")).toHaveCount(0);
+    await page.waitForTimeout(800);
     const transform = await page
         .locator("[data-mascot]")
         .evaluate((element) => element.style.transform);
     expect(transform).toContain("translate");
+    await expect(page.locator("[data-mascot]")).toHaveAttribute("data-mode", "ground");
 
     await page.setViewportSize({ width: 320, height: 800 });
     await page.reload();
-    await expect(page.locator("[data-mascot]")).toHaveAttribute("data-minimized", "true");
-    await expect(page.locator("[data-mascot-restore]")).toBeVisible();
-    expect(await page.evaluate(() => localStorage.getItem("liora-mascot-minimized"))).toBeNull();
-    const restoreWidth = await page
-        .locator("[data-mascot-restore]")
-        .evaluate((element) => element.getBoundingClientRect().width);
-    expect(restoreWidth).toBe(44);
+    await page.waitForTimeout(600);
+    await expect(page.locator("[data-mascot]")).toBeVisible();
+    await expect(page.locator("[data-mascot-activate]")).toBeVisible();
+
+    await page.locator("[data-mascot-activate]").click({ force: true });
+    await expect(page.locator("[data-mascot-hint]")).toBeVisible();
+});
+
+test("rope cord opens the mobile navigation panel", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const cord = page.locator("[data-rope-cord]");
+    await expect(cord).toBeVisible();
+    await expect(page.locator("[data-mobile-nav-panel]")).toBeHidden();
+    await cord.click();
+    await expect(page.locator("[data-mobile-nav-panel]")).toBeVisible();
+    await expect(cord).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-mobile-nav-panel]")).toBeHidden();
 });
 
 test("compact repository pulse embeds little data and fetches only on explicit refresh", async ({

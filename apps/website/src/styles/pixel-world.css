@@ -109,7 +109,7 @@
     --pixel-border: 2px;
     --hard-shadow: 4px 4px 0 var(--color-hard-shadow);
     --header-height: 72px;
-    --z-mascot: 80;
+    --z-mascot: 120;
 }
 
 :root[data-theme="light"] {

@@ -25,35 +25,32 @@ function hintForPath(pathname: string): string {
         return "Available means implemented, not production-guaranteed.";
     if (pathname.startsWith("/search"))
         return "Natural questions work. Try “Where is the environment configuration?”";
-    return "Follow the signal. The playground labs live right on this page.";
+    return "The playground labs live right on this page — scroll to #playground.";
 }
 
-const GREETINGS = [
-    "Hi, I'm Lio. I walk the headings of this world — scroll and watch me hop along.",
-    "No buttons needed. I'm already awake: try the theme picker in the header.",
-    "Lio here. Scroll down and I'll climb the letter ladder to the next heading.",
+const IDLE_HINTS = [
+    "Lio here. I walk the embroidered line under the header — pull the rope up there for the map.",
+    "Drag me and let go: I'll fly, then fall back with my parachute.",
+    "Scroll fast down and I open the parachute; scroll up and the rocket fires.",
 ];
 
-interface Perch {
-    x: number;
-    y: number;
-    label: string;
-}
+const GRAVITY = 2600;
+const PARACHUTE_FALL_SPEED = 70;
+const ROCKET_BOOST = -1500;
+const SIZE = 44;
+
+type AirMode = "ground" | "parachute" | "rocket" | "thrown" | "follow";
 
 export function initMascot(root: HTMLElement): () => void {
     const canvas = root.querySelector<HTMLCanvasElement>("[data-mascot-canvas]");
     const activate = root.querySelector<HTMLButtonElement>("[data-mascot-activate]");
-    const minimize = root.querySelector<HTMLButtonElement>("[data-mascot-minimize]");
-    const restore = root.querySelector<HTMLButtonElement>("[data-mascot-restore]");
     const hint = root.querySelector<HTMLElement>("[data-mascot-hint]");
     const context2d = canvas?.getContext("2d");
-    if (!canvas || !activate || !minimize || !restore || !hint || !context2d)
-        return () => undefined;
+    if (!canvas || !activate || !hint || !context2d) return () => undefined;
 
     const local = storageArea("local");
     const session = storageArea("session");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const roamQuery = window.matchMedia("(min-width: 701px)");
     const sequence = new SequenceMatcher(konamiSequence);
     const discoveries = readDiscoveries(local);
     let current: MascotState = isMascotState(session?.getItem("liora-mascot-state"))
@@ -62,43 +59,50 @@ export function initMascot(root: HTMLElement): () => void {
     let frameIndex = 0;
     let frameTimer = 0;
     let hintTimer = 0;
-    let idleTimer = 0;
-    let roamFrame = 0;
+    let physicsFrame = 0;
     let destroyed = false;
     let visible = !document.hidden;
-    const storedMinimized = local?.getItem("liora-mascot-minimized") ?? null;
-    let minimized =
-        storedMinimized === null ? !roamQuery.matches : storedMinimized === "true";
     let lastY = window.scrollY;
     let lastScrollTime = performance.now();
-    let near = false;
+    let brandActivations = 0;
+    let greeted = false;
+
+    // Physics state. The mascot walks/idles only on the embroidered header
+    // line (its ground); everything else is airborne with gravity.
+    let x = 96;
+    let y = 0;
+    let vx = 0;
+    let vy = 0;
+    let mode: AirMode = "ground";
+    let patrolDir = 1;
     let pointerX = -1000;
     let pointerY = -1000;
-    let activations: number[] = [];
-    let brandActivations = 0;
-    let context = "world";
-    let perch: Perch = { x: 0, y: 0, label: "world" };
-    let perchTarget: Perch = perch;
-    let roaming = false;
-    let greeted = false;
+    let pointerDown = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragLastX = 0;
+    let dragLastY = 0;
+    let dragLastT = 0;
+    let dragMoved = false;
 
     context2d.imageSmoothingEnabled = false;
 
-    const mascotSize = () => (roamQuery.matches ? 56 : 48);
+    const header = document.querySelector<HTMLElement>("[data-site-header]");
+    const groundY = () => (header?.offsetHeight ?? 112) - 4 - SIZE;
 
     const clearTimers = () => {
         window.clearTimeout(frameTimer);
         window.clearTimeout(hintTimer);
-        window.clearTimeout(idleTimer);
-        if (roamFrame) window.cancelAnimationFrame(roamFrame);
-        roamFrame = 0;
+        if (physicsFrame) window.cancelAnimationFrame(physicsFrame);
+        physicsFrame = 0;
     };
 
     const draw = () => {
         drawMascotFrame(context2d, current, frameIndex, canvas.width);
         root.dataset.state = current;
+        root.dataset.mode = mode;
         root.dataset.frame = String(frameIndex);
-        activate.setAttribute("aria-label", `Lio is ${current}. Activate for a contextual hint.`);
+        activate.setAttribute("aria-label", `Lio is ${current} on the header line. Activate for a hint.`);
     };
 
     const hideHint = () => {
@@ -109,20 +113,12 @@ export function initMascot(root: HTMLElement): () => void {
 
     const scheduleFrame = () => {
         window.clearTimeout(frameTimer);
-        if (destroyed || !visible || minimized || motion.matches) return;
+        if (destroyed || !visible || motion.matches) return;
         frameTimer = window.setTimeout(() => {
-            const frames = current;
             frameIndex = (frameIndex + 1) % 2;
             draw();
-            if (frames !== current) return;
             scheduleFrame();
         }, mascotFrameDuration(current));
-    };
-
-    const restartIdle = () => {
-        window.clearTimeout(idleTimer);
-        if (minimized || document.hidden) return;
-        idleTimer = window.setTimeout(() => emit("idle"), 20000);
     };
 
     const emit = (type: MascotEventType) => {
@@ -150,10 +146,7 @@ export function initMascot(root: HTMLElement): () => void {
         hint.textContent = message;
         hint.hidden = false;
         activate.setAttribute("aria-expanded", "true");
-        hintTimer = window.setTimeout(() => {
-            hideHint();
-            if (["speak", "react", "jump", "celebrate"].includes(current)) emit("reset");
-        }, duration);
+        hintTimer = window.setTimeout(hideHint, duration);
     };
 
     const discover = (id: EasterEggId, message: string) => {
@@ -168,172 +161,183 @@ export function initMascot(root: HTMLElement): () => void {
         );
     };
 
-    const headingFor = (section: HTMLElement): HTMLElement | null =>
-        section.querySelector("h1, h2, h3, .section-heading h2, .section-heading");
-
-    const computePerch = (): Perch => {
-        const sections = Array.from(
-            document.querySelectorAll<HTMLElement>("[data-mascot-context]")
-        );
-        const hero = document.querySelector<HTMLElement>("[data-pixel-world]");
-        const probe = window.scrollY + window.innerHeight * 0.35;
-        let active: HTMLElement | null = hero;
-        for (const section of sections) {
-            if (section.getBoundingClientRect().top + window.scrollY <= probe) active = section;
-        }
-        const host = active ?? hero;
-        if (!host) return perch;
-        const heading = headingFor(host) ?? host;
-        const rect = heading.getBoundingClientRect();
-        const label = host.dataset.mascotContext ?? "world";
-        const letterOffset = (label.length % 5) * 14 - 28;
-        const x = Math.min(
-            Math.max(rect.left + rect.width * 0.5 - mascotSize() / 2 + letterOffset, 8),
-            window.innerWidth - mascotSize() - 8
-        );
-        const y = Math.min(
-            Math.max(rect.top - mascotSize() - 10, 8),
-            window.innerHeight - mascotSize() - 8
-        );
-        return { x, y, label };
+    const setAirborne = (next: AirMode) => {
+        if (mode === next) return;
+        mode = next;
+        if (next === "parachute") emit("fall");
+        else if (next === "rocket") emit("rocket");
+        else if (next === "thrown" || next === "follow") emit("top");
+        else if (Math.abs(vx) > 40) emit("walk");
+        else emit("reset");
+        draw();
     };
 
-    const stepRoam = () => {
-        roamFrame = 0;
-        if (destroyed || minimized || !roamQuery.matches || motion.matches) {
-            roaming = false;
-            return;
-        }
-        const dx = perchTarget.x - perch.x;
-        const dy = perchTarget.y - perch.y;
-        const distance = Math.hypot(dx, dy);
-        if (distance > 2) {
-            const speed = Math.min(distance, distance > 240 ? 14 : 7);
-            perch.x += (dx / distance) * speed;
-            perch.y += (dy / distance) * speed;
-            if (Math.abs(dy) > 30 && dy > 0) emit("top");
-            else if (Math.abs(dy) > 30) emit("fall");
-            else if (Math.abs(dx) > 4) emit("walk");
-            roaming = true;
-        } else if (roaming) {
-            roaming = false;
-            emit("climb");
-            window.setTimeout(() => {
-                if (!roaming) emit("reset");
-            }, 900);
-        }
-        root.style.transform = `translate(${Math.round(perch.x)}px, ${Math.round(perch.y)}px)`;
-        roamFrame = window.requestAnimationFrame(stepRoam);
-    };
+    let lastPhysics = 0;
+    const physics = (time: number) => {
+        physicsFrame = 0;
+        if (destroyed || !visible) return;
+        const dt = Math.min(0.05, lastPhysics ? (time - lastPhysics) / 1000 : 0.016);
+        lastPhysics = time;
+        const ground = groundY();
 
-    const startRoam = () => {
-        if (minimized || !roamQuery.matches || motion.matches) return;
-        perchTarget = computePerch();
-        if (!roamFrame) roamFrame = window.requestAnimationFrame(stepRoam);
-    };
-
-    const syncMinimized = (persist = true) => {
-        root.dataset.minimized = String(minimized);
-        restore.hidden = !minimized;
-        activate.tabIndex = minimized ? -1 : 0;
-        minimize.tabIndex = minimized ? -1 : 0;
-        if (minimized) {
-            clearTimers();
-            hideHint();
-            root.style.transform = "";
+        if (mode === "ground") {
+            // Patrol the embroidered line: walk, never float.
+            x += patrolDir * 26 * dt;
+            const maxX = Math.max(40, window.innerWidth - SIZE - 24);
+            if (x > maxX) {
+                x = maxX;
+                patrolDir = -1;
+            } else if (x < 24) {
+                x = 24;
+                patrolDir = 1;
+            }
+            y = ground;
+            vy = 0;
+            if (Math.abs(vx) > 4) emit("walk");
+            else if (current !== "idle" && current !== "sleep") emit("reset");
         } else {
-            draw();
-            scheduleFrame();
-            restartIdle();
-            startRoam();
-        }
-        if (persist) {
-            try {
-                local?.setItem("liora-mascot-minimized", String(minimized));
-            } catch {
-                return;
+            if (mode === "parachute") {
+                vy = Math.min(vy + GRAVITY * dt * 0.08, PARACHUTE_FALL_SPEED);
+            } else if (mode === "rocket") {
+                vy += GRAVITY * dt * 0.25;
+                if (vy < ROCKET_BOOST * 0.4) vy = Math.max(vy, ROCKET_BOOST * 0.4);
+                if (y < 60) {
+                    y = 60;
+                    vy = 0;
+                    setAirborne("ground");
+                }
+            } else if (mode === "follow") {
+                const dx = pointerX - (x + SIZE / 2);
+                const dy = pointerY - (y + SIZE / 2);
+                vx += dx * 14 * dt;
+                vy += dy * 14 * dt;
+                vx *= 0.86;
+                vy *= 0.86;
+                vy += GRAVITY * dt;
+            } else {
+                vy += GRAVITY * dt;
+            }
+            x += vx * dt;
+            y += vy * dt;
+            x = Math.min(Math.max(x, 4), window.innerWidth - SIZE - 4);
+            if (y >= ground) {
+                y = ground;
+                if (Math.abs(vy) > 320) {
+                    vy = -vy * 0.28;
+                    y = ground - 1;
+                } else {
+                    vy = 0;
+                    vx = 0;
+                    setAirborne("ground");
+                }
             }
         }
+        root.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+        physicsFrame = window.requestAnimationFrame(physics);
     };
 
     const onActivate = () => {
-        restartIdle();
-        const now = performance.now();
-        activations = [...activations.filter((value) => now - value < 1800), now];
-        if (activations.length >= 3) {
-            activations = [];
-            emit("bottom");
-            discover("lio-trio", "Three signals received. Lio remembers you.");
-            return;
-        }
-        emit("activate");
-        if (!hint.hidden) hideHint();
-        else showHint(hintForPath(window.location.pathname));
-    };
-
-    const onMinimize = () => {
-        minimized = true;
-        syncMinimized();
-        restore.focus();
-    };
-
-    const onRestore = () => {
-        minimized = false;
-        syncMinimized();
-        emit("show");
-        activate.focus();
+        if (hint.hidden) showHint(hintForPath(window.location.pathname));
+        else hideHint();
     };
 
     const onScroll = () => {
-        if (!roamFrame && roamQuery.matches && !minimized && !motion.matches) startRoam();
-        const y = window.scrollY;
+        const scrollPos = window.scrollY;
         const now = performance.now();
-        const delta = y - lastY;
+        const delta = scrollPos - lastY;
         const elapsed = Math.max(1, now - lastScrollTime);
-        const velocity = Math.abs(delta) / elapsed;
+        const velocity = delta / elapsed;
         const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-        if (Math.abs(delta) > 2 && !roaming) {
-            if (delta > 120) emit("fall");
-            else if (delta < -120) emit("top");
-            else emit(velocity > 1.25 ? "run" : "walk");
-            restartIdle();
+        if (!motion.matches) {
+            if (delta > 60 && velocity > 0.9 && mode === "ground") {
+                y = Math.max(8, y - 26);
+                vy = -140;
+                setAirborne("parachute");
+            } else if (delta < -60 && velocity < -0.9 && (mode === "ground" || mode === "parachute")) {
+                vy = ROCKET_BOOST;
+                setAirborne("rocket");
+            }
         }
-        if (y <= 4 && lastY > 4) {
+        if (scrollPos <= 4 && lastY > 4) {
             emit("top");
             root.dispatchEvent(
-                new CustomEvent("liora:boundary", {
-                    bubbles: true,
-                    detail: { boundary: "top" },
-                })
+                new CustomEvent("liora:boundary", { bubbles: true, detail: { boundary: "top" } })
             );
         }
-        if (max > 0 && max - y <= 6 && max - lastY > 6) {
+        if (max > 0 && max - scrollPos <= 6 && max - lastY > 6) {
             emit("bottom");
             root.dispatchEvent(
-                new CustomEvent("liora:boundary", {
-                    bubbles: true,
-                    detail: { boundary: "bottom" },
-                })
+                new CustomEvent("liora:boundary", { bubbles: true, detail: { boundary: "bottom" } })
             );
         }
-        lastY = y;
+        lastY = scrollPos;
         lastScrollTime = now;
     };
 
+    const onPointerDown = (event: PointerEvent) => {
+        const rect = activate.getBoundingClientRect();
+        if (
+            event.clientX < rect.left - 8 ||
+            event.clientX > rect.right + 8 ||
+            event.clientY < rect.top - 8 ||
+            event.clientY > rect.bottom + 8
+        )
+            return;
+        pointerDown = true;
+        dragMoved = false;
+        dragStartX = event.clientX;
+        dragStartY = event.clientY;
+        dragLastX = event.clientX;
+        dragLastY = event.clientY;
+        dragLastT = performance.now();
+        activate.setPointerCapture(event.pointerId);
+    };
+
     const onPointerMove = (event: PointerEvent) => {
-        if (event.pointerType === "touch" || motion.matches || minimized) return;
         pointerX = event.clientX;
         pointerY = event.clientY;
-        const rect = activate.getBoundingClientRect();
-        const dx = pointerX - (rect.left + rect.width / 2);
-        const dy = pointerY - (rect.top + rect.height / 2);
-        const distance = Math.hypot(dx, dy);
-        if (distance < 150 && !near) {
-            near = true;
-            emit("pointer");
-        } else if (distance > 230) {
-            near = false;
+        if (!pointerDown) return;
+        if (Math.hypot(event.clientX - dragStartX, event.clientY - dragStartY) > 8) dragMoved = true;
+        if (dragMoved && mode === "ground") {
+            setAirborne("thrown");
         }
+        if (mode === "thrown" || mode === "follow") {
+            const now = performance.now();
+            const dt = Math.max(1, now - dragLastT) / 1000;
+            vx = (event.clientX - dragLastX) / dt;
+            vy = (event.clientY - dragLastY) / dt;
+            x = event.clientX - SIZE / 2;
+            y = event.clientY - SIZE / 2;
+            dragLastX = event.clientX;
+            dragLastY = event.clientY;
+            dragLastT = now;
+        }
+    };
+
+    const onPointerUp = (event: PointerEvent) => {
+        if (!pointerDown) return;
+        pointerDown = false;
+        if (!dragMoved) {
+            onActivate();
+            return;
+        }
+        const now = performance.now();
+        const dt = Math.max(1, now - dragLastT) / 1000;
+        vx = Math.max(-2400, Math.min(2400, (event.clientX - dragLastX) / dt));
+        vy = Math.max(-2400, Math.min(2400, (event.clientY - dragLastY) / dt));
+        if (mode === "thrown") {
+            if (Math.abs(vy) > 500 && vy < 0) {
+                // Flung upward: parachute catches the fall on the way down.
+            }
+            draw();
+        } else {
+            setAirborne("ground");
+        }
+    };
+
+    const onClickFollow = () => {
+        if (pointerDown || dragMoved) return;
+        if (mode === "ground") setAirborne("follow");
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -362,9 +366,9 @@ export function initMascot(root: HTMLElement): () => void {
     const onCommand = (event: Event) => {
         const command = (event as CustomEvent<{ command?: string }>).detail?.command;
         if (command === "rocket") {
-            emit("rocket");
+            vy = ROCKET_BOOST;
+            setAirborne("rocket");
             discover("bottom-rocket", "Departure is a visualization, not a launch.");
-            window.setTimeout(() => emit("reset"), 3600);
         } else if (command === "origin") {
             emit("top");
             discover("origin-pixel", "Every route starts with a single input.");
@@ -384,8 +388,7 @@ export function initMascot(root: HTMLElement): () => void {
         } else {
             emit("show");
             scheduleFrame();
-            restartIdle();
-            startRoam();
+            if (!physicsFrame) physicsFrame = window.requestAnimationFrame(physics);
         }
     };
 
@@ -394,17 +397,6 @@ export function initMascot(root: HTMLElement): () => void {
         frameIndex = 0;
         draw();
         scheduleFrame();
-        startRoam();
-    };
-
-    const onRoamQueryChange = () => {
-        if (!roamQuery.matches && storedMinimized === null) {
-            minimized = true;
-            syncMinimized(false);
-        } else if (roamQuery.matches && storedMinimized === null) {
-            minimized = false;
-            syncMinimized(false);
-        }
     };
 
     const onPageHide = () => {
@@ -415,33 +407,27 @@ export function initMascot(root: HTMLElement): () => void {
     const onPageShow = () => {
         visible = true;
         scheduleFrame();
-        startRoam();
+        if (!physicsFrame) physicsFrame = window.requestAnimationFrame(physics);
     };
 
-    const observer = new IntersectionObserver(
-        (entries) => {
-            const visibleEntry = entries.find((entry) => entry.isIntersecting);
-            if (!visibleEntry || minimized || motion.matches) return;
-            context = (visibleEntry.target as HTMLElement).dataset.mascotContext ?? "world";
-            if (context === "engineering") emit("climb");
-            else if (context === "activity") emit("pointer");
-            else if (context === "playground") emit("speak");
-            else if (context === "bottom") emit("bottom");
-            else emit("think");
-            startRoam();
-        },
-        { rootMargin: "-20% 0px -60% 0px", threshold: 0 }
-    );
+    const idleHintLoop = () => {
+        if (destroyed) return;
+        if (mode === "ground" && (current === "idle" || current === "sleep") && hint.hidden) {
+            showHint(IDLE_HINTS[Math.floor(Math.random() * IDLE_HINTS.length)], 6000);
+        }
+        window.setTimeout(idleHintLoop, 14000);
+    };
 
-    document
-        .querySelectorAll<HTMLElement>("[data-mascot-context]")
-        .forEach((section) => observer.observe(section));
     activate.addEventListener("click", onActivate);
-    minimize.addEventListener("click", onMinimize);
-    restore.addEventListener("click", onRestore);
+    activate.addEventListener("pointerdown", onPointerDown);
+    activate.addEventListener("pointermove", onPointerMove);
+    activate.addEventListener("pointerup", onPointerUp);
+    activate.addEventListener("pointercancel", onPointerUp);
+    activate.addEventListener("pointerdown", onClickFollow);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", startRoam, { passive: true });
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("resize", () => {
+        x = Math.min(Math.max(x, 4), window.innerWidth - SIZE - 4);
+    });
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("visibilitychange", onVisibility);
     document
@@ -449,16 +435,22 @@ export function initMascot(root: HTMLElement): () => void {
         .forEach((mark) => mark.addEventListener("click", onBrandClick));
     window.addEventListener("liora:mascot-command", onCommand);
     motion.addEventListener("change", onMotionChange);
-    roamQuery.addEventListener("change", onRoamQueryChange);
     window.addEventListener("pagehide", onPageHide);
     window.addEventListener("pageshow", onPageShow);
 
-    syncMinimized(false);
+    y = groundY();
     draw();
-    restartIdle();
+    scheduleFrame();
+    physicsFrame = window.requestAnimationFrame(physics);
     root.dataset.ready = "true";
-    startRoam();
 
+    if (!greeted) {
+        greeted = true;
+        window.setTimeout(() => {
+            if (!motion.matches) showHint(IDLE_HINTS[0]);
+        }, 1400);
+    }
+    window.setTimeout(idleHintLoop, 14000);
     window.setTimeout(() => {
         if (!minimized && !motion.matches)
             showHint(GREETINGS[Math.floor(Math.random() * GREETINGS.length)]);
@@ -467,13 +459,13 @@ export function initMascot(root: HTMLElement): () => void {
     return () => {
         destroyed = true;
         clearTimers();
-        observer.disconnect();
         activate.removeEventListener("click", onActivate);
-        minimize.removeEventListener("click", onMinimize);
-        restore.removeEventListener("click", onRestore);
+        activate.removeEventListener("pointerdown", onPointerDown);
+        activate.removeEventListener("pointermove", onPointerMove);
+        activate.removeEventListener("pointerup", onPointerUp);
+        activate.removeEventListener("pointercancel", onPointerUp);
+        activate.removeEventListener("pointerdown", onClickFollow);
         window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", startRoam);
-        window.removeEventListener("pointermove", onPointerMove);
         document.removeEventListener("keydown", onKeyDown);
         document.removeEventListener("visibilitychange", onVisibility);
         document
@@ -481,7 +473,6 @@ export function initMascot(root: HTMLElement): () => void {
             .forEach((mark) => mark.removeEventListener("click", onBrandClick));
         window.removeEventListener("liora:mascot-command", onCommand);
         motion.removeEventListener("change", onMotionChange);
-        roamQuery.removeEventListener("change", onRoamQueryChange);
         window.removeEventListener("pagehide", onPageHide);
         window.removeEventListener("pageshow", onPageShow);
     };
