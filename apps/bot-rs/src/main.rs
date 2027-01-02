@@ -6,6 +6,8 @@ mod config;
 #[allow(dead_code)] // fetch layer lands with the live downloader plugins
 mod downloader;
 mod messaging;
+#[allow(dead_code)] // pin/RSVP/gate tables for the tool-msg port
+mod msgaction;
 #[allow(dead_code)] // owner command tables; live app-state calls pending
 mod owner;
 mod plugins;

@@ -29,7 +29,7 @@ WhatsApp account. Nothing here is claimed live-verified.
 | info-menu | `menu`, `help` | public | **Done** — registry-driven categories, offline-tested | — |
 | info-os | `os` | public | **Done** | — |
 | info-rrs | `rrs` | public | **Done** — RSS + `Client::memory_report`, byte formatting offline-tested | Live RSS under load |
-| tool-msg | subcommands (info/react/delete/pin/RSVP/poll…) | mixed owner/admin/manage | Partial — `poll_options` parser offline-tested (#181); filters ported (#187) | Live react/delete/pin/RSVP/info calls |
+| tool-msg | subcommands (info/react/delete/pin/RSVP/poll…) | mixed owner/admin/manage | Partial — `poll_options` parser (#181), filters (#187), pin/RSVP/gate tables (`msgaction.rs`) offline-tested | Live react/delete/pin/RSVP/info calls |
 | tool-stalk | `stalk` | public | Not ported | External lookups — needs network + live; document only |
 | tool-tool | `to`, `tool` | public | Not ported | Mostly live client ops (presence, block, etc.) |
 | tool-tourl | `tourl`, `url`, `upload` | public | Not ported | External upload services — document only |
