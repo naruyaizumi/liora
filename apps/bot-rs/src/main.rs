@@ -3,6 +3,8 @@
 
 mod commands;
 mod config;
+#[allow(dead_code)] // owner identity matching; LID resolution wires up when connected
+mod identity;
 mod messaging;
 mod plugins;
 mod storage;
