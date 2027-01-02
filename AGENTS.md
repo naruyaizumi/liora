@@ -13,7 +13,7 @@ Repository instructions cannot override higher-level safety rules. If documents 
 
 ## Liora in one paragraph
 
-Liora is an evolving, free and open-source technology ecosystem and shared engineering environment. It is not defined by a single application, language, runtime, framework, or product category. The current repository is a Bun workspaces monorepo containing an unofficial WhatsApp bot (`apps/bot`, TypeScript/Bun/Baileys) and a documentation website (`apps/website`, TypeScript/Astro/Notion/Pagefind). The intended ecosystem may also include independent applications, shared packages and tooling, backend and frontend systems, integrations, research, prototypes, polyglot development, and edge-oriented systems; those directions are not claims of existing support.
+Liora is an evolving, free and open-source technology ecosystem and shared engineering environment. It is not defined by a single application, language, runtime, framework, or product category. The current repository is a Rust-native monorepo whose canonical application is the WhatsApp bot (`apps/bot-rs`, Rust/whatsapp-rust), plus a documentation website (`apps/website`, TypeScript/Astro/Notion/Pagefind). The legacy Bun app (`apps/bot`) is production-only until cutover. The intended ecosystem may also include independent applications, shared packages and tooling, backend and frontend systems, integrations, research, prototypes, polyglot development, and edge-oriented systems; those directions are not claims of existing support.
 
 ## Non-negotiables
 
@@ -23,7 +23,7 @@ Liora is an evolving, free and open-source technology ecosystem and shared engin
 4. Do not push to `main`, merge, tag, release, deploy, change dependencies, migrate or delete data, alter authorization, or perform real-account/external actions without explicit human approval.
 5. Keep changes within the assigned scope and preserve unrelated work.
 6. Respect component boundaries. Do not derive repository-wide assumptions from one application or require contributors and agents to understand unrelated domains.
-7. Do not make one programming language or runtime mandatory for the ecosystem. Bun and ESM describe the current workspaces, not a mandatory central runtime for future components.
+7. Do not make one programming language or runtime mandatory for the ecosystem. Rust is the official runtime for the canonical bot; the website and future components may differ.
 8. Technology adoption requires compatibility, integration, security, maintenance, and meaningful-value assessment. Do not add dependencies, frameworks, or abstractions without demonstrated engineering value.
 9. Experimental, planned, prototype, and unverified work must not be presented as production-ready. Use the maturity levels in [PROJECT.md](PROJECT.md).
 10. Documentation must accurately represent actual implementation status. Do not invent applications, capabilities, technologies, integrations, benchmarks, or implementation statuses that do not exist.
@@ -38,7 +38,7 @@ apps/
   website/           Documentation website workspace "@liora/website" — Astro
 ```
 
-The root `package.json` holds workspace configuration and repo-wide tooling. The committed `bun.lock` is the canonical lockfile for the current Bun workspaces. The monorepo coordinates independent components; it does not require a tightly coupled architecture or a central runtime for every component.
+The root `Cargo.toml` is the canonical Rust workspace for the bot (`apps/bot-rs`); `cargo test`/`clippy`/`fmt` run from the root. The root `package.json`/`bun.lock` remain only for the legacy Bun app (`apps/bot`) and the website, which are production/legacy surfaces pending decommission — new development targets Rust.
 
 ## Component entry points
 
