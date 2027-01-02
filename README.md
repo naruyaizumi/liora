@@ -10,9 +10,9 @@ An evolving, free and open-source technology ecosystem and shared engineering en
 
 <p align="center">
 
-[![CI](https://img.shields.io/github/actions/workflow/status/naruyaizumi/liora/ci.yml?label=CI&labelColor=1C1C1E&color=555555&style=flat-square)](https://github.com/naruyaizumi/liora/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/naruyaizumi/liora/rust.yml?label=CI&labelColor=1C1C1E&color=555555&style=flat-square)](https://github.com/naruyaizumi/liora/actions/workflows/rust.yml)
 [![License](https://img.shields.io/github/license/naruyaizumi/liora?label=License&labelColor=1C1C1E&color=555555&style=flat-square)](LICENSE)
-[![Bun](https://img.shields.io/badge/Bun-1.5.0-current-workspace-555555?labelColor=1C1C1E&style=flat-square)](https://bun.sh)
+[![Rust](https://img.shields.io/badge/Rust-1.95%2B-555555?labelColor=1C1C1E&style=flat-square)](https://www.rust-lang.org)
 
 </p>
 
@@ -28,10 +28,19 @@ An evolving, free and open-source technology ecosystem and shared engineering en
 
 Liora is an open engineering environment where independent applications, technologies, and specialists can collaborate without being constrained by one application, programming language, runtime, framework, or technical domain.
 
-The current repository is a Bun workspaces monorepo containing two independent applications:
+Liora is a **Rust-native** project. The canonical application is the WhatsApp bot in
+[`apps/bot-rs`](apps/bot-rs) — a modular Rust application on
+[whatsapp-rust](https://github.com/oxidezap/whatsapp-rust) 0.9 with a plugin system,
+SQLite storage, and a systemd deployment (see [docs/INSTALLATION-RUST.md](docs/INSTALLATION-RUST.md)).
+Build, test, and lint from the repository root with Cargo (`cargo test`,
+`cargo clippy -- -D warnings`, `cargo fmt --check`); official CI is
+[rust.yml](.github/workflows/rust.yml).
 
-- **WhatsApp Bot** (`apps/bot`) — an unofficial, plugin-based WhatsApp integration built with TypeScript, Bun, and [Baileys](https://github.com/WhiskeySockets/Baileys).
 - **Website** (`apps/website`) — the public documentation and knowledge site built with TypeScript, Astro, Notion-based build-time content ingestion, and Pagefind.
+
+The legacy Bun/Baileys implementation in `apps/bot` is retained **only** as the current
+production deployment until cutover is explicitly approved; it is not the official
+development target. Historical migration notes live in `docs/architecture/`.
 
 Liora's intended scope extends beyond these current components to independent applications and services, backend and frontend systems, shared libraries and internal tooling, developer infrastructure, web platforms and knowledge systems, integrations, research, prototypes, experimental implementations, polyglot development, and edge-oriented systems. These are directions for exploration, not claims that every capability already exists.
 
@@ -51,9 +60,10 @@ The monorepo is a coordination mechanism, not a requirement for a tightly couple
 
 | Component | Purpose | Current technologies | Documentation | Current status |
 | --- | --- | --- | --- | --- |
-| `apps/bot` | Unofficial WhatsApp messaging integration and plugin runtime | TypeScript, Bun, Baileys, `bun:sqlite` | [apps/bot/README.md](apps/bot/README.md) | Implemented; live compatibility and production readiness are not guaranteed |
+| `apps/bot-rs` | Canonical WhatsApp bot: plugin runtime on whatsapp-rust 0.9, SQLite storage | Rust, whatsapp-rust, rusqlite | [apps/bot-rs/README.md](apps/bot-rs/README.md) | Official runtime; see [docs/INSTALLATION-RUST.md](docs/INSTALLATION-RUST.md) |
+| `apps/bot` | Legacy Bun/Baileys implementation | TypeScript, Bun, Baileys, `bun:sqlite` | [apps/bot/README.md](apps/bot/README.md) | Production-only until cutover; not a development target |
 | `apps/website` | Public documentation and knowledge site | TypeScript, Astro, Notion, Pagefind | [apps/website/README.md](apps/website/README.md) | Implemented static site; content and deployment configuration are component-specific |
-| Root tooling | Workspace configuration, formatting, and repository automation | Bun workspaces, Prettier, GitHub Actions | [package.json](package.json), [.github/workflows](.github/workflows) | Current repository tooling, not a mandate for future components |
+| Root tooling | Rust workspace plus formatting and repository automation | Cargo workspaces, Prettier, GitHub Actions | [Cargo.toml](Cargo.toml), [.github/workflows](.github/workflows) | Current repository tooling, not a mandate for future components |
 
 Future components may use different languages, runtimes, databases, build systems, and deployment environments when those choices fit their responsibilities. Examples such as Rust, Go, Python, Node.js, other frontend frameworks, and edge-oriented systems are exploration areas, not statements of existing support.
 
@@ -117,31 +127,26 @@ Read [the website component guide](apps/website/README.md) for its Astro setup, 
 
 ## Development
 
-The current repository uses Bun workspaces. Install the current dependency graph from the repository root:
+The canonical bot is Rust. From the repository root:
 
 ```bash
 git clone https://github.com/naruyaizumi/liora.git
 cd liora
-bun install --frozen-lockfile
+cargo test
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
 ```
 
-Then choose the component you are working on:
+For the website (Astro/Notion), install its Bun workspace dependencies from the root and use the website filter:
 
 ```bash
-# Website development
+bun install --frozen-lockfile
 bun run --filter @liora/website dev
-
-# Website checks and tests
 bun run --filter @liora/website check
 bun run --filter @liora/website test
-
-# Bot checks and tests
-bun run --filter liora check
-bun run --filter liora lint
-bun run --filter liora test
 ```
 
-The root scripts currently delegate several checks to the bot workspace. Use the explicit component commands when working on the website or when you want to make the scope clear. You do not need to build, install, or test unrelated applications unless a genuine dependency requires it.
+Use the explicit component commands when working on the website. You do not need to build, install, or test unrelated applications unless a genuine dependency requires it.
 
 See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) for the contributor workflow and component-specific setup instructions.
 
@@ -149,11 +154,10 @@ See [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) for the contributor workf
 
 | Area | Current evidence |
 | --- | --- |
-| Workspace tooling | Bun `>=1.5.0`; `packageManager` is `bun@1.5.0`; committed `bun.lock` |
-| Bot | TypeScript ES modules; Baileys `^7.4.0` in `apps/bot/package.json`; verify installed versions in `bun.lock` |
-| Website | TypeScript; Astro `^7.5.8` in `apps/website/package.json` |
-| Bot storage | `bun:sqlite`; separate authentication and message-store databases |
-| CI | Bun 1.5.0 on Ubuntu for the configured bot and repository checks; the website has a separate workflow |
+| Bot runtime | Rust `>=1.95`; root `Cargo.toml` workspace with member `apps/bot-rs`; whatsapp-rust `0.9.0` |
+| Bot storage | SQLite via rusqlite; separate `whatsapp.db` (protocol) and `liora.db` (application) |
+| Website | TypeScript; Astro `^7.5.8` in `apps/website/package.json` (Bun workspace, separate toolchain) |
+| CI | Rust toolchain on Ubuntu for the bot in `rust.yml`; legacy Bun checks remain in `ci.yml` only while `apps/bot` is the production deployment; the website has a separate workflow |
 
 These statements describe the current repository. They are not compatibility guarantees for every runtime, platform, or future component.
 

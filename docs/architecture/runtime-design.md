@@ -45,3 +45,18 @@ The design reserves the following seams so the future assistant can be added **w
 - Interaction model evolution (natural language, group mention/reply-to-bot gating) is a product decision for that future stage; the command router remains the shipping interaction model until then.
 
 Nothing in this draft is implemented in Stages 1–5.
+
+## Post-migration improvement phase (advanced, offline-verified)
+
+Applied after the Stage 3 parity merge, each in a focused PR with tests + clippy + fmt:
+
+- **Plugin architecture**: `plugins.rs` split into `plugins/{mod,info,tools,groups,owner,download,maker}.rs` — registration/metadata in `mod.rs`, handlers per category; fixed a real routing bug (`echo`'s `msg` alias shadowed the `msg` plugin, #211/#217).
+- **Pure routing core**: `router.rs` extracted from `commands.rs` (gate/parse/route/log, no async) — #215.
+- **whatsapp-rust 0.9.0 capabilities** (all verified against installed source): explicit bounded `CacheConfig` (group/device/recent/retry TTL+capacity; LID↔PN left at library default per crate docs) — #212; `on_event_for` observability for `GroupUpdate`/`Receipt`/`ServerAck` — #214; `Client::stats()` added to periodic `memory_report`/`resource_report` metrics — #212.
+- **Error classification**: `exit_code_for` now classifies close codes via `diag::classify_close_code` — #214.
+- **Hot-path performance**: dedup before `InboundMessage` normalization; clone-free `HotStore::contains`; single-clone `put` — #213.
+- **Reliability**: per-handler 30s dispatch timeout — #219; SQLite pragmas (WAL/foreign_keys/synchronous + `busy_timeout=5000`) applied to *every* pooled connection via `connection_customizer` — #218.
+- **Production build**: `[profile.release]` thin-LTO/strip — #216.
+- **Command surface parity**: all 19 Bun commands registered with Bun-matching gates and usage replies; actions remain explicitly live/external-only — #217.
+
+Test evidence: 96 tests on `main` at audit end; 98 on the stacked improvement branches; clippy `-D warnings` and rustfmt clean on every PR.

@@ -1,4 +1,4 @@
-name: CI
+name: CI (legacy Bun app — production support until decommission)
 on:
     push:
         branches: [main]
