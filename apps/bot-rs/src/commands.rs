@@ -145,6 +145,45 @@ pub fn parse_command(plugin: &Plugin, body: &str) -> Option<(String, String, Str
     None
 }
 
+/// Pure routing decision for a normalized inbound message — the offline-testable
+/// core of the pipeline (stale/from-me/text/prefix/gates), separated from I/O.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RouteDecision {
+    Drop,
+    Deny(&'static str),
+    Dispatch {
+        plugin: usize,
+        prefix: String,
+        name: String,
+        args: Vec<String>,
+    },
+}
+
+pub fn route_message(msg: &InboundMessage, config: &Config) -> RouteDecision {
+    if msg.is_from_me || is_stale(msg.timestamp) {
+        return RouteDecision::Drop;
+    }
+    let body = match &msg.text {
+        Some(t) => t,
+        None => return RouteDecision::Drop,
+    };
+    for (i, plugin) in PLUGINS.iter().enumerate() {
+        if let Some((p, name, args)) = parse_command(plugin, body) {
+            let is_owner = config.is_owner(&msg.sender);
+            return match gate_check(plugin, is_owner, msg.is_group, config.self_mode) {
+                Ok(()) => RouteDecision::Dispatch {
+                    plugin: i,
+                    prefix: p,
+                    name,
+                    args: args.split_whitespace().map(str::to_string).collect(),
+                },
+                Err(reason) => RouteDecision::Deny(reason),
+            };
+        }
+    }
+    RouteDecision::Drop
+}
+
 impl Router {
     /// Handle one inbound MessageContext: normalize, dedup, gate, dispatch.
     pub async fn handle(&self, ctx: MessageContext) {
@@ -159,9 +198,6 @@ impl Router {
 
     async fn handle_inner(&self, ctx: MessageContext) {
         let msg = InboundMessage::from_context(&ctx);
-        if msg.is_from_me || is_stale(msg.timestamp) {
-            return;
-        }
 
         let dedup_key = format!("{}:{}:{}", msg.chat, msg.id, msg.is_from_me);
         if self.hot.get(&dedup_key).is_some() {
@@ -211,14 +247,13 @@ impl Router {
                 let arg_vec: Vec<String> = args.split_whitespace().map(str::to_string).collect();
                 let cctx = CommandCtx {
                     message: &msg,
-                    args: &arg_vec,
+                    args: &args,
                     ctx: &ctx,
                 };
-                if let Err(e) = (plugin.handler)(&cctx).await {
-                    tracing::error!(plugin = plugin.name, error = %e, "plugin failed");
+                if let Err(e) = (PLUGINS[plugin].handler)(&cctx).await {
+                    tracing::error!(plugin = PLUGINS[plugin].name, error = %e, "plugin failed");
                     let _ = ctx.reply("Something went wrong.").await;
                 }
-                return;
             }
         }
     }
@@ -251,6 +286,62 @@ mod tests {
     fn echo_alias_works() {
         let echo = PLUGINS.iter().find(|p| p.name == "echo").unwrap();
         assert!(parse_command(echo, ".msg hello world").is_some());
+    }
+
+    fn test_msg(text: &str, sender: &str, is_group: bool, ts: i64) -> InboundMessage {
+        InboundMessage {
+            id: "M1".into(),
+            chat: if is_group {
+                "g@g.us".into()
+            } else {
+                sender.into()
+            },
+            sender: sender.into(),
+            sender_alt: None,
+            is_group,
+            is_from_me: false,
+            timestamp: ts,
+            text: Some(text.into()),
+            mentions: vec![],
+            quoted: None,
+        }
+    }
+
+    fn test_config(owners: &[&str], self_mode: bool) -> Config {
+        let o = owners.join(",");
+        Config::from_vars(move |k| match k {
+            "OWNERS" => Some(o.clone()),
+            "SELF" => Some(self_mode.to_string()),
+            _ => None,
+        })
+        .unwrap()
+    }
+
+    #[test]
+    fn pipeline_dispatch_deny_and_drop() {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs() as i64;
+        let cfg = test_config(&["6281"], true);
+
+        let m = test_msg("/ping", "999@s.whatsapp.net", false, now);
+        assert_eq!(route_message(&m, &cfg), RouteDecision::Deny("self"));
+        let m = test_msg("/ping", "6281@s.whatsapp.net", false, now);
+        assert!(matches!(
+            route_message(&m, &cfg),
+            RouteDecision::Dispatch { .. }
+        ));
+        let m = test_msg("/ping", "6281@s.whatsapp.net", false, now - 3600);
+        assert_eq!(route_message(&m, &cfg), RouteDecision::Drop);
+        let mut m = test_msg("/ping", "6281@s.whatsapp.net", false, now);
+        m.is_from_me = true;
+        assert_eq!(route_message(&m, &cfg), RouteDecision::Drop);
+        let mut m = test_msg("/ping", "6281@s.whatsapp.net", false, now);
+        m.text = None;
+        assert_eq!(route_message(&m, &cfg), RouteDecision::Drop);
+        let m = test_msg("hello", "6281@s.whatsapp.net", false, now);
+        assert_eq!(route_message(&m, &cfg), RouteDecision::Drop);
     }
 
     #[test]
