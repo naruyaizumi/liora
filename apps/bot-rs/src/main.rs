@@ -3,6 +3,8 @@
 
 mod commands;
 mod config;
+#[allow(dead_code)] // observability wired into transport; more transitions land with live reconnect
+mod diag;
 #[allow(dead_code)] // fetch layer lands with the live downloader plugins
 mod downloader;
 mod messaging;
