@@ -30,10 +30,15 @@ bash install.sh            # interactive; asks before enabling/starting the serv
 LIORA_YES=1 LIORA_START=1 bash install.sh   # unattended
 ```
 
-The installer detects the OS/arch, installs system dependencies, builds or fetches a
-verified release binary, creates `/opt/liora` (or `~/liora`), writes `.env` from
-`apps/bot/.env.example`, installs the systemd unit `liora`, and verifies the result.
-No Bun, Node.js, or pnpm is required. See [INSTALLATION-RUST.md](INSTALLATION-RUST.md) for the full reference.
+The default production mode downloads the **official prebuilt binary** for your
+OS/arch (Linux x86_64/aarch64, macOS x86_64/arm64), verifies its SHA-256 against the
+release `SHA256SUMS` manifest, and installs it — **no Rust toolchain or compilation
+is required**. The installer creates `/opt/liora` (or `~/liora`), writes `.env` from
+`apps/bot/.env.example`, installs the service (systemd `liora` on Linux, launchd
+`com.liora.bot` on macOS), and verifies the binary with an offline dry-run.
+No Bun, Node.js, or pnpm is required. If no verified release exists, production mode
+fails clearly instead of compiling; use `--mode source` for a developer build.
+See [INSTALLATION-RUST.md](INSTALLATION-RUST.md) and [RELEASING.md](RELEASING.md).
 
 ## Manual installation
 
