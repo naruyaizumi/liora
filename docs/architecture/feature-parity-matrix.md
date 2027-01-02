@@ -19,7 +19,7 @@ WhatsApp account. Nothing here is claimed live-verified.
 | Command router | prefix `/ ! .`, custom prefixes, gates | **Done** — router, `gate_check`, subcommand `Router`, owner identity matching (#175/#182/#189) | Port all plugins (below) |
 | Webhook server (GitHub) | `lib/webhook.ts` | **Done (offline)** — HMAC verify, dedup, formatting, POST handler + loopback listener test (`webhook.rs`, #181/#190) | Live forward to WhatsApp |
 | Call engine | `lib/calls.ts` (baileys-voip) | Not ported (whatsapp-rust `voip` feature) | Live verification required |
-| Media download/upload | `downloadMediaMessage`, `lib/uploader.ts` | Partial — streaming download exists in lib; no port yet | Port send/receive media path; live test |
+| Media download/upload | `downloadMediaMessage`, `lib/uploader.ts` | Partial — SSRF guard + filename extraction offline-tested (`ssrf.rs`: `is_blocked_address`, `file_name_from`); streaming download exists in lib | Port safe-fetch plumbing + send/receive media path; live test |
 
 ## Plugins (15)
 
@@ -29,7 +29,7 @@ WhatsApp account. Nothing here is claimed live-verified.
 | info-menu | `menu`, `help` | public | **Done** — registry-driven categories, offline-tested | — |
 | info-os | `os` | public | **Done** | — |
 | info-rrs | `rrs` | public | **Done** — RSS + `Client::memory_report`, byte formatting offline-tested | Live RSS under load |
-| tool-msg | subcommands (info/react/delete/pin/RSVP/poll…) | mixed owner/admin/manage | Partial — `poll_options` parser offline-tested (#181); filters ported (#187) | Live react/delete/pin/RSVP/info calls |
+| tool-msg | subcommands (info/react/delete/pin/RSVP/poll…) | mixed owner/admin/manage | Partial — `poll_options` parser (#181), filters (#187), pin/RSVP/gate tables (`msgaction.rs`) offline-tested | Live react/delete/pin/RSVP/info calls |
 | tool-stalk | `stalk` | public | Not ported | External lookups — needs network + live; document only |
 | tool-tool | `to`, `tool` | public | Not ported | Mostly live client ops (presence, block, etc.) |
 | tool-tourl | `tourl`, `url`, `upload` | public | Not ported | External upload services — document only |
@@ -41,7 +41,7 @@ WhatsApp account. Nothing here is claimed live-verified.
 | downloader-ytplay | `play`, `p` | public | Not ported | yt-dlp external; document only |
 | owner-call | `call` | owner | Not ported | voip feature; live only |
 | owner-chat | (chat privacy subcommands) | owner | Not ported | Live app-state ops |
-| owner-file | `file`, `f` | owner | Not ported | Server file manager; offline: path-safety helpers; live: fs ops — owner-gated |
+| owner-file | `file`, `f` | owner | Partial — pure analysis helpers offline-tested (`fileinspect.rs`: parse_target, split_parts, lang_of, format_size/mode, signature, ago, import_sources, js_insights, insights, text_stats, indent_style) | Rich-preview message build + fs ops + save/rollback — owner-gated, live |
 | owner-story | `st`, `story`, `sw` | owner | Not ported | Status broadcast; live only |
 | owner-eval | `=> ` / `> ` custom prefix | owner | **Intentionally not ported** | No message-triggered code execution (policy) |
 | owner-exec | `$ ` custom prefix | owner | **Intentionally not ported** | Same policy |

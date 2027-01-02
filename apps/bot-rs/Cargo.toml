@@ -8,7 +8,7 @@ description = "Liora WhatsApp bot - Rust runtime (whatsapp-rust transport)"
 
 [dependencies]
 whatsapp-rust = "0.9"
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 anyhow = "1"
