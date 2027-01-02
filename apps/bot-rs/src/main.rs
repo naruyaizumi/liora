@@ -6,6 +6,8 @@ mod config;
 mod messaging;
 mod plugins;
 mod storage;
+#[allow(dead_code)] // consumed by the group/owner/tool plugin ports
+mod subcommand;
 mod transport;
 
 use std::sync::Arc;
