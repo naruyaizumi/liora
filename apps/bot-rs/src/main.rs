@@ -4,6 +4,8 @@
 mod commands;
 mod config;
 mod messaging;
+#[allow(dead_code)] // owner command tables; live app-state calls pending
+mod owner;
 mod plugins;
 mod storage;
 mod transport;
