@@ -7,36 +7,140 @@ use crate::subcommand::{Router, Subcommand};
 
 /// group-settings (`g`/`group`) subcommands with aliases and permission need.
 pub static GROUP_SETTINGS_COMMANDS: &[Subcommand] = &[
-    Subcommand { names: &["open", "o"], usage: "", need: "manage" },
-    Subcommand { names: &["close", "c"], usage: "", need: "manage" },
-    Subcommand { names: &["lock"], usage: "", need: "manage" },
-    Subcommand { names: &["unlock"], usage: "", need: "manage" },
-    Subcommand { names: &["add", "a"], usage: "@user", need: "manage" },
-    Subcommand { names: &["kick", "k"], usage: "@user", need: "manage" },
-    Subcommand { names: &["promote", "p"], usage: "@user", need: "manage" },
-    Subcommand { names: &["demote", "d"], usage: "@user", need: "manage" },
-    Subcommand { names: &["link", "l"], usage: "", need: "manage" },
-    Subcommand { names: &["revoke", "r"], usage: "", need: "manage" },
-    Subcommand { names: &["dl"], usage: "", need: "manage" },
-    Subcommand { names: &["info", "i"], usage: "", need: "admin" },
-    Subcommand { names: &["subject", "name"], usage: "<name>", need: "manage" },
-    Subcommand { names: &["desc"], usage: "<text>", need: "manage" },
-    Subcommand { names: &["pp"], usage: "", need: "member" },
-    Subcommand { names: &["setpp"], usage: "<quoted image>", need: "manage" },
-    Subcommand { names: &["delpp"], usage: "", need: "manage" },
-    Subcommand { names: &["addmode"], usage: "<all|contacts>", need: "manage" },
-    Subcommand { names: &["approval"], usage: "<on|off>", need: "manage" },
-    Subcommand { names: &["requests"], usage: "", need: "manage" },
+    Subcommand {
+        names: &["open", "o"],
+        usage: "",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["close", "c"],
+        usage: "",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["lock"],
+        usage: "",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["unlock"],
+        usage: "",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["add", "a"],
+        usage: "@user",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["kick", "k"],
+        usage: "@user",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["promote", "p"],
+        usage: "@user",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["demote", "d"],
+        usage: "@user",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["link", "l"],
+        usage: "",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["revoke", "r"],
+        usage: "",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["dl"],
+        usage: "",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["info", "i"],
+        usage: "",
+        need: "admin",
+    },
+    Subcommand {
+        names: &["subject", "name"],
+        usage: "<name>",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["desc"],
+        usage: "<text>",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["pp"],
+        usage: "",
+        need: "member",
+    },
+    Subcommand {
+        names: &["setpp"],
+        usage: "<quoted image>",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["delpp"],
+        usage: "",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["addmode"],
+        usage: "<all|contacts>",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["approval"],
+        usage: "<on|off>",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["requests"],
+        usage: "",
+        need: "manage",
+    },
 ];
 
 /// group-community (`community`/`komunitas`/`cm`) subcommands.
 pub static COMMUNITY_COMMANDS: &[Subcommand] = &[
-    Subcommand { names: &["info", "i"], usage: "", need: "view" },
-    Subcommand { names: &["groups"], usage: "", need: "view" },
-    Subcommand { names: &["list"], usage: "", need: "owner" },
-    Subcommand { names: &["create"], usage: "<name>", need: "owner" },
-    Subcommand { names: &["newgroup"], usage: "<name>", need: "manage" },
-    Subcommand { names: &["link"], usage: "", need: "manage" },
+    Subcommand {
+        names: &["info", "i"],
+        usage: "",
+        need: "view",
+    },
+    Subcommand {
+        names: &["groups"],
+        usage: "",
+        need: "view",
+    },
+    Subcommand {
+        names: &["list"],
+        usage: "",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["create"],
+        usage: "<name>",
+        need: "owner",
+    },
+    Subcommand {
+        names: &["newgroup"],
+        usage: "<name>",
+        need: "manage",
+    },
+    Subcommand {
+        names: &["link"],
+        usage: "",
+        need: "manage",
+    },
 ];
 
 pub fn group_settings_router() -> Router {

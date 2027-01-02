@@ -7,6 +7,18 @@ mod config;
 mod diag;
 #[allow(dead_code)] // fetch layer lands with the live downloader plugins
 mod downloader;
+#[allow(dead_code)] // pure file-inspection helpers for the owner file-manager port
+mod fileinspect;
+#[allow(dead_code)] // message filters; moderation wiring lands with live group handling
+mod filter;
+#[allow(dead_code)] // group/community subcommand tables wired via plugins.rs
+mod group;
+#[allow(dead_code)] // group metadata formatting/toggles for the group plugin ports
+mod groupmeta;
+#[allow(dead_code)] // owner identity matching (phone/LID)
+mod identity;
+#[allow(dead_code)] // bounded job slots for the media pipeline
+mod limiter;
 #[allow(dead_code)] // media classification; download/upload pipeline is live
 mod media;
 mod messaging;
