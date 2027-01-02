@@ -68,6 +68,26 @@ impl Router {
     }
 }
 
+/// Pure permission-gate decision, mirroring the Bun bot's plugin gates.
+/// Returns Ok(()) when the command may run, otherwise a reason label.
+pub fn gate_check(
+    plugin: &Plugin,
+    is_owner: bool,
+    is_group: bool,
+    self_mode: bool,
+) -> Result<(), &'static str> {
+    if plugin.gate == Gate::Owner && !is_owner {
+        return Err("owner");
+    }
+    if plugin.group_only && !is_group {
+        return Err("group");
+    }
+    if self_mode && !is_owner {
+        return Err("self");
+    }
+    Ok(())
+}
+
 /// Match the default or plugin-specific prefix, mirroring the Bun bot's
 /// `matchPrefix` semantics. Returns (matched_prefix, name, args_text).
 pub fn parse_command(plugin: &Plugin, body: &str) -> Option<(String, String, String)> {
@@ -130,16 +150,17 @@ impl Router {
         for plugin in PLUGINS {
             if let Some((_p, _name, args)) = parse_command(plugin, &body) {
                 let is_owner = self.config.is_owner(&msg.sender);
-                if plugin.gate == Gate::Owner && !is_owner {
-                    let _ = ctx.reply("owner only").await;
-                    return;
-                }
-                if plugin.group_only && !msg.is_group {
-                    let _ = ctx.reply("group only").await;
-                    return;
-                }
-                if self.config.self_mode && !is_owner {
-                    return;
+                match gate_check(plugin, is_owner, msg.is_group, self.config.self_mode) {
+                    Ok(()) => {}
+                    Err("owner") => {
+                        let _ = ctx.reply("owner only").await;
+                        return;
+                    }
+                    Err("group") => {
+                        let _ = ctx.reply("group only").await;
+                        return;
+                    }
+                    Err(_) => return,
                 }
                 let arg_vec: Vec<String> = args.split_whitespace().map(str::to_string).collect();
                 let cctx = CommandCtx {
@@ -184,6 +205,30 @@ mod tests {
     fn echo_alias_works() {
         let echo = PLUGINS.iter().find(|p| p.name == "echo").unwrap();
         assert!(parse_command(echo, ".msg hello world").is_some());
+    }
+
+    #[test]
+    fn gate_check_enforces_owner_group_and_self_mode() {
+        let public = &PLUGINS[0]; // ping: Public, not group_only
+        assert!(gate_check(public, false, false, false).is_ok());
+        assert!(gate_check(public, false, false, true).is_err());
+        assert!(gate_check(public, true, false, true).is_ok());
+
+        let mut owner_plugin = Plugin {
+            name: "owneronly",
+            aliases: &[],
+            gate: Gate::Owner,
+            group_only: false,
+            prefix: None,
+            handler: PLUGINS[0].handler,
+        };
+        assert_eq!(gate_check(&owner_plugin, false, false, false), Err("owner"));
+        assert!(gate_check(&owner_plugin, true, false, false).is_ok());
+
+        owner_plugin.gate = Gate::Public;
+        owner_plugin.group_only = true;
+        assert_eq!(gate_check(&owner_plugin, true, false, false), Err("group"));
+        assert!(gate_check(&owner_plugin, true, true, false).is_ok());
     }
 
     #[test]
@@ -273,5 +318,33 @@ mod concurrency_tests {
             out.push(h.await.unwrap());
         }
         out
+    }
+
+    #[tokio::test]
+    async fn drain_reports_zero_when_idle_and_counts_in_flight() {
+        let dir = tempfile::tempdir().unwrap();
+        let cold = Arc::new(ColdStore::open(&dir.path().join("liora.db"), 14, 100).unwrap());
+        let hot = Arc::new(HotStore::new(10, 1024));
+        let config = Arc::new(Config {
+            owners: vec![],
+            pairing_number: None,
+            pairing_code: None,
+            self_mode: false,
+            log_level: "info".into(),
+            database_dir: dir.path().to_path_buf(),
+            store_retention_days: 14,
+            store_max_messages: 100,
+            hot_max_entries: 10,
+            hot_max_bytes: 1024,
+        });
+        let router = Router::new(config, cold, hot);
+
+        assert_eq!(router.drain(std::time::Duration::from_millis(100)).await, 0);
+
+        let permit = router.in_flight.clone().acquire_owned().await.unwrap();
+        let drained = router.drain(std::time::Duration::from_millis(100)).await;
+        assert_eq!(drained, 1);
+        drop(permit);
+        assert_eq!(router.drain(std::time::Duration::from_secs(1)).await, 0);
     }
 }

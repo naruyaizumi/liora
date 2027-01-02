@@ -106,46 +106,54 @@ impl ColdStore {
         Ok(res == 1)
     }
 
-    /// Remember a (sent) message's serialized data so quoted replies and
-    /// retries can resolve it later, mirroring the Bun store's `remember`.
-    #[allow(dead_code)] // wired to the send path in Stage 3
-    pub fn remember_message(
+    /// Upsert a contact row (jid/lid/pn/name/notify), mirroring the Bun store.
+    #[allow(dead_code)] // used by Stage 3 plugins
+    pub fn upsert_contact(
         &self,
-        chat: &str,
-        id: &str,
-        from_me: bool,
-        ts: i64,
-        data: &[u8],
+        jid: &str,
+        lid: Option<&str>,
+        pn: Option<&str>,
+        name: Option<&str>,
+        notify: Option<&str>,
     ) -> anyhow::Result<()> {
         let mut c = self.conn()?;
         diesel::sql_query(
-            "INSERT OR IGNORE INTO messages (chat, id, from_me, participant, ts, data)
-             VALUES (?1, ?2, ?3, NULL, ?4, ?5)",
+            "INSERT INTO contacts (jid, lid, pn, name, notify) VALUES (?1, ?2, ?3, ?4, ?5)
+             ON CONFLICT(jid) DO UPDATE SET
+               lid = COALESCE(excluded.lid, contacts.lid),
+               pn = COALESCE(excluded.pn, contacts.pn),
+               name = COALESCE(excluded.name, contacts.name),
+               notify = COALESCE(excluded.notify, contacts.notify)",
         )
-        .bind::<diesel::sql_types::Text, _>(chat)
-        .bind::<diesel::sql_types::Text, _>(id)
-        .bind::<diesel::sql_types::Bool, _>(from_me)
-        .bind::<diesel::sql_types::BigInt, _>(ts)
-        .bind::<diesel::sql_types::Binary, _>(data)
+        .bind::<diesel::sql_types::Text, _>(jid)
+        .bind::<diesel::sql_types::Nullable<diesel::sql_types::Text>, _>(lid)
+        .bind::<diesel::sql_types::Nullable<diesel::sql_types::Text>, _>(pn)
+        .bind::<diesel::sql_types::Nullable<diesel::sql_types::Text>, _>(name)
+        .bind::<diesel::sql_types::Nullable<diesel::sql_types::Text>, _>(notify)
         .execute(&mut c)?;
         Ok(())
     }
 
-    /// Fetch a stored message blob by (chat, id), mirroring `getMessage`.
-    #[allow(dead_code)] // quoted-reply/retry lookups in Stage 3
-    pub fn get_message(&self, chat: &str, id: &str) -> anyhow::Result<Option<Vec<u8>>> {
+    /// Upsert a chat row (name/archived/pinned/mute_until/unread/locked).
+    #[allow(dead_code)] // used by Stage 3 plugins
+    pub fn upsert_chat(
+        &self,
+        jid: &str,
+        name: Option<&str>,
+        unread: Option<i64>,
+    ) -> anyhow::Result<()> {
         let mut c = self.conn()?;
-        #[derive(QueryableByName)]
-        struct DataRow {
-            #[diesel(sql_type = diesel::sql_types::Nullable<diesel::sql_types::Binary>)]
-            data: Option<Vec<u8>>,
-        }
-        let rows =
-            diesel::sql_query("SELECT data FROM messages WHERE chat = ?1 AND id = ?2 LIMIT 1")
-                .bind::<diesel::sql_types::Text, _>(chat)
-                .bind::<diesel::sql_types::Text, _>(id)
-                .load::<DataRow>(&mut c)?;
-        Ok(rows.into_iter().next().and_then(|r| r.data))
+        diesel::sql_query(
+            "INSERT INTO chats (jid, name, unread) VALUES (?1, ?2, ?3)
+             ON CONFLICT(jid) DO UPDATE SET
+               name = COALESCE(excluded.name, chats.name),
+               unread = COALESCE(excluded.unread, chats.unread)",
+        )
+        .bind::<diesel::sql_types::Text, _>(jid)
+        .bind::<diesel::sql_types::Nullable<diesel::sql_types::Text>, _>(name)
+        .bind::<diesel::sql_types::Nullable<diesel::sql_types::BigInt>, _>(unread)
+        .execute(&mut c)?;
+        Ok(())
     }
 
     /// Age- and count-bounded pruning, run periodically by the caller.
@@ -209,31 +217,67 @@ mod tests {
     }
 
     #[test]
-    fn message_data_roundtrips_and_survives_reopen() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("liora.db");
-        {
-            let store = open_test_at(&path);
-            store
-                .remember_message("c@g.us", "m9", true, 100, b"protobuf-bytes")
-                .unwrap();
-            assert_eq!(
-                store.get_message("c@g.us", "m9").unwrap(),
-                Some(b"protobuf-bytes".to_vec())
-            );
-            assert!(store.get_message("c@g.us", "missing").unwrap().is_none());
+    fn contact_upsert_merges_without_clobbering() {
+        let store = open_test();
+        store
+            .upsert_contact(
+                "6281@s.whatsapp.net",
+                None,
+                Some("6281"),
+                Some("Alice"),
+                None,
+            )
+            .unwrap();
+        store
+            .upsert_contact(
+                "6281@s.whatsapp.net",
+                Some("999@lid"),
+                None,
+                None,
+                Some("A"),
+            )
+            .unwrap();
+        let mut c = store.conn().unwrap();
+        #[derive(QueryableByName)]
+        struct ContactRow {
+            #[diesel(sql_type = diesel::sql_types::Nullable<diesel::sql_types::Text>)]
+            lid: Option<String>,
+            #[diesel(sql_type = diesel::sql_types::Nullable<diesel::sql_types::Text>)]
+            pn: Option<String>,
+            #[diesel(sql_type = diesel::sql_types::Nullable<diesel::sql_types::Text>)]
+            name: Option<String>,
+            #[diesel(sql_type = diesel::sql_types::Nullable<diesel::sql_types::Text>)]
+            notify: Option<String>,
         }
-        {
-            let store = open_test_at(&path);
-            assert_eq!(
-                store.get_message("c@g.us", "m9").unwrap(),
-                Some(b"protobuf-bytes".to_vec())
-            );
-        }
+        let row: ContactRow = diesel::sql_query(
+            "SELECT lid, pn, name, notify FROM contacts WHERE jid = '6281@s.whatsapp.net'",
+        )
+        .get_result(&mut c)
+        .unwrap();
+        assert_eq!(row.lid.as_deref(), Some("999@lid"));
+        assert_eq!(row.pn.as_deref(), Some("6281"));
+        assert_eq!(row.name.as_deref(), Some("Alice"));
+        assert_eq!(row.notify.as_deref(), Some("A"));
     }
 
-    fn open_test_at(path: &std::path::Path) -> ColdStore {
-        ColdStore::open(path, 14, 100).unwrap()
+    #[test]
+    fn chat_upsert_sets_and_preserves_unread() {
+        let store = open_test();
+        store.upsert_chat("g@g.us", Some("Group"), Some(3)).unwrap();
+        store.upsert_chat("g@g.us", None, None).unwrap();
+        let mut c = store.conn().unwrap();
+        #[derive(QueryableByName)]
+        struct ChatRow {
+            #[diesel(sql_type = diesel::sql_types::Nullable<diesel::sql_types::Text>)]
+            name: Option<String>,
+            #[diesel(sql_type = diesel::sql_types::Nullable<diesel::sql_types::BigInt>)]
+            unread: Option<i64>,
+        }
+        let row: ChatRow = diesel::sql_query("SELECT name, unread FROM chats WHERE jid = 'g@g.us'")
+            .get_result(&mut c)
+            .unwrap();
+        assert_eq!(row.name.as_deref(), Some("Group"));
+        assert_eq!(row.unread, Some(3));
     }
 
     #[test]
