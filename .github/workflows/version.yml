@@ -1,0 +1,110 @@
+# Automatic version bump and release tagging.
+#
+# When the bot package (or its manifests / the release pipeline) changes on
+# the default branch, CI bumps the patch version, commits the synchronized
+# version references back to the default branch, and pushes a `v*` tag.
+# The tag push triggers .github/workflows/release.yml, which validates, builds
+# the four prebuilt targets, and publishes the GitHub release with SHA256SUMS.
+#
+# Safety:
+# - Only runs on pushes to the default branch (never on PRs).
+# - Skips its own release commits via the `chore(release):` message prefix,
+#   so the bump cannot loop.
+# - Never force-pushes and never deletes an existing tag: if the tag already
+#   exists the push fails loudly instead of overwriting a release.
+# - workflow_dispatch allows a manual bump with an explicit version.
+
+name: Version bump (auto-release)
+
+on:
+    push:
+        branches: [main]
+        paths:
+            - "apps/bot/**"
+            - "Cargo.toml"
+            - "Cargo.lock"
+            - ".github/workflows/release.yml"
+            - ".github/workflows/version.yml"
+    workflow_dispatch:
+        inputs:
+            version:
+                description: "Explicit version to set (X.Y.Z). Empty = auto-bump patch."
+                required: false
+                default: ""
+
+permissions:
+    contents: write
+
+concurrency:
+    group: version-bump-main
+    cancel-in-progress: false
+
+env:
+    CARGO_TERM_COLOR: never
+
+jobs:
+    bump:
+        name: Bump version, commit, tag
+        if: ${{ github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release):') }}
+        runs-on: ubuntu-22.04
+        timeout-minutes: 10
+        outputs:
+            next: ${{ steps.ver.outputs.next }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+              with:
+                  persist-credentials: true
+                  fetch-depth: 0
+
+            - name: Resolve next version
+              id: ver
+              env:
+                  REQUESTED: ${{ inputs.version }}
+              run: |
+                  set -e
+                  cur="$(sed -n 's/^version = "\(.*\)"/\1/p' apps/bot/Cargo.toml | head -1)"
+                  if [ -n "$REQUESTED" ]; then
+                      next="$REQUESTED"
+                  else
+                      maj="${cur%%.*}"; rest="${cur#*.}"
+                      min="${rest%%.*}"; pat="${rest#*.}"
+                      next="$maj.$min.$((pat + 1))"
+                  fi
+                  case "$next" in
+                      [0-9]*.[0-9]*.[0-9]*) ;;
+                      *) echo "invalid version '$next'" >&2; exit 1 ;;
+                  esac
+                  echo "current=$cur" >> "$GITHUB_OUTPUT"
+                  echo "next=$next" >> "$GITHUB_OUTPUT"
+                  echo "current=$cur next=$next"
+
+            - name: Fail if the tag already exists (never overwrite a release)
+              run: |
+                  if git ls-remote --exit-code origin "refs/tags/v${{ steps.ver.outputs.next }}" >/dev/null 2>&1; then
+                      echo "tag v${{ steps.ver.outputs.next }} already exists — refusing to re-release" >&2
+                      exit 1
+                  fi
+
+            - name: Synchronize version references
+              run: bash apps/bot/scripts/bump-version.sh "${{ steps.ver.outputs.next }}"
+
+            - name: Commit and push version bump to the default branch
+              env:
+                  NEXT: ${{ steps.ver.outputs.next }}
+              run: |
+                  set -e
+                  git config user.name "liora-release-bot"
+                  git config user.email "liora-release-bot@users.noreply.github.com"
+                  git add apps/bot/Cargo.toml Cargo.lock README.md CHANGELOG.md
+                  git commit -m "chore(release): v$NEXT" \
+                      -m "Automated version bump to $NEXT (version.yml). The v$NEXT tag triggers the release workflow, which publishes the prebuilt binaries and SHA256SUMS."
+                  git push origin "HEAD:${{ github.event.repository.default_branch }}"
+
+            - name: Push release tag (triggers release.yml)
+              env:
+                  NEXT: ${{ steps.ver.outputs.next }}
+              run: |
+                  set -e
+                  git tag -a "v$NEXT" -m "Release v$NEXT"
+                  git push origin "v$NEXT"
+                  echo "pushed tag v$NEXT — release workflow will publish the prebuilt binaries"

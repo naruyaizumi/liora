@@ -1,7 +1,28 @@
 # Releasing Liora (prebuilt binaries)
 
-Official releases are built entirely in GitHub Actions (`.github/workflows/release.yml`).
-Users installing via `install.sh` never compile anything.
+Official releases are built entirely in GitHub Actions. Users installing via
+`install.sh` never compile anything.
+
+## Automatic versioning
+
+`.github/workflows/version.yml` runs on every push to `main` that touches the
+bot package (`apps/bot/**`, `Cargo.toml`, `Cargo.lock`) or the release
+workflows. It bumps the patch version, synchronizes all version references via
+`apps/bot/scripts/bump-version.sh` (`Cargo.toml`, `Cargo.lock`, `README.md`,
+`CHANGELOG.md`), commits the bump to `main` as `chore(release): vX.Y.Z`, and
+pushes the `vX.Y.Z` tag. The tag push triggers the release workflow below.
+
+Safety properties: it never runs on PRs, skips its own release commits (no
+loops), refuses to push a tag that already exists (no release overwrites), and
+never force-pushes. A manual bump with an explicit version is possible via
+`workflow_dispatch` (input `version`). Note: the commit push requires the
+default branch to allow pushes from the workflow's `contents: write` token;
+if branch protection blocks it, allow the workflow bot or use a release branch
++ PR instead.
+
+## Manual release (tag-driven)
+
+`.github/workflows/release.yml` builds and publishes on `v*` tags.
 
 ## Supported targets
 
