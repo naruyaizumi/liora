@@ -77,3 +77,16 @@ reconnect behavior. These require an authorized test account.
 Stage 3 remainder (media/call/webhook plugins), live connection and
 reconnect verification, and sustained-load soak/benchmarks — all require an
 authorized test WhatsApp account (restricted).
+
+## Stage 5 hardening increment (branch vibe/stage5-hardening-74dfdf)
+
+- Bounded in-flight command tracking (semaphore, 64 permits) with a 10s
+  `drain` at shutdown, mirroring the Bun bot's command-drain budget.
+- Periodic (60s) `memory_report`/`resource_report` logging task.
+- Prefix-parser edge-case tests (empty body, bare prefix, double prefix,
+  leading space, case, trailing punctuation).
+- Also carries the stale-message filter, concurrency tests, and
+  `.github/workflows/bot-rs.yml` from the pre-merge branch tip (not in the
+  #170 merge commit).
+Verified: cargo build clean, cargo fmt --check clean, clippy 0 errors,
+cargo test 17/17, LIORA_DRY_RUN smoke passes.
