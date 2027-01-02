@@ -41,6 +41,11 @@ concurrency:
 
 env:
     GH_TOKEN: ${{ github.token }}
+    # annotated tags need a committer identity; the runner has none by default
+    GIT_COMMITTER_NAME: liora-release-bot
+    GIT_COMMITTER_EMAIL: liora-release-bot@users.noreply.github.com
+    GIT_AUTHOR_NAME: liora-release-bot
+    GIT_AUTHOR_EMAIL: liora-release-bot@users.noreply.github.com
 
 jobs:
     release:
