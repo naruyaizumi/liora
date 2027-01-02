@@ -3,14 +3,18 @@
 
 mod commands;
 mod config;
+#[allow(dead_code)] // observability wired into transport; more transitions land with live reconnect
+mod diag;
 #[allow(dead_code)] // fetch layer lands with the live downloader plugins
 mod downloader;
-#[allow(dead_code)] // bounded job/ffmpeg slots for the media pipeline
-mod limiter;
+#[allow(dead_code)] // media classification; download/upload pipeline is live
+mod media;
 mod messaging;
 #[allow(dead_code)] // owner command tables; live app-state calls pending
 mod owner;
 mod plugins;
+#[allow(dead_code)] // SSRF guard for the live safe-fetch path
+mod ssrf;
 #[allow(dead_code)] // EXIF muxing lands with the live media pipeline
 mod sticker;
 mod storage;
@@ -61,7 +65,10 @@ async fn main() -> anyhow::Result<()> {
     let transport = transport::build(&config, Arc::clone(&router)).await?;
 
     if std::env::var("LIORA_DRY_RUN").as_deref() == Ok("1") {
-        tracing::info!("LIORA_DRY_RUN=1: transport built and wired; exiting before connecting");
+        tracing::info!(
+            state = transport.tracker.state().label(),
+            "LIORA_DRY_RUN=1: transport built and wired; exiting before connecting"
+        );
         return Ok(());
     }
 
