@@ -199,16 +199,22 @@ impl Router {
     }
 
     async fn handle_inner(&self, ctx: MessageContext) {
-        let msg = InboundMessage::from_context(&ctx);
-
-        let dedup_key = format!("{}:{}:{}", msg.chat, msg.id, msg.is_from_me);
-        if self.hot.get(&dedup_key).is_some() {
+        // Dedup before normalizing: duplicate events must not pay for the
+        // full InboundMessage allocation (text, mentions, quoted refs).
+        let info = &ctx.info;
+        let dedup_key = format!(
+            "{}:{}:{}",
+            info.source.chat, info.id, info.source.is_from_me
+        );
+        if self.hot.contains(&dedup_key) {
             return;
         }
-        match self
-            .cold
-            .claim(&msg.chat, &msg.id, msg.is_from_me, msg.timestamp)
-        {
+        match self.cold.claim(
+            &info.source.chat.to_string(),
+            &info.id,
+            info.source.is_from_me,
+            info.timestamp.as_secs(),
+        ) {
             Ok(true) => self.hot.put(dedup_key, vec![1]),
             Ok(false) => return,
             Err(e) => {
@@ -216,6 +222,8 @@ impl Router {
                 return;
             }
         }
+
+        let msg = InboundMessage::from_context(&ctx);
 
         if msg.text.is_none() {
             return;
