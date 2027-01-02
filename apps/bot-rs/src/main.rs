@@ -7,6 +7,8 @@ mod messaging;
 mod plugins;
 mod storage;
 mod transport;
+#[allow(dead_code)] // HTTP listener wiring lands with the live send path
+mod webhook;
 
 use std::sync::Arc;
 
