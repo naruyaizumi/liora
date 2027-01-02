@@ -7,8 +7,10 @@
 //! docs/architecture/feature-parity-matrix.md); owner eval/exec are
 //! intentionally not ported to a message-triggered path.
 
+pub mod download;
 pub mod groups;
 pub mod info;
+pub mod maker;
 pub mod owner;
 pub mod tools;
 
@@ -152,6 +154,106 @@ pub static PLUGINS: &[Plugin] = &[
         prefix: None,
         handler: groups::community,
     },
+    Plugin {
+        name: "hidetag",
+        aliases: &["ht", "h"],
+        category: "group",
+        help: &["hidetag"],
+        gate: Gate::Public,
+        group_only: true,
+        prefix: None,
+        handler: groups::hidetag,
+    },
+    Plugin {
+        name: "sticker",
+        aliases: &["s", "stic"],
+        category: "maker",
+        help: &["sticker"],
+        gate: Gate::Public,
+        group_only: false,
+        prefix: None,
+        handler: maker::sticker,
+    },
+    Plugin {
+        name: "download",
+        aliases: &["dl"],
+        category: "downloader",
+        help: &["download"],
+        gate: Gate::Public,
+        group_only: false,
+        prefix: None,
+        handler: download::download,
+    },
+    Plugin {
+        name: "play",
+        aliases: &["p"],
+        category: "downloader",
+        help: &["play"],
+        gate: Gate::Public,
+        group_only: false,
+        prefix: None,
+        handler: download::play,
+    },
+    Plugin {
+        name: "stalk",
+        aliases: &[],
+        category: "tools",
+        help: &["stalk"],
+        gate: Gate::Public,
+        group_only: false,
+        prefix: None,
+        handler: tools::stalk,
+    },
+    Plugin {
+        name: "tourl",
+        aliases: &["url", "upload"],
+        category: "tools",
+        help: &["tourl"],
+        gate: Gate::Public,
+        group_only: false,
+        prefix: None,
+        handler: tools::tourl,
+    },
+    Plugin {
+        name: "tool",
+        aliases: &["to"],
+        category: "tools",
+        help: &["tool"],
+        gate: Gate::Public,
+        group_only: false,
+        prefix: None,
+        handler: tools::tool,
+    },
+    Plugin {
+        name: "file",
+        aliases: &["f"],
+        category: "owner",
+        help: &["file"],
+        gate: Gate::Owner,
+        group_only: false,
+        prefix: None,
+        handler: owner::file,
+    },
+    Plugin {
+        name: "story",
+        aliases: &["st", "sw"],
+        category: "owner",
+        help: &["story"],
+        gate: Gate::Owner,
+        group_only: false,
+        prefix: None,
+        handler: owner::story,
+    },
+    Plugin {
+        name: "call",
+        aliases: &[],
+        category: "owner",
+        help: &["call"],
+        gate: Gate::Owner,
+        group_only: false,
+        prefix: None,
+        handler: owner::call,
+    },
 ];
 
 pub fn format_bytes(bytes: u64) -> String {
@@ -235,6 +337,41 @@ mod tests {
         let by_index = render_menu(Some("3"), "/"); // info
         assert_eq!(by_name, by_index);
         assert!(render_menu(Some("nope"), "/").contains("Invalid category"));
+    }
+
+    #[test]
+    fn registry_covers_all_bun_commands_with_gates() {
+        // (command, owner-gated, group-only) — mirrors the Bun handler flags.
+        let expected: &[(&str, bool, bool)] = &[
+            ("ping", false, false),
+            ("menu", false, false),
+            ("os", false, false),
+            ("rrs", false, false),
+            ("echo", false, false),
+            ("msg", false, false),
+            ("stalk", false, false),
+            ("tourl", false, false),
+            ("tool", false, false),
+            ("hidetag", false, true),
+            ("group", false, true),
+            ("community", false, true),
+            ("sticker", false, false),
+            ("download", false, false),
+            ("play", false, false),
+            ("file", true, false),
+            ("story", true, false),
+            ("call", true, false),
+            ("chat", true, false),
+        ];
+        for (name, owner, group_only) in expected {
+            let p = PLUGINS
+                .iter()
+                .find(|p| p.name == *name)
+                .unwrap_or_else(|| panic!("missing plugin {name}"));
+            assert_eq!(p.gate == Gate::Owner, *owner, "gate mismatch for {name}");
+            assert_eq!(p.group_only, *group_only, "group_only mismatch for {name}");
+        }
+        assert_eq!(PLUGINS.len(), expected.len());
     }
 
     #[test]
