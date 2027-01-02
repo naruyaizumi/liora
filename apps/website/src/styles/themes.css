@@ -388,3 +388,67 @@
     --color-grid: rgba(217, 164, 65, 0.05);
     --color-hard-shadow: #0e0a16;
 }
+
+:root[data-theme="snow"] {
+    color-scheme: light;
+    --color-bg: #e8eef7;
+    --color-bg-elevated: #dbe4f0;
+    --color-surface: #f4f8fd;
+    --color-surface-raised: #ccd9ea;
+    --color-surface-hover: #bccbe2;
+    --color-border: #7e93ad;
+    --color-border-subtle: #b0c0d4;
+    --color-text: #1c2a3a;
+    --color-text-muted: #46607a;
+    --color-text-subtle: #66809a;
+    --color-text-inverse: #f4f8fd;
+    --color-accent: #3a6ea8;
+    --color-accent-hover: #2a5284;
+    --color-accent-subtle: rgba(58, 110, 168, 0.1);
+    --color-accent-border: rgba(58, 110, 168, 0.45);
+    --color-signal: #4a86c4;
+    --color-signal-soft: #d0e0f0;
+    --color-amber: #8a6a2a;
+    --color-mint: #2a7a5a;
+    --color-coral: #a43b35;
+    --color-success: #2a7a5a;
+    --color-warning: #8a6a2a;
+    --color-error: #a43b35;
+    --color-info: #3a6ea8;
+    --color-code-bg: #1c2a3a;
+    --color-code-text: #e8eef7;
+    --color-grid: rgba(58, 110, 168, 0.06);
+    --color-hard-shadow: #b0c0d4;
+}
+
+:root[data-theme="rain"] {
+    color-scheme: dark;
+    --color-bg: #1a2530;
+    --color-bg-elevated: #223040;
+    --color-surface: #2a3c4e;
+    --color-surface-raised: #344a5e;
+    --color-surface-hover: #3f5870;
+    --color-border: #4a6478;
+    --color-border-subtle: #38506a;
+    --color-text: #e4edf5;
+    --color-text-muted: #aec2d4;
+    --color-text-subtle: #c8d8e8;
+    --color-text-inverse: #1a2530;
+    --color-accent: #6aa8d8;
+    --color-accent-hover: #9cc8ec;
+    --color-accent-subtle: rgba(106, 168, 216, 0.12);
+    --color-accent-border: rgba(106, 168, 216, 0.5);
+    --color-signal: #5a9cd0;
+    --color-signal-soft: #2a3c50;
+    --color-amber: #ffc857;
+    --color-mint: #6ac49a;
+    --color-coral: #ff8a8a;
+    --color-success: #6ac49a;
+    --color-warning: #ffc857;
+    --color-error: #ff8a8a;
+    --color-info: #6aa8d8;
+    --color-code-bg: #101a24;
+    --color-code-text: #e4edf5;
+    --color-grid: rgba(106, 168, 216, 0.05);
+    --color-hard-shadow: #0a1018;
+}

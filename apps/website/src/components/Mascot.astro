@@ -1,5 +1,4 @@
 ---
-import Icon from "./Icon.astro";
 ---
 
 <aside
@@ -7,8 +6,8 @@ import Icon from "./Icon.astro";
     data-mascot
     data-ready="loading"
     data-state="idle"
-    data-minimized="false"
-    aria-label="Lio, interactive site guide"
+    data-mode="ground"
+    aria-label="Lio, the Mistral mark walker"
 >
     <div
         class="mascot-hint pixel-panel"
@@ -20,42 +19,21 @@ import Icon from "./Icon.astro";
         hidden
     >
     </div>
-    <div class="mascot-dock" data-mascot-dock>
-        <button
-            class="mascot-activate"
-            type="button"
-            data-mascot-activate
-            aria-label="Lio is idle. Activate for a contextual hint."
-            aria-controls="lio-hint"
-            aria-expanded="false"
-        >
-            <canvas
-                class="mascot-sprite mascot-canvas pixel-canvas"
-                width="16"
-                height="16"
-                data-mascot-canvas
-                aria-hidden="true"></canvas>
-            <span class="mascot-online" aria-hidden="true"></span>
-        </button>
-        <button
-            class="mascot-minimize"
-            type="button"
-            data-mascot-minimize
-            aria-label="Minimize Lio"
-            title="Minimize Lio"
-        >
-            <Icon name="minimize" size={16} />
-        </button>
-    </div>
     <button
-        class="mascot-restore"
+        class="mascot-activate"
         type="button"
-        data-mascot-restore
-        aria-label="Show Lio, interactive site guide"
-        hidden
+        data-mascot-activate
+        aria-label="Lio is idle on the header line. Activate for a hint. Drag to throw."
+        aria-controls="lio-hint"
+        aria-expanded="false"
     >
-        <Icon name="maximize" size={16} />
-        <span>Show Lio</span>
+        <canvas
+            class="mascot-sprite mascot-canvas pixel-canvas"
+            width="16"
+            height="16"
+            data-mascot-canvas
+            aria-hidden="true"></canvas>
+        <span class="mascot-grip" aria-hidden="true">···</span>
     </button>
 </aside>
 
@@ -73,43 +51,28 @@ import Icon from "./Icon.astro";
         top: 0;
         left: 0;
         z-index: var(--z-mascot);
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--space-2);
         pointer-events: none;
         will-change: transform;
-    }
-
-    .mascot[data-minimized="true"] {
-        top: auto;
-        left: auto;
-        right: var(--space-4);
-        bottom: var(--space-4);
-        transform: none !important;
-        max-width: calc(100vw - var(--space-8));
-        align-items: flex-end;
-    }
-
-    .mascot-dock {
-        display: flex;
-        align-items: flex-end;
-        gap: var(--space-2);
-        pointer-events: auto;
     }
 
     .mascot-activate {
         position: relative;
         display: grid;
-        width: 72px;
-        height: 72px;
+        width: 44px;
+        height: 44px;
         place-items: center;
         padding: 0;
         border: 2px solid var(--color-border);
         border-radius: 0;
         background: var(--color-surface);
-        box-shadow: 4px 4px 0 var(--color-hard-shadow);
-        cursor: pointer;
+        box-shadow: 3px 3px 0 var(--color-hard-shadow);
+        cursor: grab;
+        pointer-events: auto;
+        touch-action: none;
+    }
+
+    .mascot-activate:active {
+        cursor: grabbing;
     }
 
     .mascot-activate:hover {
@@ -118,84 +81,48 @@ import Icon from "./Icon.astro";
     }
 
     .mascot-sprite {
-        width: 56px;
-        height: 56px;
+        width: 36px;
+        height: 36px;
         max-width: none;
         image-rendering: crisp-edges;
         image-rendering: pixelated;
     }
 
-    .mascot-online {
+    .mascot-grip {
         position: absolute;
-        right: 5px;
-        bottom: 5px;
-        width: 8px;
-        height: 8px;
-        border: 2px solid var(--color-surface);
-        background: var(--color-mint);
-    }
-
-    .mascot[data-state="sleep"] .mascot-online,
-    .mascot[data-minimized="true"] .mascot-online {
-        background: var(--color-text-subtle);
-    }
-
-    .mascot-minimize {
-        display: grid;
-        width: 44px;
-        height: 44px;
-        place-items: center;
-        padding: 0;
-        border: 2px solid var(--color-border);
-        border-radius: 0;
-        background: var(--color-bg-elevated);
-        color: var(--color-text-muted);
-        box-shadow: 2px 2px 0 var(--color-hard-shadow);
-        cursor: pointer;
-        pointer-events: auto;
-    }
-
-    .mascot-minimize:hover {
-        border-color: var(--color-amber);
-        color: var(--color-amber);
+        right: 3px;
+        bottom: 1px;
+        color: var(--color-text-subtle);
+        font-family: var(--font-mono);
+        font-size: 0.625rem;
+        line-height: 1;
+        letter-spacing: -1px;
     }
 
     .mascot-hint {
+        position: absolute;
+        top: calc(100% + var(--space-2));
+        left: 0;
         width: min(300px, calc(100vw - var(--space-8)));
         max-height: 180px;
         padding: var(--space-4);
         overflow-y: auto;
+        border: 2px solid var(--color-border);
+        background: var(--color-surface);
+        box-shadow: var(--hard-shadow);
         color: var(--color-text);
         font-size: var(--text-sm);
         line-height: 1.55;
         pointer-events: auto;
     }
 
-    .mascot-hint[hidden],
-    .mascot-restore[hidden] {
+    .mascot-hint[hidden] {
         display: none;
     }
 
-    .mascot-restore {
-        display: inline-flex;
-        min-height: 44px;
-        align-items: center;
-        gap: var(--space-2);
-        padding: var(--space-2) var(--space-3);
-        border: 2px solid var(--color-border);
-        border-radius: 0;
-        background: var(--color-surface);
-        color: var(--color-text);
-        box-shadow: 3px 3px 0 var(--color-hard-shadow);
-        font-family: var(--font-pixel);
-        font-size: 0.625rem;
-        cursor: pointer;
-        pointer-events: auto;
-    }
-
-    .mascot[data-minimized="true"] .mascot-dock,
-    .mascot[data-minimized="true"] .mascot-hint {
-        display: none;
+    .mascot[data-mode="thrown"] .mascot-sprite,
+    .mascot[data-mode="follow"] .mascot-sprite {
+        animation: lio-tumble 480ms linear infinite;
     }
 
     .mascot[data-state="walk"] .mascot-sprite,
@@ -203,14 +130,8 @@ import Icon from "./Icon.astro";
         animation: lio-step 280ms steps(2, end) infinite;
     }
 
-    .mascot[data-state="run"] .mascot-sprite {
-        animation-duration: 140ms;
-    }
-
-    .mascot[data-state="jump"] .mascot-sprite,
-    .mascot[data-state="celebrate"] .mascot-sprite,
     .mascot[data-state="rocket"] .mascot-sprite {
-        animation: lio-hop 360ms steps(2, end) infinite;
+        animation: lio-shake 120ms steps(2, end) infinite;
     }
 
     @keyframes lio-step {
@@ -219,50 +140,38 @@ import Icon from "./Icon.astro";
             transform: translate(0, 0);
         }
         50% {
-            transform: translate(-2px, -1px);
+            transform: translate(1px, -1px);
         }
     }
 
-    @keyframes lio-hop {
+    @keyframes lio-tumble {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes lio-shake {
         0%,
         100% {
-            transform: translateY(0);
+            transform: translate(0, 0);
         }
         50% {
-            transform: translateY(-5px);
-        }
-    }
-
-    @media (max-width: 1280px) {
-        .mascot-restore {
-            width: 44px;
-            justify-content: center;
-            padding: var(--space-2);
-        }
-
-        .mascot-restore span {
-            display: none;
+            transform: translate(-1px, 1px);
         }
     }
 
     @media (max-width: 700px) {
-        .mascot[data-minimized="false"] {
-            right: var(--space-3);
-            bottom: var(--space-3);
-            top: auto;
-            left: auto;
-            transform: none !important;
-            align-items: flex-end;
-        }
-
         .mascot-activate {
-            width: 56px;
-            height: 56px;
+            width: 40px;
+            height: 40px;
         }
 
         .mascot-sprite {
-            width: 48px;
-            height: 48px;
+            width: 32px;
+            height: 32px;
         }
 
         .mascot-hint {

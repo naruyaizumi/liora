@@ -2,7 +2,6 @@
 import Search from "./Search.astro";
 import Brand from "./Brand.astro";
 import ThemeToggle from "./ThemeToggle.astro";
-import SoundToggle from "./SoundToggle.astro";
 import Icon from "./Icon.astro";
 import { primaryNavigation, secondaryNavigation, normalizePath } from "../lib/navigation.js";
 
@@ -125,7 +124,6 @@ const isActive = (href: string) => {
         <div class="header-actions">
             <Search label="Search" />
             <ThemeToggle />
-            <SoundToggle />
             <details class="more-nav">
                 <summary class="icon-button" aria-label="Open more navigation">
                     <Icon name="map" size={18} />
@@ -155,11 +153,26 @@ const isActive = (href: string) => {
                 <Icon name="github" size={19} />
             </a>
 
-            <details class="mobile-nav" data-mobile-nav>
-                <summary class="icon-button" aria-label="Open main navigation">
-                    <Icon name="menu" size={20} />
-                </summary>
-                <nav class="mobile-nav-panel" aria-label="Mobile navigation">
+            <div class="rope-nav" data-rope-nav>
+                <button
+                    class="rope-cord"
+                    type="button"
+                    data-rope-cord
+                    aria-label="Pull the rope down to open navigation"
+                    aria-expanded="false"
+                    aria-controls="mobile-nav-panel"
+                >
+                    <span class="rope-line" aria-hidden="true"></span>
+                    <span class="rope-knot" aria-hidden="true"></span>
+                    <span class="rope-ring" aria-hidden="true"></span>
+                </button>
+                <nav
+                    class="mobile-nav-panel"
+                    id="mobile-nav-panel"
+                    data-mobile-nav-panel
+                    aria-label="Mobile navigation"
+                    hidden
+                >
                     <div class="mobile-map-header">
                         <p class="eyebrow">Choose a destination</p>
                         <span class="pixel-label">World map</span>
@@ -206,7 +219,7 @@ const isActive = (href: string) => {
                         Open the source repository <Icon name="arrow-up-right" size={17} />
                     </a>
                 </nav>
-            </details>
+            </div>
         </div>
     </div>
 </header>
@@ -232,25 +245,61 @@ const isActive = (href: string) => {
         window.addEventListener("scroll", requestUpdate, { passive: true });
         window.addEventListener("resize", requestUpdate, { passive: true });
 
-        document.querySelectorAll<HTMLDetailsElement>("[data-mobile-nav]").forEach((details) => {
-            const summary = details.querySelector("summary");
-            const sync = () =>
-                summary?.setAttribute("aria-expanded", details.open ? "true" : "false");
-            details.addEventListener("toggle", sync);
-            details.addEventListener("keydown", (event) => {
-                if (event.key === "Escape") {
-                    details.open = false;
-                    summary?.focus();
-                }
+        document.querySelectorAll<HTMLElement>("[data-rope-nav]").forEach((ropeNav) => {
+            const cord = ropeNav.querySelector<HTMLButtonElement>("[data-rope-cord]");
+            const panel = ropeNav.querySelector<HTMLElement>("[data-mobile-nav-panel]");
+            if (!cord || !panel) return;
+            let open = false;
+            let dragStartY = 0;
+            let dragging = false;
+            const sync = () => {
+                open = !panel.hidden;
+                cord.setAttribute("aria-expanded", String(open));
+                cord.setAttribute(
+                    "aria-label",
+                    open ? "Release the rope to close navigation" : "Pull the rope down to open navigation"
+                );
+                ropeNav.classList.toggle("is-open", open);
+            };
+            const setOpen = (next: boolean) => {
+                panel.hidden = !next;
+                sync();
+                if (!next) cord.focus();
+            };
+            cord.addEventListener("pointerdown", (event) => {
+                dragging = true;
+                dragStartY = event.clientY;
+                cord.setPointerCapture(event.pointerId);
             });
-            details.querySelectorAll("a").forEach((link) =>
-                link.addEventListener("click", () => {
-                    details.open = false;
-                })
+            cord.addEventListener("pointermove", (event) => {
+                if (!dragging) return;
+                const pull = Math.max(0, event.clientY - dragStartY);
+                cord.style.setProperty("--rope-pull", `${Math.min(pull, 46)}px`);
+                if (pull > 42 && !open) setOpen(true);
+            });
+            const endDrag = () => {
+                dragging = false;
+                cord.style.setProperty("--rope-pull", "0px");
+                if (!open) setOpen(true);
+            };
+            cord.addEventListener("pointerup", endDrag);
+            cord.addEventListener("pointercancel", endDrag);
+            cord.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setOpen(!open);
+                }
+                if (event.key === "Escape" && open) setOpen(false);
+            });
+            panel.querySelectorAll("a").forEach((link) =>
+                link.addEventListener("click", () => setOpen(false))
             );
             document.addEventListener("click", (event) => {
-                if (details.open && event.target instanceof Node && !details.contains(event.target))
-                    details.open = false;
+                if (open && event.target instanceof Node && !ropeNav.contains(event.target))
+                    setOpen(false);
+            });
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape" && open) setOpen(false);
             });
             sync();
         });
@@ -373,24 +422,20 @@ const isActive = (href: string) => {
         gap: var(--space-2);
     }
 
-    .more-nav,
-    .mobile-nav {
+    .more-nav {
         position: relative;
     }
 
-    .more-nav summary,
-    .mobile-nav summary {
+    .more-nav summary {
         list-style: none;
         cursor: pointer;
     }
 
-    .more-nav summary::-webkit-details-marker,
-    .mobile-nav summary::-webkit-details-marker {
+    .more-nav summary::-webkit-details-marker {
         display: none;
     }
 
-    .more-nav[open] summary,
-    .mobile-nav[open] summary {
+    .more-nav[open] summary {
         border-color: var(--color-accent);
         color: var(--color-accent);
     }
@@ -428,11 +473,101 @@ const isActive = (href: string) => {
         color: var(--color-accent);
     }
 
-    .mobile-nav {
+    .rope-nav {
+        position: relative;
         display: none;
     }
 
-    .mobile-nav:not([open]) .mobile-nav-panel {
+    .rope-cord {
+        position: absolute;
+        top: 0;
+        right: 6px;
+        z-index: 30;
+        display: flex;
+        width: 44px;
+        height: calc(var(--header-height) + 26px);
+        flex-direction: column;
+        align-items: center;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: grab;
+        touch-action: none;
+        --rope-pull: 0px;
+    }
+
+    .rope-cord:active {
+        cursor: grabbing;
+    }
+
+    .rope-line {
+        width: 3px;
+        height: calc(100% - 34px);
+        background: repeating-linear-gradient(
+            180deg,
+            var(--color-amber) 0 5px,
+            var(--color-border) 5px 8px
+        );
+        transform: translateY(var(--rope-pull));
+        transform-origin: top;
+        transition: transform var(--transition-fast);
+    }
+
+    .rope-knot {
+        width: 9px;
+        height: 9px;
+        margin-top: -2px;
+        border: 2px solid var(--color-amber);
+        background: var(--color-bg);
+        transform: translateY(var(--rope-pull)) rotate(45deg);
+    }
+
+    .rope-ring {
+        display: grid;
+        width: 26px;
+        height: 26px;
+        place-items: center;
+        margin-top: 2px;
+        border: 3px solid var(--color-amber);
+        border-radius: 50%;
+        background: var(--color-surface);
+        box-shadow: 2px 2px 0 var(--color-hard-shadow);
+        transform: translateY(var(--rope-pull));
+        transition: transform var(--transition-fast);
+    }
+
+    .rope-cord:hover .rope-ring,
+    .rope-nav.is-open .rope-ring {
+        border-color: var(--color-accent);
+        color: var(--color-accent);
+    }
+
+    .rope-cord:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+
+    .rope-nav.is-open .rope-line,
+    .rope-nav.is-open .rope-knot,
+    .rope-nav.is-open .rope-ring {
+        animation: rope-swing 900ms var(--ease-in-out) 1;
+        transform-origin: top center;
+    }
+
+    @keyframes rope-swing {
+        0%,
+        100% {
+            rotate: 0deg;
+        }
+        25% {
+            rotate: 5deg;
+        }
+        60% {
+            rotate: -4deg;
+        }
+    }
+
+    .mobile-nav-panel[hidden] {
         display: none;
     }
 
@@ -539,8 +674,10 @@ const isActive = (href: string) => {
             display: none;
         }
 
-        .mobile-nav {
+        .rope-nav {
             display: block;
+            width: 44px;
+            height: 100%;
         }
     }
 
