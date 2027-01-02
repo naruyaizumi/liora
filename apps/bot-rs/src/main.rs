@@ -6,6 +6,8 @@ mod config;
 #[allow(dead_code)] // fetch layer lands with the live downloader plugins
 mod downloader;
 mod messaging;
+#[allow(dead_code)] // owner command tables; live app-state calls pending
+mod owner;
 mod plugins;
 #[allow(dead_code)] // EXIF muxing lands with the live media pipeline
 mod sticker;
