@@ -217,6 +217,8 @@ mod tests {
         let mut owner_plugin = Plugin {
             name: "owneronly",
             aliases: &[],
+            category: "owner",
+            help: &["owneronly"],
             gate: Gate::Owner,
             group_only: false,
             prefix: None,
