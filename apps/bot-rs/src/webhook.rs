@@ -162,6 +162,79 @@ pub fn handle_webhook(
     (200, msg)
 }
 
+/// Minimal HTTP/1.1 server on a loopback/plain listener. Parses one POST
+/// request (headers + content-length body), dispatches to `handle_webhook`,
+/// writes a simple response. Intended for the local webhook port (3000).
+pub async fn serve(listener: tokio::net::TcpListener, secret: String, cache: Arc<DeliveryCache>) {
+    loop {
+        let (mut stream, _) = match listener.accept().await {
+            Ok(v) => v,
+            Err(_) => continue,
+        };
+        let secret = secret.clone();
+        let cache = Arc::clone(&cache);
+        tokio::spawn(async move {
+            use tokio::io::{AsyncReadExt, AsyncWriteExt};
+            let mut buf = Vec::with_capacity(4096);
+            let mut tmp = [0u8; 4096];
+            let header_end;
+            loop {
+                let n = match stream.read(&mut tmp).await {
+                    Ok(0) => return,
+                    Ok(n) => n,
+                    Err(_) => return,
+                };
+                buf.extend_from_slice(&tmp[..n]);
+                if let Some(pos) = find_subslice(&buf, b"\r\n\r\n") {
+                    header_end = pos + 4;
+                    break;
+                }
+                if buf.len() > 64 * 1024 {
+                    let _ = stream
+                        .write_all(b"HTTP/1.1 431\r\nContent-Length: 0\r\n\r\n")
+                        .await;
+                    return;
+                }
+            }
+            let head = String::from_utf8_lossy(&buf[..header_end]).to_string();
+            let mut lines = head.lines();
+            let request_line = lines.next().unwrap_or("");
+            let mut headers = Vec::new();
+            let mut content_length = 0usize;
+            for line in lines {
+                if let Some((k, v)) = line.split_once(':') {
+                    if k.trim().eq_ignore_ascii_case("content-length") {
+                        content_length = v.trim().parse().unwrap_or(0);
+                    }
+                    headers.push((k.trim().to_string(), v.trim().to_string()));
+                }
+            }
+            if !request_line.starts_with("POST ") {
+                let _ = stream
+                    .write_all(b"HTTP/1.1 405\r\nContent-Length: 0\r\n\r\n")
+                    .await;
+                return;
+            }
+            while buf.len() < header_end + content_length {
+                let n = match stream.read(&mut tmp).await {
+                    Ok(0) => break,
+                    Ok(n) => n,
+                    Err(_) => return,
+                };
+                buf.extend_from_slice(&tmp[..n]);
+            }
+            let body = &buf[header_end..header_end + content_length.min(buf.len() - header_end)];
+            let (code, msg) = handle_webhook(&secret, &cache, &headers, body);
+            let resp = format!("HTTP/1.1 {code}\r\nContent-Type: text/plain\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{msg}", msg.len());
+            let _ = stream.write_all(resp.as_bytes()).await;
+        });
+    }
+}
+
+fn find_subslice(haystack: &[u8], needle: &[u8]) -> Option<usize> {
+    haystack.windows(needle.len()).position(|w| w == needle)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -217,6 +290,37 @@ mod tests {
         // bad signature
         let bad = vec![("x-hub-signature-256".into(), "sha256=00".into())];
         assert_eq!(handle_webhook(secret, &cache, &bad, body.as_bytes()).0, 401);
+    }
+
+    #[tokio::test]
+    async fn http_listener_roundtrip_on_loopback() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let secret = "loopback-secret".to_string();
+        let cache = Arc::new(DeliveryCache::new(10));
+        let server = serve(listener, secret.clone(), cache);
+        let server_handle = tokio::spawn(server);
+
+        let body = serde_json::json!({
+            "repository": {"full_name": "naruyaizumi/liora"},
+            "check_suite": {"conclusion": "failure", "html_url": "https://example/run/9"}
+        })
+        .to_string();
+        let sig = sign(&secret, body.as_bytes());
+        let req = format!(
+            "POST /webhook HTTP/1.1\r\nHost: localhost\r\nX-GitHub-Event: check_suite\r\nX-GitHub-Delivery: loop-1\r\nX-Hub-Signature-256: {sig}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        );
+        let mut stream = tokio::net::TcpStream::connect(addr).await.unwrap();
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        stream.write_all(req.as_bytes()).await.unwrap();
+        let mut resp = Vec::new();
+        stream.read_to_end(&mut resp).await.unwrap();
+        let resp = String::from_utf8_lossy(&resp);
+        assert!(resp.starts_with("HTTP/1.1 200"), "resp: {resp}");
+        assert!(resp.contains("✗ Failed"));
+        assert!(resp.contains("naruyaizumi/liora"));
+        server_handle.abort();
     }
 
     #[test]
